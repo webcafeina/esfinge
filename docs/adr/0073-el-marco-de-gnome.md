@@ -155,3 +155,14 @@ Lo vigila «la banda de agarre llega al canto que se ve, no al del aire», que f
 de Wails** —`enWails()` mira `window.go`, que no se toca— y afirma **la relación**: que la banda pase
 del margen. Comparar contra un 24 se caería solo en cuanto cambiara la sombra. Mutada quitando la
 llamada: roja, esperando más de 20 y recibiendo 6.
+
+### Y el marco queda cerrado: visto en su Ubuntu (2026-11-30, con la 2.80.3)
+
+Lo que esta ficha decía que no se podía comprobar aquí **está comprobado**, y era todo lo que le
+quedaba: GTK **no dibuja ninguna barra** —la ventana abre con una sola, la nuestra—, **el arrastre y
+el redimensionado de Wails funcionan en GTK3**, las esquinas y la sombra se ven como las de
+cualquier ventana de GNOME, y los glifos de los tres botones son los de Yaru. Sus palabras: «ahora
+está perfecto».
+
+Lo único que hizo falta corregir sobre la 2.80.2 fue la sombra, y está arriba. **No se agarra «en el
+aire»**, que era el riesgo que esta ficha dejó apuntado al subir el margen.

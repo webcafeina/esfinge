@@ -1,35 +1,40 @@
 # Estado
 
-Última actualización: **2026-11-27**
+Última actualización: **2026-11-30**
 
-**Lo de esta sesión (2026-11-27)**: **GNOME visto en una máquina por primera vez**, y de ahí la
-fase del marco. El cliente instaló la 2.79.1 de cero en su Ubuntu 26.10 ARM y mandó capturas.
+**Lo de esta sesión (2026-11-30)**: **el marco propio de GNOME queda cerrado**, visto y aprobado en
+su Ubuntu 26.10 ARM — «ahora está perfecto». Con eso, **los cuatro aspectos están vistos en una
+máquina de verdad**.
 
-**Tres fallos que sólo vio una captura** y que ninguna prueba cazaba: el deslizador sin su oro —la
-hoja leía `--lleno`, que es como se llama en Apolo, y aquí la variable es `--recorrido`—, el menú de
-la hamburguesa abriendo contra la barra lateral, y plegar que no plegaba.
+Hicieron falta dos vueltas sobre lo del 27. De la 2.80.2 devolvió **la sombra**, que se veía «muy
+definida alrededor de la ventana», y eran **dos causas**: los valores me los había inventado —filete
+al 12 %, desenfoque de 28 al 28 % y desplazada hacia abajo, que es una sombra de tarjeta y no de
+ventana— y además **estaba recortada**, porque la de libadwaita se extiende 19 px y el margen del
+`body` era de 12, así que se cortaba justo la parte difusa. Salen ahora de
+`src/stylesheet/widgets/_window.scss`, leído y no deducido, con radio 15 y margen 20.
 
-**Y el marco** ([ADR 0073](adr/0073-el-marco-de-gnome.md)), que **reabre la ADR 0020**: con el de GTK,
-Esfinge enseñaba **dos barras apiladas** y ninguna aplicación de GNOME tiene dos. Lo vio comparando
-con Apolo. De los tres costes que la 0020 daba para no hacerlo, **dos eran falsos** —medido en el
-fuente de Wails: el redimensionado lo trae su runtime hecho y la transparencia de ventana está
-expuesta—. Ahora es una sola barra: el nombre sobre la lateral, el título de la sección sobre el
-contenido y los tres botones al final, **con los glifos de Yaru**. Con esquinas, sombra y doble clic
-para maximizar.
+**Y subir ese margen movió la banda de agarre**, que es lo que no se veía venir: Wails mide el
+redimensionado 6 px desde el borde del viewport, así que la banda caía **entera en el margen
+transparente** y a 16 px del borde visible. `ventana.ajustarBandaDeRedimensionado()` la saca del
+margen de verdad y entra 4 px dentro del canto, como GTK; maximizada vuelve sola a los 6.
 
-**Publicadas la 2.80.0 y la 2.80.1**, y **la 2.80.2 se quedó publicándose al cerrar**.
+**Dos protecciones nuevas, las dos mutadas**: que el margen dé para el alcance de la sombra —compara
+los dos números, que es la familia que aquí ya ha costado ocho veces— y que la banda pase del margen.
+La primera **nació verde dos veces seguidas** y las dos están en `CLAUDE.md`: elegía el bloque con
+`Contains`, y luego no sabía leer la sintaxis de una sombra.
 
-**Lo que hay que hacer nada más volver:**
+**Y lo del instalador de Ubuntu no era nuestro** y está en [deuda](deuda.md): la tienda vuelve a
+ofrecer «Instalar» porque `<pkgname>` vive en los **metadatos de catálogo**, que los genera el archivo
+de la distribución, y un `.deb` suelto no está en ninguno. La especificación además desmiente que el
+`<id>` tenga que coincidir con el nombre del `.desktop`, así que renombrar el lanzador —lo que
+sospeché primero— no habría servido.
 
-- **Comprobar que la 2.80.2 publicó** (flujo `46002132188`) y, si sí, **actualizar el VPS**:
-  `herramientas/actualizar-vps.sh 2.80.2`. **El VPS se quedó en la 2.80.1.**
-- Y **traerse el commit de la tabla de descargas** que comete el propio flujo, o el empujón siguiente
-  se rechaza.
-- **Que el cliente pruebe la 2.80.2**, que es la que lleva las cinco cosas de su revisión. Lo que
-  queda por ver en su máquina está en la ADR 0073: que GTK esconda la barra de verdad, el arrastre y
-  el redimensionado, y **si al redimensionar se agarra «en el aire»** — el margen de la sombra deja la
-  zona sensible de Wails por fuera del canto visible, que es como funciona una ventana con decoración
-  de cliente en GTK, pero hay que verlo.
+**Publicadas la 2.80.2 y la 2.80.3**, las dos con el VPS ya actualizado y comprobado leyendo Tempero.
+
+**Lo primero al volver: Windows, que sigue sin abrir desde la 2.72.0.** Es el único tapón que queda y
+**no se puede cerrar desde aquí**: hace falta compilar el artefacto con las tres válvulas
+(`ESFINGE_SIN_VIDRIO`, `ESFINGE_SIN_SNAP`, `ESFINGE_SIN_CLASE`) y que el cliente lo arranque en su
+Windows 11 ARM. Después, **KDE** (fase F6) y la **traducción al inglés** (ADR 0069).
 
 **Lo que hay que mirar al retomar, además de Windows:**
 
@@ -38,8 +43,8 @@ para maximizar.
   27 de octubre. Cerrados los trece superados por decisión del cliente; queda el de la última
   versión. **Y el flujo abre uno nuevo en cada versión**, así que la pila se rehace sola: eso se
   decide, no se deja correr.
-- **Chocolatey se desatascó** y sirve la 2.79.1.
-- **Nada de GNOME se ha visto todavía con el marco propio.**
+- **Chocolatey se quedó en la 2.79.1** y no ha pasado de ahí: van tres versiones por detrás.
+- ~~Nada de GNOME se ha visto todavía con el marco propio.~~ Visto y aprobado el **2026-11-30**.
 
 **Lo de GNOME, en detalle**: **la fase entera**
 ([ADR 0070](adr/0070-gnome-con-yaru.md)). Lo de Windows se aparcó a petición del cliente —«vamos a

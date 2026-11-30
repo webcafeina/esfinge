@@ -3011,6 +3011,13 @@ firma que no se paga— y `brew outdated --cask` sin listarla. **No hace falta `
 install` confía en lo que se le pide explícitamente, y el que se niega en un tap sin confiar es
 `brew info`.
 
+Y el **2026-11-30 el marco propio de GNOME** (ADR 0073), en su Ubuntu 26.10 ARM con la 2.80.3: la
+ventana abre **con una sola barra** —GTK no dibuja la suya—, **se mueve y se redimensiona** con el
+runtime de Wails sobre GTK3, con sus esquinas, su sombra y los glifos de Yaru, y **no se agarra «en
+el aire»** pese al margen transparente de la sombra. Hicieron falta dos vueltas: la sombra de la
+2.80.2 se veía dura porque estaba **inventada y recortada**, y arreglarla movió la banda de agarre.
+Con eso, **los cuatro aspectos están vistos en una máquina de verdad**.
+
 Lo que sigue sin verse en una máquina, y no depende de nosotros: **que `choco` o `winget` dejen esa
 marca** —hace falta que sus tiendas aprueben una versión— y el camino de **openSUSE** (`zypper`), que
 no tiene máquina.
