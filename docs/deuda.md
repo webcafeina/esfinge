@@ -593,3 +593,25 @@ icono de aplicación gigante en medio de una pantalla vacía.
 **Lo que hay que decidir**, y es de producto y no de código: si esa filigrana desaparece —y la
 pantalla vacía se queda sólo con su frase—, si se queda con el trazo como excepción escrita, o si se
 dibuja algo para eso. Mientras tanto **sigue con el trazo**, que es lo único que hoy se puede teñir.
+
+### El centro de software no reconoce Esfinge como instalada
+
+**Severidad:** baja · **Apuntada:** 2026-11-30
+
+Instalando el `.deb` con el centro de software de Ubuntu, al terminar **vuelve a salir el botón de
+«Instalar»** en vez de decir que ya está. Lo vio el cliente con la 2.80.2, y la ficha de AppStream de
+la [ADR 0072](adr/0072-la-ficha-del-paquete.md) **no lo arregla ni podía arreglarlo**.
+
+Lo que pasa, comprobado con `appstreamcli get com.webcafeina.esfinge` en su equipo: el sistema
+**encuentra el componente y lo lee bien** —el resumen sale en español— y **no aparece ninguna línea
+de «Paquete»**. Ese dato, `<pkgname>`, es de los **metadatos de catálogo**, que los genera el archivo
+de la distribución; un `.deb` suelto no está en ningún archivo, así que no hay nada que diga qué
+paquete trae ese componente y la tienda no puede saber que ya lo tienes. La especificación de
+AppStream no dice cómo se resuelve esto, y lo confirmamos leyéndola: el `<id>` **no** tiene que
+coincidir con el nombre del `.desktop` —el enlace oficial es `<launchable>`, que es lo que usamos—,
+así que renombrar el lanzador y los ocho iconos no habría servido de nada. Se descartó por eso.
+
+**Lo que lo arreglaría**, y sólo para quien instale **desde el repositorio**: generar el catálogo de
+AppStream con `appstream-generator` en el flujo de canales y publicarlo junto a los índices, que hoy
+sólo publican `Packages`. No arregla el caso de instalar el paquete a mano, que es el que se vio.
+Encaja con la fase de la web y los repositorios, que está aparcada.

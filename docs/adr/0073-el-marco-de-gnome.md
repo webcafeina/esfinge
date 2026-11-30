@@ -102,3 +102,34 @@ los glifos no convencen, cambiarlos es un paso aparte.
 el arrastre y el redimensionado de Wails funcionen en GTK3; cómo queda la ventana sin sombra ni
 esquinas; y si los glifos de los tres botones tienen el peso de los de Yaru. Aquí no hay entorno
 gráfico: lo único que se puede ver es lo que pasa dentro del webview.
+
+## Visto en su Ubuntu (2026-11-30, con la 2.80.2)
+
+La ventana **abre, se mueve y se redimensiona**, el marco de GTK no se ve, los botones son los de
+Yaru y el plegado ya no da el salto. O sea que lo que no se podía comprobar aquí funciona.
+
+Lo que devolvió: **la sombra se veía «muy definida alrededor de la ventana»**. Y tenía dos causas, no
+una. La primera, que **me la inventé**: filete al 12 %, desenfoque de 28 al 28 % y desplazada hacia
+abajo, que es una sombra de tarjeta y no de ventana. La segunda, y la que de verdad la volvía dura:
+**estaba recortada**. La de libadwaita se extiende **19 px** —desenfoque 14 más extensión 5— y el
+margen del `body` era de 12, así que lo que se cortaba era **justo la parte difusa** y quedaba el
+filete a la vista.
+
+Ahora salen de su fuente (`src/stylesheet/widgets/_window.scss` de libadwaita), leída y no deducida:
+
+```css
+box-shadow: 0 0 14px 5px rgb(0 0 0 / 0.15),
+            0 0 5px 2px rgb(0 0 0 / 0.1),
+            0 0 0 1px rgb(0 0 0 / 0.05);
+outline: 1px solid rgb(255 255 255 / 0.07);
+outline-offset: -1px;
+border-radius: 15px;
+```
+
+Con el margen a **20**. Y de paso confirmó dos cosas que ya hacíamos: que maximizada va sin radio,
+sin sombra **y sin contorno** —libadwaita lo apaga igual en `.maximized`—, y que el filete exterior
+es parte de la sombra y no un borde aparte.
+
+**Lo vigila `TestElMargenDaParaLaSombraDeLaVentana`**, que compara los dos números entre sí: el
+margen del `body` contra el alcance de la sombra de `.ventana`. Es la familia de «una regla en dos
+listas», que aquí ya ha costado ocho veces, y lo que la cierra no es acordarse.

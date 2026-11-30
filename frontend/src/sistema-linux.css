@@ -1351,23 +1351,39 @@
  * no declare fondo enseña el escritorio. */
 :root[data-sistema="linux"][data-barra="propia"] body {
   background: transparent;
-  padding: 12px;
+  /* **20 y no 12.** La sombra de libadwaita se extiende 19 px —desenfoque 14 más
+   * extensión 5—, así que con 12 se recortaba **justo la parte suave** y lo que
+   * quedaba era el filete: el cliente la vio «muy definida alrededor de la
+   * ventana» (2026-11-30). El margen tiene que dar para la sombra entera. */
+  padding: 20px;
 }
 
 :root[data-sistema="linux"][data-barra="propia"] .ventana {
   /* **Y es el bloque que contiene la capa de la barra de título**, que va
    * absoluta. Sin esto la capa se alinea con el viewport y, con el margen de la
-   * sombra puesto, queda 12 px a la izquierda de la ventana: el nombre dejaba de
-   * estar centrado sobre la barra lateral y los botones se salían del canto. Lo
-   * dijo la prueba que mide esa barra. */
+   * sombra puesto, queda a la izquierda de la ventana: el nombre dejaba de estar
+   * centrado sobre la barra lateral y los botones se salían del canto. Lo dijo
+   * la prueba que mide esa barra. */
   position: relative;
   background: var(--lienzo);
-  border-radius: 12px;
+
+  /* **La sombra y el radio son los de libadwaita, leídos de su fuente**
+   * (`src/stylesheet/widgets/_window.scss`), no ajustados a ojo. Los que había
+   * se los inventó esta hoja —filete al 12 %, desenfoque de 28 al 28 % y
+   * desplazado hacia abajo— y el cliente los vio «muy definidos alrededor de la
+   * ventana»: una sombra de GNOME va **centrada, clara y muy difusa**, y el
+   * filete exterior al 5 %.
+   *
+   * El contorno interior del 7 % en blanco es el `outline` que libadwaita pone
+   * aparte, con desplazamiento negativo para que caiga dentro. */
+  border-radius: 15px;
   overflow: hidden;
   box-shadow:
-    0 0 0 1px rgb(0 0 6 / 0.12),
-    0 12px 28px rgb(0 0 6 / 0.28),
-    0 4px 10px rgb(0 0 6 / 0.18);
+    0 0 14px 5px rgb(0 0 0 / 0.15),
+    0 0 5px 2px rgb(0 0 0 / 0.1),
+    0 0 0 1px rgb(0 0 0 / 0.05);
+  outline: 1px solid rgb(255 255 255 / 0.07);
+  outline-offset: -1px;
 }
 
 /* **Maximizada, ni esquinas ni margen.** Una ventana maximizada ocupa la
@@ -1379,6 +1395,9 @@
 }
 
 :root[data-sistema="linux"][data-barra="propia"][data-maximizada="si"] .ventana {
+  /* Lo mismo que hace libadwaita con `.maximized`: ni radio, ni sombra, ni
+   * contorno. */
   border-radius: 0;
   box-shadow: none;
+  outline: none;
 }

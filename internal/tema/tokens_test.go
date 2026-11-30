@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -425,6 +426,114 @@ func TestCadaReglaDeUnaHojaNombraSuSistema(t *testing.T) {
 		}
 		if vistos < 20 {
 			t.Errorf("sólo he leído %d selectores de %s: o la hoja ha cambiado de forma o esta prueba no comprueba nada", vistos, filepath.Base(hoja))
+		}
+	}
+}
+
+// El margen de la ventana tiene que dar para la sombra entera.
+//
+// Son **dos números en dos reglas distintas** —el `padding` del `body` y el desenfoque de la sombra
+// de `.ventana`— y tienen que concordar: si el margen es menor, lo que se recorta es **justo la
+// parte suave** y lo que queda es el filete. El cliente lo vio como una sombra «muy definida
+// alrededor de la ventana» (2026-11-30), con el margen a 12 y una sombra que se extendía 19.
+//
+// Es la familia de «una regla en dos listas», que aquí ya ha costado ocho veces: lo que lo cierra no
+// es acordarse, es una prueba que compare los dos números entre sí.
+func TestElMargenDaParaLaSombraDeLaVentana(t *testing.T) {
+	hojas, err := filepath.Glob(filepath.Join("..", "..", "frontend", "src", "sistema-*.css"))
+	if err != nil || len(hojas) == 0 {
+		t.Fatalf("no se encontraron las hojas de sistema: %v", err)
+	}
+
+	comentarios := regexp.MustCompile(`(?s)/\*.*?\*/`)
+	bloques := regexp.MustCompile(`(?m)^([^{}\n][^{}]*)\{([^{}]*)\}`)
+
+	// El cuerpo del bloque que viste esa pieza **con la barra propia y sin maximizar**, que es el
+	// único par que hay que comparar. La primera versión de esta prueba cogía **el primer** bloque
+	// que nombrara la pieza —y de `.ventana` hay tres en esta hoja—: pillaba uno sin sombra, se iba
+	// por el `continue` y **no comprobaba nada**. Nació verde y lo dijo mutarla.
+	bloqueDe := func(css, pieza string) string {
+		for _, m := range bloques.FindAllStringSubmatch(css, -1) {
+			sel := strings.TrimSpace(m[1])
+			// **Acabar en la pieza, no contenerla.** Con `Contains` esto cogía
+			// `… .ventana[data-panel="compacto"] .titulo-ventana` —que nombra `.ventana` como
+			// antepasado y no lleva sombra—, se iba por el `continue` y la prueba pasaba con el
+			// fallo dentro. Lo que se vigila es la caja de la ventana, o sea el último eslabón.
+			if strings.HasSuffix(sel, pieza) &&
+				strings.Contains(sel, `[data-barra="propia"]`) &&
+				!strings.Contains(sel, "maximizada") {
+				return m[2]
+			}
+		}
+		return ""
+	}
+	numero := regexp.MustCompile(`(\d+)px`)
+	// Los colores se quitan **antes** de medir: un `rgb(0 0 0 / 0.15)` lleva dentro tres números
+	// seguidos y se leería como una capa más, con lo que el alcance saldría cero.
+	colores := regexp.MustCompile(`\w+\([^)]*\)`)
+	cifras := regexp.MustCompile(`-?\d+`)
+
+	for _, hoja := range hojas {
+		crudo, err := os.ReadFile(hoja)
+		if err != nil {
+			t.Fatalf("%s: %v", hoja, err)
+		}
+		css := comentarios.ReplaceAllString(string(crudo), "")
+
+		ventana := bloqueDe(css, ".ventana")
+		if !strings.Contains(ventana, "box-shadow") {
+			// Esta hoja no pinta la sombra de la ventana —en Windows la dibuja DWM y en macOS el
+			// sistema—, así que no hay dos números que comparar.
+			continue
+		}
+
+		// Lo que la sombra se sale de la caja: de cada capa, el desenfoque más la extensión más lo
+		// que esté desplazada en vertical. Manda la que llegue más lejos.
+		var alcance int
+		for _, decl := range strings.Split(ventana, ";") {
+			if !strings.Contains(decl, "box-shadow") {
+				continue
+			}
+			valor := colores.ReplaceAllString(decl[strings.Index(decl, ":")+1:], "")
+			for _, capa := range strings.Split(valor, ",") {
+				n := cifras.FindAllString(capa, -1)
+				if len(n) < 3 {
+					continue // `none`, o una sombra interior sin medidas.
+				}
+				if strings.Contains(capa, "inset") {
+					continue // Una sombra interior no se sale de la caja.
+				}
+				valores := make([]int, 4)
+				for i := 0; i < 4 && i < len(n); i++ {
+					valores[i], _ = strconv.Atoi(n[i])
+				}
+				vertical := valores[1]
+				if vertical < 0 {
+					vertical = -vertical
+				}
+				if v := valores[2] + valores[3] + vertical; v > alcance {
+					alcance = v
+				}
+			}
+		}
+		if alcance == 0 {
+			t.Fatalf("%s: `.ventana` dice `box-shadow` y no se ha podido medir su alcance; si la forma "+
+				"de la sombra ha cambiado, esta prueba hay que reescribirla y no borrarla", filepath.Base(hoja))
+		}
+
+		cuerpo := bloqueDe(css, "body")
+		m := numero.FindStringSubmatch(regexp.MustCompile(`padding:[^;]*`).FindString(cuerpo))
+		if m == nil {
+			t.Fatalf("%s: `.ventana` lleva sombra y el `body` no reserva margen con un `padding`: "+
+				"la sombra se dibujaría pegada al canto de la ventana y se recortaría entera", filepath.Base(hoja))
+		}
+		margen, _ := strconv.Atoi(m[1])
+
+		if margen < alcance {
+			t.Errorf("%s: el margen del `body` es de %d px y la sombra de `.ventana` se extiende %d px, "+
+				"así que se recorta **la parte suave** y lo que queda es el filete —que es exactamente "+
+				"cómo se vio el 2026-11-30—. El margen tiene que ser al menos el alcance de la sombra",
+				filepath.Base(hoja), margen, alcance)
 		}
 	}
 }

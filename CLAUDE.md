@@ -2718,6 +2718,11 @@ botones cuadrados con el rojo de cerrar. Lo vigila `TestCadaReglaDeUnaHojaNombra
 antes de escribirlo** —cero incumplimientos en las tres hojas— para no inventar un invariante que no
 se sostenga.
 
+**Y la sombra y el radio de la ventana salen de la fuente de ese sistema, no de un ojo.** En GNOME
+son los de libadwaita (`_window.scss`); en KDE serán los de Breeze, que tiene los suyos. Y con ellos
+va el **margen transparente del `body`**, que tiene que dar para el alcance de la sombra entera o se
+recorta la parte difusa y queda un filete duro —así se vio en GNOME—. Lo compara una prueba.
+
 **Lo que decide si una ventana se puede mover es qué contesta la pieza donde se pulsa, no dónde está
 la barra.** (2026-11-27.) Al pasar GNOME a marco propio, el cliente no podía mover la ventana. Y el
 fallo no era que faltara declarar las zonas: **estaban declaradas al revés**, con la razón de la
@@ -2738,6 +2743,32 @@ vigilaban que **el `body`** pinte el fondo, cuando la regla de verdad es que **l
 —el `body` va transparente a propósito, que es lo que permite redondear las esquinas—. En los tres
 casos el arreglo fue **preguntarle a la pieza correcta**, no relajar la prueba. Al tocar algo
 estructural, releer las aserciones del bloque entero: la mitad que no se aplicó está ahí al lado.
+
+**Una sombra de ventana inventada se ve dura, y además la estaba recortando el margen.**
+(2026-11-30.) La de GNOME se escribió a ojo —filete al 12 %, desenfoque de 28 al 28 % y desplazada
+hacia abajo—, que es una sombra de **tarjeta** y no de ventana, y el cliente la vio «muy definida
+alrededor de la ventana». Pero lo que de verdad la endurecía era otra cosa: la de libadwaita se
+extiende **19 px** —desenfoque 14 más extensión 5— y el margen del `body` era de **12**, así que se
+recortaba **justo la parte difusa** y lo que quedaba era el filete. Los valores salen ahora de
+`src/stylesheet/widgets/_window.scss` de libadwaita, leído y no deducido —que es la regla de «leer la
+biblioteca antes de razonar» aplicada a un sistema operativo—, y de paso dijo que maximizada va sin
+radio, sin sombra **y sin contorno**. **La regla general: el margen transparente de una ventana con
+marco propio y el alcance de su sombra son dos números en dos reglas distintas que tienen que
+concordar**, y eso lo vigila una prueba que los compara (`TestElMargenDaParaLaSombraDeLaVentana`),
+porque es la familia que aquí ya ha costado ocho veces.
+
+**Y una prueba que *mide* leyendo un fichero puede nacer verde por dos sitios distintos, y los dos se
+ven igual.** Esa guarda nació verde **dos veces seguidas**. La primera porque elegía el bloque con
+`strings.Contains(sel, ".ventana")`, y en esa hoja hay **once** selectores que nombran `.ventana`: se
+quedaba con `… .ventana[data-panel="compacto"] .titulo-ventana` —donde `.ventana` es un antepasado—,
+no encontraba sombra y se iba por su propio `continue`. La segunda porque **no sabía leer la
+sintaxis**: los desplazamientos de una sombra van sin unidad (`0 0 14px 5px`), así que el regex no
+casaba; y al hacer la unidad opcional, el `rgb(0 0 0 / 0.15)` **se leía como otra capa**. Dos reglas.
+**El selector tiene que acabar en la pieza, no contenerla** —lo que se vigila es la caja de la
+ventana, o sea el último eslabón—, y **una medición se afirma distinta de cero y dice qué midió**: lo
+único que destapó las dos fue imprimir los bloques que la prueba veía, con una prueba de usar y
+tirar. Un `continue` dentro de una guarda es un camino por el que la guarda se salta a sí misma en
+silencio.
 
 ## Lo que Windows y GNOME dejan escrito para KDE
 
