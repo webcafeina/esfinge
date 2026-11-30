@@ -713,3 +713,31 @@ test("los iconos son los de Yaru, con su dibujo intacto", async ({ page }) => {
   // dimensiones que acabó midiendo doscientos.
   expect(await ancho(icono)).toBe(16);
 });
+
+test("la banda de agarre llega al canto que se ve, no al del aire", async ({ page }) => {
+  // Con marco propio el `body` lleva un margen transparente para la sombra (ADR 0073), así que el
+  // canto de la ventana queda **más allá** del que se ve. Wails mide el redimensionado desde el
+  // borde del viewport con `borderThickness`, de serie 6 px, de modo que sin ensancharla la banda
+  // cae entera en el margen y la ventana **no se puede agarrar por donde se ve**.
+  //
+  // Wails sólo existe en la aplicación, así que aquí se finge **sólo su perilla**: `enWails()`
+  // mira `window.go`, que no se toca, y la interfaz sigue hablando por HTTP como siempre.
+  type ConWails = { wails: { flags: { borderThickness: number } } };
+  await page.addInitScript(() => {
+    (window as unknown as ConWails).wails = { flags: { borderThickness: 6 } };
+  });
+
+  await page.goto(GNOME);
+  await expect(page.locator(".ventana")).toBeVisible();
+
+  const medido = await page.evaluate(() => ({
+    margen: parseFloat(getComputedStyle(document.body).paddingLeft),
+    banda: (window as unknown as ConWails).wails.flags.borderThickness,
+  }));
+
+  // Que la premisa se cumpla: sin margen, los 6 de serie pasarían y esto no probaría nada.
+  expect(medido.margen).toBeGreaterThan(6);
+  // Y la relación, que es lo que se vigila: la banda tiene que pasar del margen y entrar en la
+  // ventana visible. Comparar contra un número fijo se cae solo en cuanto cambie la sombra.
+  expect(medido.banda).toBeGreaterThan(medido.margen);
+});

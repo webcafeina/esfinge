@@ -133,3 +133,25 @@ es parte de la sombra y no un borde aparte.
 **Lo vigila `TestElMargenDaParaLaSombraDeLaVentana`**, que compara los dos números entre sí: el
 margen del `body` contra el alcance de la sombra de `.ventana`. Es la familia de «una regla en dos
 listas», que aquí ya ha costado ocho veces, y lo que la cierra no es acordarse.
+
+### Y subir el margen mueve la banda de agarre, que es lo que no se ve venir
+
+Pasar el margen de 12 a 20 tiene una consecuencia que no es cosmética: **el canto de la ventana
+deja de ser el canto que se ve**. Wails decide el redimensionado en su runtime JS midiendo desde el
+borde del viewport con `borderThickness`, que **de serie son 6 px** —leído en
+`internal/frontend/runtime/runtime_prod_desktop.js`, no supuesto—, así que la banda caería **entera
+dentro del margen transparente** y a 16 px del borde visible: la ventana se agarraría por el aire y
+no por donde se ve. Con el margen a 12 ya pasaba, más cerca, y el cliente no lo notó.
+
+Lo pone al día `ventana.ajustarBandaDeRedimensionado()`, que **lee el margen de verdad**
+(`getComputedStyle(document.body).paddingLeft`) en vez de repetir el número: son dos cosas que
+tienen que concordar y esa familia ya ha costado ocho veces aquí. Suma cuatro para poder agarrar
+también justo por dentro del canto, como hace GTK con la suya, y maximizada vuelve sola a los 6
+—porque ahí el margen es cero y una banda de 24 se comería una franja del contenido pegada al borde
+de la pantalla—. Va **en la misma función** que apunta `data-maximizada`, porque el margen decide las
+dos cosas y lo que se escribe por separado se olvida por separado.
+
+Lo vigila «la banda de agarre llega al canto que se ve, no al del aire», que finge **sólo la perilla
+de Wails** —`enWails()` mira `window.go`, que no se toca— y afirma **la relación**: que la banda pase
+del margen. Comparar contra un 24 se caería solo en cuanto cambiara la sombra. Mutada quitando la
+llamada: roja, esperando más de 20 y recibiendo 6.

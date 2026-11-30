@@ -672,6 +672,8 @@ declare global {
       WindowIsMaximised?: () => Promise<boolean>;
       Quit?: () => void;
     };
+    /** El runtime de Wails, que es quien decide el arrastre y el redimensionado. */
+    wails?: { flags: { borderThickness: number } };
   }
 }
 
@@ -692,6 +694,30 @@ export const ventana = {
   alternarMaximizada: () => window.runtime?.WindowToggleMaximise?.(),
   estaMaximizada: async () => (await window.runtime?.WindowIsMaximised?.()) ?? false,
   cerrar: () => window.runtime?.Quit?.(),
+
+  /**
+   * Pone la banda de agarre al ancho del margen de la sombra.
+   *
+   * Con marco propio (ADR 0073) el `body` lleva un margen transparente para que la sombra no se
+   * recorte, así que **el canto de la ventana no es el canto que se ve**: ese margen queda más
+   * allá. Y Wails decide el redimensionado midiendo desde el borde del viewport con
+   * `borderThickness`, que **de serie son 6 px** —leído en su
+   * `internal/frontend/runtime/runtime_prod_desktop.js`—, o sea que la banda caería entera en el
+   * aire y a 16 px del borde visible: la ventana no se podría agarrar por donde se ve.
+   *
+   * El ancho **se lee del margen de verdad**, no se repite aquí: son dos números que tienen que
+   * concordar y esa familia ya ha costado ocho veces. Los cuatro de más son para poder agarrar
+   * también justo por dentro del canto, que es lo que hace GTK con la suya.
+   *
+   * Maximizada el margen es cero, así que vuelve sola a los 6 de siempre y no se come una franja
+   * del contenido pegada al borde de la pantalla.
+   */
+  ajustarBandaDeRedimensionado: () => {
+    const flags = window.wails?.flags;
+    if (!flags) return;
+    const margen = parseFloat(getComputedStyle(document.body).paddingLeft);
+    flags.borderThickness = Math.max(6, (Number.isFinite(margen) ? margen : 0) + 4);
+  },
 };
 
 /** Dice si estamos dentro de la aplicación de verdad o en el navegador. */
