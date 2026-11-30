@@ -24,8 +24,19 @@ otra cosa; manda `breezemetrics.h`, comprobado en `breezestyle.cpp`), el hueco e
 vista, la zona de soltar y las filas del menú. El interruptor, del que la captura hacía dudar, **era
 correcto**: lo dijo `SwitchIndicator.qml`.
 
-**Tres puertas en verde**: Go limpio, 200 pruebas de la extensión y **306 de interfaz** —26 de ellas
+**Y el marco de KDE se decidió al revés y se corrigió el mismo día.** La ADR 0074 dijo que allí la
+dibujara KWin —en Plasma lo normal es ver la del sistema **y** la de herramientas debajo— y **la
+captura del cliente en Kubuntu enseñó dos barras apiladas**, que es lo que la 0073 arregló en GNOME.
+Ahora la dibuja Esfinge, con los chevrones de Breeze, esquinas de 10 y la sombra de su decoración.
+Lo que falló fue el método, y está en `CLAUDE.md`: razonar sobre un escritorio que aquí no se puede
+ejecutar, teniendo la respuesta escrita en la hoja de Apolo.
+
+**Tres puertas en verde**: Go limpio, 200 pruebas de la extensión y **308 de interfaz** —28 de ellas
 nuevas, de KDE, en los dos temas—.
+
+**Publicadas la 2.81.0 y la 2.81.1**, las dos con el VPS actualizado. La **2.81.1 cerró entera en
+verde, canales incluidos**; la 2.81.0 se quedó con los repositorios de Linux una versión atrás por
+un doble despliegue de Pages, que ahora está en [deuda](deuda.md) **con la causa medida**.
 
 **Lo primero al volver: Windows, que sigue sin abrir desde la 2.72.0.** Es el único tapón que queda y
 **no se puede cerrar desde aquí**: hace falta compilar el artefacto con las tres válvulas

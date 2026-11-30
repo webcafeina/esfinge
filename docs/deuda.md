@@ -615,3 +615,35 @@ así que renombrar el lanzador y los ocho iconos no habría servido de nada. Se 
 AppStream con `appstream-generator` en el flujo de canales y publicarlo junto a los índices, que hoy
 sólo publican `Packages`. No arregla el caso de instalar el paquete a mano, que es el que se vio.
 Encaja con la fase de la web y los repositorios, que está aparcada.
+
+### Un empujón a `main` puede dejar los repositorios de Linux una versión atrás
+
+**Severidad:** media · **Apuntada:** 2026-11-30 · **Ha pasado dos veces**
+
+`web.yml` se dispara **por dos caminos**: cuando se empuja a `main` algo de
+`web/`, `frontend/src/tokens.css`, `docs/imagenes/` o el propio flujo; y cuando
+`publicar.yml` lo llama al final de una versión. Si los dos caen cerca, **Pages
+se queda con el primero**, que es el que se armó **antes de que la publicación
+existiera**: los repositorios APT y RPM y el PKGBUILD del AUR siguen sirviendo la
+versión anterior, **con los dos despliegues en verde**.
+
+Pasó el 2026-11-20 y otra vez con la **2.81.0**: el commit de KDE tocaba
+`tokens.css` —lo regenera `make tokens`—, así que el empujón disparó la web a las
+18:05 y la etiqueta salió a las 18:06. Resultado: APT y el PKGBUILD sirviendo la
+2.80.3 mientras el tap, el RPM y las tiendas servían la 2.81.0.
+
+**Está medido, no deducido**: la 2.81.1 **no** tocó ninguna de esas rutas, así que
+sólo hubo un despliegue y la web cayó en la versión nueva a la primera. Eso
+descarta la otra explicación —que el armado eligiera mal la versión— y deja la
+causa en la carrera entre los dos disparadores.
+
+**Lo que lo tapa hoy**: el último trabajo de los canales lo comprueba y se pone
+rojo, con su diagnóstico al lado. O sea que se ve; lo que no hace es evitarlo, y
+se arregla a mano volviendo a desplegar.
+
+**Lo que habría que decidir**, y no se hace ahora porque toca el camino de
+publicar —donde este proyecto ya se ha caído varias veces—: que el disparador por
+empujón **no arme los repositorios** (que la web de un empujón salga sin `/apt`,
+`/rpm` ni `/aur`, y los monte sólo la publicación), o que el despliegue por
+empujón **espere** si hay una etiqueta recién empujada. La primera es la que
+quita la carrera de raíz; la segunda es un apaño con reloj dentro.
