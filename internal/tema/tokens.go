@@ -120,6 +120,10 @@ func juegos() []juego {
 		{`[data-sistema="windows"]`, WindowsClaro, WindowsOscuro},
 		{`[data-sistema="darwin"]`, MacosClaro, MacosOscuro},
 		{`[data-sistema="linux"]`, LinuxClaro, LinuxOscuro},
+		// KDE refina a Linux con un atributo más, así que pesa más y manda donde
+		// coincidan. Va **el último** por la misma razón que su hoja: lo que no
+		// redeclare se queda con lo de GNOME, que es la reserva de Linux.
+		{`[data-sistema="linux"][data-escritorio="kde"]`, KdeClaro, KdeOscuro},
 	}
 }
 

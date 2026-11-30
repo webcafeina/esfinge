@@ -154,7 +154,7 @@ func parejasDe(t Tema) []pareja {
 	// fila se queda con una letra suelta flotando.
 	for i, tinte := range t.TintesDeIcono {
 		p = append(p, pareja{
-			tinte, t.Lienzo, 1.1,
+			tinte, t.Lienzo, SeNotaElCuadro,
 			fmt.Sprintf("el borde del cuadro %d contra la lista", i+1),
 		})
 	}

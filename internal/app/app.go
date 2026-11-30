@@ -329,17 +329,36 @@ type Marco struct {
 // barras** —la del sistema con «Esfinge» y la nuestra con el título de la
 // sección—, y eso no lo hace ninguna aplicación de GNOME. Lo vio el cliente
 // comparando con Apolo, que dibuja una sola.
-func MarcoDe(sistema string) Marco {
-	switch sistema {
-	case "windows":
-		return Marco{Propia: true, Alto: 48, AnchoBoton: 46}
-	case "linux":
-		// 46 es la AdwHeaderBar, la misma medida que `--alto-barra` en su hoja; y
-		// 34 el botón de ventana de Yaru, que es un círculo y no una zona de clic
-		// del sistema como la de Windows.
-		return Marco{Propia: true, Alto: 46, AnchoBoton: 34}
+//
+// # Y en Linux no basta el sistema: depende del escritorio
+//
+// GNOME lleva marco propio y **KDE no**, y eso no es una incoherencia. En GNOME
+// la AdwHeaderBar **sustituye** a la barra de título, así que con la de GTK
+// encima salían dos; en Plasma lo normal es justo lo contrario —la barra de KWin
+// arriba y la de herramientas de Kirigami debajo—, que es lo que hace cualquier
+// aplicación de KDE y lo que hace Apolo. Dibujar la nuestra allí sería quitarle
+// a la ventana su barra de título **y** dejarla sin el menú del botón derecho,
+// sin ganar nada.
+//
+// Por eso la tabla lleva **claves compuestas**: se busca `sistema:escritorio` y,
+// si no está, el sistema a secas. Un escritorio que no diga nada se queda con lo
+// de su sistema, que es la reserva correcta para Xfce o Cinnamon.
+var marcos = map[string]Marco{
+	"windows": {Propia: true, Alto: 48, AnchoBoton: 46},
+	// 46 es la AdwHeaderBar, la misma medida que `--alto-barra` en su hoja; y
+	// 34 el botón de ventana de Yaru, que es un círculo y no una zona de clic
+	// del sistema como la de Windows.
+	"linux": {Propia: true, Alto: 46, AnchoBoton: 34},
+	// En KDE la dibuja KWin. Escrito y no omitido: que falte una entrada y que
+	// la decisión sea «la del sistema» se ven igual, y esto es una decisión.
+	"linux:kde": {},
+}
+
+func MarcoDe(sistema, escritorio string) Marco {
+	if m, hay := marcos[sistema+":"+escritorio]; hay {
+		return m
 	}
-	return Marco{}
+	return marcos[sistema]
 }
 
 // MenuDelSistema es **el único sitio** donde se decide si este sistema lleva una
@@ -371,7 +390,7 @@ func (a *App) Plataforma() Plataforma {
 		Sistema:        runtime.GOOS,
 		Escritorio:     a.escritorio,
 		Vidrio:         a.vidrio,
-		Marco:          MarcoDe(runtime.GOOS),
+		Marco:          MarcoDe(runtime.GOOS, a.escritorio),
 		MenuDelSistema: MenuDelSistema(runtime.GOOS),
 	}
 }

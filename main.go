@@ -102,7 +102,8 @@ func main() {
 	// GNOME. Se lee **aquí y una vez**, antes de crear la ventana: de esto
 	// dependen cosas que se deciden al arrancar, y `XDG_CURRENT_DESKTOP` es de la
 	// sesión que lanzó el proceso, así que no cambia en vida.
-	app.MarcarEscritorio(aplicacion, entorno.DeAqui())
+	escritorioDeAqui := entorno.DeAqui()
+	app.MarcarEscritorio(aplicacion, escritorioDeAqui)
 
 	err := wails.Run(&options.App{
 		Title: "Esfinge",
@@ -116,7 +117,7 @@ func main() {
 		// Windows 11 siguen siendo las del sistema**, y conserva el redimensionado
 		// por los bordes. Lo que no da es el menú de Snap al pasar por Maximizar;
 		// eso va aparte.
-		Frameless: app.MarcoDe(runtime.GOOS).Propia,
+		Frameless: app.MarcoDe(runtime.GOOS, escritorioDeAqui).Propia,
 
 		// La barra de menús, en español, **donde este sistema lleve una**. Ver
 		// menu.go: los roles de Wails traen los rótulos en inglés escritos a fuego,
@@ -234,7 +235,7 @@ func main() {
 			// hay ningún Windows donde ejecutarlo, así que tiene que poder
 			// descartarse desde fuera sin recompilar.
 			if os.Getenv("ESFINGE_SIN_SNAP") == "" {
-				marco := app.MarcoDe(runtime.GOOS)
+				marco := app.MarcoDe(runtime.GOOS, entorno.DeAqui())
 				ventana.Montar(claseDeLaVentana, marco.Alto, marco.AnchoBoton, func(estado string) {
 					escritorio.Avisar(app.EventoBotonMaximizar, estado)
 				})
@@ -338,7 +339,7 @@ const claseDeLaVentana = "EsfingeVentana"
 // Esfinge. Se pregunta dos veces —la transparencia y el fondo— y por eso tiene
 // nombre: escrito dos veces, un día una diría que sí y la otra que no.
 func marcoPropioEnLinux() bool {
-	return runtime.GOOS == "linux" && app.MarcoDe(runtime.GOOS).Propia
+	return runtime.GOOS == "linux" && app.MarcoDe(runtime.GOOS, entorno.DeAqui()).Propia
 }
 
 func fondoDeLaVentana(vidrio bool) *options.RGBA {

@@ -54,12 +54,11 @@ Uso:
 
 import json
 import os
-import posixpath
-import re
 import sys
-import urllib.error
-import urllib.request
+
 import xml.etree.ElementTree as ET
+
+from comun import bajar, local, nodo
 
 # El commit del que se cosecha. **Fijado**, por lo mismo que en Fluent: una rama
 # rodante haría que dos cosechas dieran iconos distintos sin que nadie lo
@@ -155,133 +154,7 @@ CUALES = {
     "ventana-restaurar": "ui/window-restore-symbolic.svg",
 }
 
-SVG = "http://www.w3.org/2000/svg"
-
-# Lo que este cosechador sabe dibujar. Cualquier otra cosa **para la cosecha**:
-# un `<use>` referencia un `id` que no viajaría, un `<clipPath>` recorta y un
-# `<text>` necesita la tipografía del sistema.
-DIBUJAN = {"g", "path", "rect", "circle", "ellipse", "polygon", "polyline", "line"}
-
-# Los atributos que se conservan: los que **son** el dibujo. Todo lo que no esté
-# aquí se tira, y si pudiera cambiar lo que se ve, el guion se para antes.
-GEOMETRIA = {
-    "d", "transform", "x", "y", "width", "height", "rx", "ry",
-    "cx", "cy", "r", "points", "x1", "y1", "x2", "y2",
-    "fill-rule", "clip-rule", "opacity",
-}
-
-# Atributos que se pueden tirar sin mirar: no cambian la forma, y el color lo
-# pone `currentColor` desde el CSS (es la mitad de para qué existen los
-# simbólicos).
-INOCUOS = {
-    "fill", "stroke", "id", "class", "font-family", "font-weight", "font-size",
-    "overflow", "white-space", "color", "display", "visibility", "enable-background",
-    "solid-color", "solid-opacity", "isolation", "mix-blend-mode", "shape-rendering",
-    "color-interpolation-filters", "color-rendering", "image-rendering", "paint-order",
-    "text-rendering", "vector-effect", "fill-opacity", "stroke-width", "stroke-opacity",
-    # Propiedades de **texto** y metadatos del editor. Van nombradas porque las
-    # guardas las pararon de verdad en cuatro de los diecinueve: ninguna puede
-    # mover un `<path>`, y dejar pasar «lo que parece inofensivo» es justo lo que
-    # este guion no hace.
-    "label", "dominant-baseline", "text-orientation", "text-align", "writing-mode",
-    "letter-spacing", "word-spacing", "text-anchor", "line-height", "direction",
-    "stroke-linecap", "stroke-linejoin", "stroke-miterlimit", "stroke-dasharray",
-    "stroke-dashoffset", "marker", "version", "baseprofile",
-}
-
-# Lo que un `style` puede traer sin que importe. Si trae algo más, se para: un
-# `fill` o un `stroke` ahí dentro sí cambia lo que se ve, y tirarlo en silencio
-# es publicar un icono que no es el que se cosechó.
-ESTILOS_INOCUOS = re.compile(
-    r"^(isolation|mix-blend-mode|shape-padding|text-decoration[\w-]*|text-indent"
-    r"|text-transform|white-space|font-[\w-]+|letter-spacing|word-spacing"
-    r"|line-height|direction|writing-mode|text-anchor|baseline-shift"
-    r"|dominant-baseline|block-progression|inline-size|paint-order|solid-[\w-]+"
-    r"|text-orientation|text-align|text-overflow|hyphens|white-space-collapse"
-    r"|-inkscape-[\w-]+|color|display|visibility|overflow|marker[\w-]*"
-    r"|enable-background|image-rendering|shape-rendering|text-rendering"
-    r"|color-[\w-]+|vector-effect|opacity|fill-opacity|stroke[\w-]*|fill)$"
-)
-
 fallos: list[str] = []
-
-
-def bajar(ruta: str) -> tuple[str, str]:
-    """El SVG de una ruta, siguiendo los enlaces simbólicos de Yaru.
-
-    Devuelve el texto y la ruta donde acabó, que es lo que se escribe al lado del
-    icono para que se sepa de dónde salió de verdad.
-    """
-    actual = ruta
-    for _ in range(6):
-        try:
-            with urllib.request.urlopen(BASE + actual, timeout=25) as r:
-                texto = r.read().decode("utf-8")
-        except urllib.error.HTTPError as e:
-            raise RuntimeError(f"{e.code} en {actual}") from e
-        if texto.lstrip().startswith("<"):
-            return texto, actual
-        # No empieza por «<»: es un enlace simbólico servido como texto.
-        destino = posixpath.normpath(posixpath.join(posixpath.dirname(actual), texto.strip()))
-        if destino == actual:
-            raise RuntimeError(f"{actual} se enlaza a sí mismo")
-        actual = destino
-    raise RuntimeError(f"{ruta}: demasiados enlaces seguidos")
-
-
-def local(etiqueta: str) -> str:
-    """De «{http://www.w3.org/2000/svg}path» a «path»."""
-    return etiqueta.split("}")[-1] if "}" in etiqueta else etiqueta
-
-
-def estilo_es_inocuo(valor: str) -> list[str]:
-    """Las propiedades de un `style` que sí cambiarían el dibujo."""
-    malas = []
-    for trozo in valor.split(";"):
-        if not trozo.strip():
-            continue
-        prop = trozo.split(":", 1)[0].strip().lower()
-        if not ESTILOS_INOCUOS.match(prop):
-            malas.append(prop)
-    return malas
-
-
-def nodo(el: ET.Element, quien: str) -> dict | None:
-    """Un elemento de dibujo convertido en datos, o `None` si no dibuja nada."""
-    etiqueta = local(el.tag)
-    if etiqueta not in DIBUJAN:
-        fallos.append(f"{quien}: no sé dibujar <{etiqueta}>")
-        return None
-
-    atributos: dict[str, str] = {}
-    for nombre, valor in el.attrib.items():
-        n = local(nombre).lower()
-        if n in GEOMETRIA:
-            atributos[local(nombre)] = valor
-        elif n == "style":
-            malas = estilo_es_inocuo(valor)
-            if malas:
-                fallos.append(f"{quien}: <{etiqueta}> trae style con {', '.join(malas)}")
-        elif n in INOCUOS or n.startswith(("sodipodi", "inkscape")) or "}" in nombre:
-            # Los de otros espacios de nombres (Inkscape, sodipodi) son metadatos
-            # del editor: no dibujan.
-            continue
-        else:
-            fallos.append(f"{quien}: <{etiqueta}> trae {n}, que no sé si cambia el dibujo")
-
-    hijos = [h for h in (nodo(c, quien) for c in el) if h is not None]
-    if etiqueta == "g" and not hijos:
-        return None
-    # Un `<g>` sin nada que lo distinga no hace falta; con `transform` sí.
-    if etiqueta == "g" and not atributos and len(hijos) == 1:
-        return hijos[0]
-
-    salida: dict = {"t": etiqueta}
-    if atributos:
-        salida["a"] = dict(sorted(atributos.items()))
-    if hijos:
-        salida["h"] = hijos
-    return salida
 
 
 # Dónde se guarda el SVG tal como vino. **No es un capricho**: la cabecera de este
@@ -294,7 +167,7 @@ ORIGENES = "internal/tema/testdata/yaru"
 
 
 def cosechar(mio: str, ruta: str) -> dict | None:
-    texto, final = bajar(ruta)
+    texto, final = bajar(BASE, ruta)
     os.makedirs(ORIGENES, exist_ok=True)
     with open(f"{ORIGENES}/{mio}.svg", "w", encoding="utf-8") as f:
         f.write(texto)
@@ -308,7 +181,7 @@ def cosechar(mio: str, ruta: str) -> dict | None:
         fallos.append(f"{mio}: {final} no declara viewBox")
         return None
 
-    nodos = [n for n in (nodo(c, mio) for c in raiz) if n is not None]
+    nodos = [n for n in (nodo(c, mio, fallos) for c in raiz) if n is not None]
     if not nodos:
         fallos.append(f"{mio}: {final} no tiene nada que dibujar")
         return None

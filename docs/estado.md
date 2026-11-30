@@ -2,39 +2,39 @@
 
 Última actualización: **2026-11-30**
 
-**Lo de esta sesión (2026-11-30)**: **el marco propio de GNOME queda cerrado**, visto y aprobado en
-su Ubuntu 26.10 ARM — «ahora está perfecto». Con eso, **los cuatro aspectos están vistos en una
-máquina de verdad**.
+**Lo de esta sesión (2026-11-30)**: **KDE Plasma con Breeze** ([ADR 0074](adr/0074-kde-con-breeze.md)),
+que **cierra la nativización de la interfaz**. Hasta hoy Plasma veía el aspecto de GNOME —cabecera
+centrada de libadwaita incluida—, que es lo que la ADR 0020 dejó dicho hace meses.
 
-Hicieron falta dos vueltas sobre lo del 27. De la 2.80.2 devolvió **la sombra**, que se veía «muy
-definida alrededor de la ventana», y eran **dos causas**: los valores me los había inventado —filete
-al 12 %, desenfoque de 28 al 28 % y desplazada hacia abajo, que es una sombra de tarjeta y no de
-ventana— y además **estaba recortada**, porque la de libadwaita se extiende 19 px y el margen del
-`body` era de 12, así que se cortaba justo la parte difusa. Salen ahora de
-`src/stylesheet/widgets/_window.scss`, leído y no deducido, con radio 15 y margen 20.
+Antes, lo de GNOME: **el marco propio quedó cerrado**, visto y aprobado en su Ubuntu —«ahora está
+perfecto»—, tras corregir la sombra (la había inventado **y** estaba recortada por un margen más
+pequeño que su alcance) y la banda de agarre, que al subir ese margen caía entera en el aire.
+Publicadas la **2.80.2** y la **2.80.3**, las dos con el VPS actualizado.
 
-**Y subir ese margen movió la banda de agarre**, que es lo que no se veía venir: Wails mide el
-redimensionado 6 px desde el borde del viewport, así que la banda caía **entera en el margen
-transparente** y a 16 px del borde visible. `ventana.ajustarBandaDeRedimensionado()` la saca del
-margen de verdad y entra 4 px dentro del canto, como GTK; maximizada vuelve sola a los 6.
+**Lo que trae KDE.** Una hoja propia que **refina a la de GNOME** —KDE no es un sistema, es un
+escritorio sobre Linux—, dos paletas con los neutros de Breeze y el azul cambiado por el oro, 21
+iconos de Breeze con su cosechador, y los ajustes como un `Kirigami.FormLayout`. **Y allí la barra
+de título la dibuja KWin**, al revés que en GNOME: `app.MarcoDe` pasa a recibir sistema **y**
+escritorio, con claves compuestas y su guardián comparando los cuatro aspectos.
 
-**Dos protecciones nuevas, las dos mutadas**: que el margen dé para el alcance de la sombra —compara
-los dos números, que es la familia que aquí ya ha costado ocho veces— y que la banda pase del margen.
-La primera **nació verde dos veces seguidas** y las dos están en `CLAUDE.md`: elegía el bloque con
-`Contains`, y luego no sabía leer la sintaxis de una sombra.
+**Y la revisión que pidió el cliente** —contra el fuente de Breeze y control por control con Apolo—
+**encontró seis cosas más**: la casilla y el pomo del deslizador son **20** y no 16 y 18 (Apolo dice
+otra cosa; manda `breezemetrics.h`, comprobado en `breezestyle.cpp`), el hueco entre filas que GNOME
+**quita** a propósito y que un formulario necesita, las listas pintadas como tarjeta en vez de como
+vista, la zona de soltar y las filas del menú. El interruptor, del que la captura hacía dudar, **era
+correcto**: lo dijo `SwitchIndicator.qml`.
 
-**Y lo del instalador de Ubuntu no era nuestro** y está en [deuda](deuda.md): la tienda vuelve a
-ofrecer «Instalar» porque `<pkgname>` vive en los **metadatos de catálogo**, que los genera el archivo
-de la distribución, y un `.deb` suelto no está en ninguno. La especificación además desmiente que el
-`<id>` tenga que coincidir con el nombre del `.desktop`, así que renombrar el lanzador —lo que
-sospeché primero— no habría servido.
-
-**Publicadas la 2.80.2 y la 2.80.3**, las dos con el VPS ya actualizado y comprobado leyendo Tempero.
+**Tres puertas en verde**: Go limpio, 200 pruebas de la extensión y **306 de interfaz** —26 de ellas
+nuevas, de KDE, en los dos temas—.
 
 **Lo primero al volver: Windows, que sigue sin abrir desde la 2.72.0.** Es el único tapón que queda y
 **no se puede cerrar desde aquí**: hace falta compilar el artefacto con las tres válvulas
 (`ESFINGE_SIN_VIDRIO`, `ESFINGE_SIN_SNAP`, `ESFINGE_SIN_CLASE`) y que el cliente lo arranque en su
-Windows 11 ARM. Después, **KDE** (fase F6) y la **traducción al inglés** (ADR 0069).
+Windows 11 ARM. Después, **la traducción al inglés** (ADR 0069).
+
+**Y lo de KDE que falta por ver en una máquina**: nada de esto se ha visto en Plasma. Toca Kubuntu
+sobre su Ubuntu ARM y, después, Fedora KDE. **Dos elecciones de icono van marcadas a propósito** —la
+tarjeta y la apariencia—, porque Breeze no tiene el glifo exacto y se comprobó nombre a nombre.
 
 **Lo que hay que mirar al retomar, además de Windows:**
 

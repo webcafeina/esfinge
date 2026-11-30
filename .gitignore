@@ -74,3 +74,6 @@ build/windows/icon.ico
 build/windows/info.json
 build/windows/wails.exe.manifest
 navegador/pruebas-reales/test-results/
+
+# Lo que deja Python al importar el común de los cosechadores.
+__pycache__/

@@ -386,7 +386,15 @@ func TestLasHojasNoLeenVariablesQueNadieEscribe(t *testing.T) {
 func TestCadaReglaDeUnaHojaNombraSuSistema(t *testing.T) {
 	// Cómo se llama cada hoja y qué valor de `data-sistema` le toca. macOS es **darwin**, que es lo
 	// que devuelve `runtime.GOOS` y lo que ya costó 73 capturas en verde de otro sistema.
-	sistemas := map[string]string{"linux": "linux", "macos": "darwin", "windows": "windows", "kde": "kde"}
+	// Y **KDE no es un sistema, es un escritorio**: su hoja cuelga de
+	// `data-escritorio="kde"` sobre `data-sistema="linux"`, así que lo que hay que
+	// exigirle es ese atributo. Pedirle `data-sistema="kde"` —que es lo que decía
+	// esta tabla antes de que la hoja existiera— habría obligado a inventar un
+	// sistema que no hay.
+	sistemas := map[string]string{
+		"linux": `data-sistema="linux"`, "macos": `data-sistema="darwin"`,
+		"windows": `data-sistema="windows"`, "kde": `data-escritorio="kde"`,
+	}
 
 	hojas, err := filepath.Glob(filepath.Join("..", "..", "frontend", "src", "sistema-*.css"))
 	if err != nil || len(hojas) == 0 {
@@ -419,8 +427,8 @@ func TestCadaReglaDeUnaHojaNombraSuSistema(t *testing.T) {
 				continue
 			}
 			vistos++
-			if !strings.Contains(sel, `data-sistema="`+quiere+`"`) {
-				t.Errorf("%s: la regla «%s» no dice que es de %s, así que se la lleva también cualquier otro sistema",
+			if !strings.Contains(sel, quiere) {
+				t.Errorf("%s: la regla «%s» no lleva %s, así que se la lleva también cualquier otro aspecto",
 					filepath.Base(hoja), sel, quiere)
 			}
 		}

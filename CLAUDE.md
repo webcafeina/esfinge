@@ -147,6 +147,17 @@ No se cambian sin preguntar.
   activa teñida y con su barra de acento debajo—. Las medidas salen de capturas de
   macOS 26 que están en `referencias/` —carpeta ignorada por git—, usando los semáforos como regla:
   miden 12 pt clavados y con eso se saca la escala de cualquier captura.
+- **Y desde el 2026-11-30 KDE tiene la suya** (ADR 0074), que cierra la nativización: hasta entonces
+  Plasma veía el aspecto de GNOME. Lo que hay que saber sin abrir la ficha: **KDE no es un sistema,
+  es un escritorio sobre Linux**, así que su hoja **refina a la de GNOME** y se importa después —lo
+  que no redeclare se queda con libadwaita, que es la reserva de Xfce, Cinnamon y COSMIC—, y por eso
+  **cada pieza que GNOME declare por su nombre hay que redeclararla entera**: una regla general de
+  allí pesa menos. Medidas de Breeze leídas de su fuente: radio 5, botones de 32 con borde y sombra,
+  casilla y pomo del deslizador de 20, cabecera con el título **al principio**, barra lateral **en
+  blanco** con la fila elegida **rellena del oro**, y los ajustes como un `Kirigami.FormLayout` —y
+  sólo los ajustes, como en Apolo—. **Y allí la barra de título la dibuja KWin**, al revés que en
+  GNOME: en Plasma lo normal es verla **y** la de herramientas debajo, así que `app.MarcoDe` recibe
+  **sistema y escritorio**. Veintiún iconos de Breeze, cuatro menos: los de ventana los pone KWin.
 - **Cada sistema, con su forma y con su marco** (ADR 0020): la estructura de fondo es la misma en los
   tres, y lo que cambia son densidades, radios y quién dibuja la barra de título —solo macOS se queda
   sin ella—. Windows lleva el panel de Fluent con su barra de acento a la izquierda; Linux, la
@@ -2770,7 +2781,42 @@ ventana, o sea el último eslabón—, y **una medición se afirma distinta de c
 tirar. Un `continue` dentro de una guarda es un camino por el que la guarda se salta a sí misma en
 silencio.
 
-## Lo que Windows y GNOME dejan escrito para KDE
+**Una hoja de referencia de otro proyecto no es la fuente.** (2026-11-30.) La hoja de KDE de Apolo
+es la especificación ya traducida y ya revisada por el cliente, y **lo primero que hay que hacer al
+empezar una fase**; pero no es el sistema. Dos de sus medidas estaban mal: la casilla de Breeze es
+**20** y no 16, y el pomo del deslizador **20** y no 18 —leído en `kstyle/breezemetrics.h` y
+comprobado en `breezestyle.cpp`, que es lo que separa un hallazgo de leer el nombre de una
+constante—. Y al revés: el interruptor, del que la captura hacía dudar, **era correcto**, y lo dijo
+`SwitchIndicator.qml` del Plasma de hoy. **La regla: la hoja de Apolo se compara control por control
+y el fuente del sistema decide los números.** Lo pidió el cliente con esas palabras.
+
+**Y comparar las dos hojas pieza a pieza es mecánico, y saca cuatro huecos que ninguna prueba ve.**
+De las 103 piezas que viste la hoja de GNOME, la de KDE redeclaraba 58; de las 45 restantes la
+mayoría son del marco y no aplican, pero cuatro eran reales — y **la más cara es la que va al revés
+de lo que uno busca**: GNOME **quita** el hueco entre ajustes seguidos a propósito, porque son una
+lista en tarjeta y tienen que tocarse, y una hoja que refina a la suya hereda esa ausencia. En un
+formulario eso deja las filas pegadas. Al refinar una hoja, mirar también **lo que la de debajo
+apaga**, no sólo lo que enciende.
+
+**Un juego de iconos puede traer iconos a color, y teñirlos de una tinta da un bloque macizo.**
+Breeze tiene las dos cosas: simbólicos con `fill:currentColor` e iconos a color con sus
+hexadecimales. `status/16/dialog-password` es un rectángulo gris con un candado blanco, y en la
+primera captura salió **un cuadrado negro**. No lo cazaba nada, porque `fill` está en la lista de
+atributos inocuos —y para Yaru eso es correcto, porque sus simbólicos son de una tinta—. Lo cierra
+una guarda **de ese cosechador y no del común**: si el icono trae más de un color dentro, no se
+cosecha y se dice que hay que elegir otro.
+
+**Y una prueba que recorre «todas las filas» mide lo que hayan dejado las demás.** La de que en KDE
+no se mezclan iconos recorría la barra lateral entera: **pasaba suelta y fallaba en la tanda
+completa**, porque con la bóveda abierta aparecen filas que otras pruebas dejaron ahí y una lleva un
+icono de la casa. No es un fallo del aspecto: es una prueba que no nombra lo que vigila. Se nombran
+las siete secciones que siempre están.
+
+## Lo que Windows y GNOME dejaron escrito para KDE
+
+**~~Se lee al empezar la fase de KDE.~~ Hecha el 2026-11-30** (ADR 0074). Se queda escrito porque
+casi todo vale para cualquier hoja de sistema que venga después, y porque es lo que explica por qué
+las hojas están escritas como están.
 
 La fase de Windows costó **tres rondas de correcciones suyas** y casi todo lo que salió **se va a
 repetir igual** en las tres hojas que quedan, porque no era de Fluent: era de cómo se escribe una hoja

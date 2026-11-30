@@ -26,7 +26,7 @@ repositorio es público, pero quien recibe el programa no lee el repositorio.
 - **Dónde vive aquí**: `frontend/src/iconos-fluent.ts`, con el texto completo de
   la licencia en su cabecera.
 
-### Yaru — GNOME y el resto de Linux
+### Yaru — Linux con GNOME
 
 - **De**: Canonical Ltd. y los colaboradores de Yaru
 - **Licencia**: CC BY-SA 4.0
@@ -35,12 +35,29 @@ repositorio es público, pero quien recibe el programa no lee el repositorio.
 - **Dónde vive aquí**: `frontend/src/iconos-yaru.ts`, con la atribución en su
   cabecera.
 
-**Y por qué importa que no se adapten**: CC BY-SA obliga a publicar **las
-adaptaciones** con la misma licencia. Esfinge no es código abierto —se publica
+### Breeze — Linux con KDE Plasma
+
+- **De**: los colaboradores de KDE
+- **Licencia**: LGPL-3.0
+- **Dónde**: <https://invent.kde.org/frameworks/breeze-icons>
+- **Qué se usa**: 21 iconos de `icons/`, los de 16 px. Son **cuatro menos que en
+  GNOME** porque en KDE los botones de ventana los dibuja KWin, así que ese glifo
+  lo pone el escritorio.
+- **Dónde vive aquí**: `frontend/src/iconos-breeze.ts`, con la atribución en su
+  cabecera.
+
+**Y por qué importa que no se adapten**: CC BY-SA y LGPL obligan las dos a
+publicar **lo modificado** con la misma licencia. Esfinge no es código abierto —se publica
 para poder leerse y auditarse—, así que una adaptación de estos dibujos sería un
-problema y una inclusión sin tocar nada no lo es. De ahí que el cosechador se
-niegue a juntar trazados, a recortarlos y a reescalarlos, y que haya una prueba
-que lo vigila.
+problema y una inclusión sin tocar nada no lo es. De ahí que los cosechadores se
+nieguen a juntar trazados, a recortarlos y a reescalarlos, y que haya una prueba
+que lo vigila —`TestLosIconosNativosNoSeHanAdaptado`, que recorre **los dos
+juegos** comparando cada trazado con el SVG de origen guardado al lado—.
+
+Y una guarda más, que es de Breeze y no de Yaru: **ahí hay iconos a color**
+—`dialog-password` es un rectángulo gris con un candado blanco— y Esfinge los
+pinta con una sola tinta. El cosechador se niega ante cualquiera que traiga más
+de un color dentro, porque teñido sale un bloque macizo. Se vio en una captura.
 
 ## Lo que esto no cubre
 

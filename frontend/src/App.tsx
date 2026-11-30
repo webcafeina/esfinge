@@ -2739,8 +2739,9 @@ function Ajustes({
             </div>
           </header>
           <p className="nota">
-            En Windows son los <strong>Fluent System Icons</strong> de Microsoft (MIT). En Linux,
-            los de <strong>Yaru</strong>, de Canonical (CC BY-SA 4.0). Se usan sin modificar.
+            En Windows son los <strong>Fluent System Icons</strong> de Microsoft (MIT). En
+            GNOME, los de <strong>Yaru</strong>, de Canonical (CC BY-SA 4.0). En KDE, los de{" "}
+            <strong>Breeze</strong>, de KDE (LGPL-3.0). Se usan sin modificar.
           </p>
         </section>
 

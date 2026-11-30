@@ -8,15 +8,21 @@ import (
 	"testing"
 )
 
-// TestLosIconosDeYaruNoSeHanAdaptado compara los trazados que Esfinge pinta con
-// los del SVG que publicó Yaru.
+// TestLosIconosNativosNoSeHanAdaptado compara los trazados que Esfinge pinta con
+// los del SVG que publicó cada escritorio.
+//
+// **Recorre los dos juegos** —Yaru para GNOME y Breeze para KDE— desde una sola
+// tabla. Escrita dos veces, el día que una ganara una comprobación la otra se
+// quedaría corta, y aquí eso no es un detalle de estilo: es la afirmación de
+// licencia de cada uno.
 //
 // # Por qué esta prueba existe
 //
 // No es una comprobación de aspecto: **es lo que respalda una afirmación de
-// licencia**. Yaru es CC BY-SA 4.0, que obliga a publicar **las adaptaciones**
-// con la misma licencia; Esfinge no es código abierto, así que lo que permite
-// llevar estos dibujos dentro es que **no se adapte ninguno**. Eso está escrito
+// licencia**. Yaru es CC BY-SA 4.0 y Breeze es LGPL-3.0, y las dos obligan a
+// publicar **lo modificado** con la misma licencia; Esfinge no es código
+// abierto, así que lo que permite llevar estos dibujos dentro es que **no se
+// adapte ninguno**. Eso está escrito
 // en `TERCEROS.md`, en la cabecera de `frontend/src/iconos-yaru.ts` y en la de
 // `herramientas/iconos/yaru.py` — y una afirmación que no comprueba nadie es una
 // esperanza.
@@ -40,28 +46,45 @@ import (
 // guarda —y por eso caza un `transform` perdido— pero **no dice de dónde salió**.
 // Mutando un trazado del módulo, aquélla seguía en verde porque los dos lados
 // salían del mismo fichero. Esta se pone roja.
-func TestLosIconosDeYaruNoSeHanAdaptado(t *testing.T) {
-	iconos := leerIconosDeYaru(t)
+// juegosDeIconos son los dos juegos nativos que Esfinge lleva dentro.
+var juegosDeIconos = []struct {
+	nombre, modulo, marca, carpeta, licencia, cosechador string
+}{
+	{"Yaru", "iconos-yaru.ts", "IconoYaru> = ", "yaru", "CC BY-SA 4.0", "yaru.py"},
+	{"Breeze", "iconos-breeze.ts", "IconoBreeze> = ", "breeze", "LGPL-3.0", "breeze.py"},
+}
+
+func TestLosIconosNativosNoSeHanAdaptado(t *testing.T) {
+	for _, juego := range juegosDeIconos {
+		t.Run(juego.nombre, func(t *testing.T) {
+			comprobarJuego(t, juego.nombre, juego.modulo, juego.marca, juego.carpeta, juego.licencia, juego.cosechador)
+		})
+	}
+}
+
+func comprobarJuego(t *testing.T, nombreJuego, modulo, marca, carpeta, licencia, cosechador string) {
+	t.Helper()
+	iconos := leerIconos(t, modulo, marca)
 	if len(iconos) == 0 {
-		t.Fatal("no se leyó ningún icono de frontend/src/iconos-yaru.ts")
+		t.Fatalf("no se leyó ningún icono de frontend/src/%s", modulo)
 	}
 
-	origenes, err := filepath.Glob(filepath.Join("testdata", "yaru", "*.svg"))
+	origenes, err := filepath.Glob(filepath.Join("testdata", carpeta, "*.svg"))
 	if err != nil || len(origenes) == 0 {
-		t.Fatalf("no están los SVG de origen en testdata/yaru: %v", err)
+		t.Fatalf("no están los SVG de origen en testdata/%s: %v", carpeta, err)
 	}
 	if len(origenes) != len(iconos) {
 		t.Errorf("hay %d iconos en el módulo y %d SVG guardados: se cosechó sin guardar el origen, "+
 			"o quedó un origen de un icono que ya no se usa. Se arregla volviendo a correr "+
-			"«python3 herramientas/iconos/yaru.py».", len(iconos), len(origenes))
+			"«python3 herramientas/iconos/%s».", len(iconos), len(origenes), cosechador)
 	}
 
 	for nombre, icono := range iconos {
-		ruta := filepath.Join("testdata", "yaru", nombre+".svg")
+		ruta := filepath.Join("testdata", carpeta, nombre+".svg")
 		fuente, err := os.ReadFile(ruta)
 		if err != nil {
 			t.Errorf("%s: no está su SVG de origen (%s). Vuelve a cosechar con "+
-				"«python3 herramientas/iconos/yaru.py».", nombre, ruta)
+				"«python3 herramientas/iconos/%s».", nombre, ruta, cosechador)
 			continue
 		}
 		svg := string(fuente)
@@ -80,7 +103,7 @@ func TestLosIconosDeYaruNoSeHanAdaptado(t *testing.T) {
 				}
 				t.Errorf("%s: un trazado del módulo no está en el SVG de origen:\n  %s\n"+
 					"Eso significa que se ha tocado el dibujo —juntado, recortado o reescalado—, "+
-					"y entonces **es una obra derivada**: Yaru es CC BY-SA 4.0 y habría que "+
+					"y entonces **es una obra derivada**: "+nombreJuego+" es "+licencia+" y habría que "+
 					"publicarla con esa licencia. Lo que entra, entra como está.", nombre, corto)
 			}
 		}
@@ -113,20 +136,19 @@ func trazadosDe(nodos []nodoYaru) []string {
 	return ds
 }
 
-// leerIconosDeYaru saca el objeto del módulo de TypeScript.
+// leerIconos saca el objeto de un módulo de TypeScript generado.
 //
 // Se lee el fuente, como hacen las otras guardas de esta casa que cruzan los dos
 // lenguajes: el fichero lo escribe un generador, así que el JSON de dentro es
 // JSON de verdad y no hay que interpretar TypeScript para sacarlo.
-func leerIconosDeYaru(t *testing.T) map[string]iconoYaru {
+func leerIconos(t *testing.T, modulo, marca string) map[string]iconoYaru {
 	t.Helper()
-	ruta := filepath.Join("..", "..", "frontend", "src", "iconos-yaru.ts")
+	ruta := filepath.Join("..", "..", "frontend", "src", modulo)
 	fuente, err := os.ReadFile(ruta)
 	if err != nil {
 		t.Fatalf("no se pudo leer %s: %v", ruta, err)
 	}
 
-	const marca = "IconoYaru> = "
 	i := strings.Index(string(fuente), marca)
 	if i < 0 {
 		t.Fatalf("%s no declara ICONOS_YARU como se espera", ruta)

@@ -496,7 +496,7 @@ func TestElMarcoEsElMismoEnLosDosLados(t *testing.T) {
 	// otras dos.
 	encontrados := map[string]Marco{}
 	for _, m := range regexp.MustCompile(
-		`(?m)^\s*(darwin|windows|linux):\s*(DEL_SISTEMA|\{[^}]*\}),`,
+		`(?m)^\s*"?(darwin|windows|linux|linux:kde)"?:\s*(DEL_SISTEMA|\{[^}]*\}),`,
 	).FindAllStringSubmatch(string(fuente), -1) {
 		sistema, cuerpo := m[1], m[2]
 		if cuerpo == "DEL_SISTEMA" {
@@ -519,14 +519,24 @@ func TestElMarcoEsElMismoEnLosDosLados(t *testing.T) {
 		encontrados[sistema] = marco
 	}
 
-	for _, sistema := range []string{"darwin", "windows", "linux"} {
-		leido, hay := encontrados[sistema]
+	// **Los cuatro aspectos, no los tres sistemas.** En Linux el marco lo decide el
+	// escritorio —GNOME lo dibuja y KDE se lo deja a KWin—, así que la clave es
+	// compuesta y una tabla que sólo tuviera «linux» le daría a Plasma la barra de
+	// GNOME sin que nada se pusiera rojo.
+	for _, caso := range []struct{ clave, sistema, escritorio string }{
+		{"darwin", "darwin", ""},
+		{"windows", "windows", ""},
+		{"linux", "linux", "gnome"},
+		{"linux:kde", "linux", "kde"},
+	} {
+		sistema := caso.clave
+		leido, hay := encontrados[caso.clave]
 		if !hay {
 			t.Fatalf("plataforma.ts no dice qué marco lleva %q.\n"+
-				"La tabla MARCOS tiene que tener los tres: si falta uno, pedir ese aspecto\n"+
-				"por la URL traería el marco de esta máquina y la captura mentiría.", sistema)
+				"La tabla MARCOS tiene que tener los cuatro aspectos: si falta uno, pedir ese\n"+
+				"aspecto por la URL traería el marco de esta máquina y la captura mentiría.", caso.clave)
 		}
-		if quiere := MarcoDe(sistema); leido != quiere {
+		if quiere := MarcoDe(caso.sistema, caso.escritorio); leido != quiere {
 			t.Errorf("el marco de %q no es el mismo en los dos lados:\n"+
 				"  Go (app.MarcoDe):   %+v\n"+
 				"  plataforma.ts:      %+v\n"+

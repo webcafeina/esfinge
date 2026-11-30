@@ -5022,6 +5022,31 @@ de ahí.
 - **Queda abierto**: lo de Windows, que sigue sin tocarse; que el cliente pruebe la 2.80.2; y la
   decisión de qué hacer con los PRs de winget, que el flujo vuelve a apilar en cada versión.
 
+## 2026-11-30 · GNOME cerrado en su máquina, y KDE con Breeze
+
+- **El marco de GNOME queda visto y aprobado** en su Ubuntu —«ahora está perfecto»—, con lo que
+  **los cuatro aspectos están vistos en una máquina de verdad**. Hicieron falta dos vueltas: la
+  sombra estaba **inventada y además recortada** —la de libadwaita se extiende 19 px y el margen era
+  de 12, así que se cortaba la parte difusa y quedaba el filete—, y arreglarla **movió la banda de
+  agarre**, que con 20 px de margen caía entera fuera del canto visible.
+- **KDE Plasma con Breeze** (ADR 0074), que cierra la nativización. Hoja propia que refina a la de
+  GNOME, dos paletas, 21 iconos cosechados, FormLayout en los ajustes y **la barra de título la
+  dibuja KWin**, al revés que en GNOME y por la razón contraria.
+- **Verificado**: 70 parejas de color medidas —una salió baja y **no se bajó el umbral**: los tintes
+  de la bóveda pasan ahora por `tintesContra`, que es no-operación en los otros ocho temas—; 26
+  pruebas de interfaz que miden; el guardián del marco comparando los cuatro aspectos, mutado por sus
+  dos caminos; la prueba de licencia recorriendo **los dos juegos** de iconos desde una tabla; y el
+  cosechador de Yaru vuelto a ejecutar tras juntar la maquinaria común, **byte a byte idéntico**.
+- **Lo que encontró mirar y no medir**: el título centrado, el encabezado de grupo apuntando al
+  elemento que no era, y un icono de Breeze **a color** que teñido salía como un cuadrado negro.
+- **Lo que encontró la revisión que pidió el cliente** —fuente de Breeze y control por control con
+  Apolo—: seis cosas más, dos de ellas medidas que venían mal de la hoja de Apolo.
+- **Y dos fallos míos de método**: una guarda que **nació verde dos veces seguidas** (elegía el
+  bloque con `Contains` y luego no sabía leer la sintaxis de una sombra), y una prueba que recorría
+  «todas las filas» y por tanto medía lo que hubieran dejado las demás.
+- **Queda abierto**: Windows, que sigue sin abrir desde la 2.72.0 y es el único tapón; ver KDE en una
+  máquina con Plasma; las dos elecciones de icono marcadas; y la traducción al inglés.
+
 ---
 
 ## Plantilla

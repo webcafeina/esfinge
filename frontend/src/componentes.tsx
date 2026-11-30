@@ -8,8 +8,9 @@ import {
   type Orden,
 } from "./puente";
 import { ICONOS_FLUENT } from "./iconos-fluent";
+import { ICONOS_BREEZE } from "./iconos-breeze";
 import { ICONOS_YARU, type NodoYaru } from "./iconos-yaru";
-import { esGnome, esWindows } from "./plataforma";
+import { esGnome, esKde, esWindows } from "./plataforma";
 
 // La marca se importa **en crudo desde build/**, donde vive el resto del dibujo
 // de la casa, y no se copia a frontend/: una segunda copia del logotipo es
@@ -319,6 +320,21 @@ export function Icono({ nombre }: { nombre: string }) {
     return (
       <svg className="icono" viewBox={yaru.caja} fill="currentColor" aria-hidden="true">
         {yaru.nodos.map(pintarNodo)}
+      </svg>
+    );
+  }
+
+  // **Y los de KDE, que son los de Breeze** (ADR 0074). Mismo trato y mismo
+  // tipo de nodo: los dos juegos son «un árbol de dibujo», y declararlo dos
+  // veces habría sido invitar a que una de las dos declaraciones se quedara
+  // corta. Son veintiuno y no veinticinco —en KDE los botones de ventana los
+  // dibuja KWin—, así que los que falten caen al dibujo de la casa, que es lo
+  // que hace la tabla de abajo.
+  const breeze = esKde() ? ICONOS_BREEZE[nombre] : undefined;
+  if (breeze) {
+    return (
+      <svg className="icono" viewBox={breeze.caja} fill="currentColor" aria-hidden="true">
+        {breeze.nodos.map(pintarNodo)}
       </svg>
     );
   }

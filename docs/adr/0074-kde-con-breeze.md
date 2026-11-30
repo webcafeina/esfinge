@@ -1,0 +1,134 @@
+# ADR 0074 · KDE Plasma con Breeze, y allí la barra de título la dibuja KWin
+
+**Fecha:** 2026-11-30 · **Estado:** aceptada
+
+## Contexto
+
+Es la última fase de nativizar la interfaz. Hasta hoy **Plasma veía el aspecto de
+GNOME**: la hoja de Linux era una sola, con libadwaita dentro, así que en KDE
+salían la cabecera centrada de GNOME, sus radios de 12, su letra de 11 pt y sus
+botones planos. La [ADR 0020](0020-cada-sistema-su-forma.md) lo dejó dicho —«en
+KDE se verá correcta aunque no de la casa»— y esto es lo que lo cierra.
+
+La diferencia con las tres fases anteriores es que **KDE no es un sistema, es un
+escritorio sobre Linux**: `data-escritorio="kde"` sobre `data-sistema="linux"`.
+Eso decide casi todo lo demás.
+
+## Decisión
+
+**Una hoja propia, `sistema-kde.css`, que refina a la de GNOME y se importa
+después.** Lo que no redeclare se queda con libadwaita, que es la reserva de
+Linux —y la que ven Xfce, Cinnamon y COSMIC—.
+
+**Las medidas y la anatomía son las de Breeze**, por la hoja de KDE de Apolo, que
+es la misma especificación ya traducida y ya revisada por el cliente: Noto Sans
+de 10 pt, radio 5, botones de 32 **con borde y una sombra de 1 abajo**, campos de
+30, casilla de 16, interruptor con pista de 12 y pomo de 18 que sobresale,
+deslizador con pista de 6, cabecera de 46 con el título **al principio**, barra
+lateral **en blanco** con filas de 30 y la elegida **rellena del acento**, y los
+ajustes como un `Kirigami.FormLayout` —la etiqueta a la derecha con sus dos
+puntos, el control en la segunda columna—.
+
+**Dos paletas nuevas**, `KdeClaro` y `KdeOscuro`, con los neutros de
+`BreezeLight`/`BreezeDark`. El acento de Breeze es el azul `#3daee9` y **aquí es
+el oro**, como en los otros tres (ADR 0021).
+
+**Y en KDE la barra de título la dibuja KWin**, al contrario que en GNOME
+([ADR 0073](0073-el-marco-de-gnome.md)). No es una incoherencia: en GNOME la
+AdwHeaderBar **sustituye** a la barra de título y con la de GTK encima salían
+dos; en Plasma lo normal es justo lo contrario —la de KWin arriba y la de
+herramientas de Kirigami debajo—, que es lo que hace cualquier aplicación de KDE
+y lo que hace Apolo. Así que `app.MarcoDe` pasa a recibir **sistema y
+escritorio**, con claves compuestas.
+
+**Veintiún iconos de Breeze**, cuatro menos que en GNOME: los botones de ventana
+no hacen falta porque ese glifo lo pone KWin.
+
+## Alternativas descartadas
+
+**Dejar KDE con la hoja de GNOME.** Es lo que había. Se descarta porque las dos
+gramáticas son incompatibles en lo que más se reconoce: una lista en tarjeta
+contra un formulario de dos columnas, una cabecera centrada contra un título al
+principio, botones planos contra botones con borde.
+
+**Marco propio también en KDE, por coherencia con GNOME.** Habría quitado a la
+ventana su barra de título **y** su menú del botón derecho sin ganar nada: en
+Plasma esa barra se espera.
+
+**Empujar el encabezado de grupo a la columna del control**, como hace Apolo. Allí
+es un título pelado; aquí lleva su icono y su descripción al lado, así que
+moverlo dejaría el icono en mitad de la página.
+
+**`status/16/dialog-password` para las credenciales**, que es el nombre obvio. Es
+**un icono a color** —un rectángulo gris con un candado blanco—, y Esfinge los
+tiñe con una sola tinta: salía un cuadrado negro macizo. Se vio en una captura.
+
+## Consecuencias
+
+**Lo que cuesta.** Hay una hoja más que mantener, y sobre todo **una regla nueva
+que no existía en las otras tres fases**: una pieza que GNOME declara por su
+nombre pesa más que una regla general de aquí, así que cada pieza que cambie en
+Plasma hay que **redeclararla entera**. Está escrito en la cabecera de la hoja.
+
+**Y lo que no se puede comprobar aquí**: que Plasma dibuje su barra donde se
+espera, cómo queda el conjunto con el tema Breeze de verdad detrás, y si los
+glifos tienen el peso que tienen en KDE. Aquí no hay entorno gráfico: lo único
+que se puede ver es lo que pasa dentro del webview.
+
+**Dos elecciones de icono se dejan abiertas a propósito**, porque Breeze no tiene
+el glifo exacto y se comprobó nombre a nombre: **la tarjeta** —no hay ninguna
+tarjeta de crédito ni inteligente en ningún tamaño, así que se usa la de memoria,
+que al menos tiene forma de tarjeta— y **la apariencia** —no hay
+`preferences-desktop-theme` en ningún tamaño, así que se usa la brocha—. Las dos
+están marcadas en `breeze.py` y se deciden mirando la rejilla.
+
+## Verificación
+
+- **Las 70 parejas de color de las dos paletas**, medidas. Salió una por debajo
+  del suelo —el cuadro de arena contra el lienzo de Breeze, 1,09:1 contra el 1,1
+  que pide—, y **no se bajó el umbral**: los ocho tintes pasan ahora por
+  `tintesContra`, que los deriva contra el lienzo de su propia paleta. Es una
+  no-operación en los otros ocho temas, comprobado en el fichero generado.
+- **26 pruebas de interfaz que miden** (`kde.spec.ts`), en los dos temas: la
+  escala en puntos, los radios, el alto de los controles, la fila elegida contra
+  el token del oro, la cabecera, el interruptor, el FormLayout, el segmentado,
+  que **no hay barra de título propia**, que la regla general de botón no pisa a
+  los compuestos, que las pestañas no dejan una fila coja y que los iconos son
+  los de Breeze con su dibujo intacto.
+- **El guardián del marco compara los cuatro aspectos**, no los tres sistemas:
+  mutado por sus dos caminos —quitar la entrada de KDE y hacer que los dos lados
+  discrepen—, rojo las dos veces.
+- **Las capturas, miradas**, que es lo que encontró tres cosas que ninguna
+  medición vio: el título centrado, el encabezado de grupo que apuntaba al
+  elemento que no era, y el icono a color.
+- **La prueba de licencia recorre los dos juegos** desde una sola tabla, y el
+  cosechador de Yaru se volvió a ejecutar tras juntar la maquinaria común:
+  **byte a byte idéntico**, que es lo que dice que el refactor no movió nada.
+
+### Y la revisión que pidió el cliente: contra el fuente, no contra Apolo
+
+Lo pidió con esas palabras —«asegúrate de que son los elementos nativos de Breeze
+en el Plasma más nuevo, y revisa con Apolo, como GNOME»— y **encontró seis cosas
+que la primera pasada no**.
+
+**Dos medidas estaban mal, y las dos venían de dar la hoja de Apolo por buena.**
+Leído en `kstyle/breezemetrics.h` y **comprobado en `breezestyle.cpp`**, no
+deducido del nombre de la constante: la casilla es **20** —`CheckBox_Size` es lo
+que el estilo devuelve para `PM_IndicatorWidth`— y el pomo del deslizador es
+**20** —`handleRect(0, 0, Slider_ControlThickness, …)`—. Apolo dice 16 y 18.
+
+**Y el interruptor sí era correcto**, que es lo que más se dudaba porque en la
+captura parecía la píldora de libadwaita: `SwitchIndicator.qml` del Plasma de hoy
+hace exactamente eso —contenedor de `gridUnit`, pista con margen de un sexto (12
+de 18) y el pomo circular de 18 sobresaliendo—. **Lo dijo el fuente, no la
+captura y no la medición.**
+
+**Comparar pieza a pieza con la hoja de GNOME** —mecánicamente: 103 piezas
+vestidas allí contra 58 redeclaradas aquí— sacó cuatro huecos de una vez, y
+ninguno lo habría visto una prueba: el hueco entre filas que GNOME quita a
+propósito **y que un formulario necesita**, la lista de la bóveda y la de
+proyectos pintadas como tarjeta con sombra en vez de como vista, la zona de
+soltar con el radio y el trazo de libadwaita, y las filas del menú sin vestir.
+
+**Lo que no se ha comprobado**: nada de esto en una máquina con Plasma. Está
+pendiente de Kubuntu sobre su Ubuntu ARM y, después, de Fedora KDE.

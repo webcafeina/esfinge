@@ -38,7 +38,16 @@ const MARCOS: Record<string, Marco> = {
   darwin: DEL_SISTEMA,
   windows: { propia: true, alto: 48, anchoBoton: 46 },
   linux: { propia: true, alto: 46, anchoBoton: 34 },
+  // En KDE la barra de título la dibuja KWin: allí lo normal es verla **y**
+  // debajo la de herramientas, al contrario que en GNOME. Clave compuesta, igual
+  // que en Go.
+  "linux:kde": DEL_SISTEMA,
 };
+
+/** El marco de un sistema y su escritorio, con la misma reserva que Go. */
+function marcoDe(sistema: string, escritorio: string): Marco {
+  return MARCOS[`${sistema}:${escritorio}`] ?? MARCOS[sistema] ?? DEL_SISTEMA;
+}
 
 /**
  * Lo mismo que `app.MenuDelSistema` en Go, **y solo para la simulación por URL**.
@@ -155,14 +164,16 @@ function conLaURL(real: Plataforma): Plataforma {
   }
   if (sistema === "darwin" || sistema === "windows" || sistema === "linux") {
     p.sistema = sistema;
-    // Y con el sistema viaja su marco: pedir Windows sin su barra de título
-    // sería retratar media decisión.
-    p.marco = MARCOS[sistema];
     // Y con el sistema viaja también si lleva barra de menús: pedir GNOME sin
     // su botón de cabecera sería retratar media decisión, igual que el marco.
     p.menuDelSistema = MENUS[sistema];
   }
   if (escritorio === "gnome" || escritorio === "kde" || escritorio === "otro") p.escritorio = escritorio;
+  // **El marco se resuelve al final y con los dos puestos**, porque depende de
+  // los dos: en Linux lo decide el escritorio. Haciéndolo dentro del `if` del
+  // sistema, pedir `?escritorio=kde` a secas dejaría el marco propio de GNOME
+  // con el aspecto de Plasma — media decisión, que es lo que esto evita.
+  if (sistema !== "base" && (sistema || escritorio)) p.marco = marcoDe(p.sistema, p.escritorio);
   if (vidrio) p.vidrio = vidrio === "si";
   document.documentElement.dataset.simulado = MARCA_DE_SIMULACION;
   return p;

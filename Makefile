@@ -158,6 +158,13 @@ capturas-gnome:
 	cd $(FRONT) && CAPTURAS=1 CAPTURAS_SISTEMA=linux CAPTURAS_ESCRITORIO=gnome $(PNPM) exec playwright test capturas
 	@echo "En $(FRONT)/capturas/linux-gnome"
 
+## capturas-kde: las pantallas con el aspecto de KDE Plasma, en los dos temas
+.PHONY: capturas-kde
+capturas-kde:
+	@rm -rf $(FRONT)/capturas/linux-kde
+	cd $(FRONT) && CAPTURAS=1 CAPTURAS_SISTEMA=linux CAPTURAS_ESCRITORIO=kde $(PNPM) exec playwright test capturas
+	@echo "En $(FRONT)/capturas/linux-kde"
+
 ## frontend: construye la interfaz y la deja donde la aplicación la embebe
 .PHONY: frontend
 frontend: tokens

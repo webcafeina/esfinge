@@ -19,6 +19,8 @@
 @import "./sistema-windows.css";
 @import "./sistema-macos.css";
 @import "./sistema-linux.css";
+/* Y KDE **la última**: refina a la de GNOME, que es la reserva de Linux. */
+@import "./sistema-kde.css";
 
 * {
   box-sizing: border-box;

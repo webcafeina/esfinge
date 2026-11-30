@@ -461,3 +461,113 @@
   --anillo: rgb(242 193 78 / 0.45);
   --relleno-tenue: rgb(242 193 78 / 0.22);
 }
+
+:root[data-sistema="linux"][data-escritorio="kde"] {
+  --lienzo: #eff0f1;
+  --suave: #e3e5e7;
+  --tarjeta: #ffffff;
+  --elevada: #dee0e2;
+  --filete: #c6c8c9;
+  --filete-fuerte: #797c7f;
+  --tinta: #232629;
+  --cuerpo: #232629;
+  --apagado: #57626c;
+  --relleno: #f2c14e;
+  --relleno-vivo: #dfb248;
+  --sobre-acento: #2b2b31;
+  --acento: #2b2b31;
+  --exito: #1a723f;
+  --aviso: #954600;
+  --error: #aa3540;
+  --barra: #ffffff;
+  --barra-encima: #fff4d8;
+  --campo: #ffffff;
+  --boton: #fcfcfc;
+  --boton-encima: #e1e1e2;
+  --tinta-icono: #2b2b31;
+  --oro-lateral: #937630;
+  --tinte-icono-1: #d6e2f0;
+  --tinte-icono-2: #d3e8e2;
+  --tinte-icono-3: #dde8d2;
+  --tinte-icono-4: #ddd4be;
+  --tinte-icono-5: #f2ddd4;
+  --tinte-icono-6: #f0dae2;
+  --tinte-icono-7: #e4dcf0;
+  --tinte-icono-8: #d3e4ec;
+  --anillo: rgb(242 193 78 / 0.35);
+  --relleno-tenue: rgb(242 193 78 / 0.18);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-sistema="linux"][data-escritorio="kde"]:not([data-tema="claro"]) {
+    --lienzo: #202326;
+    --suave: #292c30;
+    --tarjeta: #141618;
+    --elevada: #292c30;
+    --filete: #4c4e51;
+    --filete-fuerte: #93989d;
+    --tinta: #fcfcfc;
+    --cuerpo: #eff0f1;
+    --apagado: #b0b6bd;
+    --relleno: #f2c14e;
+    --relleno-vivo: #dfb248;
+    --sobre-acento: #2b2b31;
+    --acento: #ffffff;
+    --exito: #70ca97;
+    --aviso: #f9a357;
+    --error: #eca0a8;
+    --barra: #141618;
+    --barra-encima: #433a1f;
+    --campo: #141618;
+    --boton: #292c30;
+    --boton-encima: #43464a;
+    --tinta-icono: #ebebf0;
+    --oro-lateral: #f2c14e;
+    --tinte-icono-1: #2d3b4d;
+    --tinte-icono-2: #2a423b;
+    --tinte-icono-3: #38442e;
+    --tinte-icono-4: #493d2b;
+    --tinte-icono-5: #4a342b;
+    --tinte-icono-6: #48303c;
+    --tinte-icono-7: #3a3350;
+    --tinte-icono-8: #2b4149;
+    --anillo: rgb(242 193 78 / 0.45);
+    --relleno-tenue: rgb(242 193 78 / 0.22);
+  }
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"][data-tema="oscuro"] {
+  --lienzo: #202326;
+  --suave: #292c30;
+  --tarjeta: #141618;
+  --elevada: #292c30;
+  --filete: #4c4e51;
+  --filete-fuerte: #93989d;
+  --tinta: #fcfcfc;
+  --cuerpo: #eff0f1;
+  --apagado: #b0b6bd;
+  --relleno: #f2c14e;
+  --relleno-vivo: #dfb248;
+  --sobre-acento: #2b2b31;
+  --acento: #ffffff;
+  --exito: #70ca97;
+  --aviso: #f9a357;
+  --error: #eca0a8;
+  --barra: #141618;
+  --barra-encima: #433a1f;
+  --campo: #141618;
+  --boton: #292c30;
+  --boton-encima: #43464a;
+  --tinta-icono: #ebebf0;
+  --oro-lateral: #f2c14e;
+  --tinte-icono-1: #2d3b4d;
+  --tinte-icono-2: #2a423b;
+  --tinte-icono-3: #38442e;
+  --tinte-icono-4: #493d2b;
+  --tinte-icono-5: #4a342b;
+  --tinte-icono-6: #48303c;
+  --tinte-icono-7: #3a3350;
+  --tinte-icono-8: #2b4149;
+  --anillo: rgb(242 193 78 / 0.45);
+  --relleno-tenue: rgb(242 193 78 / 0.22);
+}

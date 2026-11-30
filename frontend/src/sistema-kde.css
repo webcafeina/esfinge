@@ -1,0 +1,645 @@
+/* KDE Plasma, con el lenguaje Breeze (ADR 0074).
+ *
+ * # Qué es esta hoja y por qué va la última
+ *
+ * **Refina a GNOME, no a la base.** `data-escritorio="kde"` es un atributo más
+ * sobre `data-sistema="linux"`, así que cada regla de aquí pesa una clase más que
+ * la de al lado en `sistema-linux.css` y manda donde coincidan; lo que esta hoja
+ * no redeclare se queda con lo de libadwaita, que es la reserva de Linux. Por eso
+ * se importa **después**.
+ *
+ * Eso tiene una consecuencia que no es evidente y ya costó tres veces en esta
+ * casa: **una pieza que GNOME declara por su nombre no la pisa una regla general
+ * de aquí**. `:root[data-sistema="linux"] .lateral nav button` pesa (0,2,2) y una
+ * regla general de botón pesa (0,0,2), así que cada pieza que cambie en Plasma
+ * **se redeclara entera**, con sus dos atributos. No se pelea con el peso.
+ *
+ * # De dónde salen las medidas
+ *
+ * Del código de KDE —breeze/kstyle, qqc2-desktop-style, Kirigami y Ajustes del
+ * sistema—, por la hoja de KDE de Apolo, que es la misma especificación ya
+ * traducida y ya revisada por el cliente: letra Noto Sans de 10 pt, radio 5,
+ * botones de 32 con su borde de 1 y una sombra de 1 abajo, campos de 30, casilla
+ * de 16, interruptor con pista de 12 y botón de 18, deslizador con pista de 6 y
+ * botón de 18, cabecera de 46 en el color Header con su separador, barra lateral
+ * en **blanco** con filas de 30, y los ajustes como un `Kirigami.FormLayout`: la
+ * etiqueta a la derecha en una columna y el control a la izquierda en la otra.
+ *
+ * Los colores están en `tokens.css`, en el bloque
+ * `[data-sistema="linux"][data-escritorio="kde"]`, con sus 70 parejas medidas.
+ *
+ * # Aquí la barra de título la dibuja KWin
+ *
+ * Al contrario que en GNOME (ADR 0073). En GNOME la AdwHeaderBar **sustituye** a
+ * la barra de título y con la de GTK encima salían dos; en Plasma lo normal es
+ * justo lo contrario —la de KWin arriba y la de herramientas debajo—, que es lo
+ * que hace cualquier aplicación de KDE. Así que `app.MarcoDe` devuelve el marco
+ * del sistema para `linux:kde`, la interfaz no escribe `data-barra` y **todo el
+ * bloque del marco de la hoja de GNOME no llega a aplicarse**: no hay nada que
+ * deshacer aquí.
+ *
+ * El acento de Breeze es el azul #3daee9; aquí es el oro, como en los otros tres
+ * (ADR 0021): lo que Breeze tiñe de azul —el borde al pasar, la fila elegida, lo
+ * recorrido de un deslizador— va en oro, y **el oro rellena y la piedra
+ * escribe**.
+ *
+ * En el navegador se pide con ?sistema=linux&escritorio=kde */
+
+:root[data-sistema="linux"][data-escritorio="kde"] {
+  --radio: 5px;
+  --radio-chico: 4px;
+  --radio-grande: 5px;
+  --alto-control: 32px;
+  --alto-campo: 30px;
+  --alto-fila: 30px;
+  --barra-lateral: 240px;
+  --alto-barra: 46px;
+  --linea: 1px;
+  --icono: 16px;
+
+  /* Breeze mide en puntos, como GNOME: 10 pt de cuerpo. */
+  --texto-chico: 8pt;
+  --texto: 10pt;
+  --texto-grande: 10pt;
+  --titulo: 12pt;
+  --fuente: "Noto Sans", "Oxygen-Sans", system-ui, sans-serif;
+  --fuente-titulos: var(--fuente);
+
+  /* El borde de los botones y de los controles, como lo calcula Breeze: el texto
+   * al 20 % sobre el botón. */
+  --borde-boton: color-mix(in srgb, var(--cuerpo) 20%, var(--boton));
+
+  /* Lo que Breeze tiñe del acento al pasar por encima, aquí en oro. */
+  --sutil: color-mix(in srgb, var(--cuerpo) 7%, transparent);
+  --sutil-encima: color-mix(in srgb, var(--relleno) 30%, transparent);
+  --sutil-pulsado: color-mix(in srgb, var(--relleno) 45%, transparent);
+
+  /* La sombra de 1 px de los botones de Breeze, y la de Kirigami.Card. */
+  --sombra-boton: 0 1px 0 rgb(0 0 0 / 0.125);
+  --sombra-tarjeta: 0 2px 18px rgb(0 0 0 / 0.05);
+}
+
+/* En Breeze el interlineado del cuerpo es más apretado que en libadwaita. */
+:root[data-sistema="linux"][data-escritorio="kde"] body {
+  line-height: 1.35;
+}
+
+/* ===================================================== la barra lateral
+ *
+ * Como la de Ajustes del sistema: **el fondo de las vistas** —blanco en claro—,
+ * separada del contenido por un filete y no por un cambio de color. Las filas,
+ * de 30 con radio 5; al pasar, el acento al 30 % con su borde; la elegida,
+ * rellena del acento con el texto en piedra. */
+:root[data-sistema="linux"][data-escritorio="kde"] .lateral {
+  background: var(--barra);
+  box-shadow: inset calc(-1 * var(--linea)) 0 var(--filete);
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] .lateral nav button {
+  height: var(--alto-fila);
+  padding: 0 10px;
+  gap: var(--espacio-2);
+  border: var(--linea) solid transparent;
+  border-radius: var(--radio);
+  background: transparent;
+  box-shadow: none;
+  font-weight: 400;
+  /* En Breeze un cambio de estado es inmediato: no hay transición que mirar. */
+  transition: none;
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] .lateral nav button:hover:not([aria-current="page"]) {
+  background: var(--sutil-encima);
+  border-color: color-mix(in srgb, var(--relleno) 80%, transparent);
+}
+
+/* **La fila elegida se redeclara aquí**, no se hereda: la de GNOME pesa (0,2,2)
+ * y una regla general de aquí no la pisaría. Es la tercera vez que esto cuesta
+ * algo en este proyecto, y está escrito en CLAUDE.md. */
+:root[data-sistema="linux"][data-escritorio="kde"] .lateral nav button[aria-current="page"],
+:root[data-sistema="linux"][data-escritorio="kde"] .lateral nav button[aria-current="page"]:hover {
+  background: var(--relleno);
+  border-color: var(--relleno);
+  color: var(--sobre-acento);
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] .lateral nav button[aria-current="page"] .icono {
+  color: var(--sobre-acento);
+}
+
+/* El botón de plegar: un ToolButton plano, sin nada hasta que se pasa por
+ * encima, y entonces sólo el borde en el acento. */
+:root[data-sistema="linux"][data-escritorio="kde"] .boton-lateral,
+:root[data-sistema="linux"][data-escritorio="kde"] .boton-menu {
+  border: var(--linea) solid transparent;
+  border-radius: var(--radio);
+  background: transparent;
+  box-shadow: none;
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] .boton-lateral:hover:not(:disabled),
+:root[data-sistema="linux"][data-escritorio="kde"] .boton-menu:hover:not(:disabled) {
+  background: transparent;
+  border-color: var(--relleno);
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] .boton-lateral:active:not(:disabled),
+:root[data-sistema="linux"][data-escritorio="kde"] .boton-menu:active:not(:disabled) {
+  background: var(--sutil-encima);
+}
+
+/* ===================================================== la cabecera
+ *
+ * La barra de herramientas de Kirigami: 46 en el color Header, con su filete
+ * abajo, el título de la página **al principio** y en el tamaño de Heading 2, y
+ * las órdenes al final como ToolButtons planos. No va centrada: eso es GNOME. */
+:root[data-sistema="linux"][data-escritorio="kde"] .herramientas {
+  background: var(--elevada);
+  box-shadow: inset 0 calc(-1 * var(--linea)) var(--filete);
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] .herramientas h1 {
+  font-size: var(--titulo);
+  font-weight: 400;
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] .antetitulo {
+  font-size: var(--texto-chico);
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] .herramientas .aparte > button {
+  background: transparent;
+  border: var(--linea) solid transparent;
+  box-shadow: none;
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] .herramientas .aparte > button:hover:not(:disabled) {
+  background: transparent;
+  border-color: var(--relleno);
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] .herramientas .aparte > button:active:not(:disabled) {
+  background: var(--sutil-encima);
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] .herramientas .aparte > button.principal {
+  background: var(--relleno);
+  border-color: var(--relleno);
+}
+
+/* **Y el título va al principio, no centrado.** GNOME lo centra sacándolo del
+ * flujo —`position: absolute` y `translateX(-50%)`, que es la AdwHeaderBar—, así
+ * que aquí no basta con un `text-align`: hay que devolverlo al flujo. En
+ * Kirigami el título de la página va pegado al margen izquierdo, delante de
+ * todo. Se vio en la primera captura, con «Ajustes» en mitad de la barra. */
+:root[data-sistema="linux"][data-escritorio="kde"] .titulo {
+  position: static;
+  left: auto;
+  transform: none;
+  max-width: none;
+  align-items: flex-start;
+  text-align: left;
+  pointer-events: auto;
+}
+
+/* ===================================================== los controles
+ *
+ * El botón de Breeze: 32 de alto, el fondo del botón con un borde de 1, radio 5
+ * y **una sombra de 1 px abajo**, que es lo que lo separa de los planos de
+ * libadwaita. Al pasar o con el foco, el borde en el acento; al pulsar, el
+ * acento al 30 % y la sombra se hunde.
+ *
+ * Va con `:where()` alrededor del ámbito para pesar **(0,0,2)**: más que el
+ * `button` de la base y menos que cualquier clase, así que las variantes mandan
+ * sobre ella. Se declaran aparte y por clase, que es lo que de verdad las
+ * arregla. */
+:where(:root[data-sistema="linux"][data-escritorio="kde"]) body button {
+  height: var(--alto-control);
+  padding: 0 var(--espacio-2);
+  border: var(--linea) solid var(--borde-boton);
+  border-radius: var(--radio);
+  background: var(--boton);
+  box-shadow: var(--sombra-boton);
+  font-weight: 400;
+  transition:
+    border-color 100ms,
+    background-color 100ms;
+}
+
+:where(:root[data-sistema="linux"][data-escritorio="kde"]) body button:hover:not(:disabled) {
+  background: var(--boton);
+  border-color: var(--relleno);
+}
+
+:where(:root[data-sistema="linux"][data-escritorio="kde"]) body button:active:not(:disabled) {
+  background: color-mix(in srgb, var(--relleno) 30%, var(--boton));
+  border-color: var(--relleno);
+  box-shadow: none;
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] button:disabled {
+  opacity: 0.6;
+  box-shadow: none;
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] button.principal {
+  border: var(--linea) solid var(--relleno-vivo);
+  background: var(--relleno);
+  color: var(--sobre-acento);
+  box-shadow: var(--sombra-boton);
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] button.principal:hover:not(:disabled) {
+  background: var(--relleno-vivo);
+  border-color: var(--relleno-vivo);
+}
+
+/* El discreto es texto, y **mantiene su subrayado**: aquí no lleva marco, así
+ * que la forma no dice todavía que se pulse. Donde sí lo lleva —Windows— el
+ * subrayado sería decir dos veces lo mismo. */
+:root[data-sistema="linux"][data-escritorio="kde"] button.discreto,
+:root[data-sistema="linux"][data-escritorio="kde"] button.discreto:hover:not(:disabled) {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] button.peligro {
+  color: var(--error);
+}
+
+/* El campo de texto: 30 de alto, el fondo de las vistas con el borde de los
+ * marcos; al pasar o con el foco, el borde en el acento. */
+:root[data-sistema="linux"][data-escritorio="kde"] input:not([type]),
+:root[data-sistema="linux"][data-escritorio="kde"] input[type="text"],
+:root[data-sistema="linux"][data-escritorio="kde"] input[type="password"],
+:root[data-sistema="linux"][data-escritorio="kde"] input[type="email"],
+:root[data-sistema="linux"][data-escritorio="kde"] input[type="search"],
+:root[data-sistema="linux"][data-escritorio="kde"] input[type="number"],
+:root[data-sistema="linux"][data-escritorio="kde"] textarea {
+  height: var(--alto-campo);
+  padding: 0 6px;
+  border: var(--linea) solid var(--filete);
+  border-radius: var(--radio);
+  background: var(--campo);
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] textarea {
+  height: auto;
+  padding: 6px;
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] input:not([type]):hover:not(:disabled),
+:root[data-sistema="linux"][data-escritorio="kde"] input[type="text"]:hover:not(:disabled),
+:root[data-sistema="linux"][data-escritorio="kde"] input[type="password"]:hover:not(:disabled),
+:root[data-sistema="linux"][data-escritorio="kde"] input[type="email"]:hover:not(:disabled),
+:root[data-sistema="linux"][data-escritorio="kde"] input[type="search"]:hover:not(:disabled),
+:root[data-sistema="linux"][data-escritorio="kde"] input[type="number"]:hover:not(:disabled),
+:root[data-sistema="linux"][data-escritorio="kde"] textarea:hover:not(:disabled) {
+  border-color: var(--relleno);
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] select {
+  height: var(--alto-control);
+  border: var(--linea) solid var(--borde-boton);
+  border-radius: var(--radio);
+  background-color: var(--boton);
+  box-shadow: var(--sombra-boton);
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] select:hover:not(:disabled) {
+  background-color: var(--boton);
+  border-color: var(--relleno);
+}
+
+/* El foco con el teclado: el borde del control en el acento **y** un anillo de 2
+ * por fuera, el acento a media luz. Es lo que hace Breeze, y no el contorno de 2
+ * pegado por dentro de libadwaita. */
+:root[data-sistema="linux"][data-escritorio="kde"] button:focus-visible,
+:root[data-sistema="linux"][data-escritorio="kde"] select:focus-visible,
+:root[data-sistema="linux"][data-escritorio="kde"] summary:focus-visible,
+:root[data-sistema="linux"][data-escritorio="kde"] textarea:focus-visible,
+:root[data-sistema="linux"][data-escritorio="kde"] input:not([type]):focus-visible,
+:root[data-sistema="linux"][data-escritorio="kde"] input[type="text"]:focus-visible,
+:root[data-sistema="linux"][data-escritorio="kde"] input[type="password"]:focus-visible,
+:root[data-sistema="linux"][data-escritorio="kde"] input[type="email"]:focus-visible,
+:root[data-sistema="linux"][data-escritorio="kde"] input[type="search"]:focus-visible,
+:root[data-sistema="linux"][data-escritorio="kde"] input[type="number"]:focus-visible,
+:root[data-sistema="linux"][data-escritorio="kde"] input[type="checkbox"]:focus-visible,
+:root[data-sistema="linux"][data-escritorio="kde"] input[type="range"]:focus-visible {
+  border-color: var(--relleno);
+  outline: 2px solid color-mix(in srgb, var(--relleno) 55%, transparent);
+  outline-offset: 0;
+}
+
+/* La casilla de Breeze: 16 con radio 4 y su borde de 1; marcada, el relleno en
+ * el acento con la marca en piedra. */
+:root[data-sistema="linux"][data-escritorio="kde"] input[type="checkbox"] {
+  /* **20, y no 16.** La hoja de KDE de Apolo dice 16 y el fuente de Breeze dice
+   * otra cosa: `Metrics::CheckBox_Size = 20`, y está comprobado en el código y
+   * no deducido del nombre —`breezestyle.cpp` la devuelve para
+   * `PM_IndicatorWidth`, que es la caja de la casilla—. El tamaño se hereda de
+   * la hoja de GNOME, que también usa 20; lo que cambia aquí es el radio —que
+   * sale del token, 4 contra 6— y que el trazo de Breeze es **de 1 y no de 2**. */
+  background-color: var(--boton);
+  box-shadow: inset 0 0 0 var(--linea) var(--filete-fuerte);
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] input[type="checkbox"]:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 var(--linea) var(--relleno);
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] input[type="checkbox"]:checked {
+  background-color: var(--relleno);
+  box-shadow: inset 0 0 0 var(--linea) var(--relleno-vivo);
+}
+
+/* El interruptor de Breeze: una pista de 12 con radio 6 y un botón redondo de 18
+ * que se desliza, con el borde de los botones y su sombra. Encendido, lo
+ * recorrido en el acento. */
+:root[data-sistema="linux"][data-escritorio="kde"] .interruptor {
+  width: 36px;
+  height: 18px;
+  align-items: center;
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] .interruptor input {
+  width: 36px;
+  height: 12px;
+  margin: 3px 0;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--cuerpo) 10%, var(--boton));
+  box-shadow: inset 0 0 0 var(--linea) var(--filete-fuerte);
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] .interruptor input:checked {
+  background: color-mix(in srgb, var(--relleno) 60%, var(--boton));
+  box-shadow: inset 0 0 0 var(--linea) var(--relleno-vivo);
+}
+
+/* El pomo **se enciende aquí**: la base lo deja a `display: none` esperando a que
+ * lo use quien lo quiera, y eso ya costó un interruptor vacío en GNOME. */
+:root[data-sistema="linux"][data-escritorio="kde"] .interruptor .pomo {
+  display: block;
+  top: 0;
+  left: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--boton);
+  box-shadow:
+    inset 0 0 0 var(--linea) var(--borde-boton),
+    var(--sombra-boton);
+  transition: transform 100ms ease-out;
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] .interruptor input:hover:not(:disabled) + .pomo,
+:root[data-sistema="linux"][data-escritorio="kde"] .interruptor input:focus-visible + .pomo {
+  box-shadow:
+    inset 0 0 0 var(--linea) var(--relleno),
+    var(--sombra-boton);
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] .interruptor input:checked + .pomo {
+  transform: translateX(18px);
+}
+
+/* El deslizador de Breeze: pista de 6 con radio 3, lo recorrido en **oro** —el
+ * único color propio en una pantalla de trabajo—, y el botón redondo de 18 con
+ * el borde de los botones. La variable es `--recorrido`: en Apolo se llama
+ * `--lleno`, y copiar ese nombre dejó la pista entera gris en GNOME sin que nada
+ * se pusiera rojo. */
+:root[data-sistema="linux"][data-escritorio="kde"] input[type="range"] {
+  height: 20px;
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(
+    to right,
+    var(--relleno) var(--recorrido, 0%),
+    color-mix(in srgb, var(--cuerpo) 14%, var(--lienzo)) var(--recorrido, 0%)
+  );
+}
+
+/* **20, y no 18.** Igual que la casilla: Apolo dice 18 y Breeze dibuja el pomo
+ * con `handleRect(0, 0, Slider_ControlThickness, Slider_ControlThickness)`, que
+ * son 20. El margen negativo es la mitad de lo que sobresale sobre la pista de
+ * 6: (6 − 20) / 2. */
+:root[data-sistema="linux"][data-escritorio="kde"] input[type="range"]::-webkit-slider-thumb {
+  width: 20px;
+  height: 20px;
+  margin-top: -7px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--boton);
+  box-shadow:
+    inset 0 0 0 var(--linea) var(--borde-boton),
+    1px 1px 0 rgb(0 0 0 / 0.125);
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] input[type="range"]:hover:not(:disabled)::-webkit-slider-thumb {
+  box-shadow:
+    inset 0 0 0 var(--linea) var(--relleno),
+    1px 1px 0 rgb(0 0 0 / 0.125);
+}
+
+/* El segmentado: **KDE no tiene uno propio.** Se pinta como ToolButtons que se
+ * marcan dentro de una bandeja —el texto al 7 % con radio 6— y el elegido
+ * levantado como un botón de Breeze, con su fondo, su borde y su sombra, para
+ * que el grupo se distinga de las órdenes de al lado. No es la píldora de macOS
+ * ni la SelectorBar de Fluent. */
+:root[data-sistema="linux"][data-escritorio="kde"] .segmentado {
+  padding: 2px;
+  gap: 2px;
+  border-radius: 6px;
+  background: var(--sutil);
+  box-shadow: none;
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] .segmentado button {
+  height: 28px;
+  padding: 0 var(--espacio-2);
+  border: var(--linea) solid transparent;
+  border-radius: var(--radio-chico);
+  background: transparent;
+  box-shadow: none;
+  font-weight: 400;
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] .segmentado button[aria-selected="false"]:hover:not(:disabled) {
+  background: transparent;
+  border-color: var(--relleno);
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] .segmentado button[aria-selected="true"] {
+  background: var(--boton);
+  border-color: var(--borde-boton);
+  box-shadow: var(--sombra-boton);
+}
+
+/* ===================================================== las páginas
+ *
+ * Una página de Kirigami: 18 de margen, y los ajustes centrados y hasta 640 —más
+ * anchos que el AdwClamp de 600 de GNOME, porque un formulario de dos columnas
+ * necesita sitio para las dos—. */
+:root[data-sistema="linux"][data-escritorio="kde"] .contenido {
+  padding: 18px;
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] .panel {
+  max-width: 640px;
+}
+
+/* ------------------------------------------------- los ajustes, un FormLayout
+ *
+ * La gramática de Ajustes del sistema: dos columnas, **la etiqueta alineada a la
+ * derecha y con sus dos puntos** en la primera, el control en la segunda y la
+ * explicación debajo, pequeña y atenuada. Sin tarjetas y sin filetes: eso es la
+ * lista en tarjeta de GNOME y la SettingsCard de Windows.
+ *
+ * El marcado es el mismo que en los cuatro (ADR 0064); lo único que cambia es
+ * dónde cae cada pieza, y por eso las tres van con su celda escrita. Y hay que
+ * **deshacer** lo que GNOME pone: el fondo, la sombra, el filete entre filas y
+ * las esquinas de los extremos, que aquí dejarían media tarjeta dibujada. */
+:root[data-sistema="linux"][data-escritorio="kde"] .ajuste,
+:root[data-sistema="linux"][data-escritorio="kde"] .ajuste.con-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: var(--espacio-2);
+  row-gap: var(--espacio-1);
+  align-items: center;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] .ajuste + .ajuste {
+  border-top: 0;
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] .ajuste > label {
+  grid-area: 1 / 1;
+  justify-self: end;
+  text-align: right;
+  margin-bottom: 0;
+  color: var(--cuerpo);
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] .ajuste > label::after {
+  content: ":";
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] .ajuste > .interruptor,
+:root[data-sistema="linux"][data-escritorio="kde"] .ajuste > select,
+:root[data-sistema="linux"][data-escritorio="kde"] .ajuste > button {
+  grid-area: 1 / 2;
+  justify-self: start;
+  align-self: center;
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] .ajuste > .nota,
+:root[data-sistema="linux"][data-escritorio="kde"] .ajuste > .aviso {
+  grid-area: 2 / 2;
+  margin: 0;
+  font-size: var(--texto-chico);
+}
+
+/* Una fila que depende de la de arriba se sangra **por el control**, que es la
+ * columna donde se lee la dependencia en Ajustes del sistema. Sangrar la
+ * etiqueta no se vería: va alineada a la derecha. */
+:root[data-sistema="linux"][data-escritorio="kde"] .ajuste.sangrada {
+  margin-left: 0;
+  padding-left: 0;
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] .ajuste.sangrada > .interruptor,
+:root[data-sistema="linux"][data-escritorio="kde"] .ajuste.sangrada > select,
+:root[data-sistema="linux"][data-escritorio="kde"] .ajuste.sangrada > button {
+  margin-left: var(--espacio-4);
+}
+
+/* **Y las filas vuelven a tener aire.** GNOME quita el hueco entre ajustes
+ * seguidos a propósito —son una sola lista en tarjeta y tienen que tocarse— y en
+ * un formulario eso deja las filas pegadas una a otra. En un `Kirigami.FormLayout`
+ * cada fila respira. Lo encontró comparar pieza a pieza con la hoja de Apolo, no
+ * una medición. */
+:root[data-sistema="linux"][data-escritorio="kde"] .bloque > .ajuste + .ajuste {
+  margin-top: var(--espacio-2);
+}
+
+/* ------------------------------------------------- las listas
+ *
+ * La bóveda y los proyectos son **una vista**, no una tarjeta: el fondo de las
+ * vistas con el borde de los marcos y radio 5. GNOME les pone la sombra y el
+ * radio 12 de una `boxed list`, que es la gramática de la que Breeze no tiene
+ * nada. El filete entre filas se hereda, que ése sí es igual. */
+:root[data-sistema="linux"][data-escritorio="kde"] .lista-boveda,
+:root[data-sistema="linux"][data-escritorio="kde"] .proyectos {
+  border: var(--linea) solid var(--filete);
+  border-radius: var(--radio);
+  background: var(--tarjeta);
+  box-shadow: none;
+}
+
+/* La zona de soltar, con el radio y el trazo de Breeze: GNOME la deja en 12 y
+ * 2 px, que al lado de un campo de radio 5 se lee como otra cosa. */
+:root[data-sistema="linux"][data-escritorio="kde"] .zona-soltar {
+  border-radius: var(--radio);
+  border-width: var(--linea);
+}
+
+/* Y las filas del menú, que estaban sin vestir: el emergente sí, lo de dentro
+ * no. En Breeze un elemento de menú lleva el radio de la casa. */
+:root[data-sistema="linux"][data-escritorio="kde"] .emergente-menu button,
+:root[data-sistema="linux"][data-escritorio="kde"] .emergente-menu a {
+  border-radius: var(--radio-chico);
+}
+
+/* ------------------------------------------------- las tarjetas
+ *
+ * Lo que no es un ajuste es una `Kirigami.Card`: radio 5, el fondo de las
+ * vistas, el borde de los marcos y su sombra suave. */
+:root[data-sistema="linux"][data-escritorio="kde"] .grupo {
+  border: var(--linea) solid var(--filete);
+  border-radius: var(--radio-grande);
+  background: var(--tarjeta);
+  box-shadow: var(--sombra-tarjeta);
+}
+
+/* El encabezado de un grupo. **No se empuja a la columna del control**, que es lo
+ * que hace Apolo: allí es un título pelado y aquí lleva su icono y su
+ * descripción al lado, así que moverlo dejaría el icono en mitad de la página.
+ * Lo que sí es de Breeze es el tamaño: una seminegrita algo mayor que el cuerpo. */
+:root[data-sistema="linux"][data-escritorio="kde"] .grupo > h2,
+:root[data-sistema="linux"][data-escritorio="kde"] .bloque-cabecera > div > h3 {
+  font-size: 11.5pt;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* El aviso de versión nueva, como un `Kirigami.InlineMessage` en la posición
+ * Header: de lado a lado bajo la cabecera, el acento al 20 % sobre la ventana y
+ * con un borde de 1 en el acento. */
+:root[data-sistema="linux"][data-escritorio="kde"] .novedad {
+  background: color-mix(in srgb, var(--relleno) 20%, var(--lienzo));
+  border-bottom: var(--linea) solid var(--relleno);
+}
+
+/* El menú, como un emergente de Breeze: radio 5, su borde y su sombra. */
+:root[data-sistema="linux"][data-escritorio="kde"] .emergente-menu {
+  border: var(--linea) solid var(--filete);
+  border-radius: var(--radio);
+  background: var(--lienzo);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-sistema="linux"][data-escritorio="kde"] .interruptor .pomo {
+    transition: none;
+  }
+}

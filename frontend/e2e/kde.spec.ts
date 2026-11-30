@@ -1,0 +1,356 @@
+import { expect, test, type Locator, type Page } from "@playwright/test";
+
+import { ICONOS_BREEZE } from "../src/iconos-breeze";
+
+/**
+ * El aspecto de KDE Plasma con Breeze (ADR 0074), medido.
+ *
+ * # Qué comprueba esto y qué no
+ *
+ * **Mide**: tamaños, radios, colores calculados y dónde cae cada pieza. Es lo que
+ * se puede contestar sin pantalla, y es lo que impide que la hoja se desalinee
+ * sin que nadie se entere.
+ *
+ * **No dice si está bonito.** Eso se mira en las capturas (`make capturas-kde`)
+ * y, al final, en una máquina con Plasma.
+ *
+ * # Y aquí hay una pregunta más que en los otros tres
+ *
+ * KDE no es un sistema: es **un escritorio sobre Linux**, y su hoja refina a la
+ * de GNOME. Así que casi todas estas pruebas contestan en realidad **«¿manda la
+ * hoja de KDE o se ha quedado la de al lado?»**, que es el fallo que de verdad
+ * puede pasar —una pieza que GNOME declara por su nombre pesa más que una regla
+ * general de aquí—.
+ */
+const KDE = "/?sistema=linux&escritorio=kde";
+
+test.beforeEach(async ({ request }) => {
+  const r = await request.post("/api/ElegirModoLocal", { data: [] });
+  expect(r.ok(), await r.text()).toBe(true);
+});
+
+const avisos = new WeakMap<Page, string[]>();
+
+test.afterEach(async ({ page }) => {
+  const quejas = avisos.get(page) ?? [];
+  expect(quejas, quejas.join(" | ")).toEqual([]);
+});
+
+const caja = (l: Locator) => l.evaluate((e) => e.getBoundingClientRect().toJSON());
+const alto = (l: Locator) => l.evaluate((e) => e.getBoundingClientRect().height);
+const ancho = (l: Locator) => l.evaluate((e) => e.getBoundingClientRect().width);
+const estilo = (l: Locator, p: string) =>
+  l.evaluate((e, prop) => getComputedStyle(e).getPropertyValue(prop), p);
+
+/** El valor de una variable CSS resuelto por el motor, para comparar contra el token. */
+async function variable(page: Page, nombre: string): Promise<string> {
+  return page.evaluate((n) => {
+    const d = document.createElement("i");
+    d.style.background = `var(${n})`;
+    document.body.append(d);
+    const c = getComputedStyle(d).backgroundColor;
+    d.remove();
+    return c;
+  }, nombre);
+}
+
+async function enKde(page: Page) {
+  const quejas: string[] = [];
+  page.on("console", (m) => {
+    const texto = m.text();
+    if (texto.includes("net::ERR_NETWORK_CHANGED")) return;
+    if (m.type() === "error" || m.type() === "warning") quejas.push(texto);
+  });
+  page.on("pageerror", (e) => quejas.push(e.message));
+  avisos.set(page, quejas);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(KDE);
+  await expect(page.locator("html")).toHaveAttribute("data-sistema", "linux");
+  await expect(page.locator("html")).toHaveAttribute("data-escritorio", "kde");
+}
+
+/** Lleva a Ajustes → Bóveda, que es donde viven los controles de un formulario. */
+async function enAjustes(page: Page) {
+  await page.locator(".lateral").getByRole("button", { name: "Ajustes", exact: true }).click();
+  const pestanas = page.locator(".segmentado").last();
+  await expect(pestanas).toBeVisible();
+  await pestanas.getByRole("tab", { name: "Bóveda" }).click();
+  await expect(page.locator(".ajuste select").first()).toBeVisible();
+  return pestanas;
+}
+
+test("la escala de Breeze va en puntos, y son 10 y no 11", async ({ page }) => {
+  await enKde(page);
+
+  // Breeze mide en puntos como GNOME, pero su cuerpo es **10 pt** y el de Ubuntu
+  // 11. En un navegador a 96 ppp eso son 13,3333 px, que es el número que delata
+  // que la escala es de puntos y no de píxeles redondos.
+  expect(await estilo(page.locator("body"), "font-size")).toBe("13.3333px");
+
+  // Y el título de la cabecera, el Heading 2 de Kirigami: 12 pt.
+  expect(await estilo(page.locator(".herramientas h1"), "font-size")).toBe("16px");
+});
+
+test("los controles son los de Breeze: 32 con borde y radio 5", async ({ page }) => {
+  await enKde(page);
+  const pestanas = await enAjustes(page);
+
+  // El radio de Breeze es 5; el de libadwaita, 12. Si esto sale 12, la hoja de
+  // KDE no manda y lo que se ve es GNOME con otros colores.
+  expect(await estilo(pestanas, "border-radius")).toBe("6px");
+  expect(await estilo(page.locator(".ajuste select").first(), "border-radius")).toBe("5px");
+
+  // Un control de Breeze lleva **borde**, al contrario que los de libadwaita,
+  // que son planos y van sólo con su relleno.
+  const select = page.locator(".ajuste select").first();
+  expect(await estilo(select, "border-top-width")).toBe("1px");
+  expect(Math.round(await alto(select))).toBe(32);
+
+  // Y la fila de la barra lateral, 30 y no los 34 de GNOME.
+  const fila = page.locator('.lateral nav button[aria-current="page"]');
+  expect(Math.round(await alto(fila))).toBe(30);
+  expect(await estilo(fila, "border-radius")).toBe("5px");
+});
+
+test("la fila elegida de la barra lateral va rellena del oro", async ({ page }) => {
+  await enKde(page);
+
+  const activa = page.locator('.lateral nav button[aria-current="page"]');
+  await expect(activa).toHaveCount(1);
+
+  // **En Breeze la fila elegida se rellena del acento**, al contrario que en
+  // GNOME, que la deja gris y pone el oro en el icono. Aquí el acento es el oro
+  // (ADR 0021), y se compara **contra el token**, no contra un hexadecimal: el
+  // día que la paleta cambie, esto sigue comprobando lo que quería.
+  expect(await estilo(activa, "background-color")).toBe(await variable(page, "--relleno"));
+
+  // Y encima va la piedra, que es la pareja medida del oro: el blanco da 1,68:1.
+  expect(await estilo(activa, "color")).toBe(await variable(page, "--sobre-acento"));
+});
+
+test("la barra lateral va en blanco y se separa con un filete, no con un gris", async ({ page }) => {
+  await enKde(page);
+
+  const lateral = page.locator(".lateral");
+  // El fondo de las vistas, que en Breeze claro es blanco: en Ajustes del
+  // sistema la barra lateral no es una banda gris como en GNOME.
+  expect(await estilo(lateral, "background-color")).toBe(await variable(page, "--barra"));
+  expect(Math.round(await ancho(lateral))).toBe(240);
+
+  // Y lo que la separa del contenido es **un filete**, no el cambio de color.
+  expect(await estilo(lateral, "box-shadow")).toContain("inset");
+});
+
+test("la cabecera es una barra de Kirigami: 46 y el título al principio", async ({ page }) => {
+  await enKde(page);
+
+  const barra = page.locator(".herramientas");
+  expect(Math.round(await alto(barra))).toBe(46);
+  expect(await estilo(barra, "background-color")).toBe(await variable(page, "--elevada"));
+
+  // **Al principio, no centrado.** GNOME lo centra sacándolo del flujo, así que
+  // esto se cayó la primera vez que se miró una captura. Se afirma la relación
+  // —el título contra el canto de su barra— y no una coordenada, que es lo que
+  // se cae solo en cuanto algo al lado se mueve.
+  const t = await caja(page.locator(".herramientas h1"));
+  const b = await caja(barra);
+  expect(t.x - b.x).toBeLessThan(b.width / 4);
+});
+
+test("el interruptor es el de Breeze: pista fina y el pomo por fuera", async ({ page }) => {
+  await enKde(page);
+  await enAjustes(page);
+
+  const pista = page.locator(".interruptor input").first();
+  const pomo = page.locator(".interruptor .pomo").first();
+
+  // La pista de Breeze es **más estrecha que el pomo**: 12 contra 18, así que el
+  // botón sobresale por arriba y por abajo. En libadwaita es al revés —una
+  // píldora de 26 con el pomo dentro—, y confundirlos es lo que la captura no
+  // distingue: aquí lo dice medir.
+  expect(Math.round(await alto(pista))).toBe(12);
+  expect(Math.round(await ancho(pista))).toBe(36);
+
+  const c = await caja(pomo);
+  expect(Math.round(c.height)).toBe(18);
+  expect(Math.round(c.width)).toBe(18);
+  expect(c.height).toBeGreaterThan(await alto(pista));
+
+  // Y el pomo **se ve**: la base lo deja apagado esperando a que lo encienda
+  // quien lo use, y olvidarlo deja una pastilla vacía —pasó en GNOME—.
+  expect(await estilo(pomo, "display")).not.toBe("none");
+});
+
+test("los ajustes son un FormLayout: la etiqueta a la derecha y el control detrás", async ({
+  page,
+}) => {
+  await enKde(page);
+  await enAjustes(page);
+
+  const fila = page.locator(".ajuste.con-control").first();
+  const etiqueta = fila.locator("label").first();
+  const control = fila.locator("select, .interruptor, button").first();
+
+  // **Dos columnas**: la etiqueta acaba donde empieza el control, no encima de
+  // él. Es la relación que define un FormLayout, y se mide como relación.
+  const e = await caja(etiqueta);
+  const c = await caja(control);
+  expect(e.x + e.width).toBeLessThanOrEqual(c.x + 1);
+
+  // La etiqueta va **alineada a la derecha** de su columna y con sus dos puntos,
+  // que es como se lee un formulario de Ajustes del sistema.
+  expect(await estilo(etiqueta, "text-align")).toBe("right");
+  expect(await etiqueta.evaluate((l) => getComputedStyle(l, "::after").content)).toContain(":");
+
+  // Y **no es una lista en tarjeta**: eso es GNOME. Sin fondo y sin sombra, o se
+  // vería media tarjeta dibujada debajo del formulario.
+  expect(await estilo(fila, "background-color")).toBe("rgba(0, 0, 0, 0)");
+  expect(await estilo(fila, "box-shadow")).toBe("none");
+});
+
+test("el segmentado es una bandeja y el elegido se levanta como un botón", async ({ page }) => {
+  await enKde(page);
+  const pestanas = await enAjustes(page);
+
+  // **Se marca con `aria-selected`**, que es lo que lleva un `role="tab"`: la
+  // primera versión de la hoja colgó de `aria-checked` y el elegido salía
+  // transparente. Lo dijo esta prueba, no la captura.
+  const elegida = pestanas.locator('[aria-selected="true"]').first();
+  // KDE no tiene control segmentado: lo que se pinta es un grupo de ToolButtons
+  // en una bandeja, y el elegido **levantado como un botón de Breeze** —su
+  // fondo, su borde y su sombra—, que es lo que lo distingue de las órdenes de
+  // al lado. No es la píldora de macOS ni la SelectorBar de Fluent.
+  expect(await estilo(elegida, "background-color")).toBe(await variable(page, "--boton"));
+  expect(await estilo(elegida, "box-shadow")).not.toBe("none");
+  expect(await estilo(elegida, "border-top-width")).toBe("1px");
+});
+
+test("en KDE la barra de título la dibuja KWin, así que la nuestra no existe", async ({ page }) => {
+  await enKde(page);
+
+  // La decisión de la ADR 0074, y la diferencia con GNOME: en Plasma lo normal
+  // es la barra de KWin **y** la de herramientas debajo. Si esto se pone rojo,
+  // Esfinge está enseñando dos barras de título en Plasma.
+  await expect(page.locator("html")).not.toHaveAttribute("data-barra", "propia");
+  await expect(page.locator(".barra-titulo")).toBeHidden();
+
+  // Y sin marco propio no hay margen para la sombra: la ventana llena el hueco.
+  expect(await estilo(page.locator("body"), "padding-top")).toBe("0px");
+});
+
+test("la regla general de botón no pisa a los botones compuestos", async ({ page }) => {
+  await enKde(page);
+
+  // La tercera vez que esto cuesta algo en este proyecto, y por eso va también
+  // aquí: la regla general de la hoja pesa más que las variantes de la base, y
+  // lo que lo cierra es el `(0,0,2)` de `:where(...) body button`, no una lista
+  // de exclusiones. Con un botón de usar y tirar, que no depende de que la
+  // pantalla tenga uno.
+  const medido = await page.evaluate(() => {
+    const donde = document.querySelector(".contenido") ?? document.body;
+    const medir = (clase: string) => {
+      const b = document.createElement("button");
+      b.className = clase;
+      b.textContent = "x";
+      donde.append(b);
+      const s = getComputedStyle(b);
+      const r = { fondo: s.backgroundColor, alto: s.height, borde: s.borderTopWidth };
+      b.remove();
+      return r;
+    };
+    return { suelto: medir(""), compuesto: medir("abrir-proyecto") };
+  });
+
+  // El botón normal sí lo viste la hoja: 32 con su borde de Breeze…
+  expect(medido.suelto.alto).toBe("32px");
+  expect(medido.suelto.borde).toBe("1px");
+  // …y la fila compuesta se queda con lo suyo.
+  expect(medido.compuesto.fondo).toBe("rgba(0, 0, 0, 0)");
+  expect(medido.compuesto.alto).not.toBe("32px");
+});
+
+test("las pestañas de Ajustes no dejan una fila coja", async ({ page }) => {
+  await enKde(page);
+  const pestanas = await enAjustes(page);
+
+  // La misma regla que en los otros tres: antes de tirar un rótulo o un glifo la
+  // fila se parte, y el reparto **no puede dejar una huérfana**, que se lee como
+  // un fallo. Se cuenta por filas, agrupando por la y de cada pestaña.
+  const filas = await pestanas.locator('[role="tab"]').evaluateAll((ts) => {
+    const porFila = new Map<number, number>();
+    for (const t of ts) {
+      const y = Math.round(t.getBoundingClientRect().y);
+      porFila.set(y, (porFila.get(y) ?? 0) + 1);
+    }
+    return [...porFila.values()];
+  });
+
+  expect(filas.length).toBeGreaterThan(0);
+  if (filas.length > 1) {
+    expect(Math.min(...filas), `el reparto deja una fila coja: ${filas.join(" + ")}`).toBeGreaterThan(1);
+  }
+});
+
+test("los iconos son los de Breeze, con su dibujo intacto", async ({ page }) => {
+  await enKde(page);
+
+  // Se compara **el árbol que llega al DOM con el del módulo**: dice que lo que
+  // se pinta es lo que se cosechó. Importa por la licencia —Breeze es LGPL-3.0,
+  // y lo que se puede llevar dentro sin publicar nada es lo **no modificado**—.
+  //
+  // Lo que esto **no** dice es de dónde salió el dibujo: los dos lados vienen
+  // del mismo fichero, así que mutar el módulo las deja a las dos en verde. Eso
+  // lo contesta `TestLosIconosNativosNoSeHanAdaptado`, en Go, contra el SVG de
+  // origen. Son dos preguntas distintas y hacen falta las dos.
+  const esperado = ICONOS_BREEZE["ajustes"];
+  const icono = page.locator(".lateral").getByRole("button", { name: "Ajustes", exact: true }).locator("svg.icono");
+  await expect(icono).toHaveAttribute("viewBox", esperado.caja);
+
+  const dibujado = await icono.evaluate((s) =>
+    [...s.querySelectorAll("path")].map((p) => p.getAttribute("d")),
+  );
+  const delModulo: string[] = [];
+  const recorrer = (n: { t: string; a?: Record<string, string>; h?: unknown[] }) => {
+    if (n.t === "path" && n.a?.d) delModulo.push(n.a.d);
+    (n.h ?? []).forEach((h) => recorrer(h as never));
+  };
+  esperado.nodos.forEach(recorrer);
+  expect(dibujado).toEqual(delModulo);
+
+  // Y 16 px, que es la reserva de `--icono`: la lección del `<svg>` sin
+  // dimensiones que acabó midiendo doscientos.
+  expect(await ancho(icono)).toBe(16);
+});
+
+test("en KDE no se mezclan los iconos de Breeze con los dibujados a mano", async ({ page }) => {
+  await enKde(page);
+
+  // **La fila de la barra lateral es donde se nota**: si unas secciones traen el
+  // glifo del escritorio y otras el nuestro, se lee como un fallo. Las seis
+  // secciones tienen su icono en Breeze, así que las seis tienen que venir de
+  // ahí. Se comprueba por la caja: los nuestros son `0 0 18 18` y los de Breeze
+  // declaran la suya.
+  // **Se nombran las secciones**, no «todas las filas». La primera versión
+  // recorría la barra entera y pasaba suelta y fallaba en la tanda completa: con
+  // la bóveda abierta aparecen filas que las demás pruebas han dejado ahí, y una
+  // de ellas lleva un icono de la casa. Eso no es un fallo del aspecto, es una
+  // prueba que mide lo que haya al lado.
+  //
+  // Y la fila de **MCP** no entra a propósito: ahí va el símbolo oficial del
+  // protocolo, que no es de ningún escritorio y es el mismo en los cuatro —lo
+  // pidió así el cliente, porque un glifo inventado para un protocolo no lo
+  // reconoce nadie—.
+  const secciones = ["Cifrar", "Descifrar", "Generar", "Bóveda", "Proyectos", "Historial", "Ajustes"];
+  const cajas: (string | null)[] = [];
+  for (const nombre of secciones) {
+    const icono = page.locator(".lateral").getByRole("button", { name: nombre, exact: true }).locator("svg.icono");
+    cajas.push(await icono.first().getAttribute("viewBox"));
+  }
+  expect(cajas.length).toBe(secciones.length);
+
+  const deBreeze = new Set(Object.values(ICONOS_BREEZE).map((i) => i.caja));
+  for (const c of cajas) {
+    expect(deBreeze.has(c ?? ""), `una fila lleva un icono que no es de Breeze (${c})`).toBe(true);
+  }
+});

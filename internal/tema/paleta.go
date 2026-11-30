@@ -221,7 +221,7 @@ var TemaClaro = func() Tema {
 		Error:       AcentoLegible(rojoSistema, masOscura, AANormal),
 		// La misma piedra que escribe sobre el oro: en la ventana solo hay una
 		// tinta oscura, y los cuadros no son una excepción.
-		TintesDeIcono: tintesClaros,
+		TintesDeIcono: tintesContra(tintesClaros, lienzo),
 		TintaDeIcono:  piedra,
 		OroLateral:    AcentoLegible(oroMarca, masOscura, AAGrande),
 	}
@@ -264,7 +264,7 @@ var TemaOscuro = func() Tema {
 		Error:  AcentoLegible(rojoSistema, MustParseHex("#3a3a3c"), AANormal),
 		// No el blanco puro: una inicial en blanco sobre ocho cuadros oscuros es
 		// ocho destellos en una lista que se recorre de arriba abajo.
-		TintesDeIcono: tintesOscuros,
+		TintesDeIcono: tintesContra(tintesOscuros, lienzo),
 		TintaDeIcono:  MustParseHex("#ebebf0"),
 		OroLateral:    AcentoLegible(oroMarca, MustParseHex("#3a3a3c"), AAGrande),
 	}
@@ -324,7 +324,7 @@ var WindowsClaro = func() Tema {
 		// Los ocho cuadros de la bóveda no cambian de sistema: el tinte lo elige el
 		// dominio y tiene que dar lo mismo en todas partes, que es lo que lo hace
 		// servir de ancla. Lo que cambia es la superficie contra la que se miden.
-		TintesDeIcono: tintesClaros,
+		TintesDeIcono: tintesContra(tintesClaros, lienzo),
 		TintaDeIcono:  piedra,
 		OroLateral:    AcentoLegible(oroMarca, peor, AAGrande),
 	}
@@ -339,6 +339,7 @@ var WindowsClaro = func() Tema {
 // sistema es lo contrario, porque su estado sutil es blanco al 6 %. Se sigue la
 // razón, no la letra; en claro las dos coinciden y la fila se oscurece igual.
 var WindowsOscuro = func() Tema {
+	lienzo := MustParseHex("#272727")
 	// La superficie más clara del tema, que es el botón con el puntero encima.
 	peor := MustParseHex("#3a3a3a")
 	relleno := RellenoLegible(oroMarca, piedra, AANormal)
@@ -346,7 +347,7 @@ var WindowsOscuro = func() Tema {
 	return Tema{
 		Nombre:        "windows-oscuro",
 		Oscuro:        true,
-		Lienzo:        MustParseHex("#272727"),
+		Lienzo:        lienzo,
 		Suave:         MustParseHex("#1c1c1c"),
 		Tarjeta:       MustParseHex("#2b2b2b"),
 		Elevada:       MustParseHex("#383838"),
@@ -367,7 +368,7 @@ var WindowsOscuro = func() Tema {
 		Exito:         AcentoLegible(verdeWindowsOscuro, peor, AANormal),
 		Aviso:         AcentoLegible(ambarWindowsOscuro, peor, AANormal),
 		Error:         AcentoLegible(rojoWindowsOscuro, peor, AANormal),
-		TintesDeIcono: tintesOscuros,
+		TintesDeIcono: tintesContra(tintesOscuros, lienzo),
 		TintaDeIcono:  MustParseHex("#ebebf0"),
 		OroLateral:    AcentoLegible(oroMarca, peor, AAGrande),
 	}
@@ -427,7 +428,7 @@ var MacosClaro = func() Tema {
 		// Los ocho cuadros de la bóveda no cambian de sistema: el tinte lo elige el
 		// dominio y tiene que dar lo mismo en todas partes. Lo que cambia es la
 		// superficie contra la que se miden.
-		TintesDeIcono: tintesClaros,
+		TintesDeIcono: tintesContra(tintesClaros, lienzo),
 		TintaDeIcono:  piedra,
 		OroLateral:    MustParseHex("#d99a00"),
 	}
@@ -435,6 +436,7 @@ var MacosClaro = func() Tema {
 
 // MacosOscuro es el modo oscuro en macOS, con los neutros de macOS 27.
 var MacosOscuro = func() Tema {
+	lienzo := MustParseHex("#1e1e1e")
 	// La superficie más clara del tema, que es el botón con el puntero encima.
 	peor := MustParseHex("#404040")
 	relleno := RellenoLegible(oroMarca, piedra, AANormal)
@@ -442,7 +444,7 @@ var MacosOscuro = func() Tema {
 	return Tema{
 		Nombre:        "macos-oscuro",
 		Oscuro:        true,
-		Lienzo:        MustParseHex("#1e1e1e"),
+		Lienzo:        lienzo,
 		Suave:         MustParseHex("#191919"),
 		Tarjeta:       MustParseHex("#282828"),
 		Elevada:       MustParseHex("#323232"),
@@ -463,7 +465,7 @@ var MacosOscuro = func() Tema {
 		Exito:         AcentoLegible(verdeSistema, peor, AANormal),
 		Aviso:         AcentoLegible(ambarSistema, peor, AANormal),
 		Error:         AcentoLegible(rojoSistema, peor, AANormal),
-		TintesDeIcono: tintesOscuros,
+		TintesDeIcono: tintesContra(tintesOscuros, lienzo),
 		TintaDeIcono:  MustParseHex("#ebebf0"),
 		OroLateral:    AcentoLegible(oroMarca, peor, AAGrande),
 	}
@@ -535,7 +537,7 @@ var LinuxClaro = func() Tema {
 		Exito:         AcentoLegible(verdeYaru, peor, AANormal),
 		Aviso:         AcentoLegible(ambarYaru, peor, AANormal),
 		Error:         AcentoLegible(rojoYaru, peor, AANormal),
-		TintesDeIcono: tintesClaros,
+		TintesDeIcono: tintesContra(tintesClaros, lienzo),
 		TintaDeIcono:  piedra,
 		OroLateral:    AcentoLegible(oroMarca, peor, AAGrande),
 	}
@@ -543,6 +545,7 @@ var LinuxClaro = func() Tema {
 
 // LinuxOscuro es el modo oscuro en GNOME, con los neutros de Yaru.
 var LinuxOscuro = func() Tema {
+	lienzo := MustParseHex("#2c2c2c")
 	// La superficie más clara del tema, que es el botón con el puntero encima.
 	peor := MustParseHex("#4d4d4d")
 	relleno := RellenoLegible(oroMarca, piedra, AANormal)
@@ -550,7 +553,7 @@ var LinuxOscuro = func() Tema {
 	return Tema{
 		Nombre:        "linux-oscuro",
 		Oscuro:        true,
-		Lienzo:        MustParseHex("#2c2c2c"),
+		Lienzo:        lienzo,
 		Suave:         MustParseHex("#323232"),
 		Tarjeta:       MustParseHex("#3a3a3a"),
 		Elevada:       MustParseHex("#414141"),
@@ -571,7 +574,126 @@ var LinuxOscuro = func() Tema {
 		Exito:         AcentoLegible(verdeYaruOscuro, peor, AANormal),
 		Aviso:         AcentoLegible(ambarYaruOscuro, peor, AANormal),
 		Error:         AcentoLegible(rojoYaruOscuro, peor, AANormal),
-		TintesDeIcono: tintesOscuros,
+		TintesDeIcono: tintesContra(tintesOscuros, lienzo),
+		TintaDeIcono:  MustParseHex("#ebebf0"),
+		OroLateral:    AcentoLegible(oroMarca, peor, AAGrande),
+	}
+}()
+
+// Los acentos de Breeze, de su propio esquema de color. No se usan como acento
+// —ése es el oro— sino para los tres estados, igual que los de Yaru.
+var (
+	verdeBreeze   = MustParseHex("#27ae60")
+	naranjaBreeze = MustParseHex("#f67400")
+	rojoBreeze    = MustParseHex("#da4453")
+)
+
+// SeNotaElCuadro es el suelo de contraste de un cuadro de la bóveda contra el
+// fondo de su lista: no hay texto que leer, lo único que hay que ver es **que
+// hay un cuadro**. Lo usan la derivación de los tintes y la prueba que los mide,
+// que si no sería el mismo número en dos sitios.
+const SeNotaElCuadro = 1.1
+
+// tintesContra ajusta los ocho tintes de la bóveda para que se vean contra el
+// fondo de **esa** lista.
+//
+// La lista es literal y la misma en los cuatro sistemas a propósito: una cuenta
+// tiene el mismo color en todos. Lo que cambia es el lienzo, y el de Breeze
+// —`#eff0f1`, más gris que los otros tres— deja el arena en 1,09:1, o sea un
+// cuadro que no se ve y una letra flotando en la fila. Derivar **no toca los que
+// ya cumplen**, así que esto es una no-operación en los demás temas.
+func tintesContra(tintes []RGB, lienzo RGB) []RGB {
+	fuera := make([]RGB, len(tintes))
+	for i, t := range tintes {
+		fuera[i] = AcentoLegible(t, lienzo, SeNotaElCuadro)
+	}
+	return fuera
+}
+
+// KdeClaro es el modo claro en KDE Plasma, con los neutros de Breeze
+// (`BreezeLight.colors`): la ventana `#eff0f1`, las vistas y la barra lateral en
+// **blanco**, la cabecera `#dee0e2` y el texto `#232629`.
+//
+// Es el juego más contrastado de los cuatro —texto casi negro sobre vistas
+// blancas—, y por eso la superficie peor no es la de siempre: en GNOME era la
+// fila elegida de la barra lateral, y aquí **esa fila va rellena del oro**, así
+// que el neutro más oscuro de la ventana es la cabecera.
+//
+// El acento de Breeze es el azul `#3daee9` y aquí no se usa, como en los otros
+// tres sistemas: lo que Breeze tiñe de azul lo tiñe el oro (ADR 0021).
+var KdeClaro = func() Tema {
+	lienzo := MustParseHex("#eff0f1")
+	peor := MustParseHex("#dee0e2")
+	relleno := RellenoLegible(oroMarca, piedra, AANormal)
+
+	return Tema{
+		Nombre:  "kde-claro",
+		Lienzo:  lienzo,
+		Suave:   MustParseHex("#e3e5e7"),
+		Tarjeta: MustParseHex("#ffffff"),
+		Elevada: peor,
+		// Breeze calcula sus bordes como el texto al 20 % sobre la ventana, que da
+		// este gris; se deriva igual que en los otros tres para no bajar del suelo
+		// de 1,2:1 de esta casa.
+		Filete:       AcentoLegible(MustParseHex("#c6c8c9"), MustParseHex("#eff0f1"), 1.2),
+		FileteFuerte: AcentoLegible(MustParseHex("#8e9396"), peor, AAGrande),
+		Tinta:        MustParseHex("#232629"),
+		Cuerpo:       MustParseHex("#232629"),
+		Apagado:      AcentoLegible(MustParseHex("#707d8a"), peor, AANormal),
+		Relleno:      relleno,
+		RellenoVivo:  Oscurecer(relleno, 0.92),
+		SobreAcento:  piedra,
+		Acento:       piedra,
+		Barra:        MustParseHex("#ffffff"),
+		// Con el puntero encima, la fila de la barra lateral se tiñe del acento,
+		// como en Breeze: aquí el oro al 20 % sobre blanco.
+		BarraEncima:   MustParseHex("#fff4d8"),
+		Campo:         MustParseHex("#ffffff"),
+		Boton:         MustParseHex("#fcfcfc"),
+		BotonEncima:   MustParseHex("#e1e1e2"),
+		Exito:         AcentoLegible(verdeBreeze, peor, AANormal),
+		Aviso:         AcentoLegible(naranjaBreeze, peor, AANormal),
+		Error:         AcentoLegible(rojoBreeze, peor, AANormal),
+		TintesDeIcono: tintesContra(tintesClaros, lienzo),
+		TintaDeIcono:  piedra,
+		OroLateral:    AcentoLegible(oroMarca, peor, AAGrande),
+	}
+}()
+
+// KdeOscuro es el modo oscuro en KDE Plasma, con `BreezeDark.colors`: la ventana
+// `#202326`, las vistas `#141618`, la cabecera y los botones `#292c30` y el texto
+// `#fcfcfc`.
+var KdeOscuro = func() Tema {
+	lienzo := MustParseHex("#202326")
+	// Un botón pulsado es la superficie más clara.
+	peor := MustParseHex("#43464a")
+	relleno := RellenoLegible(oroMarca, piedra, AANormal)
+
+	return Tema{
+		Nombre:        "kde-oscuro",
+		Oscuro:        true,
+		Lienzo:        lienzo,
+		Suave:         MustParseHex("#292c30"),
+		Tarjeta:       MustParseHex("#141618"),
+		Elevada:       MustParseHex("#292c30"),
+		Filete:        AcentoLegible(MustParseHex("#4c4e51"), MustParseHex("#202326"), 1.2),
+		FileteFuerte:  AcentoLegible(MustParseHex("#8a8f94"), peor, AAGrande),
+		Tinta:         MustParseHex("#fcfcfc"),
+		Cuerpo:        MustParseHex("#eff0f1"),
+		Apagado:       AcentoLegible(MustParseHex("#a1a9b1"), peor, AANormal),
+		Relleno:       relleno,
+		RellenoVivo:   Oscurecer(relleno, 0.92),
+		SobreAcento:   piedra,
+		Acento:        blanco,
+		Barra:         MustParseHex("#141618"),
+		BarraEncima:   MustParseHex("#433a1f"),
+		Campo:         MustParseHex("#141618"),
+		Boton:         MustParseHex("#292c30"),
+		BotonEncima:   peor,
+		Exito:         AcentoLegible(verdeBreeze, peor, AANormal),
+		Aviso:         AcentoLegible(naranjaBreeze, peor, AANormal),
+		Error:         AcentoLegible(rojoBreeze, peor, AANormal),
+		TintesDeIcono: tintesContra(tintesOscuros, lienzo),
 		TintaDeIcono:  MustParseHex("#ebebf0"),
 		OroLateral:    AcentoLegible(oroMarca, peor, AAGrande),
 	}
@@ -589,5 +711,6 @@ func Temas() []Tema {
 		WindowsClaro, WindowsOscuro,
 		MacosClaro, MacosOscuro,
 		LinuxClaro, LinuxOscuro,
+		KdeClaro, KdeOscuro,
 	}
 }
