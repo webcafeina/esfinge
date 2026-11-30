@@ -143,3 +143,54 @@ soltar con el radio y el trazo de libadwaita, y las filas del menú sin vestir.
 
 **Lo que no se ha comprobado**: nada de esto en una máquina con Plasma. Está
 pendiente de Kubuntu sobre su Ubuntu ARM y, después, de Fedora KDE.
+
+
+## Y el marco propio **no se consigue con `Frameless`**, que es lo que falta (2026-11-30)
+
+La corrección de arriba acertó en **qué** hay que ver —una sola barra— y falló en
+**cómo**. Con `Frameless` en KDE, la captura del cliente con la 2.81.1 enseña
+**dos ventanas**: la decoración de KWin por fuera y la nuestra por dentro, con el
+margen transparente de la sombra **dejando ver el escritorio**. O sea peor que
+antes.
+
+**Por qué.** `Frameless` hace que Wails llame a `SetDecorated(false)`. Mutter lo
+respeta y por eso en GNOME funciona; **KWin no**: GTK3 no habla el protocolo
+`xdg-decoration`, así que KWin decora igualmente la ventana y lo único que se
+consigue es quitar la barra de GTK y quedarse con la de KWin encima de la
+nuestra.
+
+**Cómo lo hace Apolo**, leído en `src-tauri/src/ventana_linux.rs`, que lo tiene
+escrito en su cabecera: **no quita el marco, lo conserva y aplasta su barra**.
+La ventana se crea sin decoraciones —en Wayland tao deja de barra de título un
+`EventBox` vacío— y **se vuelve a decorar**, así que GTK dibuja su marco
+alrededor de esa barra de 0 px. Y una hoja de estilos de GTK, puesta en el
+`screen` por un `CssProvider`, hace el resto:
+
+```css
+window.csd { background-color: transparent; }
+window.csd decoration { border-radius: 5px; box-shadow: …; }
+window.csd > .titlebar:not(headerbar) { min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+window.maximized decoration, window.fullscreen decoration { border-radius: 0; box-shadow: none; }
+```
+
+**Lo que eso arregla de golpe**, y por eso es la salida buena y no un parche:
+
+- **Una sola barra en los dos escritorios**, con el mismo mecanismo. Hoy hay dos
+  —`Frameless` en GNOME y nada en KDE— y uno de los dos no funciona.
+- **La sombra y las esquinas las dibuja GTK**, que es quien sabe hacerlo y quien
+  reserva su propio margen: se va nuestra sombra a mano, se va el margen de 60 px
+  del `body` y se va la banda de agarre calculada, porque **vuelve el borde de
+  redimensionado de verdad**.
+- Y **el menú del botón derecho** de la barra, que con `Frameless` se pierde.
+
+**Lo que cuesta**, y es lo que hay que mirar antes de empezar: el `CssProvider`
+es **cgo contra GTK**, como `vidrio_darwin.go` lo es contra Cocoa, así que **no
+se compila en este VPS** y se comprueba en la máquina de la publicación. Lo que
+**no** hace falta es el puntero a la `GtkWindow`: el proveedor se instala en el
+*screen* (`gtk_style_context_add_provider_for_screen`), que es global, y por eso
+esto sí está al alcance de Wails aunque no exponga la ventana.
+
+**El orden al retomarlo**: primero dejar que GTK decore y aplastar su barra —con
+eso se ve una sola en los dos escritorios—, y sólo después quitar lo que sobra
+(nuestra sombra, el margen y la banda). Hacerlo al revés deja la ventana sin
+marco y sin nada que lo sustituya, que es el estado de hoy.

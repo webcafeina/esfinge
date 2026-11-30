@@ -5044,8 +5044,16 @@ de ahí.
 - **Y dos fallos míos de método**: una guarda que **nació verde dos veces seguidas** (elegía el
   bloque con `Contains` y luego no sabía leer la sintaxis de una sombra), y una prueba que recorría
   «todas las filas» y por tanto medía lo que hubieran dejado las demás.
-- **Queda abierto**: Windows, que sigue sin abrir desde la 2.72.0 y es el único tapón; ver KDE en una
-  máquina con Plasma; las dos elecciones de icono marcadas; y la traducción al inglés.
+- **Publicadas la 2.81.0 y la 2.81.1.** La 2.81.0 se quedó con los repositorios de Linux una versión
+  atrás —**doble despliegue de Pages**, con la causa medida y apuntada en `deuda.md`— y la 2.81.1
+  cerró entera en verde, canales incluidos.
+- **Y el marco de KDE sigue roto, con el arreglo ya identificado.** La 2.81.1 en Kubuntu enseña **dos
+  ventanas**: `Frameless` llama a `SetDecorated(false)` y **KWin no lo respeta** como Mutter. Apolo
+  conserva el marco y **aplasta la barra de GTK a cero** con un `CssProvider`; está escrito al final
+  de la ADR 0074 con el orden en que hay que hacerlo.
+- **Queda abierto**: ese marco; que las pestañas de Ajustes se solapan en KDE; si revertir el marco
+  de KDE mientras tanto; Windows, que sigue sin abrir desde la 2.72.0; las dos elecciones de icono
+  marcadas; y la traducción al inglés.
 
 ---
 

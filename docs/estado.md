@@ -38,6 +38,34 @@ nuevas, de KDE, en los dos temas—.
 verde, canales incluidos**; la 2.81.0 se quedó con los repositorios de Linux una versión atrás por
 un doble despliegue de Pages, que ahora está en [deuda](deuda.md) **con la causa medida**.
 
+## Lo primero al volver: el marco de Linux, que está roto en KDE
+
+**La 2.81.1 en Kubuntu enseña dos ventanas**: la decoración de KWin por fuera y la nuestra por
+dentro, con el margen transparente de la sombra dejando ver el escritorio. Es **peor que la 2.80.3**,
+y el cliente lo vio en dos capturas.
+
+**El diagnóstico está hecho y el arreglo identificado**, en la [ADR 0074](adr/0074-kde-con-breeze.md),
+al final. En una línea: `Frameless` llama a `SetDecorated(false)`, **Mutter lo respeta y KWin no**
+—GTK3 no habla `xdg-decoration`—, así que en KDE se quita la barra de GTK y se queda la de KWin
+encima de la nuestra. Apolo hace **lo contrario de lo que parece**: conserva el marco y **aplasta la
+barra de GTK a cero** con un `CssProvider` instalado en el *screen*, de modo que GTK sigue dibujando
+la sombra, las esquinas y el borde de redimensionado.
+
+**El orden**: primero dejar que GTK decore y aplastar su barra —con eso se ve una sola en los dos
+escritorios— y **sólo después** quitar lo que sobra: nuestra sombra a mano, el margen de 60 px del
+`body` y la banda de agarre calculada. Al revés deja la ventana sin marco y sin nada que lo
+sustituya, que es el estado de hoy. Lleva **cgo contra GTK**, así que no se compila aquí: se
+comprueba en la máquina de la publicación.
+
+**Y lo segundo, de la misma captura**: en KDE **las pestañas de Ajustes se solapan** al partirse en
+dos filas. Hereda el apilado en columna de GNOME y con las medidas de Breeze no cabe.
+
+**Decisión pendiente, y es suya**: la 2.81.1 publicada deja KDE peor que antes. O se revierte el
+marco de KDE en una 2.81.2 de un par de líneas —vuelve a la barra de KWin, que son dos barras pero
+sin el hueco transparente— o se deja hasta tener el arreglo bueno. Él sólo usa Plasma para probar.
+
+## Después: Windows, que sigue sin abrir desde la 2.72.0
+
 **Lo primero al volver: Windows, que sigue sin abrir desde la 2.72.0.** Es el único tapón que queda y
 **no se puede cerrar desde aquí**: hace falta compilar el artefacto con las tres válvulas
 (`ESFINGE_SIN_VIDRIO`, `ESFINGE_SIN_SNAP`, `ESFINGE_SIN_CLASE`) y que el cliente lo arranque en su

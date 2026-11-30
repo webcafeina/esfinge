@@ -2783,6 +2783,18 @@ ventana, o sea el último eslabón—, y **una medición se afirma distinta de c
 tirar. Un `continue` dentro de una guarda es un camino por el que la guarda se salta a sí misma en
 silencio.
 
+**Y «sin decoraciones» no significa lo mismo en Mutter que en KWin.** (2026-11-30.) `Frameless`
+hace que Wails llame a `SetDecorated(false)`: **GNOME lo respeta y KDE no**, porque GTK3 no habla
+`xdg-decoration` y KWin decora igualmente. Resultado con la 2.81.1 en Kubuntu: **dos ventanas**, la
+de KWin por fuera y la nuestra por dentro, con el margen transparente de la sombra dejando ver el
+escritorio — peor que no haber tocado nada. Lo que hace Apolo es **lo contrario de lo que parece**:
+no quita el marco, lo **conserva** y aplasta su barra a cero con un `CssProvider` de GTK
+(`window.csd > .titlebar:not(headerbar) { min-height: 0; … }`), así que GTK sigue dibujando la
+sombra, las esquinas y el borde de redimensionado. Y lo tenía escrito en la cabecera de su
+`ventana_linux.rs`, que es el fichero que había que leer **antes** y no después de publicar dos
+veces. **La regla general: una bandera que apaga algo del sistema de ventanas se comprueba en cada
+compositor, porque la respetan de forma distinta.**
+
 **Razonar sobre un escritorio que aquí no se puede ejecutar sale mal, y la respuesta estaba
 escrita.** (2026-11-30.) La ADR 0074 decidió que en KDE la barra de título la dibujara KWin, con un
 argumento que se sostiene solo: en Plasma lo normal es ver la del sistema **y** la de herramientas
