@@ -643,3 +643,97 @@
     transition: none;
   }
 }
+
+/* ===================================================== el marco, que también lo dibuja Esfinge
+ *
+ * **Corrección de la ADR 0074, del 2026-11-30.** Esa ficha decidió que en KDE la
+ * barra de título la dibujara KWin, con un argumento que parecía bueno: en
+ * Plasma lo normal es ver la barra del sistema **y** la de herramientas debajo.
+ * La captura del cliente en Kubuntu lo desmintió — con KWin dibujando la suya,
+ * Esfinge enseña **dos barras apiladas**, que es exactamente lo que la ADR 0073
+ * vino a arreglar en GNOME; y Apolo, al lado y en la misma máquina, dibuja una
+ * sola. Lo que falló fue razonar sobre un escritorio que aquí no se puede
+ * ejecutar en vez de mirarlo.
+ *
+ * La estructura **se hereda de la hoja de GNOME**, porque sus reglas cuelgan de
+ * `[data-barra="propia"]` y KDE ahora también lo lleva: la capa transparente
+ * sobre la primera fila, el nombre sobre la barra lateral, los botones al final
+ * y el fondo en `.ventana`. Lo que cambia aquí es **la anatomía de Breeze**. */
+
+/* El nombre de la ventana, en letra normal: la barra de título de Breeze no va
+ * en negrita, al contrario que la de libadwaita. */
+:root[data-sistema="linux"][data-escritorio="kde"][data-barra="propia"] .titulo-ventana {
+  font-weight: 400;
+}
+
+/* Los botones de Breeze: **sin fondo, sólo el glifo**, y al pasar un círculo del
+ * color del texto con el glifo invertido; el de cerrar, en rojo. No son los
+ * círculos rellenos de Yaru ni las zonas de clic cuadradas de Windows. */
+:root[data-sistema="linux"][data-escritorio="kde"][data-barra="propia"] .botones-ventana {
+  gap: var(--espacio-1);
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"][data-barra="propia"] .botones-ventana button {
+  width: var(--ancho-boton-ventana);
+  height: var(--ancho-boton-ventana);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  color: var(--tinta);
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"][data-barra="propia"] .botones-ventana button:hover:not(:disabled) {
+  background: var(--tinta);
+  color: var(--lienzo);
+}
+
+/* **El de cerrar se tiñe de rojo al pasar**, que es lo único que Breeze colorea
+ * de los tres. El rojo es el del tema, ya medido, y encima va la piedra: es la
+ * pareja que vale sobre un relleno (ADR 0021). */
+:root[data-sistema="linux"][data-escritorio="kde"][data-barra="propia"] .botones-ventana button.cerrar:hover:not(:disabled) {
+  background: var(--error);
+  color: var(--sobre-acento);
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"][data-barra="propia"] .botones-ventana button:active:not(:disabled) {
+  background: color-mix(in srgb, var(--tinta) 70%, transparent);
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"][data-barra="propia"] .botones-ventana svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* **Las esquinas y la sombra son las de la decoración de Breeze**, leídas de su
+ * fuente (`kdecoration/breezedecoration.cpp`) y no de un ojo:
+ *
+ *   - El radio es `Metrics::Frame_FrameRadius * smallSpacing()`, y en Wayland ese
+ *     factor es 2 —lo dice el comentario de `setScaledCornerRadius`—, o sea 10.
+ *     **Es el doble que el de los controles**, que son 5.
+ *   - La sombra de serie es la «grande»: desplazada 12 hacia abajo, con un
+ *     desenfoque de 48 y otro de 24 seis arriba.
+ *
+ * La opacidad **no se copia tal cual**: en Qt esos valores pintan una sombra
+ * compuesta por el compositor y en CSS son el alfa del color desenfocado, así
+ * que el 0,8 de Breeze aquí sería un halo negro. Se usa la geometría de Breeze y
+ * una opacidad que se mira en la captura, que es como se arregló la de GNOME. */
+:root[data-sistema="linux"][data-escritorio="kde"][data-barra="propia"] body {
+  /* El margen da para la sombra entera: desenfoque 48 más el desplazamiento de
+   * 12 son 60 por abajo. Lo compara `TestElMargenDaParaLaSombraDeLaVentana`, y
+   * de él sale también la banda de agarre, que se lee del margen de verdad. */
+  padding: 60px;
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"][data-barra="propia"] .ventana {
+  border-radius: 10px;
+  box-shadow:
+    0 12px 48px rgb(0 0 0 / 0.4),
+    0 6px 24px rgb(0 0 0 / 0.2);
+  outline: none;
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"][data-barra="propia"][data-maximizada="si"] .ventana {
+  border-radius: 0;
+  box-shadow: none;
+}

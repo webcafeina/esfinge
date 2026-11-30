@@ -25,8 +25,8 @@
 // trazados. Se pintan con `fill="currentColor"` en el `<svg>`: son de una tinta,
 // que es para lo que Breeze los declara con `currentColor`.
 //
-// Son **veintiuno y no veinticinco**: los cuatro botones de ventana no hacen
-// falta porque en KDE la barra de título la dibuja KWin.
+// Son los veinticinco, como en GNOME: desde el 2026-11-30 Esfinge dibuja también
+// aquí su barra de título, así que necesita los cuatro glifos de ventana.
 
 import type { NodoYaru } from "./iconos-yaru";
 
@@ -309,6 +309,65 @@ export const ICONOS_BREEZE: Record<string, IconoBreeze> = {
       {
         "a": {
           "d": "M 2 2 L 2 3 L 14 3 L 14 2 L 2 2 z M 2 4 L 2 5 L 9 5 L 9 4 L 2 4 z M 2 7 L 2 8 L 14 8 L 14 7 L 2 7 z M 2 9 L 2 10 L 7 10 L 7 9 L 2 9 z M 2 12 L 2 13 L 10 13 L 10 12 L 2 12 z M 12 13 L 12 14 L 14 14 L 14 13 L 12 13 z "
+        },
+        "t": "path"
+      }
+    ]
+  },
+  "ventana-cerrar": {
+    "caja": "0 0 16 16",
+    "de": "actions/16/window-close.svg",
+    "nodos": [
+      {
+        "h": [
+          {
+            "a": {
+              "d": "m4 4 8 8m-8 0 8-8"
+            },
+            "t": "path"
+          },
+          {
+            "a": {
+              "d": "M 4,3.1523438 3.1523438,4 7.1523437,8 3.1523438,12 4,12.847656 8,8.8476563 12,12.847656 12.847656,12 8.8476563,8 12.847656,4 12,3.1523438 8,7.1523437 Z"
+            },
+            "t": "path"
+          }
+        ],
+        "t": "g"
+      }
+    ]
+  },
+  "ventana-maximizar": {
+    "caja": "0 0 16 16",
+    "de": "actions/16/go-up.svg",
+    "nodos": [
+      {
+        "a": {
+          "d": "M8 4.293l-6 6 .707.707L8 5.707 13.293 11l.707-.707-6-6z"
+        },
+        "t": "path"
+      }
+    ]
+  },
+  "ventana-minimizar": {
+    "caja": "0 0 16 16",
+    "de": "actions/16/go-down.svg",
+    "nodos": [
+      {
+        "a": {
+          "d": "M8 11.707l-6-6L2.707 5 8 10.293 13.293 5l.707.707-6 6z"
+        },
+        "t": "path"
+      }
+    ]
+  },
+  "ventana-restaurar": {
+    "caja": "0 0 16 16",
+    "de": "actions/16/window-restore.svg",
+    "nodos": [
+      {
+        "a": {
+          "d": "M8 2.293l-.354.353L2.293 8 8 13.707 13.707 8zm0 1.414L12.293 8 8 12.293 3.707 8z"
         },
         "t": "path"
       }

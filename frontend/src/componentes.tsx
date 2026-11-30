@@ -1439,7 +1439,11 @@ export function MenuPrincipal({ obedecer }: { obedecer: (o: Orden) => void }) {
  * siendo el mismo en los cuatro sistemas (ADR 0064).
  */
 function GlifoDeVentana({ nombre, children }: { nombre: string; children: ReactNode }) {
-  if (esGnome()) return <Icono nombre={nombre} />;
+  // Donde hay juego nativo, el suyo: Yaru en GNOME y Breeze en KDE. En Breeze
+  // minimizar y maximizar **son los chevrones** —sus ficheros son enlaces a
+  // `go-down` y `go-up`—, que es lo que dibuja su decoración. Donde no lo hay,
+  // el dibujo de la casa que viene como hijo.
+  if (esGnome() || esKde()) return <Icono nombre={nombre} />;
   return (
     <svg viewBox="0 0 10 10" aria-hidden="true">
       {children}

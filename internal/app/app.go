@@ -349,9 +349,17 @@ var marcos = map[string]Marco{
 	// 34 el botón de ventana de Yaru, que es un círculo y no una zona de clic
 	// del sistema como la de Windows.
 	"linux": {Propia: true, Alto: 46, AnchoBoton: 34},
-	// En KDE la dibuja KWin. Escrito y no omitido: que falte una entrada y que
-	// la decisión sea «la del sistema» se ven igual, y esto es una decisión.
-	"linux:kde": {},
+	// **Y en KDE también**, desde el 2026-11-30. La ADR 0074 decidió lo
+	// contrario —que la dibujara KWin, porque en Plasma lo normal es ver esa
+	// barra y la de herramientas debajo— y **la captura del cliente en Kubuntu lo
+	// desmintió**: con KWin dibujando la suya, Esfinge enseña **dos barras
+	// apiladas**, que es el mismo problema que la 0073 vino a arreglar en GNOME.
+	// Apolo, al lado y en la misma máquina, dibuja una sola.
+	//
+	// 46 es la barra de herramientas de Kirigami, la misma medida que
+	// `--alto-barra` en su hoja; y 20 el botón de ventana de Breeze, que es un
+	// glifo sin fondo con un círculo al pasar por encima.
+	"linux:kde": {Propia: true, Alto: 46, AnchoBoton: 20},
 }
 
 func MarcoDe(sistema, escritorio string) Marco {

@@ -38,10 +38,10 @@ const MARCOS: Record<string, Marco> = {
   darwin: DEL_SISTEMA,
   windows: { propia: true, alto: 48, anchoBoton: 46 },
   linux: { propia: true, alto: 46, anchoBoton: 34 },
-  // En KDE la barra de título la dibuja KWin: allí lo normal es verla **y**
-  // debajo la de herramientas, al contrario que en GNOME. Clave compuesta, igual
-  // que en Go.
-  "linux:kde": DEL_SISTEMA,
+  // KDE también la dibuja, desde el 2026-11-30: con la de KWin encima salían dos
+  // barras, que es lo que la ADR 0073 arregló en GNOME. Clave compuesta, igual
+  // que en Go, porque en Linux el marco lo decide el escritorio.
+  "linux:kde": { propia: true, alto: 46, anchoBoton: 20 },
 };
 
 /** El marco de un sistema y su escritorio, con la misma reserva que Go. */

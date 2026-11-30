@@ -1,4 +1,4 @@
-# ADR 0074 · KDE Plasma con Breeze, y allí la barra de título la dibuja KWin
+# ADR 0074 · KDE Plasma con Breeze
 
 **Fecha:** 2026-11-30 · **Estado:** aceptada
 
@@ -33,13 +33,23 @@ puntos, el control en la segunda columna—.
 `BreezeLight`/`BreezeDark`. El acento de Breeze es el azul `#3daee9` y **aquí es
 el oro**, como en los otros tres (ADR 0021).
 
-**Y en KDE la barra de título la dibuja KWin**, al contrario que en GNOME
-([ADR 0073](0073-el-marco-de-gnome.md)). No es una incoherencia: en GNOME la
-AdwHeaderBar **sustituye** a la barra de título y con la de GTK encima salían
-dos; en Plasma lo normal es justo lo contrario —la de KWin arriba y la de
-herramientas de Kirigami debajo—, que es lo que hace cualquier aplicación de KDE
-y lo que hace Apolo. Así que `app.MarcoDe` pasa a recibir **sistema y
-escritorio**, con claves compuestas.
+**Y el marco lo dibuja Esfinge, como en GNOME** ([ADR 0073](0073-el-marco-de-gnome.md)).
+`app.MarcoDe` pasa a recibir **sistema y escritorio**, con claves compuestas,
+porque en Linux el marco lo decide el escritorio y no el sistema.
+
+> **Esto se decidió al revés y se corrigió el mismo día.** La primera versión de
+> esta ficha decía que en KDE la dibujara KWin, con un argumento que parecía
+> bueno: en Plasma lo normal es ver la barra del sistema **y** la de herramientas
+> debajo, y eso es lo que hace cualquier aplicación de Kirigami. **La captura del
+> cliente en Kubuntu lo desmintió**: con KWin dibujando la suya, Esfinge enseñaba
+> **dos barras apiladas** —la de KWin con «Esfinge» centrado y la nuestra con
+> «Cifrar»—, que es exactamente lo que la 0073 vino a arreglar en GNOME. Y Apolo,
+> al lado y en la misma máquina, dibuja una sola.
+>
+> Lo que falló no fue el dato sino el método: **razoné sobre un escritorio que
+> aquí no se puede ejecutar en vez de mirarlo**, y encima tenía la respuesta
+> delante — la hoja de Apolo dice «con la barra propia en Wayland», y lo leí como
+> una opción suya en vez de como lo que hace.
 
 **Veintiún iconos de Breeze**, cuatro menos que en GNOME: los botones de ventana
 no hacen falta porque ese glifo lo pone KWin.
@@ -51,9 +61,8 @@ gramáticas son incompatibles en lo que más se reconoce: una lista en tarjeta
 contra un formulario de dos columnas, una cabecera centrada contra un título al
 principio, botones planos contra botones con borde.
 
-**Marco propio también en KDE, por coherencia con GNOME.** Habría quitado a la
-ventana su barra de título **y** su menú del botón derecho sin ganar nada: en
-Plasma esa barra se espera.
+**~~Marco propio también en KDE, por coherencia con GNOME.~~** Era la alternativa
+descartada, y era la correcta: ver arriba.
 
 **Empujar el encabezado de grupo a la columna del control**, como hace Apolo. Allí
 es un título pelado; aquí lleva su icono y su descripción al lado, así que
@@ -98,6 +107,8 @@ están marcadas en `breeze.py` y se deciden mirando la rejilla.
 - **El guardián del marco compara los cuatro aspectos**, no los tres sistemas:
   mutado por sus dos caminos —quitar la entrada de KDE y hacer que los dos lados
   discrepen—, rojo las dos veces.
+- **La ventana, vista en Kubuntu por el cliente**, que es lo que destapó que el
+  marco estaba decidido al revés. Lo demás sigue sin verse en Plasma.
 - **Las capturas, miradas**, que es lo que encontró tres cosas que ninguna
   medición vio: el título centrado, el encabezado de grupo que apuntaba al
   elemento que no era, y el icono a color.

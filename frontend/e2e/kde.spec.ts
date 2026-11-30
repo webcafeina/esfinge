@@ -226,17 +226,51 @@ test("el segmentado es una bandeja y el elegido se levanta como un botón", asyn
   expect(await estilo(elegida, "border-top-width")).toBe("1px");
 });
 
-test("en KDE la barra de título la dibuja KWin, así que la nuestra no existe", async ({ page }) => {
+test("la barra de título es una sola, con los chevrones de Breeze al final", async ({ page }) => {
   await enKde(page);
 
-  // La decisión de la ADR 0074, y la diferencia con GNOME: en Plasma lo normal
-  // es la barra de KWin **y** la de herramientas debajo. Si esto se pone rojo,
-  // Esfinge está enseñando dos barras de título en Plasma.
-  await expect(page.locator("html")).not.toHaveAttribute("data-barra", "propia");
-  await expect(page.locator(".barra-titulo")).toBeHidden();
+  // **Corrección de la ADR 0074.** La primera versión de esta prueba afirmaba lo
+  // contrario —que en KDE la dibuja KWin— y era una decisión mía razonada sobre
+  // un escritorio que aquí no se puede ejecutar. La captura del cliente en
+  // Kubuntu enseñó **dos barras apiladas**, que es lo que la 0073 arregló en
+  // GNOME. Si esto se pone rojo, Esfinge vuelve a enseñar dos en Plasma.
+  await expect(page.locator("html")).toHaveAttribute("data-barra", "propia");
+  await expect(page.locator(".barra-titulo")).toBeVisible();
 
-  // Y sin marco propio no hay margen para la sombra: la ventana llena el hueco.
-  expect(await estilo(page.locator("body"), "padding-top")).toBe("0px");
+  // El nombre va **sobre la barra lateral** y el título de la sección sobre el
+  // contenido: es una relación entre los dos, no una coordenada.
+  const nombre = await caja(page.locator(".titulo-ventana"));
+  const lateral = await caja(page.locator(".lateral"));
+  const titulo = await caja(page.locator(".herramientas h1"));
+  expect(nombre.x + nombre.width).toBeLessThanOrEqual(lateral.x + lateral.width + 1);
+  expect(titulo.x).toBeGreaterThanOrEqual(lateral.x + lateral.width - 1);
+
+  // Y los tres botones, al final y **del tamaño de Breeze**: 20, que es un glifo
+  // sin fondo, no el círculo relleno de 34 de Yaru.
+  const botones = page.locator(".botones-ventana button");
+  await expect(botones).toHaveCount(3);
+  expect(Math.round(await ancho(botones.first()))).toBe(20);
+  expect(await estilo(botones.first(), "background-color")).toBe("rgba(0, 0, 0, 0)");
+});
+
+test("la ventana tiene las esquinas y la sombra de Breeze, y se puede arrastrar", async ({ page }) => {
+  await enKde(page);
+
+  // El radio sale de `Frame_FrameRadius * smallSpacing()`, que en Wayland es 2:
+  // **10**, el doble que el de los controles. Leído en `breezedecoration.cpp`.
+  expect(await estilo(page.locator(".ventana"), "border-radius")).toBe("10px");
+  expect(await estilo(page.locator(".ventana"), "box-shadow")).not.toBe("none");
+
+  // Y la ventana se agarra por su cabecera. En GNOME esto estuvo declarado **al
+  // revés** y el cliente no podía mover la ventana, así que se mide: lo que
+  // decide es qué contesta la pieza donde se pulsa.
+  const arrastrables = await page.evaluate(() =>
+    [".lateral", ".herramientas", ".barra-titulo"].map((sel) => {
+      const e = document.querySelector(sel);
+      return e ? getComputedStyle(e).getPropertyValue("--wails-draggable").trim() : "(no está)";
+    }),
+  );
+  expect(arrastrables).toEqual(["drag", "drag", "drag"]);
 });
 
 test("la regla general de botón no pisa a los botones compuestos", async ({ page }) => {

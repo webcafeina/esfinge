@@ -114,6 +114,14 @@ CUALES = {
     # comprobó—, así que la brocha es lo más cercano a «apariencia».
     "tema": "actions/16/draw-brush.svg",
     "servidor": "places/16/network-server.svg",
+    # Los botones de la ventana. **Minimizar y maximizar son enlaces a los
+    # chevrones** —`go-down` y `go-up`—, que es exactamente lo que dibuja la
+    # decoración de Breeze y lo que se ve en la captura de Apolo en Plasma. El
+    # cosechador los sigue.
+    "ventana-cerrar": "actions/16/window-close.svg",
+    "ventana-minimizar": "actions/16/window-minimize.svg",
+    "ventana-maximizar": "actions/16/window-maximize.svg",
+    "ventana-restaurar": "actions/16/window-restore.svg",
 }
 
 # El `<defs>` y el `<style>` se saltan, pero **sólo después de mirar qué llevan
@@ -259,8 +267,8 @@ CABECERA = f'''// Los iconos de Breeze, que son los de KDE Plasma (ADR 0074).
 // trazados. Se pintan con `fill="currentColor"` en el `<svg>`: son de una tinta,
 // que es para lo que Breeze los declara con `currentColor`.
 //
-// Son **veintiuno y no veinticinco**: los cuatro botones de ventana no hacen
-// falta porque en KDE la barra de título la dibuja KWin.
+// Son los veinticinco, como en GNOME: desde el 2026-11-30 Esfinge dibuja también
+// aquí su barra de título, así que necesita los cuatro glifos de ventana.
 
 import type {{ NodoYaru }} from "./iconos-yaru";
 

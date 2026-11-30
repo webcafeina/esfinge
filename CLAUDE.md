@@ -156,8 +156,10 @@ No se cambian sin preguntar.
   casilla y pomo del deslizador de 20, cabecera con el título **al principio**, barra lateral **en
   blanco** con la fila elegida **rellena del oro**, y los ajustes como un `Kirigami.FormLayout` —y
   sólo los ajustes, como en Apolo—. **Y allí la barra de título la dibuja KWin**, al revés que en
-  GNOME: en Plasma lo normal es verla **y** la de herramientas debajo, así que `app.MarcoDe` recibe
-  **sistema y escritorio**. Veintiún iconos de Breeze, cuatro menos: los de ventana los pone KWin.
+  GNOME, **el marco lo dibuja Esfinge** —se decidió al revés el mismo día y lo desmintió una captura
+  suya en Kubuntu: con la de KWin encima salían dos barras—, con las esquinas de 10 y la sombra de la
+  decoración de Breeze, y `app.MarcoDe` pasa a recibir **sistema y escritorio**. Veinticinco iconos
+  de Breeze, los mismos que en GNOME.
 - **Cada sistema, con su forma y con su marco** (ADR 0020): la estructura de fondo es la misma en los
   tres, y lo que cambia son densidades, radios y quién dibuja la barra de título —solo macOS se queda
   sin ella—. Windows lleva el panel de Fluent con su barra de acento a la izquierda; Linux, la
@@ -2780,6 +2782,17 @@ ventana, o sea el último eslabón—, y **una medición se afirma distinta de c
 único que destapó las dos fue imprimir los bloques que la prueba veía, con una prueba de usar y
 tirar. Un `continue` dentro de una guarda es un camino por el que la guarda se salta a sí misma en
 silencio.
+
+**Razonar sobre un escritorio que aquí no se puede ejecutar sale mal, y la respuesta estaba
+escrita.** (2026-11-30.) La ADR 0074 decidió que en KDE la barra de título la dibujara KWin, con un
+argumento que se sostiene solo: en Plasma lo normal es ver la del sistema **y** la de herramientas
+debajo, y eso es lo que hace cualquier aplicación de Kirigami. **La captura del cliente en Kubuntu
+enseñó dos barras apiladas** —la de KWin con «Esfinge» y la nuestra con «Cifrar»—, que es justo lo
+que la 0073 arregló en GNOME; y Apolo, al lado y en la misma máquina, dibuja una sola. Lo peor es
+que el dato estaba delante: la hoja de KDE de Apolo dice **«con la barra propia en Wayland»**, y se
+leyó como una opción suya en vez de como lo que hace. **La regla, que ya es la cuarta vez: cuando el
+sistema no se puede ejecutar aquí, lo que decide es una captura suya o el fuente — no lo que parezca
+razonable.**
 
 **Una hoja de referencia de otro proyecto no es la fuente.** (2026-11-30.) La hoja de KDE de Apolo
 es la especificación ya traducida y ya revisada por el cliente, y **lo primero que hay que hacer al
