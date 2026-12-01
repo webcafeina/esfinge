@@ -57,6 +57,11 @@ type App struct {
 	// ventana (ver `internal/entorno`). Vacío en macOS y en Windows.
 	escritorio string
 
+	// wayland es, **sólo en Linux**, si la sesión la pinta un compositor Wayland.
+	// Lo necesita el marco: ver `marcoDeVerdad`. Se recibe, no se lee, por lo
+	// mismo que el escritorio.
+	wayland bool
+
 	// llavero es lo que guarda el secreto del desbloqueo del sistema —Touch ID,
 	// Windows Hello— fuera de Esfinge (fase C). Se rellena sola la primera vez
 	// que se pregunta; las pruebas y el servidor de desarrollo ponen la suya.
@@ -226,6 +231,11 @@ func MarcarVidrio(a *App, si bool) { a.vidrio = si }
 // escritorio está, no decidirlo.
 func MarcarEscritorio(a *App, cual string) { a.escritorio = cual }
 
+// MarcarWayland deja constancia de si esta sesión la pinta un compositor
+// Wayland. Lo lee `entorno.WaylandDeAqui()` en el arranque, que es quien tiene
+// el entorno: aquí sólo se guarda.
+func MarcarWayland(a *App, si bool) { a.wayland = si }
+
 // ApuntarLlaveroA cambia dónde se guarda el secreto del desbloqueo del sistema.
 //
 // **Lo usa el servidor de desarrollo**, que corre en una máquina sin Touch ID ni
@@ -362,6 +372,70 @@ var marcos = map[string]Marco{
 	"linux:kde": {Propia: true, Alto: 46, AnchoBoton: 20},
 }
 
+// HojaDeGTK es la hoja de estilos que se le da a GTK para que dibuje el marco
+// de la ventana en Linux (ADR 0074). Vacía donde no haya que dibujar ninguno.
+//
+// # Qué hace, en dos reglas
+//
+// **Aplasta la barra de GTK** —que para entonces es un `EventBox` vacío, ver
+// `marco_linux.go`— y **pinta el marco** en el nodo `decoration`, que es donde
+// GTK dibuja la sombra y las esquinas de una ventana con decoraciones de
+// cliente. Lo demás que trae es apagarlo maximizada y en mosaico, que es lo que
+// hace cualquier escritorio.
+//
+// El selector lleva `:not(headerbar)` **a propósito**: la barra que GTK crea
+// sola es una `GtkHeaderBar` con su botón de cerrar, y si por lo que sea
+// siguiera ahí, aplastarla la dejaría con el texto encima del contenido en vez
+// de quitarla. Así, o es la vacía que le hemos puesto o no se toca nada.
+//
+// # Y los números salen del sistema, no de un ojo
+//
+// En GNOME, de `src/stylesheet/widgets/_window.scss` de libadwaita; en KDE, de
+// `kdecoration/breezedecoration.cpp` de Breeze. **Tienen que coincidir con el
+// radio que la interfaz le da a `.ventana`**: el marco de GTK no recorta el
+// webview, así que las esquinas las redondea el CSS de dentro y el marco las
+// dibuja por fuera. Si los dos números se separan, se ve un borde que no encaja.
+func HojaDeGTK(sistema, escritorio string) string {
+	if !MarcoDe(sistema, escritorio).Propia || sistema != "linux" {
+		return ""
+	}
+
+	marco := `
+window.csd decoration {
+  border-radius: 15px;
+  box-shadow: 0 0 14px 5px rgba(0, 0, 0, 0.15),
+              0 0 5px 2px rgba(0, 0, 0, 0.1),
+              0 0 0 1px rgba(0, 0, 0, 0.05);
+}`
+	if escritorio == "kde" {
+		// Breeze: el radio es `Frame_FrameRadius * smallSpacing()`, que en Wayland
+		// son 10, y la sombra la «grande» de serie —desplazada hacia abajo—. La
+		// opacidad no se copia tal cual: en Qt la compone el compositor y aquí es
+		// el alfa de un color, así que el 0,8 de Breeze sería un halo negro.
+		marco = `
+window.csd decoration {
+  border-radius: 10px;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.4),
+              0 6px 24px rgba(0, 0, 0, 0.2);
+}`
+	}
+
+	return `window.csd { background-color: transparent; }
+` + marco + `
+window.maximized decoration, window.fullscreen decoration { border-radius: 0; box-shadow: none; }
+window.tiled decoration, window.tiled-top decoration, window.tiled-right decoration,
+window.tiled-bottom decoration, window.tiled-left decoration { border-radius: 0; }
+window.csd > .titlebar:not(headerbar) {
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+`
+}
+
 func MarcoDe(sistema, escritorio string) Marco {
 	if m, hay := marcos[sistema+":"+escritorio]; hay {
 		return m
@@ -392,13 +466,32 @@ func MenuDelSistema(sistema string) bool {
 	return sistema != "linux"
 }
 
+// marcoDeVerdad es `MarcoDe` menos lo que esta sesión no puede cumplir.
+//
+// **En Linux, dibujar nuestra barra depende de que GTK dibuje el marco**
+// (ADR 0074), y eso sólo pasa con decoraciones de cliente — o sea, en la
+// práctica, en Wayland. En X11 el marco lo pone el gestor de ventanas: si allí
+// la interfaz dibujara además la suya, se verían **dos barras**, que es
+// exactamente el fallo que esto viene a arreglar.
+//
+// Va aparte de `MarcoDe` a propósito. Aquélla es **la decisión** —qué aspecto
+// lleva cada sistema y cada escritorio— y la compara con la interfaz un
+// guardián; esto es **lo que esta sesión permite**, que no es una decisión y no
+// se puede escribir en una tabla.
+func marcoDeVerdad(sistema, escritorio string, wayland bool) Marco {
+	if sistema == "linux" && !wayland {
+		return Marco{}
+	}
+	return MarcoDe(sistema, escritorio)
+}
+
 // Plataforma la consulta la interfaz **antes de montarse**. Ver el tipo.
 func (a *App) Plataforma() Plataforma {
 	return Plataforma{
 		Sistema:        runtime.GOOS,
 		Escritorio:     a.escritorio,
 		Vidrio:         a.vidrio,
-		Marco:          MarcoDe(runtime.GOOS, a.escritorio),
+		Marco:          marcoDeVerdad(runtime.GOOS, a.escritorio, a.wayland),
 		MenuDelSistema: MenuDelSistema(runtime.GOOS),
 	}
 }

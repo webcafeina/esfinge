@@ -647,3 +647,24 @@ empujón **no arme los repositorios** (que la web de un empujón salga sin `/apt
 `/rpm` ni `/aur`, y los monte sólo la publicación), o que el despliegue por
 empujón **espere** si hay una etiqueta recién empujada. La primera es la que
 quita la carrera de raíz; la segunda es un apaño con reloj dentro.
+
+### La banda de actualización de Linux falla a veces en la tanda completa
+
+**Severidad:** baja · **Apuntada:** 2026-12-01 · **Visto una vez**
+
+«En Linux la banda avisa de que pedirá la contraseña» (`esfinge.spec.ts`) cayó en
+una tanda completa, **sólo en el tema oscuro**: tras pulsar «Descargar», el botón
+«Instalar y reiniciar» no apareció en 20 segundos. **Pasa suelta** —las dos
+pruebas, en 14 s— y **la tanda entera siguiente salió en verde con 306**.
+
+Se apunta en vez de darlo por bueno porque en esta casa «pasó la segunda vez» no
+es «funciona»: un intermitente que se vuelve a correr hasta que sale verde es un
+fallo con una coartada. Lo que se vio, para quien lo mire: un solo tema, la tanda
+completa, y el plazo de 20 s agotado esperando el botón — no un error, una
+ausencia.
+
+**Por dónde empezar** si vuelve: la descarga la simula Go y la banda tiene dos
+caminos pasivos —el aviso de la comprobación de fondo y la pregunta al montar—
+que ya costaron el fallo de «la banda se reabría sola». Lo que haría falta es que
+la prueba **diga en qué tramo se quedó**, como se hizo con el saludo del puente:
+sin eso, lo único que se sabe es que el botón no llegó.

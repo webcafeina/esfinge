@@ -194,3 +194,55 @@ esto sí está al alcance de Wails aunque no exponga la ventana.
 eso se ve una sola en los dos escritorios—, y sólo después quitar lo que sobra
 (nuestra sombra, el margen y la banda). Hacerlo al revés deja la ventana sin
 marco y sin nada que lo sustituya, que es el estado de hoy.
+
+
+## El marco, hecho como Apolo (2026-12-01)
+
+Lo de arriba decía **qué** hacer y la salida; esto es lo que se hizo, y las dos
+piezas salen del fuente de GTK y no de razonar.
+
+**Por qué `Frameless` no podía funcionar.** `_gtk_window_request_csd` sale sin
+hacer nada si la ventana no va decorada, así que **una ventana sin decorar no
+usa decoraciones de cliente**: ni sombra, ni esquinas, ni borde de
+redimensionado, y nada que decirle al compositor. Mutter se queda como está y
+**KWin le pone la suya**. Eso explica a la vez la captura del cliente y que
+Apolo, que va decorada, no tenga el problema.
+
+**Y lo que permite arreglarlo sin rehacer la ventana** es un detalle de
+`gtk_window_set_titlebar`: deshace la ventana **sólo** si pasa de no tener barra
+a tener una, o al revés —`(!title_box && titlebar) || (title_box && !titlebar)`—.
+Cambiar la que ya hay por otra no entra en esa condición, así que con la ventana
+**ya abierta** se le puede poner un `EventBox` vacío sin llevarse el webview por
+delante. Hace falta que sea después: Wails llama a `OnStartup` **en una
+goroutine**, a la vez que muestra la ventana, así que no hay un momento anterior
+del que fiarse.
+
+Con eso, `marco_linux.go`: encolar en el bucle de GTK —`g_idle_add`, que es lo
+único que admite tocar widgets desde otro hilo—, buscar la ventana entre los
+toplevels, cambiarle la barra **sólo si GTK ya la decora** (la clase `csd`), y
+darle a la pantalla la hoja de `app.HojaDeGTK`.
+
+**Lo que se va con ello**, y es la mitad del valor: nuestra sombra a mano, el
+margen transparente del `body` y la banda de agarre calculada. El borde de
+redimensionado vuelve a ser el de GTK, y **el mecanismo pasa a ser uno solo**
+para GNOME y para KDE.
+
+**Y sólo en Wayland.** En X11 el marco lo dibuja el gestor de ventanas y GTK no
+deja ninguna barra que cambiar: allí pedírselo **sí** desharía la ventana. Lo
+decide `entorno.WaylandDeAqui()` antes de crear la ventana, y `marcoDeVerdad`
+devuelve el marco del sistema — que es lo que también hace Apolo.
+
+### Verificación
+
+- **`TestElRadioDelMarcoEsElMismoEnLasDosHojas`**, mutado: el marco de GTK **no
+  recorta el webview**, así que el radio vive en dos idiomas —la hoja de GTK y la
+  de la página— y tienen que ser el mismo número. Es la familia de «una regla en
+  dos listas», la novena vez aquí.
+- **`TestEsWaylandMiraLasDosVariables`**: `GDK_BACKEND` manda sobre
+  `WAYLAND_DISPLAY`, porque lo que decide es qué va a usar GTK.
+- Las tres puertas, y las de interfaz de los dos escritorios al día.
+
+**Lo que no se ha comprobado, y es casi todo**: esto es cgo contra GTK y aquí no
+hay ni cabeceras ni pantalla. **No se publica**: sale como artefacto de
+`compilar.yml` para verlo en su Kubuntu, que es lo que no se hizo las dos veces
+anteriores. Y lleva `ESFINGE_SIN_MARCO` para apagarlo sin recompilar.

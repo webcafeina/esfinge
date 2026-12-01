@@ -718,22 +718,22 @@
  * compuesta por el compositor y en CSS son el alfa del color desenfocado, así
  * que el 0,8 de Breeze aquí sería un halo negro. Se usa la geometría de Breeze y
  * una opacidad que se mira en la captura, que es como se arregló la de GNOME. */
+/* **Las esquinas se quedan y la sombra se va** (2026-12-01). Las dibuja GTK con
+ * la hoja de `app.HojaDeGTK`, y es él quien reserva el sitio de la sombra: el
+ * margen transparente que había aquí dejaba ver el escritorio por el hueco.
+ *
+ * El radio **tiene que ser el mismo** que el de esa hoja: los 10 de Breeze,
+ * `Frame_FrameRadius * smallSpacing()`. El marco de GTK no recorta el webview,
+ * así que las esquinas de dentro las redondea la página. */
 :root[data-sistema="linux"][data-escritorio="kde"][data-barra="propia"] body {
-  /* El margen da para la sombra entera: desenfoque 48 más el desplazamiento de
-   * 12 son 60 por abajo. Lo compara `TestElMargenDaParaLaSombraDeLaVentana`, y
-   * de él sale también la banda de agarre, que se lee del margen de verdad. */
-  padding: 60px;
+  padding: 0;
 }
 
 :root[data-sistema="linux"][data-escritorio="kde"][data-barra="propia"] .ventana {
   border-radius: 10px;
-  box-shadow:
-    0 12px 48px rgb(0 0 0 / 0.4),
-    0 6px 24px rgb(0 0 0 / 0.2);
-  outline: none;
 }
 
 :root[data-sistema="linux"][data-escritorio="kde"][data-barra="propia"][data-maximizada="si"] .ventana {
   border-radius: 0;
-  box-shadow: none;
 }
+

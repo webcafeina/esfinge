@@ -104,6 +104,12 @@ func main() {
 	// sesión que lanzó el proceso, así que no cambia en vida.
 	escritorioDeAqui := entorno.DeAqui()
 	app.MarcarEscritorio(aplicacion, escritorioDeAqui)
+	app.MarcarWayland(aplicacion, entorno.WaylandDeAqui())
+
+	// Y la hoja con la que GTK dibujará el marco, que se le entrega al arrancar.
+	// Se calcula aquí, con el escritorio ya leído, por lo mismo que el marco: de
+	// esto depende cómo se ve la ventana desde el primer pintado.
+	hojaDeGTK := app.HojaDeGTK(runtime.GOOS, escritorioDeAqui)
 
 	err := wails.Run(&options.App{
 		Title: "Esfinge",
@@ -117,7 +123,14 @@ func main() {
 		// Windows 11 siguen siendo las del sistema**, y conserva el redimensionado
 		// por los bordes. Lo que no da es el menú de Snap al pasar por Maximizar;
 		// eso va aparte.
-		Frameless: app.MarcoDe(runtime.GOOS, escritorioDeAqui).Propia,
+		// **Y en Linux no se usa, aunque la barra la dibujemos nosotros**
+		// (ADR 0074, corregida el 2026-12-01). Allí `Frameless` hace que GTK no
+		// decore, y entonces **no enciende las decoraciones de cliente**: sin
+		// ellas no hay sombra, ni esquinas, ni borde de redimensionado, y KWin
+		// le pone su propia barra encima de la nuestra. Lo que se hace en su
+		// lugar está en `marco_linux.go`: dejar que GTK decore y cambiarle la
+		// barra por una vacía.
+		Frameless: app.MarcoDe(runtime.GOOS, escritorioDeAqui).Propia && runtime.GOOS != "linux",
 
 		// La barra de menús, en español, **donde este sistema lleve una**. Ver
 		// menu.go: los roles de Wails traen los rótulos en inglés escritos a fuego,
@@ -221,6 +234,13 @@ func main() {
 			if vidrio {
 				ponerElVidrio()
 			}
+
+			// **Y el marco en Linux**, que lo dibuja GTK y no nosotros
+			// (ADR 0074). Aquí por lo mismo que el vidrio, y además porque la
+			// barra que hay que cambiar **no existe hasta que la ventana está
+			// abierta**: lo de dentro se encola en el bucle de GTK y se reintenta
+			// hasta que aparece. Fuera de Linux no hace nada.
+			ponerElMarcoDeLinux(hojaDeGTK)
 
 			// **El menú de Snap**, sobre el botón de maximizar que dibuja la
 			// página (ADR 0066). Aquí por lo mismo que el vidrio: hasta ahora no

@@ -74,3 +74,35 @@ func DeAqui() string {
 	}
 	return Cual(os.Getenv("XDG_CURRENT_DESKTOP"))
 }
+
+// EsWayland dice si la sesión la pinta un compositor Wayland, mirando la lista
+// que se le pase igual que `Cual`: la de `WAYLAND_DISPLAY` y la de `GDK_BACKEND`.
+//
+// # Por qué hace falta, y no es un detalle de Linux
+//
+// **De esto depende quién puede dibujar el marco de la ventana** (ADR 0074).
+// GTK sólo activa las decoraciones de cliente —la sombra, las esquinas y el
+// borde de redimensionado— cuando la ventana va decorada **y** el entorno las
+// admite; en Wayland siempre, y en X11 lo normal es que el gestor dibuje la suya
+// y GTK no ponga ninguna. Así que en X11, aplastar la barra de GTK no quitaría
+// nada: volvería la del servidor encima de la nuestra, que es justo el fallo que
+// el cliente vio en Kubuntu con la 2.81.1.
+//
+// Se decide por el entorno **y no preguntándole a GTK**, porque hay que saberlo
+// antes de crear la ventana. `GDK_BACKEND` manda sobre `WAYLAND_DISPLAY`: se
+// puede estar en una sesión Wayland y pedirle a GTK que use X11.
+func EsWayland(pantalla, backend string) bool {
+	if strings.TrimSpace(backend) != "" {
+		return strings.Contains(strings.ToLower(backend), "wayland")
+	}
+	return strings.TrimSpace(pantalla) != ""
+}
+
+// WaylandDeAqui es `EsWayland` con lo que diga el entorno de esta máquina, y
+// **falso fuera de Linux**: en macOS y en Windows no hay tal cosa.
+func WaylandDeAqui() bool {
+	if runtime.GOOS != "linux" {
+		return false
+	}
+	return EsWayland(os.Getenv("WAYLAND_DISPLAY"), os.Getenv("GDK_BACKEND"))
+}

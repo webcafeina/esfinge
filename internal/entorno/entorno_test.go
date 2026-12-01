@@ -72,3 +72,26 @@ func TestFueraDeLinuxNoHayEscritorio(t *testing.T) {
 		t.Errorf("en %s el escritorio tendría que venir vacío y viene «%s»", runtime.GOOS, hay)
 	}
 }
+
+func TestEsWaylandMiraLasDosVariables(t *testing.T) {
+	// **`GDK_BACKEND` manda**: se puede estar en una sesión Wayland y pedirle a
+	// GTK que use X11, y entonces lo que decide el marco es lo que GTK vaya a
+	// usar, no lo que haya arrancado la sesión.
+	casos := []struct {
+		pantalla, backend string
+		quiere            bool
+		porque            string
+	}{
+		{"wayland-0", "", true, "una sesión Wayland de las de siempre"},
+		{"", "", false, "sin nada, es X11"},
+		{"wayland-0", "x11", false, "sesión Wayland pero GTK forzado a X11"},
+		{"", "wayland", true, "GTK forzado a Wayland"},
+		{"wayland-0", "wayland,x11", true, "una lista que empieza por Wayland"},
+		{"  ", "", false, "una variable puesta pero vacía no es una sesión"},
+	}
+	for _, c := range casos {
+		if hay := EsWayland(c.pantalla, c.backend); hay != c.quiere {
+			t.Errorf("EsWayland(%q, %q) = %v, quiero %v — %s", c.pantalla, c.backend, hay, c.quiere, c.porque)
+		}
+	}
+}

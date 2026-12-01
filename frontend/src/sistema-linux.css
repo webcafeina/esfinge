@@ -1351,11 +1351,12 @@
  * no declare fondo enseña el escritorio. */
 :root[data-sistema="linux"][data-barra="propia"] body {
   background: transparent;
-  /* **20 y no 12.** La sombra de libadwaita se extiende 19 px —desenfoque 14 más
-   * extensión 5—, así que con 12 se recortaba **justo la parte suave** y lo que
-   * quedaba era el filete: el cliente la vio «muy definida alrededor de la
-   * ventana» (2026-11-30). El margen tiene que dar para la sombra entera. */
-  padding: 20px;
+  /* **Sin margen, desde el 2026-12-01.** La sombra la dibuja GTK en su propio
+   * marco (ADR 0074) y es él quien reserva el sitio para ella, fuera de lo que
+   * la página ve. El margen transparente que había aquí era para pintarla
+   * nosotros, y con GTK dibujándola se vería **el escritorio por el hueco**,
+   * que es justo lo que el cliente vio en Kubuntu con la 2.81.1. */
+  padding: 0;
 }
 
 :root[data-sistema="linux"][data-barra="propia"] .ventana {
@@ -1367,23 +1368,16 @@
   position: relative;
   background: var(--lienzo);
 
-  /* **La sombra y el radio son los de libadwaita, leídos de su fuente**
-   * (`src/stylesheet/widgets/_window.scss`), no ajustados a ojo. Los que había
-   * se los inventó esta hoja —filete al 12 %, desenfoque de 28 al 28 % y
-   * desplazado hacia abajo— y el cliente los vio «muy definidos alrededor de la
-   * ventana»: una sombra de GNOME va **centrada, clara y muy difusa**, y el
-   * filete exterior al 5 %.
+  /* **El radio se queda y la sombra se va.** Desde el 2026-12-01 el marco lo
+   * dibuja GTK —con la hoja que le da `app.HojaDeGTK`—, así que la sombra y el
+   * borde de redimensionado son los suyos. Lo que la página sigue teniendo que
+   * hacer es **redondear sus esquinas**: el radio del marco de GTK no recorta el
+   * webview, así que sin esto se verían cuadradas dentro de un marco redondo.
    *
-   * El contorno interior del 7 % en blanco es el `outline` que libadwaita pone
-   * aparte, con desplazamiento negativo para que caiga dentro. */
+   * Y por eso este número **tiene que ser el mismo** que el de la hoja de GTK:
+   * los 15 de libadwaita. Están los dos en `HojaDeGTK`, que lo dice. */
   border-radius: 15px;
   overflow: hidden;
-  box-shadow:
-    0 0 14px 5px rgb(0 0 0 / 0.15),
-    0 0 5px 2px rgb(0 0 0 / 0.1),
-    0 0 0 1px rgb(0 0 0 / 0.05);
-  outline: 1px solid rgb(255 255 255 / 0.07);
-  outline-offset: -1px;
 }
 
 /* **Maximizada, ni esquinas ni margen.** Una ventana maximizada ocupa la
@@ -1398,6 +1392,4 @@
   /* Lo mismo que hace libadwaita con `.maximized`: ni radio, ni sombra, ni
    * contorno. */
   border-radius: 0;
-  box-shadow: none;
-  outline: none;
 }

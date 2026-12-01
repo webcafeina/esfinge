@@ -1500,12 +1500,8 @@ export function BarraDeTitulo({
   // Lo pone este componente y no `ponerEnLaRaiz`, que es quien pone los demás,
   // porque esto **cambia mientras la ventana vive** y aquél resuelve la
   // plataforma una vez, antes del primer pintado.
-  // Y con ello va la banda de agarre, **en la misma función**: el margen de la
-  // sombra decide las dos cosas y lo que se escribe por separado se olvida por
-  // separado —aquí ya pasó con `borrar` y el aviso a la ventana—.
   useEffect(() => {
     document.documentElement.dataset.maximizada = maximizada ? "si" : "no";
-    ventana.ajustarBandaDeRedimensionado();
   }, [maximizada]);
 
   return (

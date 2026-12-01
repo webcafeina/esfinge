@@ -1,6 +1,7 @@
 package tema
 
 import (
+	"github.com/webcafeina/esfinge/internal/app"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -543,5 +544,64 @@ func TestElMargenDaParaLaSombraDeLaVentana(t *testing.T) {
 				"cómo se vio el 2026-11-30—. El margen tiene que ser al menos el alcance de la sombra",
 				filepath.Base(hoja), margen, alcance)
 		}
+	}
+}
+
+// TestElRadioDelMarcoEsElMismoEnLasDosHojas compara el radio que la hoja de GTK
+// le da al marco con el que la hoja de la página le da a `.ventana`.
+//
+// **Son dos números en dos idiomas** (ADR 0074). El marco de GTK **no recorta el
+// webview**, así que la página redondea sus propias esquinas por dentro mientras
+// GTK dibuja las suyas por fuera: si se separan, se ve un borde que no encaja, y
+// es la clase de cosa que desde aquí no se puede mirar —no hay GTK ni pantalla—.
+// Es la familia de «una regla en dos listas», que en esta casa ya ha costado
+// nueve veces, y lo que la cierra no es acordarse.
+func TestElRadioDelMarcoEsElMismoEnLasDosHojas(t *testing.T) {
+	radio := regexp.MustCompile(`border-radius:\s*(\d+)px`)
+
+	// El de GTK sale de la hoja que recibe, y el de la página de su propio
+	// fichero, buscando el bloque de `.ventana` con la barra propia.
+	casos := []struct{ escritorio, hoja string }{
+		{"gnome", "sistema-linux.css"},
+		{"kde", "sistema-kde.css"},
+	}
+	for _, c := range casos {
+		t.Run(c.escritorio, func(t *testing.T) {
+			deGTK := radio.FindStringSubmatch(app.HojaDeGTK("linux", c.escritorio))
+			if deGTK == nil {
+				t.Fatalf("la hoja de GTK de %s no declara ningún radio: o ha cambiado de forma "+
+					"o se ha quedado sin marco, y entonces esta prueba no vigila nada", c.escritorio)
+			}
+
+			crudo, err := os.ReadFile(filepath.Join("..", "..", "frontend", "src", c.hoja))
+			if err != nil {
+				t.Fatalf("no se pudo leer %s: %v", c.hoja, err)
+			}
+			css := regexp.MustCompile(`(?s)/\*.*?\*/`).ReplaceAllString(string(crudo), "")
+
+			// El bloque que viste la ventana con la barra propia, que es el único
+			// que redondea la ventana de verdad.
+			bloque := regexp.MustCompile(
+				`(?m)^[^{}\n][^{}]*\[data-barra="propia"\][^{}]*\.ventana\s*\{([^{}]*)\}`,
+			).FindStringSubmatch(css)
+			if bloque == nil {
+				t.Fatalf("%s no declara `.ventana` con la barra propia: si el marco ha cambiado de "+
+					"sitio, esta prueba hay que reescribirla y no borrarla", c.hoja)
+			}
+			dePagina := radio.FindStringSubmatch(bloque[1])
+			if dePagina == nil {
+				t.Fatalf("%s no le da radio a `.ventana`, así que sus esquinas saldrían cuadradas "+
+					"dentro de un marco redondo: el de GTK no recorta el webview", c.hoja)
+			}
+
+			if deGTK[1] != dePagina[1] {
+				t.Errorf("el radio del marco de %s no es el mismo en los dos sitios:\n"+
+					"  la hoja de GTK (app.HojaDeGTK): %s px\n"+
+					"  %s:                             %s px\n"+
+					"GTK dibuja el marco por fuera y la página redondea por dentro; con dos números "+
+					"distintos se ve un borde que no encaja, y eso aquí no se puede mirar.",
+					c.escritorio, deGTK[1], c.hoja, dePagina[1])
+			}
+		})
 	}
 }
