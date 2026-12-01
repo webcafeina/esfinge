@@ -1,42 +1,43 @@
 # Estado
 
-Última actualización: **2026-11-30**
+Última actualización: **2026-12-01**
 
-**Lo de esta sesión (2026-11-30)**: **KDE Plasma con Breeze** ([ADR 0074](adr/0074-kde-con-breeze.md)),
-que **cierra la nativización de la interfaz**. Hasta hoy Plasma veía el aspecto de GNOME —cabecera
-centrada de libadwaita incluida—, que es lo que la ADR 0020 dejó dicho hace meses.
+**Lo primero al volver: mirar el CI de la 2.85.0** (flujo
+`46655611944`, `gh run view 46655611944`). Se dejó corriendo a propósito —«lo miraremos esta
+tarde»—. Si salió entera, **actualizar el VPS**:
 
-Antes, lo de GNOME: **el marco propio quedó cerrado**, visto y aprobado en su Ubuntu —«ahora está
-perfecto»—, tras corregir la sombra (la había inventado **y** estaba recortada por un margen más
-pequeño que su alcance) y la banda de agarre, que al subir ese margen caía entera en el aire.
-Publicadas la **2.80.2** y la **2.80.3**, las dos con el VPS actualizado.
+```sh
+herramientas/actualizar-vps.sh 2.85.0
+```
 
-**Lo que trae KDE.** Una hoja propia que **refina a la de GNOME** —KDE no es un sistema, es un
-escritorio sobre Linux—, dos paletas con los neutros de Breeze y el azul cambiado por el oro, 21
-iconos de Breeze con su cosechador, y los ajustes como un `Kirigami.FormLayout`. **Y allí la barra
-de título la dibuja KWin**, al revés que en GNOME: `app.MarcoDe` pasa a recibir sistema **y**
-escritorio, con claves compuestas y su guardián comparando los cuatro aspectos.
+Y **mirar el trabajo «Tiendas»**, que es el que importa de esta publicación: el acuerdo de
+distribución de Firefox **ya está aceptado** (lo confirmó él el 2026-12-01), así que ésta es la
+primera versión que debería subir a las dos tiendas desde que Mozilla lo cambió. La 2.84.0 falló
+ahí y **no se reempujó a propósito**: Chrome no admite un paquete nuevo mientras revisa el
+anterior, y las dos versiones llevan la misma extensión.
 
-**Y la revisión que pidió el cliente** —contra el fuente de Breeze y control por control con Apolo—
-**encontró seis cosas más**: la casilla y el pomo del deslizador son **20** y no 16 y 18 (Apolo dice
-otra cosa; manda `breezemetrics.h`, comprobado en `breezestyle.cpp`), el hueco entre filas que GNOME
-**quita** a propósito y que un formulario necesita, las listas pintadas como tarjeta en vez de como
-vista, la zona de soltar y las filas del menú. El interruptor, del que la captura hacía dudar, **era
-correcto**: lo dijo `SwitchIndicator.qml`.
+**Lo de esta sesión (2026-12-01)**: el marco de Linux, hecho de verdad al tercer intento, y **KDE
+comparado pieza a pieza con Apolo**. Publicadas la **2.82.0**, la **2.83.0** y la **2.84.0** —VPS
+actualizado y comprobado en las tres— y la **2.85.0** dejada en el CI.
 
-**Y el marco de KDE se decidió al revés y se corrigió el mismo día.** La ADR 0074 dijo que allí la
-dibujara KWin —en Plasma lo normal es ver la del sistema **y** la de herramientas debajo— y **la
-captura del cliente en Kubuntu enseñó dos barras apiladas**, que es lo que la 0073 arregló en GNOME.
-Ahora la dibuja Esfinge, con los chevrones de Breeze, esquinas de 10 y la sombra de su decoración.
-Lo que falló fue el método, y está en `CLAUDE.md`: razonar sobre un escritorio que aquí no se puede
-ejecutar, teniendo la respuesta escrita en la hoja de Apolo.
+**La causa del marco estaba en el fuente de GTK** y no en Esfinge:
+`gtk_window_should_use_csd` le pregunta al compositor si prefiere decorar él, y **Mutter no ofrece
+ese protocolo y KWin sí**. Eso explica a la vez que GNOME saliera bien a la primera, que
+`Frameless` no sirviera y que el primer arreglo no hiciera nada en KDE. Lo cierra
+`gtk_window_set_titlebar`, que enciende `client_decorated` y hace que KWin se aparte. **Y los
+valores del marco son los de Apolo**, copiados y no derivados — derivarlos por mi cuenta es lo que
+costó la vuelta de la sombra de GNOME.
 
-**Tres puertas en verde**: Go limpio, 200 pruebas de la extensión y **308 de interfaz** —28 de ellas
-nuevas, de KDE, en los dos temas—.
+**Y lo que vio él en Kubuntu, arreglado**: la cabecera de la barra lateral es una banda de canto a
+canto, el icono de plegar sale del juego del escritorio, las pestañas de Ajustes se reparten el
+ancho sin salirse, y el doble clic maximiza en los dos escritorios. Más la comparación con Apolo:
+ocho diferencias de valor y **tres que eligió él sobre capturas** —casilla a 16 y pomo a 18
+**sabiendo que Breeze dice 20**, el encabezado de grupo y las notas del bloque a la columna del
+control—. Todo en la [ADR 0074](adr/0074-kde-con-breeze.md).
 
-**Publicadas la 2.81.0 y la 2.81.1**, las dos con el VPS actualizado. La **2.81.1 cerró entera en
-verde, canales incluidos**; la 2.81.0 se quedó con los repositorios de Linux una versión atrás por
-un doble despliegue de Pages, que ahora está en [deuda](deuda.md) **con la causa medida**.
+**Lo único que queda de su lista**: «al maximizar no llena la pantalla». **Pedida una captura con la
+ventana maximizada** y la línea de `~/.config/esfinge/marco.log`, que el programa escribe al
+arrancar diciendo qué encontró. Desde aquí no se ve la causa y no se va a adivinar por cuarta vez.
 
 ## El marco de KDE, en la 2.83.0 — y la causa, por fin leída (2026-12-01)
 

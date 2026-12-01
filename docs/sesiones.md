@@ -5055,6 +5055,43 @@ de ahí.
   de KDE mientras tanto; Windows, que sigue sin abrir desde la 2.72.0; las dos elecciones de icono
   marcadas; y la traducción al inglés.
 
+## 2026-12-01 · El marco de Linux, hecho de verdad, y KDE comparado con Apolo
+
+- **Se arregló el marco de Linux, al tercer intento, y la causa estaba en el fuente de GTK**:
+  `gtk_window_should_use_csd` pregunta al compositor si prefiere decorar él, y **Mutter no ofrece ese
+  protocolo y KWin sí**. Por eso GNOME salió bien a la primera, por eso `Frameless` no servía, y por
+  eso el arreglo de la mañana **no hizo nada en KDE** —cambiaba la barra que GTK crea, y en KDE GTK no
+  crea ninguna—. Lo que lo cierra es ponerle una de todas formas: `gtk_window_set_titlebar` enciende
+  `client_decorated` y KWin se aparta.
+- **Y el icono genérico era otra cosa de la misma captura**: no se le pasaba a Wails ni `ProgramName`
+  ni `Icon`, así que el `app_id` era `esfinge-gui` y no casaba con ningún `.desktop`.
+- **El marco se copia de Apolo y no se vuelve a derivar.** Lo preguntó él —«¿llevará el mismo diseño
+  que Apolo?»— y al mirarlo la sombra y el radio me los había derivado yo **inventándome la
+  opacidad**, que es lo que costó la vuelta de GNOME. Con los suyos vienen la sombra de segundo plano
+  y el mosaico, y el radio de KDE baja de 10 a 5.
+- **Cuatro cosas más que vio en Kubuntu**, tres arregladas midiendo aquí: la cabecera de la barra
+  lateral no era una banda —y luego **no llegaba a los cantos**, porque la base le pone 10 px de
+  relleno a `.lateral`—; el icono de plegar era un glifo de macOS escrito a mano; y las pestañas de
+  Ajustes se salían y no se repartían, que es **la trampa de redeclarar a medias** una pieza de GNOME.
+  Y el doble clic no maximizaba, porque decía `esGnome()` desde que sólo GNOME dibujaba su marco.
+- **Comparación pieza a pieza con Apolo**, que pidió él: las dos hojas partidas en reglas y comparadas
+  por nombre, 118 contra 116. Ocho diferencias de valor aplicadas, y **tres elegidas por él sobre
+  capturas** —casilla a 16 y pomo a 18 **sabiendo que Breeze dice 20**, el encabezado de grupo y las
+  notas del bloque a la columna del control—.
+- **Lo verificado**: las tres puertas en cada publicación —la última, Go limpio, 200 de la extensión y
+  **312** de interfaz—; dos pruebas nuevas **mutadas** (el doble clic, que **no tenía ninguna ni en
+  GNOME**, y las pestañas); el guardián de que el radio del marco es el mismo en la hoja de GTK y en
+  la de la página, mutado; y que **el cgo compila en las dos arquitecturas** antes de etiquetar.
+- **Publicadas la 2.82.0, la 2.83.0 y la 2.84.0**, con el VPS actualizado en las tres y comprobado
+  leyendo la bóveda de Tempero. **La 2.85.0 se quedó corriendo** al cerrar.
+- **Y tres cosas de método que costaron caro**: razonar sobre un escritorio que aquí no se puede
+  ejecutar salió mal **otra vez** —lo cerró leer el fuente de GTK—; una guarda escrita mirando el caso
+  que funciona describe ese caso y no el que falla (la clase `csd`); y **una comparación mecánica
+  empareja por nombre**, así que se le escapó lo de las notas, que salió de mirar la captura.
+- **Queda abierto**: el CI de la 2.85.0 y las tiendas de extensiones, que **ya pueden subir** porque
+  el acuerdo de Firefox está aceptado; «al maximizar no llena la pantalla», a la espera de una captura
+  suya; **Windows, que sigue sin abrir desde la 2.72.0**; y la traducción al inglés.
+
 ---
 
 ## Plantilla
