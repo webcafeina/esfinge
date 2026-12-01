@@ -377,3 +377,54 @@ escritorio es exactamente como se escribió el fallo que se estaba arreglando.
 hoja de GTK ya le quita a la decoración el radio y la sombra al maximizar, así que
 desde aquí no se ve la causa. Pedida una captura con la ventana maximizada: es la
 regla de «preguntar qué estás viendo» antes de la segunda hipótesis.
+
+## La comparación pieza a pieza con Apolo, y las tres decisiones que salieron (2026-12-01)
+
+Lo pidió el cliente con esas palabras —«revisa cada elemento y composición de la
+interfaz de Esfinge en KDE y Apolo en KDE … quiero que sea idéntico»—, y se hizo
+**mecánicamente**: las dos hojas partidas en reglas, los selectores normalizados
+quitándoles su prefijo de sistema, y comparadas por pieza. 118 contra 116. Lo que
+el volcado no resolvía solo —tamaños heredados, la flecha del desplegable— se
+**midió en el navegador** en vez de deducirlo.
+
+**Lo que se aplicó sin preguntar**, porque no hay nada que decidir: el hueco de las
+filas de la barra lateral y su sangría pasan de 2 y 12 a **6 y 6**, que es lo que
+mide una lista de Plasma; la cabecera arranca a **12** del canto y no a 8; el
+desplegable lleva la flecha **de 10 a 8 del borde** con su sitio reservado —y no
+es que no tuviera flecha, que fue lo primero que dije: la pone la hoja base y lo
+que estaba mal era su tamaño y su sitio—; y la tarjeta de grupo y la banda de
+versión nueva pierden los rellenos anchos de macOS.
+
+**Y tres que decidió él sobre capturas**, en una galería con las dos opciones al
+lado:
+
+**La casilla a 16 y el pomo a 18**, los de Apolo, **sabiendo que el fuente de
+Breeze dice 20 para las dos** (`CheckBox_Size`, `Slider_ControlThickness`,
+comprobados en `breezestyle.cpp` y no deducidos del nombre). No puede ser idéntico
+a Apolo y a Plasma a la vez. El número de Breeze queda escrito al lado del que se
+usa, para el día que se quiera volver.
+
+**El encabezado de grupo, a la columna del control**, como en un `FormLayout` de
+Kirigami. La hoja decía lo contrario con un argumento que **sigue siendo cierto**
+—aquí ese título lleva icono y descripción, así que se mueven con él— y lo que
+cambió es que lo vio y eligió. Está escrito para que nadie lo deshaga creyendo que
+fue un descuido.
+
+**Y las notas y los avisos del bloque, a esa misma columna.** Esto **no salió en
+la comparación**: las piezas se llaman distinto en cada proyecto
+—`.tarjeta-descripcion` allí, `.nota` y `.aviso` aquí—, así que el emparejamiento
+por nombre no las vio. Salió **de mirar la captura** con el título ya empujado, y
+se confirmó midiendo que son **hermanas de la fila y no hijas**: cuelgan del
+bloque, así que la rejilla del formulario nunca las colocó. Van con `margin-left`
+y no con `padding-left`, porque el aviso usa el relleno para su sangría francesa.
+
+### Las dos reglas que deja
+
+**Una comparación mecánica empareja por nombre, así que no ve lo que cada proyecto
+llama distinto.** Encontró ocho diferencias de valor y se le escapó una de
+composición que estaba a la vista en la primera captura. El método vale para
+barrer; lo que cierra es mirar el dibujo.
+
+**Y cuando Apolo y el fuente del sistema no coinciden, eso no se decide aquí.** Se
+enseña en capturas con las dos opciones y lo elige quien encarga, que es lo que se
+hizo con la casilla y el pomo.

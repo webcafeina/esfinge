@@ -102,13 +102,29 @@
    * Una banda de cabecera es de lado a lado por definición; lo que va sangrado
    * son las filas. Así que aquí se quita de la barra y se le da a quien la
    * necesita, con el número dicho **una vez**. */
-  --sangria-lateral: var(--espacio-3);
+  /* **Seis, no ocho.** Es el hueco de una lista de Plasma, y no coincide con
+   * ninguno de los espacios de la casa —`--espacio-2` son 8—, así que va con su
+   * número y su nombre en vez de colarse como el token más parecido. */
+  --hueco-lista: 6px;
+  --sangria-lateral: var(--hueco-lista);
   padding-inline: 0;
+  padding-bottom: var(--hueco-lista);
 }
 
 :root[data-sistema="linux"][data-escritorio="kde"] .lateral nav,
 :root[data-sistema="linux"][data-escritorio="kde"] .lateral .version {
   padding-inline: var(--sangria-lateral);
+}
+
+/* **Las filas respiran más que en GNOME**: 6 de hueco y 6 por arriba, que es lo
+ * que mide una lista de Plasma. Con los 2 de libadwaita se leían apretadas. */
+:root[data-sistema="linux"][data-escritorio="kde"] .lateral nav {
+  gap: var(--hueco-lista);
+  padding-top: var(--hueco-lista);
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] .lateral nav.abajo {
+  padding-top: var(--hueco-lista);
 }
 
 /* **La cabeza de la barra lateral es la mitad izquierda de la cabecera**, no el
@@ -184,6 +200,8 @@
  * las órdenes al final como ToolButtons planos. No va centrada: eso es GNOME. */
 :root[data-sistema="linux"][data-escritorio="kde"] .herramientas {
   background: var(--elevada);
+  /* El título arranca a 12 del canto, como en la cabecera de Breeze. */
+  padding-left: var(--espacio-3);
   box-shadow: inset 0 calc(-1 * var(--linea)) var(--filete);
 }
 
@@ -328,8 +346,13 @@
   border-color: var(--relleno);
 }
 
+/* La flecha ya la pone la hoja base; lo que cambia en Breeze es **dónde y de qué
+ * tamaño**: 10 px a 8 del canto, con su sitio reservado. */
 :root[data-sistema="linux"][data-escritorio="kde"] select {
   height: var(--alto-control);
+  padding: 0 28px 0 var(--espacio-2);
+  background-position: right var(--espacio-2) center;
+  background-size: 10px 10px;
   border: var(--linea) solid var(--borde-boton);
   border-radius: var(--radio);
   background-color: var(--boton);
@@ -364,12 +387,18 @@
 /* La casilla de Breeze: 16 con radio 4 y su borde de 1; marcada, el relleno en
  * el acento con la marca en piedra. */
 :root[data-sistema="linux"][data-escritorio="kde"] input[type="checkbox"] {
-  /* **20, y no 16.** La hoja de KDE de Apolo dice 16 y el fuente de Breeze dice
-   * otra cosa: `Metrics::CheckBox_Size = 20`, y está comprobado en el código y
-   * no deducido del nombre —`breezestyle.cpp` la devuelve para
-   * `PM_IndicatorWidth`, que es la caja de la casilla—. El tamaño se hereda de
-   * la hoja de GNOME, que también usa 20; lo que cambia aquí es el radio —que
-   * sale del token, 4 contra 6— y que el trazo de Breeze es **de 1 y no de 2**. */
+  /* **16, y el fuente de Breeze dice 20.** `Metrics::CheckBox_Size = 20`,
+   * comprobado en el código y no deducido del nombre —`breezestyle.cpp` la
+   * devuelve para `PM_IndicatorWidth`, que es la caja de la casilla—; Apolo usa
+   * 16, y el cliente eligió **igualar a Apolo** el 2026-12-01 viendo las dos en
+   * capturas. No puede ser idéntico a Apolo y a Plasma a la vez, así que esto es
+   * una decisión y no un descuido: el número de Breeze queda escrito aquí al
+   * lado para el día que se quiera volver.
+   *
+   * Va declarado, no heredado: la hoja de GNOME pone 20 y sin esto ganaría ella.
+   * Lo demás que cambia es el radio —4 contra 6— y que el trazo es de 1. */
+  width: 16px;
+  height: 16px;
   background-color: var(--boton);
   box-shadow: inset 0 0 0 var(--linea) var(--filete-fuerte);
 }
@@ -457,9 +486,13 @@
  * son 20. El margen negativo es la mitad de lo que sobresale sobre la pista de
  * 6: (6 − 20) / 2. */
 :root[data-sistema="linux"][data-escritorio="kde"] input[type="range"]::-webkit-slider-thumb {
-  width: 20px;
-  height: 20px;
-  margin-top: -7px;
+  /* **18, y el fuente dice 20** (`Slider_ControlThickness`). Misma decisión que
+   * la casilla: el cliente eligió igualar a Apolo viéndolas en capturas. El
+   * margen negativo es la mitad de lo que el pomo saca de la pista: con 18 sobre
+   * una pista de 6, seis arriba y seis abajo. */
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
   border: 0;
   border-radius: 50%;
   background: var(--boton);
@@ -538,6 +571,17 @@
   line-height: 1.2;
 }
 
+/* La tarjeta de grupo y la banda de versión nueva, con los rellenos de Plasma.
+ * Los de la base son los de macOS y aquí se notan anchos. */
+:root[data-sistema="linux"][data-escritorio="kde"] .grupo {
+  padding: var(--espacio-3);
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] .novedad {
+  justify-content: flex-start;
+  padding: 5px var(--espacio-3);
+}
+
 /* ===================================================== las páginas
  *
  * Una página de Kirigami: 18 de margen, y los ajustes centrados y hasta 640 —más
@@ -608,6 +652,22 @@
   font-size: var(--texto-chico);
 }
 
+/* **Y una nota que cuelga del bloque, no de un ajuste, también va a la columna
+ * del control** (2026-12-01). Son hermanas de las filas, no hijas —el `.nota` y
+ * el `.aviso` que explican el ajuste de arriba—, así que la rejilla del
+ * formulario no las coloca: arrancaban en el canto izquierdo mientras el rótulo
+ * y el título de grupo están a la mitad, y empujando el título eso cantó. Se vio
+ * en una captura y se confirmó midiendo quién es hijo de quién.
+ *
+ * **Con `margin-left` y no `padding-left`**: el aviso lleva sangría francesa
+ * —`padding-left: 1.4em` con `text-indent` negativo— para que el glifo quede
+ * fuera del párrafo, y tocar ese relleno la deshace. Es el mismo número que el
+ * encabezado de grupo, que es con quien tiene que alinearse. */
+:root[data-sistema="linux"][data-escritorio="kde"] .bloque > .nota,
+:root[data-sistema="linux"][data-escritorio="kde"] .bloque > .aviso {
+  margin-left: calc(50% + 4px);
+}
+
 /* Una fila que depende de la de arriba se sangra **por el control**, que es la
  * columna donde se lee la dependencia en Ajustes del sistema. Sangrar la
  * etiqueta no se vería: va alineada a la derecha. */
@@ -670,12 +730,21 @@
   box-shadow: var(--sombra-tarjeta);
 }
 
-/* El encabezado de un grupo. **No se empuja a la columna del control**, que es lo
- * que hace Apolo: allí es un título pelado y aquí lleva su icono y su
- * descripción al lado, así que moverlo dejaría el icono en mitad de la página.
- * Lo que sí es de Breeze es el tamaño: una seminegrita algo mayor que el cuerpo. */
+/* El encabezado de un grupo, **empujado a la columna del control** como en
+ * Apolo, que es un `Kirigami.FormLayout` de manual: el título arranca donde
+ * arrancan los controles y no donde arrancan sus rótulos.
+ *
+ * **Aquí decía lo contrario hasta el 2026-12-01**, con este argumento: que en
+ * Apolo es un título pelado y aquí lleva icono y descripción al lado, así que
+ * empujarlo los lleva con él. El argumento sigue siendo cierto — lo que cambió
+ * es que el cliente lo vio en capturas, con las dos opciones delante, y eligió
+ * ésta. Se queda escrito para que nadie lo deshaga creyendo que fue un descuido.
+ *
+ * Lo que es de Breeze y no se discute: el tamaño, una seminegrita algo mayor que
+ * el cuerpo. */
 :root[data-sistema="linux"][data-escritorio="kde"] .grupo > h2,
 :root[data-sistema="linux"][data-escritorio="kde"] .bloque-cabecera > div > h3 {
+  padding-left: calc(50% + 4px);
   font-size: 11.5pt;
   font-weight: 600;
   letter-spacing: 0;

@@ -66,6 +66,22 @@ el icono de Esfinge en la barra de tareas, y que la ventana **se vea y funcione*
 blanco—. Si falla, `ESFINGE_SIN_MARCO=1` vuelve a lo de antes, y **queda una línea
 escrita en `~/.config/esfinge/marco.log`** que dice qué se encontró y qué se hizo.
 
+## KDE, comparado pieza a pieza con Apolo (2.85.0, 2026-12-01)
+
+Lo pidió él —«quiero que sea idéntico»— y se hizo **mecánicamente**: las dos hojas
+partidas en reglas y comparadas por pieza, 118 contra 116, midiendo en el navegador lo
+que el volcado no resolvía. **Ocho diferencias de valor**, aplicadas sin preguntar
+—hueco y sangría de la barra lateral a 6, cabecera a 12, la flecha del desplegable de 10
+a 8 del borde, y los rellenos de la tarjeta de grupo y de la banda de versión—. **Y tres
+que eligió él sobre capturas**: casilla a 16 y pomo a 18 como Apolo **sabiendo que el
+fuente de Breeze dice 20**, el encabezado de grupo a la columna del control, y las notas
+y avisos del bloque a esa misma columna.
+
+Lo que deja escrito, en la ADR 0074: **una comparación mecánica empareja por nombre**,
+así que no ve lo que cada proyecto llama distinto —la de las notas se escapó y salió de
+mirar la captura—; y **cuando Apolo y el fuente del sistema no coinciden, eso se enseña
+en capturas y lo elige quien encarga**.
+
 ## Pendiente de Nacho: el acuerdo de Firefox
 
 El envío a las tiendas de la 2.84.0 falló: Mozilla pide **aceptar su acuerdo de
