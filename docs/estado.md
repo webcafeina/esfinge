@@ -2,19 +2,31 @@
 
 Última actualización: **2026-12-01**
 
-**Lo primero al volver: mirar el CI de la 2.85.0** (flujo
-`46655611944`, `gh run view 46655611944`). Se dejó corriendo a propósito —«lo miraremos esta
-tarde»—. Si salió entera, **actualizar el VPS**:
+**Lo primero al volver: la 2.85.2 está etiquetada y SIN publicar.** No es un fallo
+nuestro: el trabajo de macOS se quedó **tres veces sin máquina** —`runner` vacío y
+cancelado a los quince minutos clavados en los tres intentos—, y como «Publicar» va
+detrás, se saltó todo lo demás. El código está empujado y la etiqueta puesta, así que
+basta con relanzar cuando haya máquinas:
 
 ```sh
-herramientas/actualizar-vps.sh 2.85.0
+gh run rerun 46699481668 --failed
+gh run watch 46699481668
 ```
 
-Y **mirar el trabajo «Tiendas»**, que es el que importa de esta publicación: el acuerdo de
-distribución de Firefox **ya está aceptado** (lo confirmó él el 2026-12-01), así que ésta es la
-primera versión que debería subir a las dos tiendas desde que Mozilla lo cambió. La 2.84.0 falló
-ahí y **no se reempujó a propósito**: Chrome no admite un paquete nuevo mientras revisa el
-anterior, y las dos versiones llevan la misma extensión.
+Y cuando salga: `herramientas/actualizar-vps.sh 2.85.2`.
+
+**Lo que se comprobó antes de tocar nada**: no hay ningún `timeout-minutes` nuestro que
+explique esos quince minutos, GitHub da todos sus servicios por operativos, y
+**`macos-15` no está retirado** —su retirada está anunciada para 2027; lo que se retiró
+el 2026-11-02 fue `macos-14`, que es lo que le pasó a Apolo—. Quedan dos causas
+posibles y **la segunda no se puede mirar desde aquí**: falta de máquinas puntual, o
+**los minutos de macOS agotados** —cuestan diez veces más y hoy han salido cuatro
+versiones—. Eso lo dice la página de facturación de su cuenta en diez segundos; la API
+de facturación pide un permiso que esta sesión no tiene.
+
+**Lo que NO se hizo a propósito**: cambiar `runs-on` a `macos-latest` para esquivar la
+cola. Esa versión está fijada con su razón escrita en el flujo, y cambiarla por una
+incidencia de una tarde sería tocar una decisión del cliente para salir del paso.
 
 **Lo de esta sesión (2026-12-01)**: el marco de Linux, hecho de verdad al tercer intento, y **KDE
 comparado pieza a pieza con Apolo**. Publicadas la **2.82.0**, la **2.83.0** y la **2.84.0** —VPS
