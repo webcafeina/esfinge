@@ -5088,9 +5088,35 @@ de ahí.
   ejecutar salió mal **otra vez** —lo cerró leer el fuente de GTK—; una guarda escrita mirando el caso
   que funciona describe ese caso y no el que falla (la clase `csd`); y **una comparación mecánica
   empareja por nombre**, así que se le escapó lo de las notas, que salió de mirar la captura.
-- **Queda abierto**: el CI de la 2.85.0 y las tiendas de extensiones, que **ya pueden subir** porque
-  el acuerdo de Firefox está aceptado; «al maximizar no llena la pantalla», a la espera de una captura
-  suya; **Windows, que sigue sin abrir desde la 2.72.0**; y la traducción al inglés.
+- **Por la tarde, lo que faltaba de su lista.** La 2.85.0 **no llegó a salir**: la tiró el
+  intermitente de la banda de actualización, y la puerta es todo o nada, así que no salió nada a
+  medias. Se publicó la **2.85.1** en su lugar, y con ella **Firefox y Chrome subieron por primera vez
+  desde que Mozilla cambió su acuerdo** — que él aceptó esa misma tarde.
+- **Y de la captura de la ventana maximizada salieron tres cosas.** El margen: con decoración de
+  cliente GTK reserva un margen invisible para su sombra y al maximizar hay que soltarlo; nuestra hoja
+  le quitaba el radio y la sombra **pero no el margen**. Lo acotó él con `ESFINGE_SIN_MARCO=1`, que es
+  para lo que existe ese interruptor. **El idioma numérico**: Wails compone el color de fondo con
+  `printf("%1.1f")` y se protege cambiando el idioma a `en_US.UTF-8`, **que falla sin decir nada si no
+  está generado** —lo normal en un sistema en español—, así que el fondo no se ponía y sólo se veía
+  lanzándola desde un terminal. **Y el cliente de bajada**, que nadie buscaba: el descargador usaba el
+  de comprobar, con **diez segundos de plazo total**, así que una actualización real con línea lenta
+  muere a medias.
+- **El registro del marco hizo su trabajo**: `hoja=puesta`, `barra que había=ninguna` y `clase csd
+  antes=no` confirmaron el diagnóstico entero y dijeron que tocar esa regla servía de algo. Sin él, el
+  arreglo del margen habría sido la cuarta hipótesis a ciegas.
+- **Y dos errores míos que conviene no repetir.** Di el intermitente de la banda **por cerrado con una
+  causa falsa** —el rodeo por el proxy de Vite, que era cierto y estaba mal, pero no era esto: volvió
+  a caer con el arreglo puesto—; la deuda está **reabierta** diciendo eso con todas las letras. Y lo
+  que de verdad movió el diagnóstico no fue leer código: fue **darle voz al fallo**, que pasó de
+  «element(s) not found» a «la descarga había empezado y no terminó · Descargando… 0 %».
+- **La 2.85.2 queda etiquetada y sin publicar**, y no por nosotros: el trabajo de macOS se quedó
+  **tres veces sin máquina** —`runner` vacío, cancelado a los quince minutos clavados—. Comprobado que
+  no hay `timeout` nuestro, que GitHub da sus servicios por operativos y que **`macos-15` no está
+  retirado**. Quedan dos causas y una no se ve desde aquí: falta de máquinas, o **los minutos de macOS
+  agotados**. **No se tocó `runs-on`**, que está fijado con su razón escrita.
+- **Queda abierto**: relanzar la 2.85.2 (`gh run rerun 46699481668 --failed`); el intermitente de la
+  banda, **instrumentado y sin causa**; **Windows, que sigue sin abrir desde la 2.72.0**; y la
+  traducción al inglés.
 
 ---
 
