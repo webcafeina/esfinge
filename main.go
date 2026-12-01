@@ -14,6 +14,7 @@ package main
 
 import (
 	"context"
+	_ "embed"
 	"fmt"
 	"log"
 	"os"
@@ -40,6 +41,13 @@ import (
 
 // version la pone el enlazador al compilar.
 var version = "dev"
+
+// iconoDeLaVentana es el de la aplicación, para que lo tengan la barra de
+// tareas y el conmutador de ventanas. `go:embed` no puede salir del directorio
+// del paquete, y `build/` está dentro del suyo.
+//
+//go:embed build/appicon.png
+var iconoDeLaVentana []byte
 
 func main() {
 	// **Y si algo entra en pánico aquí, que al menos lo diga.**
@@ -167,7 +175,22 @@ func main() {
 		// las pinte el CSS: GTK, sin decorar, no las pone por su cuenta. Con el
 		// marco del escritorio esto no se pide — allí una ventana transparente no
 		// enseña vibrancia, enseña un agujero.
-		Linux: &linux.Options{WindowIsTranslucent: marcoPropioEnLinux()},
+		// **`ProgramName` e `Icon` no son adorno.** En Wayland, el escritorio
+		// empareja una ventana con su `.desktop` por el `app_id`, que GTK saca de
+		// `g_get_prgname()` — y sin esto vale el nombre del ejecutable,
+		// `esfinge-gui`, que no es el de ningún `.desktop`: KWin no encontraba el
+		// nuestro y ponía un icono genérico, en la barra de título y en la de
+		// tareas. Lo vio el cliente en Kubuntu. Con `esfinge` casa con
+		// `esfinge.desktop`, y en X11 el `WM_CLASS` pasa a ser `Esfinge`, que es
+		// lo que ese fichero ya declara en `StartupWMClass`.
+		//
+		// Y el icono va además **dentro de la ventana**, para que no dependa de
+		// que el `.desktop` esté instalado: la AppImage no instala ninguno.
+		Linux: &linux.Options{
+			WindowIsTranslucent: marcoPropioEnLinux(),
+			ProgramName:         "esfinge",
+			Icon:                iconoDeLaVentana,
+		},
 
 		Logger:             registroDeDiagnostico(),
 		LogLevel:           nivelDeDiagnostico(),

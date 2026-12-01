@@ -38,33 +38,33 @@ nuevas, de KDE, en los dos temas—.
 verde, canales incluidos**; la 2.81.0 se quedó con los repositorios de Linux una versión atrás por
 un doble despliegue de Pages, que ahora está en [deuda](deuda.md) **con la causa medida**.
 
-## El marco de Linux, arreglado y publicado en la 2.82.0 (2026-12-01)
+## El marco de KDE, en la 2.83.0 — y la causa, por fin leída (2026-12-01)
 
-**La 2.81.1 enseñaba dos ventanas en Kubuntu.** La causa, leída en `gtkwindow.c`:
-`_gtk_window_request_csd` sale sin hacer nada si la ventana no va decorada, así que
-**`Frameless` deja la ventana sin decoraciones de cliente** —sin sombra, sin esquinas y sin borde de
-redimensionado— y sin nada que decirle al compositor; Mutter se queda como está y **KWin le pone la
-suya**. Eso explica a la vez lo que él vio y que Apolo, que va decorada, no lo tenga.
+Con la 2.82.0 **seguían saliendo dos barras** en Kubuntu, y la captura del cliente
+enseñaba además **un icono genérico** en la barra de título y en la de tareas.
 
-**Lo que hace ahora** (ADR 0074, al final): deja que GTK decore y, **con la ventana ya abierta**, le
-cambia la barra por un `EventBox` vacío — se puede porque `gtk_window_set_titlebar` sólo deshace la
-ventana al pasar de no tener barra a tener una. Más la hoja de `app.HojaDeGTK`, que la aplasta y
-pinta el marco. Con ello se van nuestra sombra, el margen del `body` y la banda de agarre, y **el
-mecanismo pasa a ser uno solo para GNOME y KDE**. Sólo en Wayland: en X11 el marco lo pone el gestor
-y `marcoDeVerdad` devuelve el del sistema.
+**La causa está en el fuente de GTK** (`gtk_window_should_use_csd`): en Wayland,
+GTK le pregunta al compositor si prefiere decorar él. Mutter no ofrece ese
+protocolo y **KWin sí**, así que en GNOME GTK dibuja el marco y **en KDE le pide
+la barra a KWin a propósito**. Por eso `Frameless` no servía, por eso GNOME salió
+bien a la primera, y por eso el arreglo de la 2.82.0 no hizo nada en KDE: cambiaba
+la barra de GTK por una vacía y **en KDE GTK no crea ninguna**.
 
-**Y los valores del marco son los de Apolo**, copiados y no derivados: lo preguntó él y al mirarlo la
-sombra y el radio me los había derivado yo inventándome la opacidad. Con los suyos vienen la sombra
-de segundo plano y el mosaico, y **el radio de KDE baja de 10 a 5**.
+**Lo que lo arregla**: ponerle una de todas formas. `gtk_window_set_titlebar`
+enciende `client_decorated`, y entonces GTK le dice a KWin que decora él. Son dos
+casos y antes sólo se trataba uno — en GNOME se cambia la que hay, en KDE se pone
+la que falta, y esto último **deshace y vuelve a montar la ventana**, que es el
+precio de llegar con el webview ya dentro.
 
-**Lo que hay que mirar en su máquina**, y es lo único que queda de esto: **una sola barra en Kubuntu
-y también en su Ubuntu** —el mecanismo cambia en los dos—, que la ventana **se mueva y se
-redimensione**, y las esquinas y la sombra **con Apolo al lado**, que es la comprobación que vale
-porque los valores son literalmente los suyos. Si algo falla, `ESFINGE_SIN_MARCO=1` lo apaga sin
-recompilar.
+**Y el icono** era otra cosa de la misma captura: no se le pasaba a Wails ni
+`ProgramName` ni `Icon`, así que el `app_id` era `esfinge-gui` y no casaba con
+ningún `.desktop`. Ahora va `esfinge`.
 
-**Comprobado que compila** en las dos arquitecturas de Linux antes de etiquetar (flujo
-`46609627405`), que es lo único que se puede comprobar desde aquí: esto es cgo contra GTK.
+**Lo que hay que mirar en su máquina**: una sola barra en Kubuntu y en su Ubuntu,
+el icono de Esfinge en la barra de tareas, y que la ventana **se vea y funcione**
+—el riesgo nuevo es el remontaje: si el webview no lo aguantara, saldría en
+blanco—. Si falla, `ESFINGE_SIN_MARCO=1` vuelve a lo de antes, y **queda una línea
+escrita en `~/.config/esfinge/marco.log`** que dice qué se encontró y qué se hizo.
 
 ## Después: Windows, que sigue sin abrir desde la 2.72.0
 

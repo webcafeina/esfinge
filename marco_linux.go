@@ -5,35 +5,62 @@ package main
 // El marco de la ventana en Linux (ADR 0074): lo dibuja GTK y la barra de
 // Esfinge va dentro.
 //
-// # Por qué no vale `Frameless`, que es lo que se intentó dos veces
+// # Por qué GNOME salió bien a la primera y KDE costó tres intentos
 //
-// `Frameless` hace que Wails llame a `SetDecorated(false)`. **GNOME lo respeta y
-// KDE no**, y la razón está en el fuente de GTK: `_gtk_window_request_csd` sale
-// sin hacer nada si la ventana no va decorada, así que **una ventana sin decorar
-// no usa decoraciones de cliente**, no le dice nada al compositor y KWin le pone
-// la suya. El cliente lo vio en Kubuntu con la 2.81.1: **dos ventanas**, la de
-// KWin por fuera y la nuestra por dentro.
+// No es cosa de Esfinge: **es una regla de GTK**, y está escrita en
+// `gtk_window_should_use_csd` (`gtk/gtkwindow.c`, línea 6174 de la rama 3.24):
 //
-// # Lo que se hace, que es lo que hace Apolo
+//	if (GDK_IS_WAYLAND_DISPLAY (...))
+//	  return !gdk_wayland_display_prefers_ssd (gdk_display);
 //
-// Dejar que GTK decore —así enciende las decoraciones de cliente, con su sombra,
-// sus esquinas y su borde de redimensionado— y **cambiarle la barra por una
-// vacía**, para que la nuestra quede donde tiene que quedar.
+// O sea que en Wayland GTK **le pregunta al compositor si prefiere decorar él**.
+// Mutter no ofrece ese protocolo —el `org_kde_kwin_server_decoration` de KDE— y
+// KWin sí, así que en GNOME GTK dibuja el marco y **en KDE le pide la barra a
+// KWin a propósito**. Al realizar la ventana, `gtk_window_realize` anuncia
+// `announce_ssd` si la ventana no es de decoración de cliente, y ahí es donde
+// KWin se entera de que le toca.
 //
-// Lo que permite hacerlo con la ventana ya abierta es un detalle de
-// `gtk_window_set_titlebar`, leído en su fuente y no supuesto: deshace la
-// ventana **sólo** si pasa de no tener barra a tener una, o al revés. Cambiar
-// la que ya hay por otra no la deshace, y por eso no se lleva por delante el
-// webview. Con la ventana sin abrir no se podría: Wails llama a `OnStartup`
-// **en una goroutine**, a la vez que muestra la ventana, así que no hay un
-// momento anterior del que fiarse.
+// De ahí las dos barras que vio el cliente: la de KWin por fuera y la de
+// Esfinge por dentro. Y de ahí que `Frameless` tampoco valiera —una ventana sin
+// decorar no usa decoraciones de cliente, no anuncia nada y KWin decora igual—.
+//
+// # Lo único que lo cambia, y por qué
+//
+// `gtk_window_set_titlebar` llama a `gtk_window_enable_csd`, que pone
+// `client_decorated`. Con eso, al realizar, GTK anuncia `announce_csd` y **KWin
+// deja de decorar**, mientras GTK dibuja su sombra, sus esquinas y su borde de
+// redimensionado. Es lo mismo que consigue Apolo, donde la barra vacía la pone
+// tao al crear la ventana.
+//
+// Así que hay **dos casos, y antes sólo se trataba uno**:
+//
+//   - **GNOME**: GTK ya ha creado su propia barra. Se le cambia por una vacía, y
+//     eso **no deshace la ventana** —`set_titlebar` sólo la deshace al pasar de
+//     no tener barra a tener una, o al revés—.
+//   - **KDE**: GTK **no ha creado ninguna**, porque decidió que decora KWin. Hay
+//     que ponerle una, y eso sí deshace la ventana: GTK avisa, la vuelve a
+//     realizar y la vuelve a mapear él mismo. Es el precio de que el webview ya
+//     esté dentro cuando llegamos, y no hay momento anterior donde ponerse:
+//     Wails llama a `OnStartup` **en una goroutine**, a la vez que muestra la
+//     ventana, y el bucle de GTK no empieza hasta después.
+//
+// Mi versión anterior exigía la clase `csd` para tocar nada, y en KDE esa clase
+// **no está** justamente porque GTK no va a decorar: así que no hacía nada y el
+// fallo seguía igual. La guarda describía el caso que ya funcionaba.
 //
 // # Y por qué sólo en Wayland
 //
-// En X11 lo normal es que el marco lo dibuje el gestor de ventanas y GTK no
-// ponga ninguno: ahí la ventana no tiene barra que cambiar, y pedírselo **sí**
-// la desharía. Lo decide `entorno.WaylandDeAqui()` antes de crear la ventana, y
-// donde no se cumple Esfinge se queda con la barra del sistema.
+// En X11, `should_use_csd` mira otra cosa —si el gestor de ventanas entiende
+// `_GTK_FRAME_EXTENTS`— y ahí GTK ya dibuja el marco solo. Lo decide
+// `entorno.WaylandDeAqui()` antes de crear la ventana, y donde no se cumple
+// Esfinge se queda con la barra del sistema, igual que Apolo.
+//
+// # Deja dicho lo que ha hecho
+//
+// Nada de esto se puede ejecutar aquí, así que **escribe una línea** en
+// `marco.log`, al lado de la configuración: si vuelve a salir mal, esa línea
+// dice en cuál de los dos casos entró y qué encontró, en vez de haber que
+// deducirlo de una captura. Es la regla de «un fallo mudo no se depura».
 //
 // # Lo que no se puede comprobar aquí
 //
@@ -75,8 +102,19 @@ static GtkWindow *esfinge_ventana(void) {
 
 typedef struct {
   gchar *css;
+  gchar *registro;
   guint  intentos;
 } EsfingeMarco;
+
+// Deja una línea en el registro del marco. Es lo único que va a poder mirar
+// quien tenga el escritorio delante: aquí no hay GTK con el que reproducir esto.
+static void esfinge_apunte(const char *ruta, const char *texto) {
+  if (ruta == NULL || *ruta == '\0') return;
+  FILE *f = fopen(ruta, "a");
+  if (f == NULL) return;
+  fprintf(f, "%s\n", texto);
+  fclose(f);
+}
 
 static gboolean esfinge_poner_marco(gpointer datos) {
   EsfingeMarco *m = (EsfingeMarco *)datos;
@@ -86,27 +124,31 @@ static gboolean esfinge_poner_marco(gpointer datos) {
     // Todavía no está: se vuelve a intentar. Wails la muestra desde otro sitio,
     // así que esto puede llegar antes. Con tope, para no quedarse girando.
     if (++m->intentos < 200) return G_SOURCE_CONTINUE;
+    esfinge_apunte(m->registro, "marco: la ventana no apareció en 200 intentos");
     g_free(m->css);
+    g_free(m->registro);
     g_free(m);
     return G_SOURCE_REMOVE;
   }
 
-  // **Y sólo si GTK ya la decora él**, que es lo que dice que hay una barra que
-  // cambiar. Sin eso, `gtk_window_set_titlebar` desharía la ventana y se
-  // llevaría el webview por delante. La clase `csd` es lo que GTK pone cuando
-  // enciende las decoraciones de cliente.
   GtkStyleContext *ctx = gtk_widget_get_style_context(GTK_WIDGET(v));
-  if (gtk_style_context_has_class(ctx, GTK_STYLE_CLASS_CSD)) {
-    // **Y se muestra**: un widget sin mostrar no entra en el reparto de sitio y
-    // GTK se queja. Mostrado y vacío, con lo que dice la hoja —`min-height: 0`
-    // y sin relleno— mide cero, que es lo que se busca.
-    GtkWidget *barra = gtk_event_box_new();
-    gtk_widget_show(barra);
-    gtk_window_set_titlebar(v, barra);
-  }
+  gboolean csd = gtk_style_context_has_class(ctx, GTK_STYLE_CLASS_CSD);
+  GtkWidget *habia = gtk_window_get_titlebar(v);
+
+  // **Una barra vacía, pase lo que pase.** Si GTK ya puso la suya se la
+  // cambiamos —y no deshace nada—; si no puso ninguna, que es lo que hace KDE,
+  // se la ponemos: eso enciende `client_decorated`, GTK le dice a KWin que
+  // decora él, y de paso deshace y vuelve a montar la ventana por su cuenta.
+  //
+  // Y se muestra: un widget sin mostrar no entra en el reparto de sitio. Vacío y
+  // con lo que dice la hoja —`min-height: 0` y sin relleno— mide cero.
+  GtkWidget *barra = gtk_event_box_new();
+  gtk_widget_show(barra);
+  gtk_window_set_titlebar(v, barra);
 
   GtkCssProvider *hoja = gtk_css_provider_new();
-  if (gtk_css_provider_load_from_data(hoja, m->css, -1, NULL)) {
+  gboolean cargada = gtk_css_provider_load_from_data(hoja, m->css, -1, NULL);
+  if (cargada) {
     GdkScreen *pantalla = gtk_widget_get_screen(GTK_WIDGET(v));
     if (pantalla != NULL) {
       // **Para la pantalla y no para la ventana**: es lo que permite hacerlo sin
@@ -117,14 +159,29 @@ static gboolean esfinge_poner_marco(gpointer datos) {
   }
   g_object_unref(hoja);
 
+  {
+    GdkDisplay *d = gtk_widget_get_display(GTK_WIDGET(v));
+    char *linea = g_strdup_printf(
+        "marco: pantalla=%s · barra que había=%s · clase csd antes=%s · hoja=%s · intentos=%u",
+        d != NULL ? G_OBJECT_TYPE_NAME(d) : "?",
+        habia != NULL ? G_OBJECT_TYPE_NAME(habia) : "ninguna",
+        csd ? "sí" : "no",
+        cargada ? "puesta" : "NO SE PUDO LEER",
+        m->intentos);
+    esfinge_apunte(m->registro, linea);
+    g_free(linea);
+  }
+
   g_free(m->css);
+  g_free(m->registro);
   g_free(m);
   return G_SOURCE_REMOVE;
 }
 
-static void esfinge_marco(const char *css) {
+static void esfinge_marco(const char *css, const char *registro) {
   EsfingeMarco *m = g_new0(EsfingeMarco, 1);
   m->css = g_strdup(css);
+  m->registro = g_strdup(registro);
   // `g_idle_add` se puede llamar desde cualquier hilo y **ejecuta en el bucle
   // de GTK**, que es lo único que admite tocar widgets. Desde la goroutine de
   // `OnStartup` no se puede llamar a GTK directamente.
@@ -135,6 +192,7 @@ import "C"
 
 import (
 	"os"
+	"path/filepath"
 	"unsafe"
 )
 
@@ -149,5 +207,24 @@ func ponerElMarcoDeLinux(css string) {
 	}
 	c := C.CString(css)
 	defer C.free(unsafe.Pointer(c))
-	C.esfinge_marco(c)
+	r := C.CString(registroDelMarco())
+	defer C.free(unsafe.Pointer(r))
+	C.esfinge_marco(c, r)
+}
+
+// registroDelMarco es dónde queda dicho qué se encontró y qué se hizo.
+//
+// Al lado de la configuración, no de la bóveda: aquí no va nada de dentro —ni
+// la ventana, ni el título, ni qué bóveda hay abierta—, sólo la forma de la
+// ventana. Si no hay dónde escribir, se calla: esto no puede impedir arrancar.
+func registroDelMarco() string {
+	dir, err := os.UserConfigDir()
+	if err != nil {
+		return ""
+	}
+	dir = filepath.Join(dir, "esfinge")
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return ""
+	}
+	return filepath.Join(dir, "marco.log")
 }

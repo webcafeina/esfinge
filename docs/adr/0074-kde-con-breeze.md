@@ -260,3 +260,58 @@ misma pantalla.
 hay ni cabeceras ni pantalla. **No se publica**: sale como artefacto de
 `compilar.yml` para verlo en su Kubuntu, que es lo que no se hizo las dos veces
 anteriores. Y lleva `ESFINGE_SIN_MARCO` para apagarlo sin recompilar.
+
+## Por qué KDE costó tres intentos: lo decide GTK, no Esfinge (2026-12-01)
+
+Las dos barras seguían ahí con la 2.82.0, y la causa **estaba escrita en el fuente
+de GTK** (`gtk/gtkwindow.c`, rama 3.24, `gtk_window_should_use_csd`):
+
+```c
+if (GDK_IS_WAYLAND_DISPLAY (...))
+  return !gdk_wayland_display_prefers_ssd (gdk_display);
+```
+
+En Wayland, **GTK le pregunta al compositor si prefiere decorar él**. Mutter no
+ofrece `org_kde_kwin_server_decoration` y KWin sí, así que en GNOME GTK dibuja el
+marco y **en KDE le pide la barra a KWin a propósito**: al realizar la ventana,
+`gtk_window_realize` llama a `announce_ssd` si la ventana no es de decoración de
+cliente, y ahí es donde KWin se entera de que le toca.
+
+Eso explica las tres cosas a la vez: que `Frameless` no sirviera —una ventana sin
+decorar no usa decoraciones de cliente y no anuncia nada—, que GNOME saliera bien
+a la primera, y que **el arreglo del 2026-12-01 por la mañana no hiciera nada en
+KDE**: cambiaba la barra de GTK por una vacía, y en KDE **GTK no crea ninguna**.
+La guarda que exigía la clase `csd` describía el caso que ya funcionaba.
+
+Lo único que lo cambia es `gtk_window_set_titlebar`, que llama a
+`gtk_window_enable_csd` y pone `client_decorated`: con eso GTK anuncia
+`announce_csd`, **KWin deja de decorar** y GTK dibuja su sombra, sus esquinas y su
+borde de redimensionado. Es lo que consigue Apolo, donde la barra vacía la pone
+tao al crear la ventana.
+
+Así que son **dos casos y antes sólo se trataba uno**: en GNOME se le cambia la
+barra que ya hay —y eso no deshace la ventana—; en KDE hay que ponerle una, y eso
+**sí** la deshace: GTK avisa, la vuelve a realizar y la vuelve a mapear él. Es el
+precio de llegar con el webview ya dentro, y no hay momento anterior donde
+ponerse — Wails llama a `OnStartup` en una goroutine, a la vez que muestra la
+ventana, y el bucle de GTK no arranca hasta después.
+
+**Y el icono genérico era otra cosa**, vista en la misma captura: a Wails no se le
+pasaba `ProgramName` ni `Icon`, así que el `app_id` era el nombre del ejecutable
+—`esfinge-gui`— y no casaba con ningún `.desktop`. En Wayland eso es lo único por
+lo que el escritorio empareja una ventana con su icono. Ahora va `esfinge`, que
+casa con `esfinge.desktop` y de paso arregla el `WM_CLASS` de X11, que ese fichero
+ya declaraba como `Esfinge`.
+
+**Deja dicho lo que hace.** Nada de esto se puede ejecutar aquí, así que el
+programa escribe una línea en `~/.config/esfinge/marco.log` con la pantalla, la
+barra que había, si estaba la clase `csd` y si la hoja se leyó. Si vuelve a salir
+mal, esa línea lo dice en vez de haber que deducirlo de una captura.
+
+### La regla general, que ya es la quinta vez
+
+**Cuando el sistema no se puede ejecutar aquí, lo que decide es su fuente o una
+captura suya.** Y con ella, una nueva: **una guarda escrita mirando el caso que
+funciona describe ese caso y no el que falla.** La clase `csd` estaba puesta en
+GNOME justamente porque allí GTK iba a decorar; exigirla era pedir que el fallo
+no ocurriera.
