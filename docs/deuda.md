@@ -650,24 +650,35 @@ quita la carrera de raíz; la segunda es un apaño con reloj dentro.
 
 ### La banda de actualización de Linux falla a veces en la tanda completa
 
-**Severidad:** baja · **Apuntada:** 2026-12-01 · **Visto una vez**
+**Severidad:** media · **Apuntada:** 2026-12-01 · **Ha costado una publicación**
 
-«En Linux la banda avisa de que pedirá la contraseña» (`esfinge.spec.ts`) cayó en
-una tanda completa, **sólo en el tema oscuro**: tras pulsar «Descargar», el botón
-«Instalar y reiniciar» no apareció en 20 segundos. **Pasa suelta** —las dos
-pruebas, en 14 s— y **la tanda entera siguiente salió en verde con 306**.
+«En Linux la banda avisa de que pedirá la contraseña» (`esfinge.spec.ts`) ha caído
+**dos veces**: en una tanda de aquí por la mañana —sólo en un tema— y en **la
+puerta de la publicación de la 2.85.0** por la tarde, que se quedó sin salir. Tras
+pulsar «Descargar», «Instalar y reiniciar» no aparece en veinte segundos.
 
-Se apunta en vez de darlo por bueno porque en esta casa «pasó la segunda vez» no
-es «funciona»: un intermitente que se vuelve a correr hasta que sale verde es un
-fallo con una coartada. Lo que se vio, para quien lo mire: un solo tema, la tanda
-completa, y el plazo de 20 s agotado esperando el botón — no un error, una
-ausencia.
+**Suelta pasa siempre** —seis pasadas seguidas, los dos temas— y **sólo cae dentro
+de la tanda completa**, así que apunta a estado compartido: el Go del servidor de
+desarrollo es uno y vive entre pruebas y entre temas.
 
-**Por dónde empezar** si vuelve: la descarga la simula Go y la banda tiene dos
-caminos pasivos —el aviso de la comprobación de fondo y la pregunta al montar—
-que ya costaron el fallo de «la banda se reabría sola». Lo que haría falta es que
-la prueba **diga en qué tramo se quedó**, como se hizo con el saludo del puente:
-sin eso, lo único que se sabe es que el botón no llegó.
+**Lo que se descartó midiendo**, no razonando: que estuviera bajando el adjunto de
+verdad de GitHub. `/api/_novedad?local=si` **reemplaza** la novedad encontrada por
+una que apunta a este mismo servidor y pesa unos bytes, así que por ahí no es.
+
+**Lo que se hizo**: darle voz al tramo. Al vencer el plazo, la prueba cuenta la
+banda entera, sus botones y si la barra de progreso estaba a la vista, que es lo
+que separa «no arrancó» de «arrancó y no terminó». Antes decía sólo «element(s)
+not found», que no distingue los dos fallos.
+
+**Y una trampa que salió al mutarla**: la primera versión esperaba antes a la barra
+de progreso, y aquí la descarga termina tan deprisa que esa barra puede **no
+llegar a verse**. Habría sido cambiar un intermitente por otro. Por eso es una
+sola espera y el reparto se cuenta al fallar.
+
+**Por dónde seguir** si vuelve: el mensaje dirá la mitad. Si dice que no arrancó,
+mirar qué deja puesto la prueba de «Buscar ahora», que corre antes y toca el mismo
+estado; si dice que arrancó y no terminó, el tramo ciego está en Go y hay que
+pedirle a él que cuente por dónde va.
 
 ### Firefox no acepta subidas hasta que se firme su acuerdo nuevo
 

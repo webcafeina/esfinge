@@ -313,9 +313,33 @@ test("en Linux la banda avisa de que pedirá la contraseña", async ({ page }) =
   // El botón promete instalar y reiniciar...
   await expect(banda.getByRole("button", { name: "Descargar" })).toBeVisible();
   await banda.getByRole("button", { name: "Descargar" }).click();
-  await expect(banda.getByRole("button", { name: "Instalar y reiniciar" })).toBeVisible({
-    timeout: 20_000,
-  });
+
+  // **Y si no llega, que diga en qué tramo se quedó** (2026-12-01). Esta prueba
+  // cayó dos veces —una en una tanda de aquí y otra en la puerta de la
+  // publicación, que se llevó la 2.85.0 por delante— y las dos veces lo único
+  // que decía era «element(s) not found» tras veinte segundos: eso no distingue
+  // «la descarga no arrancó» de «arrancó y no terminó», que son dos fallos
+  // distintos. Suelta siempre pasa; sólo cae dentro de la tanda completa, y el
+  // tramo ciego está dentro de Go, que es lo único que sabe por dónde va.
+  //
+  // **Una sola espera, y el reparto se cuenta al fallar.** La primera versión de
+  // esto esperaba antes a la barra de progreso, y mutarla enseñó que aquí la
+  // descarga termina tan deprisa que esa barra puede no llegar a verse: habría
+  // sido cambiar un intermitente por otro.
+  try {
+    await expect(banda.getByRole("button", { name: "Instalar y reiniciar" })).toBeVisible({
+      timeout: 20_000,
+    });
+  } catch {
+    const texto = (await banda.innerText().catch(() => "(no se pudo leer)")).replace(/\n/g, " · ");
+    const botones = await banda.getByRole("button").allInnerTexts().catch(() => []);
+    const bajando = await banda.locator(".barra-progreso").isVisible().catch(() => false);
+    throw new Error(
+      `la banda no llegó a ofrecer «Instalar y reiniciar». ` +
+        `${bajando ? "La descarga había empezado y no terminó" : "La descarga no se veía empezada"} · ` +
+        `banda: «${texto}» · botones: [${botones.join(", ")}]`,
+    );
+  }
 
   // ...y el texto dice lo que va a pasar antes de que pase.
   await expect(banda.locator(".dice")).toContainText("te pedirá la contraseña");
