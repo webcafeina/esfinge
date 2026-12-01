@@ -42,15 +42,32 @@ type Comprobador struct {
 	// Cliente propio y no http.DefaultClient: el de por defecto no tiene plazo,
 	// y una comprobación de cortesía no puede quedarse colgada esperando a una
 	// red que no contesta.
+	//
+	// **Es el de comprobar, no el de descargar.** Ver `ClienteDeBajada`.
 	Cliente *http.Client
+
+	// ClienteDeBajada es con el que se baja el fichero, y existe porque **el otro
+	// plazo es de diez segundos**.
+	//
+	// Diez segundos son generosos para preguntarle a GitHub qué versión hay, y son
+	// **el tiempo total de la petición, cuerpo incluido**: usándolo para bajar, un
+	// instalador que tarde más de diez segundos —o sea, cualquiera con una línea
+	// lenta— muere a medias. `Descargar` ya tenía treinta minutos escritos para
+	// cuando no hay cliente, que es lo que delata la intención; lo que faltaba era
+	// que el camino normal pasara por ahí.
+	//
+	// Se vio persiguiendo un intermitente de las pruebas —la banda se quedaba en
+	// «Descargando… 0 %»— y resultó ser peor que un fallo de pruebas.
+	ClienteDeBajada *http.Client
 }
 
 // Nuevo construye un comprobador con los valores de siempre.
 func Nuevo(version string) *Comprobador {
 	return &Comprobador{
-		Version: version,
-		API:     APIPorDefecto,
-		Cliente: &http.Client{Timeout: 10 * time.Second},
+		Version:         version,
+		API:             APIPorDefecto,
+		Cliente:         &http.Client{Timeout: 10 * time.Second},
+		ClienteDeBajada: &http.Client{Timeout: 30 * time.Minute},
 	}
 }
 

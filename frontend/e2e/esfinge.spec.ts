@@ -305,6 +305,22 @@ test("en Linux la banda avisa de que pedirá la contraseña", async ({ page }) =
   // bytes con **su resumen de verdad**: `Descargar` lo comprueba mientras baja, así
   // que lo que se ejercita sigue siendo el camino entero —pedir, contar el avance,
   // comprobar la suma y renombrar—, sin un segundo de red.
+  // **Qué le pasa a la llamada que baja**, para el día que esto vuelva a caer.
+  // Saber que la banda se quedó en «Descargando… 0 %» dice que la promesa no
+  // volvió, pero no si Go llegó a arrancar: entre el navegador y Go está el
+  // proxy de Vite, y ahí se puede quedar una petición sin que nadie se entere.
+  const laBajada: string[] = [];
+  page.on("request", (p) => {
+    if (p.url().includes("DescargarActualizacion")) laBajada.push("pedida");
+  });
+  page.on("response", (r) => {
+    if (r.url().includes("DescargarActualizacion")) laBajada.push(`contestó ${r.status()}`);
+  });
+  page.on("requestfailed", (p) => {
+    if (p.url().includes("DescargarActualizacion"))
+      laBajada.push(`falló: ${p.failure()?.errorText ?? "sin motivo"}`);
+  });
+
   const avisado = await page.request.post("/api/_novedad?local=si&autorizacion=si");
   expect(avisado.ok(), await avisado.text()).toBe(true);
   const banda = page.locator(".novedad");
@@ -337,7 +353,8 @@ test("en Linux la banda avisa de que pedirá la contraseña", async ({ page }) =
     throw new Error(
       `la banda no llegó a ofrecer «Instalar y reiniciar». ` +
         `${bajando ? "La descarga había empezado y no terminó" : "La descarga no se veía empezada"} · ` +
-        `banda: «${texto}» · botones: [${botones.join(", ")}]`,
+        `banda: «${texto}» · botones: [${botones.join(", ")}] · ` +
+        `la llamada que baja: [${laBajada.join(" → ") || "ni se pidió"}]`,
     );
   }
 

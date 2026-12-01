@@ -428,3 +428,38 @@ barrer; lo que cierra es mirar el dibujo.
 **Y cuando Apolo y el fuente del sistema no coinciden, eso no se decide aquí.** Se
 enseña en capturas con las dos opciones y lo elige quien encarga, que es lo que se
 hizo con la casilla y el pomo.
+
+
+## Dos cosas que sólo se vieron lanzándola desde un terminal (2026-12-01)
+
+**El color de fondo de la ventana no se pone en un sistema en español, y nadie se
+entera.** Wails lo compone en C con `printf("… rgba(%d, %d, %d, %1.1f);}")`
+(`internal/frontend/desktop/linux/window.c:205`) y, para que el número no salga
+con coma, **cambia antes el idioma a `en_US.UTF-8`**. Esa llamada **falla sin
+decir nada si ese idioma no está generado** —lo normal en un Kubuntu en
+español—, así que escribe `rgba(0, 0, 0, 1,0)` y GTK contesta «Theme parsing
+error: <data>:1:47: Expected ')' in color definition». El aviso va al terminal,
+y una aplicación con ventana no tiene terminal: **lo vio el cliente porque se le
+pidió lanzarla a mano**.
+
+Se arregla por nuestro lado poniendo **sólo la parte numérica** del idioma
+—`LC_NUMERIC=C`, en `main.go`, antes de `wails.Run`—, que no toca `LC_MESSAGES`
+y deja todo lo que se lee en español. **La regla que deja**: una dependencia
+puede protegerse de algo **suponiendo que existe lo que necesita**, y esa
+suposición falla callada en la máquina de otro.
+
+**Y la ventana maximizada no llenaba la pantalla.** Se acotó con el interruptor:
+con `ESFINGE_SIN_MARCO=1` llena y sin él no, así que era del marco y no de la
+sesión. Con decoración de cliente, GTK **reserva un margen invisible para su
+sombra**, y al maximizar hay que soltarlo; nuestra hoja le quitaba a la
+decoración maximizada el radio y la sombra **pero no el margen**. Encaja con lo
+que se vio —la ventana pegada a la esquina de arriba a la izquierda y corta por
+la derecha y por abajo, más por la derecha, que es la proporción entre los
+márgenes laterales y los verticales—.
+
+**Y lo que hizo que esto no fuera otra hipótesis**: el registro del marco.
+`hoja=puesta` dice que nuestra hoja de GTK **sí se lee**, así que el error de
+parseo era el de Wails y no el nuestro, y tocar esa regla sirve de algo. Las
+otras tres cosas que dice confirman el diagnóstico entero: `GdkWaylandDisplay`,
+`barra que había=ninguna` y `clase csd antes=no` — o sea, la rama de KDE, donde
+GTK no crea barra porque ha decidido que decora KWin.

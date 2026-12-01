@@ -445,7 +445,11 @@ window.tiled-bottom decoration, window.tiled-left decoration {
 
 	return `window.csd { background-color: transparent; }
 ` + marco + `
-window.maximized decoration, window.fullscreen decoration { border-radius: 0; box-shadow: none; }
+window.maximized decoration, window.fullscreen decoration {
+  border-radius: 0;
+  box-shadow: none;
+  margin: 0;
+}
 window.csd > .titlebar:not(headerbar) {
   min-height: 0;
   padding: 0;

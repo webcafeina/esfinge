@@ -111,6 +111,21 @@ func main() {
 	// dependen cosas que se deciden al arrancar, y `XDG_CURRENT_DESKTOP` es de la
 	// sesión que lanzó el proceso, así que no cambia en vida.
 	escritorioDeAqui := entorno.DeAqui()
+	// **Los números, siempre con punto.** Wails compone el color de fondo de la
+	// ventana con `printf("%1.1f")` en C, y para que no le salga con coma cambia
+	// antes el idioma a `en_US.UTF-8` (`window.c`). Eso **falla sin decir nada si
+	// ese idioma no está generado**, que es lo normal en un sistema en español:
+	// entonces escribe `rgba(0, 0, 0, 1,0)` y GTK contesta «Expected ')' in color
+	// definition» — un aviso en el terminal que nadie ve, y el fondo de la ventana
+	// sin poner. Lo vio el cliente en su Kubuntu lanzándola desde un terminal.
+	//
+	// Poniendo sólo la parte numérica del idioma, la coma deja de aparecer y **lo
+	// que se lee sigue en español**: `LC_MESSAGES` no se toca. Va antes de
+	// `wails.Run` porque quien fija el idioma es `gtk_init`, ahí dentro.
+	if runtime.GOOS == "linux" {
+		_ = os.Setenv("LC_NUMERIC", "C")
+	}
+
 	app.MarcarEscritorio(aplicacion, escritorioDeAqui)
 	app.MarcarWayland(aplicacion, entorno.WaylandDeAqui())
 

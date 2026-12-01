@@ -650,35 +650,35 @@ quita la carrera de raíz; la segunda es un apaño con reloj dentro.
 
 ### La banda de actualización de Linux falla a veces en la tanda completa
 
-**Severidad:** media · **Apuntada:** 2026-12-01 · **Ha costado una publicación**
+**Severidad:** media · **Abierta** · **Ha costado una publicación** (la 2.85.0)
 
-«En Linux la banda avisa de que pedirá la contraseña» (`esfinge.spec.ts`) ha caído
-**dos veces**: en una tanda de aquí por la mañana —sólo en un tema— y en **la
-puerta de la publicación de la 2.85.0** por la tarde, que se quedó sin salir. Tras
-pulsar «Descargar», «Instalar y reiniciar» no aparece en veinte segundos.
+**Ojo: el 2026-12-01 se dio por cerrada con una causa que luego resultó falsa.**
+Se escribió que era el proxy de Vite —la novedad de mentira componía su URL con
+el `Host` de la petición, que en las pruebas es el de Vite, así que Go se
+descargaba a sí mismo pasando por Node—. Eso **era cierto y se arregló** (la URL
+sale ahora de la dirección donde escucha Go), pero **no era esto**: volvió a caer
+igual con el arreglo puesto. Queda escrito para que nadie lo lea como resuelto.
 
-**Suelta pasa siempre** —seis pasadas seguidas, los dos temas— y **sólo cae dentro
-de la tanda completa**, así que apunta a estado compartido: el Go del servidor de
-desarrollo es uno y vive entre pruebas y entre temas.
+**Lo que sí se sabe**, y acota bastante:
 
-**Lo que se descartó midiendo**, no razonando: que estuviera bajando el adjunto de
-verdad de GitHub. `/api/_novedad?local=si` **reemplaza** la novedad encontrada por
-una que apunta a este mismo servidor y pesa unos bytes, así que por ahí no es.
+- La banda se queda en **«Descargando… 0 %» y sin botones**, o sea que la llamada
+  a Go **no ha vuelto** a los veinte segundos.
+- **No es que la pantalla se trague un error**: `descargar()` tiene su `catch` y
+  pinta el fallo. Si Go hubiera contestado con un error, la banda lo diría.
+- **Suelta pasa siempre** —y el fichero entero suelto también, 92 pruebas—, así
+  que hace falta la tanda completa: algo del entorno, no de la prueba.
+- Y **no era el plazo de diez segundos** del cliente de comprobar, aunque ése
+  fuera un fallo de verdad y esté arreglado: con él, Go habría vuelto con un
+  error a los diez segundos.
 
-**Lo que se hizo**: darle voz al tramo. Al vencer el plazo, la prueba cuenta la
-banda entera, sus botones y si la barra de progreso estaba a la vista, que es lo
-que separa «no arrancó» de «arrancó y no terminó». Antes decía sólo «element(s)
-not found», que no distingue los dos fallos.
+**Lo que queda puesto para la próxima**: la prueba apunta ahora si la llamada que
+baja **se pidió**, si **contestó** y con qué, o si **ni se pidió**. Eso separa «Go
+se quedó colgado» de «la petición no llegó a salir» —entre el navegador y Go está
+el proxy de Vite—, que son dos arreglos distintos.
 
-**Y una trampa que salió al mutarla**: la primera versión esperaba antes a la barra
-de progreso, y aquí la descarga termina tan deprisa que esa barra puede **no
-llegar a verse**. Habría sido cambiar un intermitente por otro. Por eso es una
-sola espera y el reparto se cuenta al fallar.
-
-**Por dónde seguir** si vuelve: el mensaje dirá la mitad. Si dice que no arrancó,
-mirar qué deja puesto la prueba de «Buscar ahora», que corre antes y toca el mismo
-estado; si dice que arrancó y no terminó, el tramo ciego está en Go y hay que
-pedirle a él que cuente por dónde va.
+**Y la regla que ya dejó**: un plazo vencido sin más información no diagnostica
+nada. Mientras el mensaje fue «element(s) not found» no se supo nada en tres
+caídas; contando qué había en la banda se supo en la primera.
 
 ### Firefox no acepta subidas hasta que se firme su acuerdo nuevo
 

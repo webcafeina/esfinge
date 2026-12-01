@@ -130,6 +130,28 @@ func (s *SistemaDeDesarrollo) Avisar(evento string, datos any) {
 	}
 }
 
+// dondeEscuchaGo es la dirección de este servidor, para que la descarga de
+// mentira no salga de aquí.
+//
+// **Antes se componía con el `Host` de la petición y eso daba un rodeo que
+// costó una publicación.** En las pruebas el navegador habla con Vite y Vite
+// reenvía `/api` a Go conservando el `Host`, así que la URL salía apuntando al
+// **5173**: Go se descargaba a sí mismo pasando por el proxy de Node. Con la
+// tanda entera encima, ese proxy a veces se atasca y la descarga se quedaba en
+// 0 % hasta vencer el plazo — intermitente, sólo dentro de la tanda completa y
+// más probable en la máquina de la publicación, que es donde se llevó por
+// delante la 2.85.0. Lo dijo la prueba cuando se le puso voz: «la descarga
+// había empezado y no terminó · banda: Descargando… 0 %».
+//
+// Apuntando a Go, la descarga no sale del proceso, que es lo que el comentario
+// de ahí arriba ya decía que quería.
+func dondeEscuchaGo(direccion string) string {
+	if strings.HasPrefix(direccion, ":") {
+		return "127.0.0.1" + direccion
+	}
+	return direccion
+}
+
 // Servir levanta el servidor de desarrollo y no vuelve.
 func Servir(a *App, s *SistemaDeDesarrollo, direccion string) error {
 	mux := http.NewServeMux()
@@ -254,7 +276,8 @@ func Servir(a *App, s *SistemaDeDesarrollo, direccion string) error {
 		// por tema, con el reloj de la prueba corriendo. Pasaba casi siempre y falló el
 		// 2026-11-20 en el tema oscuro, con la puerta de una publicación detrás — y lo
 		// que falla por la red no se arregla volviendo a correrlo. Así que la novedad se
-		// planta con la URL de este mismo servidor (`r.Host`), su tamaño y **su resumen
+		// planta con la URL de este mismo servidor —**la de Go, no la del `Host` de la
+		// petición**— su tamaño y **su resumen
 		// de verdad**, que es lo único que no se puede falsear: `Descargar` lo comprueba
 		// mientras baja, así que el camino que se ejercita sigue siendo el entero.
 		if r.URL.Query().Get("local") == "si" {
@@ -265,7 +288,7 @@ func Servir(a *App, s *SistemaDeDesarrollo, direccion string) error {
 				Version: "99.0.0",
 				Pagina:  "https://github.com/webcafeina/esfinge/releases",
 				Fichero: "esfinge-de-mentira.bin",
-				URL:     "http://" + r.Host + "/api/_descarga",
+				URL:     "http://" + dondeEscuchaGo(direccion) + "/api/_descarga",
 				Bytes:   int64(len(ficheroDeMentira)),
 				Resumen: hex.EncodeToString(suma[:]),
 			}

@@ -45,7 +45,13 @@ func (c *Comprobador) Descargar(n Novedad, avisar func(Avance)) (string, error) 
 
 	destino := filepath.Join(carpeta, n.Fichero)
 
-	cliente := c.Cliente
+	// **El de bajar, no el de comprobar**: aquel tiene diez segundos de plazo
+	// total y aquí eso mata cualquier descarga que no sea instantánea. Ver el
+	// comentario de `ClienteDeBajada`.
+	cliente := c.ClienteDeBajada
+	if cliente == nil {
+		cliente = c.Cliente
+	}
 	if cliente == nil {
 		cliente = &http.Client{Timeout: 30 * time.Minute}
 	}
