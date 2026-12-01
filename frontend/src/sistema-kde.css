@@ -722,15 +722,15 @@
  * la hoja de `app.HojaDeGTK`, y es él quien reserva el sitio de la sombra: el
  * margen transparente que había aquí dejaba ver el escritorio por el hueco.
  *
- * El radio **tiene que ser el mismo** que el de esa hoja: los 10 de Breeze,
- * `Frame_FrameRadius * smallSpacing()`. El marco de GTK no recorta el webview,
+ * El radio **tiene que ser el mismo** que el de esa hoja: los 5 de Apolo —el fuente de Breeze diría 10, y lo que decide esto es verlo—,
+ * El marco de GTK no recorta el webview,
  * así que las esquinas de dentro las redondea la página. */
 :root[data-sistema="linux"][data-escritorio="kde"][data-barra="propia"] body {
   padding: 0;
 }
 
 :root[data-sistema="linux"][data-escritorio="kde"][data-barra="propia"] .ventana {
-  border-radius: 10px;
+  border-radius: 5px;
 }
 
 :root[data-sistema="linux"][data-escritorio="kde"][data-barra="propia"][data-maximizada="si"] .ventana {

@@ -390,8 +390,8 @@ var marcos = map[string]Marco{
 //
 // # Y los números salen del sistema, no de un ojo
 //
-// En GNOME, de `src/stylesheet/widgets/_window.scss` de libadwaita; en KDE, de
-// `kdecoration/breezedecoration.cpp` de Breeze. **Tienen que coincidir con el
+// Salen de Apolo, revisados por el cliente en su propia máquina y escritos en el
+// mismo idioma. **Tienen que coincidir con el
 // radio que la interfaz le da a `.ventana`**: el marco de GTK no recorta el
 // webview, así que las esquinas las redondea el CSS de dentro y el marco las
 // dibuja por fuera. Si los dos números se separan, se ve un borde que no encaja.
@@ -400,31 +400,52 @@ func HojaDeGTK(sistema, escritorio string) string {
 		return ""
 	}
 
-	marco := `
-window.csd decoration {
+	// **Copiados de Apolo**, no derivados otra vez: son los mismos valores que el
+	// cliente ya ha visto y dado por buenos en su máquina, y están en el mismo
+	// idioma —CSS de GTK—, así que se transfieren exactos. Derivarlos por mi
+	// cuenta fue lo que costó la vuelta de la sombra de GNOME, que salió «muy
+	// definida».
+	//
+	// De libadwaita 1.10 (`widgets/_window.scss`): radio 15, la sombra de la
+	// ventana activa y, en segundo plano, la suya **del mismo tamaño** para que
+	// la ventana no salte al perder el foco.
+	marco := `window.csd decoration {
   border-radius: 15px;
-  box-shadow: 0 0 14px 5px rgba(0, 0, 0, 0.15),
-              0 0 5px 2px rgba(0, 0, 0, 0.1),
-              0 0 0 1px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 0 14px 5px rgba(0, 0, 0, 0.15), 0 0 5px 2px rgba(0, 0, 0, 0.10), 0 0 0 1px rgba(0, 0, 0, 0.05);
+}
+window.csd:backdrop decoration {
+  box-shadow: 0 0 14px 5px transparent, 0 0 10px 5px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.05);
+  transition: box-shadow 200ms ease-out;
+}
+window.tiled decoration, window.tiled-top decoration, window.tiled-right decoration,
+window.tiled-bottom decoration, window.tiled-left decoration {
+  border-radius: 0;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05);
 }`
 	if escritorio == "kde" {
-		// Breeze: el radio es `Frame_FrameRadius * smallSpacing()`, que en Wayland
-		// son 10, y la sombra la «grande» de serie —desplazada hacia abajo—. La
-		// opacidad no se copia tal cual: en Qt la compone el compositor y aquí es
-		// el alfa de un color, así que el 0,8 de Breeze sería un halo negro.
-		marco = `
-window.csd decoration {
-  border-radius: 10px;
-  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.4),
-              0 6px 24px rgba(0, 0, 0, 0.2);
+		// El de Breeze, también de Apolo. **Radio 5 y no 10**: el fuente de la
+		// decoración dice `Frame_FrameRadius * smallSpacing()`, que en Wayland
+		// serían 10, y Apolo usa 5 — y lo que decide esto es verlo, que es lo que
+		// aquí no se puede hacer. Va el 5 porque es el que está revisado y porque
+		// el cliente tiene Apolo al lado para comparar.
+		marco = `window.csd decoration {
+  border-radius: 5px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.22), 0 2px 6px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+window.csd:backdrop decoration {
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.11), 0 2px 6px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(0, 0, 0, 0.12);
+  transition: box-shadow 200ms ease-out;
+}
+window.tiled decoration, window.tiled-top decoration, window.tiled-right decoration,
+window.tiled-bottom decoration, window.tiled-left decoration {
+  border-radius: 0;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
 }`
 	}
 
 	return `window.csd { background-color: transparent; }
 ` + marco + `
 window.maximized decoration, window.fullscreen decoration { border-radius: 0; box-shadow: none; }
-window.tiled decoration, window.tiled-top decoration, window.tiled-right decoration,
-window.tiled-bottom decoration, window.tiled-left decoration { border-radius: 0; }
 window.csd > .titlebar:not(headerbar) {
   min-height: 0;
   padding: 0;

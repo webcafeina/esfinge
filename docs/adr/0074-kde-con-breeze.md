@@ -232,6 +232,20 @@ deja ninguna barra que cambiar: allí pedírselo **sí** desharía la ventana. L
 decide `entorno.WaylandDeAqui()` antes de crear la ventana, y `marcoDeVerdad`
 devuelve el marco del sistema — que es lo que también hace Apolo.
 
+**Y el marco se copia de Apolo, no se vuelve a derivar.** Lo preguntó el cliente
+—«¿esta versión llevará el mismo diseño de KDE que Apolo?»— y al mirarlo no era
+del todo cierto: la anatomía de dentro sí salía de su hoja, pero la sombra y el
+radio del marco los había derivado yo del fuente de Breeze **inventándome la
+opacidad**, que es exactamente lo que costó la vuelta de la sombra de GNOME. Los
+de Apolo están revisados por él, en su propia máquina, y escritos en el mismo
+idioma —CSS de GTK—, así que se transfieren exactos: con su variante de segundo
+plano, que no tenía, y su tratamiento del mosaico.
+
+Con ello, **el radio de KDE baja de 10 a 5**. El fuente de la decoración dice
+`Frame_FrameRadius * smallSpacing()`, que en Wayland serían 10; Apolo usa 5. Esto
+no lo decide leer, lo decide verlo — y el cliente tiene las dos ventanas en la
+misma pantalla.
+
 ### Verificación
 
 - **`TestElRadioDelMarcoEsElMismoEnLasDosHojas`**, mutado: el marco de GTK **no

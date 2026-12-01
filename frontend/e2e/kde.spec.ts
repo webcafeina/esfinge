@@ -256,15 +256,16 @@ test("la barra de título es una sola, con los chevrones de Breeze al final", as
 test("la ventana tiene las esquinas de Breeze y se puede arrastrar", async ({ page }) => {
   await enKde(page);
 
-  // El radio sale de `Frame_FrameRadius * smallSpacing()`, que en Wayland es 2:
-  // **10**, el doble que el de los controles. Leído en `breezedecoration.cpp`.
+  // **El radio es el de Apolo**, que es el que el cliente ya ha visto en su
+  // máquina: 5. El fuente de la decoración de Breeze daría 10
+  // —`Frame_FrameRadius * smallSpacing()`— y eso lo decide verlo, no leerlo.
   //
   // **La sombra ya no se mira aquí**: desde el 2026-12-01 la dibuja GTK, fuera
   // de lo que la página ve (ADR 0074). Lo que sí tiene que seguir haciendo la
   // página es redondear sus esquinas, porque el marco de GTK no recorta el
   // webview. Que este número y el de la hoja de GTK no se separen lo vigila
   // `TestElRadioDelMarcoEsElMismoEnLasDosHojas`, en Go.
-  expect(await estilo(page.locator(".ventana"), "border-radius")).toBe("10px");
+  expect(await estilo(page.locator(".ventana"), "border-radius")).toBe("5px");
   expect(await estilo(page.locator("body"), "padding-top")).toBe("0px");
 
   // Y la ventana se agarra por su cabecera. En GNOME esto estuvo declarado **al
