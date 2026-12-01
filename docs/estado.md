@@ -66,6 +66,16 @@ el icono de Esfinge en la barra de tareas, y que la ventana **se vea y funcione*
 blanco—. Si falla, `ESFINGE_SIN_MARCO=1` vuelve a lo de antes, y **queda una línea
 escrita en `~/.config/esfinge/marco.log`** que dice qué se encontró y qué se hizo.
 
+## Pendiente de Nacho: el acuerdo de Firefox
+
+El envío a las tiendas de la 2.84.0 falló: Mozilla pide **aceptar su acuerdo de
+distribución nuevo** antes de volver a admitir la clave de API, y eso lo hace el
+titular en el navegador. Chrome se queda sin subir con ello, porque va detrás en el
+mismo trabajo. **No cuesta nada todavía** —esa versión no toca `navegador/`— y
+**deja de ser gratis en la primera que cambie la extensión**. El 2026-12-01 AMO daba
+**429** hasta para entrar, así que se espera. Está en `docs/deuda.md` con el camino
+para reempujar ese canal solo.
+
 ## Después: Windows, que sigue sin abrir desde la 2.72.0
 
 **Lo primero al volver: Windows, que sigue sin abrir desde la 2.72.0.** Es el único tapón que queda y

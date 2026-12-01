@@ -668,3 +668,34 @@ caminos pasivos —el aviso de la comprobación de fondo y la pregunta al montar
 que ya costaron el fallo de «la banda se reabría sola». Lo que haría falta es que
 la prueba **diga en qué tramo se quedó**, como se hizo con el saludo del puente:
 sin eso, lo único que se sabe es que el botón no llegó.
+
+### Firefox no acepta subidas hasta que se firme su acuerdo nuevo
+
+**Severidad:** media · **Apuntada:** 2026-12-01 · **Bloqueada fuera**
+
+El trabajo de tiendas de la **2.84.0** falló en el paso de Firefox con lo que dice
+Mozilla sin rodeos:
+
+> Please read and accept our Firefox Add-on Distribution Agreement as well as our
+> Review Policies and Rules by visiting
+> `https://addons.mozilla.org/en-US/developers/addon/api/key/`
+
+Han cambiado el acuerdo de distribución y **la clave de API queda bloqueada hasta
+que el titular lo acepte en el navegador**. No se arregla reintentando y no se
+puede hacer desde aquí. **Y Chrome se queda sin subir con ello**, porque va detrás
+en el mismo trabajo y se salta al fallar Firefox.
+
+**Lo que ahora mismo cuesta: nada.** La 2.84.0 no toca `navegador/` —comprobado
+con `git diff v2.83.0..v2.84.0 -- navegador`, vacío—, así que las dos tiendas
+sirven el mismo paquete que ya tenían y lo único que les falta es el número de
+versión. **Deja de ser gratis en la primera versión que cambie la extensión.**
+
+**Y el 2026-12-01 no se pudo ni entrar**: AMO devolvía **429** al iniciar sesión
+con la cuenta de la casa, por el panel, por la página de la clave y por
+`accounts.firefox.com`. Los frenos de AMO que están documentados son por cuenta y
+por IP, y las esperas que citan los desarrolladores no son de minutos —hay un
+hilo con «try again later in 26175 seconds», siete horas—. Se decidió esperar.
+
+**Cuando se pueda entrar y aceptar**, se reempuja **ese canal suelto**, no
+«todos»: con «todos» se devolverían el tap, el AUR y winget a una versión vieja y
+la comprobación final diría que todo va bien, que es la lección de Chocolatey.
