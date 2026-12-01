@@ -171,6 +171,55 @@ export const ICONOS_BREEZE: Record<string, IconoBreeze> = {
       }
     ]
   },
+  "lateral": {
+    "caja": "0 0 16 16",
+    "de": "actions/16/sidebar-expand-left.svg",
+    "nodos": [
+      {
+        "h": [
+          {
+            "a": {
+              "d": "m2 2v12h12v-12zm4 1h7v10h-7z"
+            },
+            "t": "path"
+          },
+          {
+            "a": {
+              "d": "m8.3530312 4.6464844-.7070312.7070312 2.646484 2.6464844-2.646484 2.646484.7070312.707032 3.3535158-3.353516z"
+            },
+            "t": "path"
+          }
+        ],
+        "t": "g"
+      }
+    ]
+  },
+  "lateral-ocultar": {
+    "caja": "0 0 16 16",
+    "de": "actions/16/sidebar-collapse-left.svg",
+    "nodos": [
+      {
+        "a": {
+          "transform": "matrix(-1 0 0 1 16 0)"
+        },
+        "h": [
+          {
+            "a": {
+              "d": "m14 2v12h-12v-12zm-4 1h-7v10h7z"
+            },
+            "t": "path"
+          },
+          {
+            "a": {
+              "d": "m5.353484 4.6464844 3.353516 3.3535156-3.353516 3.353516-.707031-.707032 2.6464846-2.646484-2.6464846-2.6464844z"
+            },
+            "t": "path"
+          }
+        ],
+        "t": "g"
+      }
+    ]
+  },
   "llave": {
     "caja": "0 0 16 16",
     "de": "mimetypes/16/application-x-pem-key.svg",

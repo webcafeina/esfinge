@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { obedecerEdicion } from "./ordenes";
 import { aplicarTema } from "./tema";
-import { esGnome, laPlataforma } from "./plataforma";
+import { cabeceraEsBarraDeTitulo, laPlataforma } from "./plataforma";
 import {
   alAbrirFichero,
   alDescargar,
@@ -42,6 +42,7 @@ import {
   laVentanaEsAncha,
   CampoClave,
   Firma,
+  GlifoDeLateral,
   Icono,
   Interruptor,
   Marca,
@@ -453,11 +454,19 @@ export default function App() {
         aria-label={panel !== "compacto" ? "Ocultar la barra lateral" : "Enseñar la barra lateral"}
         title={panel !== "compacto" ? "Ocultar la barra lateral" : "Enseñar la barra lateral"}
       >
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          {/* El glifo de macOS: un rectángulo con su columna izquierda marcada. */}
-          <rect x="1.25" y="2.75" width="13.5" height="10.5" rx="2.25" fill="none" stroke="currentColor" />
-          <path d="M6 2.75v10.5" stroke="currentColor" fill="none" />
-        </svg>
+        {/* **El glifo es el del escritorio, no el de macOS.** Hasta el 2026-12-01
+            esto era un `<svg>` escrito aquí mismo con el rectángulo de macOS, y
+            salía igual en los cuatro sistemas: el cliente lo señaló comparando
+            con Apolo, que usa el nativo. Pasando por `Icono` se elige solo —
+            Breeze en KDE, Yaru en GNOME, y el dibujado donde no hay juego.
+
+            **Y los dos estados sólo se distinguen en KDE**, como en Apolo:
+            Breeze trae el de enseñar y el de ocultar, y Yaru no —su
+            `sidebar-hide-symbolic` lleva atributos que el cosechador no sabe
+            tratar y se niega a adivinar—. Pedir aquí una clave que un juego no
+            tiene dejaría un estado con el glifo de macOS y el otro con el
+            nativo, que se vería peor que no haberlo tocado. */}
+        <GlifoDeLateral abierta={panel !== "compacto"} />
       </button>
 
       <div className="zona">
@@ -469,13 +478,19 @@ export default function App() {
             `pointer-events: none` para no tapar la cabeza de la lateral, así
             que **no recibe clics**. Va aquí, que es la pieza que sí los recibe.
 
-            Sólo en GNOME: en Windows la barra de título es su propia banda y ya
-            lo hace, y en macOS la cabecera **no** es la barra del sistema, así
-            que ponerlo allí sería inventar un gesto que ese escritorio no
-            tiene. */}
+            **En los dos escritorios de Linux, no sólo en GNOME.** Esto se escribió
+            cuando sólo GNOME dibujaba su marco, y al dárselo también a KDE se
+            quedó con la condición de entonces: el cliente hizo doble clic en
+            Kubuntu y no pasó nada. Es la guarda escrita para el caso que ya
+            funcionaba, que en este proyecto ya ha costado varias veces. En
+            Windows la barra de título es su propia banda y ya lo hace, y en
+            macOS la cabecera **no** es la barra del sistema, así que ponerlo
+            allí sería inventar un gesto que ese escritorio no tiene. */}
         <header
           className={enUnProyecto ? "herramientas en-proyecto" : "herramientas"}
-          onDoubleClick={esGnome() ? () => ventana.alternarMaximizada() : undefined}
+          onDoubleClick={
+            cabeceraEsBarraDeTitulo() ? () => ventana.alternarMaximizada() : undefined
+          }
         >
 
           {/* **En qué bóveda se está trabajando.** Con varias, saber que la bóveda

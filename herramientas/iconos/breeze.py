@@ -113,6 +113,11 @@ CUALES = {
     # `preferences-desktop-theme` ni `…-appearance` en ningún tamaño —se
     # comprobó—, así que la brocha es lo más cercano a «apariencia».
     "tema": "actions/16/draw-brush.svg",
+    # **El botón que pliega la barra lateral**, que hasta el 2026-12-01 era un
+    # glifo de macOS en los cuatro sistemas: el cliente lo señaló comparando con
+    # Apolo. Son dos, porque dicen cosas distintas — enseñar y ocultar.
+    "lateral": "actions/16/sidebar-expand-left.svg",
+    "lateral-ocultar": "actions/16/sidebar-collapse-left.svg",
     "servidor": "places/16/network-server.svg",
     # Los botones de la ventana. **Minimizar y maximizar son enlaces a los
     # chevrones** —`go-down` y `go-up`—, que es exactamente lo que dibuja la

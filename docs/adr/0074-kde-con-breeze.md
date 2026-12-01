@@ -315,3 +315,65 @@ captura suya.** Y con ella, una nueva: **una guarda escrita mirando el caso que
 funciona describe ese caso y no el que falla.** La clase `csd` estaba puesta en
 GNOME justamente porque allí GTK iba a decorar; exigirla era pedir que el fallo
 no ocurriera.
+
+## Lo que faltaba de KDE, visto en su máquina (2026-12-01, tarde)
+
+Con el marco ya resuelto, el cliente señaló cuatro cosas. Tres se arreglaron
+midiendo aquí; la cuarta sigue abierta porque no se puede mirar desde este VPS.
+
+**La cabecera de la barra lateral no era una banda.** En Preferencias del Sistema
+de Plasma esa franja va en el color de cabecera, de lado a lado y con su filete
+debajo, y la barra blanca empieza por debajo; en libadwaita no, así que
+heredándolo de GNOME salía blanca hasta arriba. Se le da el tratamiento de Apolo
+(`.cabeza-lateral`) y **el nombre va al principio**, no centrado.
+
+Y con ello, lo que él vio en la galería: **la banda no llegaba a los cantos**. No
+era de la banda — la hoja base le pone a `.lateral` 10 px de relleno a los lados y
+eso le llegaba también. Una banda de cabecera es de lado a lado por definición y
+lo que va sangrado son las filas, así que la sangría pasa a las listas, con el
+número dicho una vez (`--sangria-lateral`). Es como está en Apolo.
+
+**El icono de plegar era un glifo de macOS escrito a mano** dentro de `App.tsx`,
+igual en los cuatro sistemas. Ahora sale del juego del escritorio: Breeze en KDE
+con sus dos estados, Yaru en GNOME con uno —**el cosechador se negó** al de
+esconder, que trae un `stop-color` y un `shape-margin` que no sabe tratar, y
+negarse es lo correcto: lo mismo hace Apolo—.
+
+**Las pestañas de Ajustes se salían y no se repartían**, y las dos cosas son el
+mismo fallo: GNOME declara ese botón con `height: auto` para apilar glifo y
+rótulo, y la hoja de KDE le ponía `28px` encima **sin redeclarar el resto**. El
+contenido pedía 33 en una caja de 28. Es la trampa escrita en CLAUDE.md —«cada
+pieza que GNOME declare por su nombre hay que redeclararla entera»—. Se probó a
+ponerlas en fila, que es lo que haría una `TabBar` de Kirigami, y **no caben**:
+el glifo al lado pide 21 px por pestaña y por seis son 126, así que la fila se
+partía en 5 + 1.
+
+**Y el doble clic no maximizaba**, porque el manejador decía
+`esGnome() ? … : undefined`: se escribió cuando sólo GNOME dibujaba su marco y se
+quedó con la condición de entonces. No lo cazó ninguna prueba **porque no había
+ninguna**, ni siquiera para GNOME.
+
+### La regla que deja, y es de diseño y no de CSS
+
+**La pregunta no era «¿es KDE?».** Al arreglarlo, `TestElAspectoNoSeDecideEnElMarcado`
+se puso rojo —la vista no pregunta por el escritorio— y tenía razón de fondo: lo
+que hay que preguntarse al colocar ese manejador es **qué hace esa pieza**, no en
+qué escritorio estamos. Ahora es `cabeceraEsBarraDeTitulo()`, en `plataforma.ts`,
+y vale para los dos escritorios sin nombrar ninguno; el glifo se fue a
+`componentes.tsx`, que es donde viven los juegos de iconos. Preguntando por el
+escritorio es exactamente como se escribió el fallo que se estaba arreglando.
+
+### Verificación
+
+- Dos pruebas nuevas en `kde.spec.ts`, **mutadas**: el doble clic se mide en los
+  dos escritorios y se pone roja sólo en KDE al devolver la condición vieja; las
+  pestañas se miden —desborde, filas y ancho sobrante— y se pone roja al devolver
+  la altura fija.
+- Las tres puertas, y la galería mirada por el cliente antes de publicar.
+
+### Lo que queda abierto
+
+**«Al maximizar no llena la pantalla».** Wails llama a `gtk_window_maximize` y la
+hoja de GTK ya le quita a la decoración el radio y la sombra al maximizar, así que
+desde aquí no se ve la causa. Pedida una captura con la ventana maximizada: es la
+regla de «preguntar qué estás viendo» antes de la segunda hipótesis.

@@ -100,6 +100,23 @@ export const esLinux = () => actual.sistema === "linux";
 export const esKde = () => esLinux() && actual.escritorio === "kde";
 
 /**
+ * Si la cabecera del contenido hace además de barra de título.
+ *
+ * Donde es así, el doble clic sobre ella maximiza: es un gesto del escritorio
+ * que traía la barra del sistema y que, al dibujar nosotros el marco, hay que
+ * poner. Pasa **en los dos escritorios de Linux**; en Windows la barra de
+ * título es su propia banda y ya lo hace, y en macOS la cabecera no es la barra
+ * del sistema, así que allí sería inventar un gesto que ese escritorio no tiene.
+ *
+ * Vive aquí y no en la vista a propósito: la pregunta que hay que hacerse al
+ * colocar ese manejador es **qué hace esa pieza**, no en qué escritorio estamos.
+ * Preguntando por el escritorio se escribió `esGnome()` cuando sólo GNOME
+ * dibujaba su marco, y al dárselo a KDE el doble clic dejó de funcionar sin que
+ * nada avisara.
+ */
+export const cabeceraEsBarraDeTitulo = () => esLinux() && actual.marco.propia;
+
+/**
  * GNOME, y con él todo el Linux que no es KDE.
  *
  * **Xfce, Cinnamon y COSMIC entran aquí a propósito** (`escritorio=otro`): son

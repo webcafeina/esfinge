@@ -395,3 +395,81 @@ test("en KDE no se mezclan los iconos de Breeze con los dibujados a mano", async
     expect(deBreeze.has(c ?? ""), `una fila lleva un icono que no es de Breeze (${c})`).toBe(true);
   }
 });
+
+/**
+ * El doble clic en la cabecera maximiza, **en los dos escritorios de Linux**.
+ *
+ * Donde la cabecera hace de barra de título, ese gesto es del escritorio y lo
+ * traía GTK; al dibujar nosotros el marco hay que ponerlo. Se escribió para
+ * GNOME y al dárselo a KDE **se quedó con la condición de entonces**
+ * —`esGnome() ? … : undefined`—, así que en Kubuntu el doble clic no hacía
+ * nada. Lo vio el cliente, no una prueba: no había ninguna.
+ *
+ * Se mira **dónde va el gesto**, no qué pasa después: lo que maximiza es la
+ * ventana de verdad, y aquí lo que puede romperse es que el manejador no esté.
+ * Por eso se cuenta en un doble de `window.runtime`, que es a quien llama el
+ * puente.
+ */
+for (const escritorio of ["gnome", "kde"] as const) {
+  test(`el doble clic en la cabecera maximiza en ${escritorio}`, async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { runtime?: Record<string, unknown>; __veces?: number };
+      w.__veces = 0;
+      w.runtime = {
+        ...(w.runtime ?? {}),
+        WindowToggleMaximise: () => {
+          w.__veces = (w.__veces ?? 0) + 1;
+        },
+        WindowIsMaximised: async () => false,
+      };
+    });
+    await page.goto(`/?sistema=linux&escritorio=${escritorio}`);
+
+    const cabecera = page.locator("header.herramientas").first();
+    await expect(cabecera).toBeVisible();
+    await cabecera.dblclick({ position: { x: 300, y: 12 } });
+
+    expect(await page.evaluate(() => (window as unknown as { __veces?: number }).__veces)).toBe(1);
+  });
+}
+
+/**
+ * Las pestañas de Ajustes **se reparten el ancho y no se salen**.
+ *
+ * Las dos cosas que vio el cliente en Kubuntu con la 2.83.0, y las dos del mismo
+ * sitio: la hoja de KDE le ponía `height` fijo a un botón que GNOME declara con
+ * `height: auto` para apilar el glifo sobre el rótulo, así que el contenido
+ * pedía 33 en una caja de 28 y el rótulo salía por debajo. Es la trampa de
+ * redeclarar a medias una pieza que la hoja de debajo declara por su nombre.
+ *
+ * Se mide **lo que se ve**: que ninguna pestaña desborde su caja, y que entre
+ * todas llenen la bandeja. Un `toBeVisible` pasaría con el rótulo fuera.
+ */
+test("las pestañas de Ajustes se reparten el ancho y ninguna se sale", async ({ page }) => {
+  await page.goto("/?sistema=linux&escritorio=kde");
+  await page.locator(".lateral nav button", { hasText: "Ajustes" }).click();
+
+  const bandeja = page.locator(".contenido .segmentado:visible").first();
+  await expect(bandeja).toBeVisible();
+  await expect(bandeja.locator("button").first()).toBeVisible();
+
+  const medido = await bandeja.evaluate((caja) => {
+    const botones = [...caja.querySelectorAll("button")];
+    return {
+      cuantas: botones.length,
+      seSalen: botones.filter((b) => b.scrollHeight > b.clientHeight).map((b) => b.textContent),
+      filas: new Set(botones.map((b) => Math.round(b.getBoundingClientRect().top))).size,
+      sobra:
+        caja.getBoundingClientRect().width -
+        botones.reduce((t, b) => t + b.getBoundingClientRect().width, 0),
+    };
+  });
+
+  expect(medido.cuantas).toBeGreaterThan(4);
+  expect(medido.seSalen).toEqual([]);
+  // Una sola fila: con el glifo al lado del rótulo no caben y se parte en 5 + 1,
+  // que es la «fila coja» que ya costó una ronda en Windows.
+  expect(medido.filas).toBe(1);
+  // Y llenan la bandeja: lo que sobra es sólo su relleno y sus huecos.
+  expect(medido.sobra).toBeLessThan(24);
+});

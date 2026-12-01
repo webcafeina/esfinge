@@ -93,6 +93,35 @@
 :root[data-sistema="linux"][data-escritorio="kde"] .lateral {
   background: var(--barra);
   box-shadow: inset calc(-1 * var(--linea)) 0 var(--filete);
+
+  /* **La sangría va en las listas, no en la barra**, que es como está en Apolo.
+   * La base se la pone a `.lateral` —10 px a cada lado— y eso le llega también a
+   * la banda de la cabecera, que entonces **no llega a los cantos**: se ve un
+   * dedo de blanco a izquierda y derecha. Lo vio el cliente en la galería.
+   *
+   * Una banda de cabecera es de lado a lado por definición; lo que va sangrado
+   * son las filas. Así que aquí se quita de la barra y se le da a quien la
+   * necesita, con el número dicho **una vez**. */
+  --sangria-lateral: var(--espacio-3);
+  padding-inline: 0;
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] .lateral nav,
+:root[data-sistema="linux"][data-escritorio="kde"] .lateral .version {
+  padding-inline: var(--sangria-lateral);
+}
+
+/* **La cabeza de la barra lateral es la mitad izquierda de la cabecera**, no el
+ * principio de la lista. En Ajustes del sistema de Plasma esa banda va en el
+ * color de cabecera y de lado a lado, con su filete debajo, y la barra blanca
+ * empieza por debajo; en libadwaita no, y por eso heredándolo de GNOME salía
+ * blanca hasta arriba. Lo señaló el cliente comparando con Apolo, cuya hoja hace
+ * exactamente esto (`.cabeza-lateral`). */
+:root[data-sistema="linux"][data-escritorio="kde"] .lateral .semaforos {
+  background: var(--elevada);
+  box-shadow:
+    inset 0 calc(-1 * var(--linea)) var(--filete),
+    inset calc(-1 * var(--linea)) 0 var(--filete);
 }
 
 :root[data-sistema="linux"][data-escritorio="kde"] .lateral nav button {
@@ -459,7 +488,7 @@
 }
 
 :root[data-sistema="linux"][data-escritorio="kde"] .segmentado button {
-  height: 28px;
+  height: var(--alto-fila);
   padding: 0 var(--espacio-2);
   border: var(--linea) solid transparent;
   border-radius: var(--radio-chico);
@@ -477,6 +506,36 @@
   background: var(--boton);
   border-color: var(--borde-boton);
   box-shadow: var(--sombra-boton);
+}
+
+/* **El conmutador de Ajustes es una `TabBar` de Kirigami**, y hay que
+ * redeclararlo entero.
+ *
+ * GNOME lo apila —el glifo encima del rótulo, con `height: auto`— y lo eligió el
+ * cliente sobre capturas para que las seis quepan en un renglón de 600. KDE
+ * refina a GNOME, así que heredaba la columna **y la regla de arriba le ponía
+ * `height` fijo encima**: el contenido pedía 33 en una caja de 28 y el rótulo se
+ * salía por abajo. Es la trampa escrita en CLAUDE.md —«cada pieza que GNOME
+ * declare por su nombre hay que redeclararla entera»— y la vio el cliente antes
+ * que ninguna prueba.
+ *
+ * **Se reparten el ancho**, que es lo que él echó en falta: `flex-basis: 0` las
+ * hace iguales y `min-width: max-content` impide que repartir acabe recortando
+ * un rótulo — si no caben, la fila se parte, que es la regla de la casa.
+ *
+ * **Y el glifo se queda encima del rótulo, no al lado.** Se probó al lado, que
+ * es lo que haría una `TabBar` de Kirigami, y **no cabe**: en fila cada pestaña
+ * pide el glifo más su hueco —21 px— y por seis son 126, así que la fila se
+ * partía en 5 + 1, que es justo la «fila coja» que costó la ronda de Windows.
+ * Apiladas caben las seis en un renglón, y además es como se ven las secciones
+ * en Preferencias del Sistema de Plasma. Lo que había que arreglar era la altura
+ * fija, no la dirección. */
+:root[data-sistema="linux"][data-escritorio="kde"] .segmentado.envuelve button {
+  flex: 1 1 0;
+  min-width: max-content;
+  height: auto;
+  padding: 5px var(--espacio-2);
+  line-height: 1.2;
 }
 
 /* ===================================================== las páginas
@@ -664,6 +723,15 @@
  * en negrita, al contrario que la de libadwaita. */
 :root[data-sistema="linux"][data-escritorio="kde"][data-barra="propia"] .titulo-ventana {
   font-weight: 400;
+}
+
+/* **El nombre va al principio**, como en la cabecera de Breeze, y no centrado
+ * sobre la barra lateral como en libadwaita. Mismo sitio que en Apolo: 12 de
+ * margen y el tamaño de título. */
+:root[data-sistema="linux"][data-escritorio="kde"][data-barra="propia"] .titulo-ventana {
+  justify-content: flex-start;
+  padding-left: var(--espacio-3);
+  font-size: var(--titulo);
 }
 
 /* Los botones de Breeze: **sin fondo, sólo el glifo**, y al pasar un círculo del

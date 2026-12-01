@@ -137,6 +137,14 @@ CUALES = {
     # una decisión que va a la galería por si se prefiere la carpeta.
     "ficheros": "actions/edit-copy-symbolic.svg",
     "tema": "categories/preferences-desktop-appearance-symbolic.svg",
+    # El botón que pliega la barra lateral: ver el de Breeze.
+    #
+    # **Aquí va uno solo, y en Breeze van dos.** No es un descuido: el de
+    # esconder de Yaru —`sidebar-hide-symbolic`— trae un `stop-color` y un
+    # `shape-margin` en el `<path>`, y el cosechador **se niega** antes que
+    # adivinar si cambian el dibujo. Es lo mismo que hace Apolo, que en GNOME
+    # usa el de enseñar en los dos estados y en KDE sí distingue.
+    "lateral": "actions/sidebar-show-symbolic.svg",
     "servidor": "places/network-server-symbolic.svg",
     # **Los tres botones de la ventana, y el cuarto que hace falta.** Desde la
     # ADR 0073 el marco de GNOME lo dibuja Esfinge, así que esos glifos dejan de

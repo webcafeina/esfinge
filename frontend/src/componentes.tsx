@@ -259,6 +259,24 @@ function enReact(a: Record<string, string> | undefined): Record<string, string> 
   return salida;
 }
 
+/**
+ * El glifo del botón que pliega la barra lateral.
+ *
+ * **Los dos estados sólo se distinguen en KDE**, como en Apolo: Breeze trae el
+ * de enseñar y el de ocultar, y Yaru no —su `sidebar-hide-symbolic` lleva
+ * atributos que el cosechador no sabe tratar y se niega a adivinar—. Pedir una
+ * clave que un juego no tiene dejaría un estado con el glifo nativo y el otro
+ * con el dibujado, que se vería peor que no haberlo tocado.
+ *
+ * Vive aquí, al lado de `Icono`, porque **elegir entre los juegos es cosa de los
+ * iconos y no de la pantalla**: en la vista sería una pregunta por el escritorio
+ * en el marcado, que es justo lo que `TestElAspectoNoSeDecideEnElMarcado` existe
+ * para impedir.
+ */
+export function GlifoDeLateral({ abierta }: { abierta: boolean }) {
+  return <Icono nombre={esKde() && abierta ? "lateral-ocultar" : "lateral"} />;
+}
+
 export function Icono({ nombre }: { nombre: string }) {
   // **El de MCP es el oficial, y es el único que no se dibuja aquí.** Lo pidió el
   // cliente tras ver el nuestro: un glifo inventado para un protocolo no lo reconoce
@@ -340,6 +358,22 @@ export function Icono({ nombre }: { nombre: string }) {
   }
 
   const trazos: Record<string, React.ReactNode> = {
+    // **El botón que pliega la barra lateral.** Un rectángulo con su columna
+    // izquierda marcada, que es el glifo de macOS — y el que se usa donde no hay
+    // juego nativo. Las dos claves dibujan lo mismo aquí: distinguir enseñar de
+    // ocultar sólo lo hace Breeze, que trae los dos.
+    lateral: (
+      <>
+        <rect x="2.25" y="3.75" width="13.5" height="10.5" rx="2.25" />
+        <path d="M7 3.75v10.5" />
+      </>
+    ),
+    "lateral-ocultar": (
+      <>
+        <rect x="2.25" y="3.75" width="13.5" height="10.5" rx="2.25" />
+        <path d="M7 3.75v10.5" />
+      </>
+    ),
     // Candado cerrado.
     cifrar: (
       <>
