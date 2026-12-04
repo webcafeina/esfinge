@@ -62,3 +62,48 @@ func TestMontarNoPuedeTumbarElArranque(t *testing.T) {
 		t.Error("Montar no recoge el pánico: un fallo del menú de Snap dejaría a Esfinge sin abrirse")
 	}
 }
+
+// **Y no puede crear una ventana desde un hilo que no sea el de la ventana.**
+//
+// Eso es lo que dejó a Esfinge sin abrirse en Windows de la 2.72.0 a la 2.86.0:
+// Wails llama a `OnStartup` con un `go`, una ventana pertenece al hilo que la
+// crea, y cuando Windows va a enseñar la madre le manda mensajes a la hija con
+// `SendMessage` — que espera a que su dueño conteste, y un hilo de Go no bombea
+// mensajes. La ventana existe, no es visible, el proceso sigue vivo y no hay
+// error en ninguna parte.
+//
+// El `recover` de la prueba de arriba **no cubre esto**, y es la mitad que
+// faltaba: no es un pánico, es una espera. Así que la guarda tiene que ser la
+// propia función negándose, y aquí lo único que se puede comprobar es que esa
+// comparación está escrita — en esta máquina no hay ningún Windows.
+func TestMontarNoCreaVentanasDesdeOtroHilo(t *testing.T) {
+	fuente, err := os.ReadFile("snap_windows.go")
+	if err != nil {
+		t.Fatalf("no se ha podido leer el fuente: %v", err)
+	}
+	cuerpo := string(fuente)
+	i := strings.Index(cuerpo, "func Montar(")
+	if i < 0 {
+		t.Fatal("no se encuentra Montar")
+	}
+	j := strings.Index(cuerpo[i:], "\n}\n")
+	if j < 0 {
+		t.Fatal("no se encuentra el final de Montar")
+	}
+	montar := cuerpo[i : i+j]
+
+	// La comparación **y** que la creación venga después: comprobarlo al final no
+	// sirve de nada, que es la mitad del fallo que esto vigila.
+	corte := strings.Index(montar, "getCurrentThreadId.Call()")
+	if corte < 0 {
+		t.Fatal("Montar no pregunta en qué hilo corre: una hija de otro hilo deja la ventana sin enseñarse")
+	}
+	if !strings.Contains(montar[:corte+200], "hiloDeLaVentana != hiloDeAqui") {
+		t.Error("Montar sabe en qué hilo está y no se para: la comparación tiene que cortar, no informar")
+	}
+	if crea := strings.Index(montar, "createWindowExW.Call"); crea < 0 {
+		t.Fatal("no se encuentra la creación de la ventana hija")
+	} else if crea < corte {
+		t.Error("Montar crea la ventana hija antes de comprobar el hilo: comprobarlo después no evita nada")
+	}
+}

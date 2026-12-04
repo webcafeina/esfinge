@@ -2653,6 +2653,35 @@ el `OnStartup` entero y el `main`— y los tres **dejan la pila escrita** en `ar
 recoge para seguir como si nada: se recoge para que la ventana llegue a abrirse, porque **con la
 ventana delante se puede contar lo que pasa y sin ella no se puede contar nada**.
 
+**Y `recover` no cubre una espera, que es lo que de verdad costó trece versiones.** (2026-12-04.)
+El párrafo de arriba tenía la regla correcta y la red en el sitio equivocado: el menú de Snap no
+entraba en pánico, **bloqueaba el hilo de la ventana**. `OnStartup` lo llama Wails **con un `go`**
+(`internal/frontend/desktop/windows/frontend.go:228`), o sea en una gorutina y **no en el hilo de la
+ventana**; en Windows **una ventana pertenece al hilo que la crea**, así que la hija invisible del
+menú pertenecía a un hilo de Go, que no bombea mensajes — y cuando Windows va a enseñar la madre le
+manda mensajes a la hija con `SendMessage`, que **espera a que su dueño conteste**. `ShowWindow` se
+queda dentro para siempre: la ventana **existe y no es visible**, el proceso vive, y no hay error ni
+pánico ni nada en el Visor de eventos. **Esfinge no abrió en Windows de la 2.72.0 a la 2.86.0.**
+
+Cuatro cosas que deja, y ninguna es de Win32:
+
+- **Una red contra un pánico no protege de un bloqueo.** La guarda que sí vale es que **la propia
+  función se niegue**: `ventana.Montar` compara el hilo de la ventana con el suyo y se para. Cuando
+  una función sólo es correcta bajo una condición del entorno, **la condición se comprueba dentro**,
+  no se confía al sitio que la llama.
+- **Lo que una llamada devuelve hay que mirarlo.** `SetWindowSubclass` tiene la misma condición de
+  hilo y **contestaba que no** desde el primer día; nadie leía su resultado. Es la regla del «✓ hecho»
+  que no mira el código de salida, dentro de una llamada a una biblioteca.
+- **Y lo que movió el diagnóstico no fue razonar mejor, fue ponerle voz al tramo.** Dos semanas con
+  tres hipótesis y un interruptor para cada una; lo cerró **una sola pasada** con un rastro del
+  arranque, una sonda que dice si la ventana existe y si está visible, y **`OnDomReady` —que Wails
+  llama en la primera línea de `navigationCompleted`, o sea justo donde enseña la ventana—**: si esa
+  línea no sale, Wails nunca llegó a enseñarla. Ese gancho llevaba ahí sin usar desde el principio.
+- **Y el aviso que esa ventana emitía para compensar lo que estropeaba no lo escuchaba nadie.** La
+  hija le robaba el ratón al botón de maximizar, y para que el botón se siguiera iluminando se
+  mandaba `EventoBotonMaximizar`… que no tiene ni un oyente en la interfaz. Es la familia del método
+  del puente que no llama nadie, con un evento en vez de un método.
+
 **Y Wails enseña la ventana dentro de `navigationCompleted`**, o sea **sólo si la navegación
 termina**. Eso ata que exista ventana a que no falle nada al cargar, y por eso hay una red que la
 enseña a los tres segundos pase lo que pase: lo peor posible pasa a ser **una ventana en blanco**, que

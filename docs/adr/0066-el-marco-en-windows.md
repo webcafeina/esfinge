@@ -48,7 +48,7 @@ que es la de hoy.
 | Las medidas | **32 de alto y botones de 46 × 32**, en Go, viajando a la interfaz como propiedades de CSS. Escritas también en la hoja serían la misma medida en dos sitios |
 | Qué da Wails | Esconde la barra conservando el redimensionado y llama a `ExtendFrameIntoClientArea`, así que **la sombra y las esquinas de Windows 11 siguen siendo del sistema** |
 | Qué ponemos | La banda, el nombre, los tres botones sobre `window.runtime` —`WindowMinimise`, `WindowToggleMaximise`, `WindowIsMaximised`, `Quit`—, el rojo `#c42b1c` del cierre y **el doble clic**, que Wails no trae |
-| Qué falta | **El menú de Snap** al pasar por Maximizar, en un paso publicable aparte |
+| Qué falta | **El menú de Snap** al pasar por Maximizar. Entró en la 2.72.0 y **se fue en la 2.86.0**: montarlo desde `OnStartup` es lo que impedía que la ventana se abriera. Ver la corrección del 2026-12-04, al final |
 
 ## Alternativas descartadas
 
@@ -122,3 +122,40 @@ es porque **ese color significa algo que la gente ya sabe leer**. El blanco enci
 **No comprobado, y hace falta su Windows 11 ARM**: la tipografía, que es la mitad de parecer nativo;
 Mica detrás; que la ventana arrastre, se redimensione por los bordes y conserve la sombra; y si la
 densidad se lee bien al lado de una aplicación del sistema.
+
+## Corrección del 2026-12-04 — el menú de Snap se va, y costó trece versiones
+
+**El menú de Snap llegó en la 2.72.0 y dejó a Esfinge sin abrirse en Windows hasta la 2.86.0.** Lo
+que se veía era lo peor posible: medio segundo de cursor y nada —ni ventana, ni Alt+Tab, ni barra de
+tareas, ni una línea en el Visor de eventos—, con el proceso vivo.
+
+**La causa, leída en el fuente de Wails:** `OnStartup` se llama **con un `go`**
+(`internal/frontend/desktop/windows/frontend.go:228`), o sea en una gorutina y **no en el hilo de la
+ventana**. En Windows **una ventana pertenece al hilo que la crea**, así que la hija invisible que
+contesta `HTMAXBUTTON` pertenecía a un hilo de Go, que no bombea mensajes. Cuando Windows va a
+enseñar la ventana madre le manda mensajes a la hija con `SendMessage` —que **espera a que su dueño
+conteste**— y nadie contesta nunca: `ShowWindow` se queda dentro para siempre.
+
+**Lo que se queda y lo que se va.** Se va el montaje. Se queda todo lo demás del marco, que funciona:
+la banda, los tres botones, el doble clic, la sombra y las esquinas del sistema. El menú de Snap pasa
+a `deuda.md` con lo que ahora se sabe que pide —correr en el hilo de la ventana, con un gancho
+`WH_CALLWNDPROC` o con Wails v3—, y **no se intenta a ciegas**.
+
+**Tres cosas de método que esto deja, y las tres son generales:**
+
+- **`recover` no cubre una espera.** La función tenía su red puesta y el comentario correcto escrito
+  al lado —«una comodidad no puede tener la capacidad de impedir que el programa arranque»—, pero la
+  red era para un pánico y lo que pasaba era un bloqueo. La guarda que sí lo cubre es que **la propia
+  función se niegue**: `ventana.Montar` compara el hilo y se para, con su prueba.
+- **Lo que una llamada devuelve hay que mirarlo.** `SetWindowSubclass` tiene la misma condición de
+  hilo y **contestaba que no** desde el primer día. La señal estaba a la vista y nadie la leía.
+- **Y lo que movió el diagnóstico no fue razonar mejor: fue ponerle voz al tramo.** Dos semanas con
+  tres hipótesis y un interruptor por cada una; lo resolvió un rastro del arranque, una sonda que
+  dice si la ventana **existe** y si está **visible**, y `OnDomReady` —que Wails llama en la primera
+  línea de `navigationCompleted`, o sea justo donde enseña la ventana—. Con eso, **una sola pasada**
+  en su máquina lo cerró.
+
+**El instrumento se queda**, porque el menú de Snap volverá a necesitarlo: el rastro vive en
+`%APPDATA%\Esfinge\rastro.log` y sólo escribe con `ESFINGE_DIAGNOSTICO` puesto, la sonda es
+`ventana.Estado`, y `herramientas/windows-diagnostico.ps1` —que viaja dentro del artefacto de
+Windows— hace los cuatro arranques y deja un `.zip`.

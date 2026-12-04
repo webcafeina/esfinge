@@ -302,26 +302,24 @@ func main() {
 			// hasta que aparece. Fuera de Linux no hace nada.
 			ponerElMarcoDeLinux(hojaDeGTK)
 
-			// **El menú de Snap**, sobre el botón de maximizar que dibuja la
-			// página (ADR 0066). Aquí por lo mismo que el vidrio: hasta ahora no
-			// había ventana que encontrar. Fuera de Windows no hace nada.
+			// **Y el menú de Snap no se monta aquí, que es lo que dejó a Esfinge
+			// sin abrirse en Windows durante trece versiones** (2026-12-04).
 			//
-			// Las medidas salen de `app.MarcoDe`, que es el único sitio donde
-			// están: escritas también allí, el día que cambie una, la ventana
-			// invisible dejaría de caer sobre el botón. Y el nombre de la clase
-			// es el de abajo, que es lo único por lo que Wails deja encontrar su
-			// ventana: la v2 no da su identificador por ninguna parte.
-			// Con `ESFINGE_SIN_SNAP` no se monta: es Win32 por nombre, y aquí no
-			// hay ningún Windows donde ejecutarlo, así que tiene que poder
-			// descartarse desde fuera sin recompilar.
-			if os.Getenv("ESFINGE_SIN_SNAP") == "" {
-				marco := app.MarcoDe(runtime.GOOS, entorno.DeAqui())
-				ventana.Montar(claseDeLaVentana, marco.Alto, marco.AnchoBoton, func(estado string) {
-					escritorio.Avisar(app.EventoBotonMaximizar, estado)
-				}, rastrear)
-			} else {
-				rastrear("snap: no se monta, ESFINGE_SIN_SNAP está puesto")
-			}
+			// Wails llama a `OnStartup` **con un `go`**
+			// (`internal/frontend/desktop/windows/frontend.go:228`), o sea en una
+			// gorutina y **no en el hilo de la ventana**. Crear desde ahí una
+			// ventana hija de la suya la deja perteneciendo a un hilo que no
+			// bombea mensajes, y entonces **`ShowWindow` se queda esperando** a
+			// que ese hilo conteste: la ventana existe, no es visible, y el
+			// proceso sigue vivo sin que nada avise. Lo midió su diagnóstico —con
+			// Snap, `visible=no`; sin Snap, `visible=sí`; y
+			// `subclase puesta=false`, que es lo que contesta
+			// `SetWindowSubclass` llamado desde otro hilo—.
+			//
+			// La ficha está en `deuda.md` y en la ADR 0066. Para volver a
+			// montarlo hace falta correr el montaje **en el hilo de la ventana**,
+			// y Wails v2 no da por dónde; `ventana.Montar` se niega si no es ese
+			// hilo, así que esto no puede volver por descuido.
 		},
 
 		// **Y esto no es un gancho de producto, es el testigo que faltaba.**

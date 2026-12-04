@@ -114,6 +114,11 @@ var (
 	isIconic        = user32.NewProc("IsIconic")
 	getWindowRect   = user32.NewProc("GetWindowRect")
 	getWindowLongW  = user32.NewProc("GetWindowLongW")
+
+	// Para la guarda de hilo de `Montar`. Ver allí: de esto dependió que
+	// Esfinge abriera o no durante trece versiones.
+	getWindowThreadProcessId = user32.NewProc("GetWindowThreadProcessId")
+	getCurrentThreadId       = kernel32.NewProc("GetCurrentThreadId")
 )
 
 type rect struct{ izq, arriba, der, abajo int32 }
@@ -202,6 +207,35 @@ func Montar(clase string, alto, ancho int, alAvisar func(string), apuntar func(s
 		return
 	}
 	apuntar(fmt.Sprintf("snap: ventana encontrada (%#x)", h))
+
+	// **Y aquí se para si esto no corre en el hilo de la ventana, que es lo que
+	// dejó a Esfinge sin abrirse en Windows de la 2.72.0 a la 2.86.0.**
+	//
+	// Wails llama a `OnStartup` con un `go`
+	// (`internal/frontend/desktop/windows/frontend.go:228`), o sea en una gorutina
+	// —que además no está atada a ningún hilo del sistema—. Una ventana pertenece
+	// **al hilo que la crea**, así que una hija creada desde ahí pertenece a un
+	// hilo que no bombea mensajes; cuando Windows va a enseñar la madre le manda
+	// mensajes a la hija con `SendMessage`, que **espera a que su dueño
+	// conteste**, y nadie contesta nunca. Resultado: la ventana existe, **no es
+	// visible**, el proceso sigue vivo y no hay error, ni pánico, ni nada en el
+	// Visor de eventos. Medio segundo de cursor y nada.
+	//
+	// El `recover` de arriba **no cubría esto**: no es un pánico, es una espera.
+	// Una comodidad no puede tener la capacidad de impedir que el programa
+	// arranque, y la única forma de que no la tenga es que se niegue ella.
+	//
+	// `SetWindowSubclass` tiene la misma condición y **contestaba que no** —se vio
+	// `subclase puesta=false` en su registro—, así que esto era observable desde
+	// el principio: faltaba mirarlo.
+	var proceso uint32
+	hiloDeLaVentana, _, _ := getWindowThreadProcessId.Call(h, uintptr(unsafe.Pointer(&proceso)))
+	hiloDeAqui, _, _ := getCurrentThreadId.Call()
+	if hiloDeLaVentana == 0 || hiloDeLaVentana != hiloDeAqui {
+		apuntar(fmt.Sprintf("snap: no se monta, esto no corre en el hilo de la ventana (%d, y la ventana es del %d): "+
+			"una hija de otro hilo deja la ventana sin enseñarse", hiloDeAqui, hiloDeLaVentana))
+		return
+	}
 
 	mia, err := windows.UTF16PtrFromString(clase + "Snap")
 	if err != nil {

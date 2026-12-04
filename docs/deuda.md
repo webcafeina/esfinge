@@ -363,91 +363,72 @@ Lo más caro de esta lista no es lo que está mal, es lo que no sabemos si lo es
 
 | ~~Adivinar en macOS sale caro y no hay banco de pruebas~~ | Media | Tres versiones seguidas —2.5.1, 2.9.0 y 2.9.1— salieron con un cambio de macOS que no se podía probar aquí, y las tres fallaron: dos no hicieron nada visible y la tercera cerró la aplicación, dejando al cliente sin herramienta hasta la 2.9.2. El ciclo «publicar para ver qué pasa» lo sufre él, no yo | **Saldada (2026-09-08)**: `compilar.yml` acepta `inspector` en su disparador manual y compila con `wails build -devtools`, que deja el Web Inspector en el paquete. Cada hipótesis pasa a costar una línea en una consola en vez de una versión publicada. Marcada por tres sitios para que no se confunda con una compilación normal: nombre del artefacto, retención y sufijo en la versión |
 
-### Esfinge no abre en Windows desde la 2.72.0 — SIN RESOLVER
+### ~~Esfinge no abre en Windows desde la 2.72.0~~ — SALDADA el 2026-12-04
 
-**Severidad: crítica** · **el producto no arranca en Windows** · 2026-11-23
+**Era el menú de Snap, y no por lo que parecía.** Lo cierra el diagnóstico que corrió él en su
+Windows 11 ARM, con cuatro arranques:
 
-La **2.71.0 abre y la 2.74.0 no**, lo acotó el cliente instalando las dos. Y lo que se ve desde fuera
-es lo peor posible: **medio segundo de cursor y nada** — ni ventana, ni Alt+Tab, ni barra de tareas, y
-**ninguna entrada en el Visor de eventos**.
+| Arranque | Snap | ¿Ventana? |
+|---|---|---|
+| normal | montado | **no** |
+| `ESFINGE_SIN_VIDRIO` | montado | **no** |
+| `ESFINGE_SIN_SNAP` | no | **sí** |
+| `ESFINGE_SIN_CLASE` | no lo encuentra | **sí** |
 
-**Lo que está medido** (no deducido), con el registro de diagnóstico en su máquina:
+O sea que **no era la translucidez** —sin vidrio sigue sin abrir— y lo del nombre de clase sólo
+«arreglaba» de rebote: sin nombre propio, el montaje no encuentra la ventana y no se monta.
 
-- El proceso **no muere**: se queda vivo, con `MainWindowHandle` a cero.
-- El **WebView2 arranca** —157.0.4341.60— y sirve la página, el CSS y el JS.
-- **La interfaz habla con Go**: en el registro se la ve contestar `Plataforma` y `VerPreferencias`.
-- Y ahí se acaba el registro. **La ventana no se enseña nunca**, ni forzándola con `WindowShow` a los
-  tres segundos.
+**Y la causa, leída en el fuente de Wails y no deducida**: `OnStartup` se llama **con un `go`**
+(`internal/frontend/desktop/windows/frontend.go:228`), o sea en una gorutina y **no en el hilo de la
+ventana**. En Windows **una ventana pertenece al hilo que la crea**, así que la hija invisible del
+menú de Snap pertenecía a un hilo de Go que **no bombea mensajes**; cuando Windows va a enseñar la
+madre le manda mensajes a la hija con `SendMessage`, que **espera a que su dueño conteste**, y nadie
+contesta nunca. `ShowWindow` se queda dentro para siempre.
 
-**Por qué no basta con que cargue**: Wails enseña la ventana **dentro de `navigationCompleted`**, o
-sea sólo si la navegación termina. Eso ata que exista ventana a que no falle nada al cargar, y esa
-dependencia no se sostiene — está puesta la red de los tres segundos, y **aun así no aparece**, que es
-lo que más desconcierta y lo que hay que entender mañana.
+Eso explica **todo lo que se había medido y no encajaba**: el proceso vive, el WebView2 sirve la
+página, la interfaz habla con Go, `OnDomReady` llega —o sea que `navigationCompleted` **sí** empezó—
+y a partir de ahí no pasa nada más; la ventana **existe y no es visible** (estilo `0x04cf0000` contra
+el `0x14cf0000` del arranque que funciona: lo único que falta es `WS_VISIBLE`); y la red de los tres
+segundos no servía de nada porque `WindowShow` va por `PostMessage` a una cola que ya no se vacía.
 
-**Lo descartado, y cómo**:
+**Y la señal estaba a la vista desde el principio**: `SetWindowSubclass` tiene la misma condición de
+hilo y **contestaba que no**. Nadie miraba lo que devolvía. Lo que cambió el día fue ponerle voz al
+tramo —el rastro, la sonda de la ventana y `OnDomReady`—, no razonar mejor.
 
-- **No es un pánico**: hay `recover` en el menú de Snap, en `OnStartup` y en `main`, los tres
-  escribiendo en `arranque.log`, y ese fichero **no se crea**.
-- **No es la comprobación de versión**: va en una gorutina y con plazo de diez segundos (leído).
-- **No es `comctl32` por sí sola**: aquel pánico habría dejado el proceso **muerto**, y está vivo. El
-  arreglo se queda igual, porque el defecto era real: `NewLazySystemDLL` se salta el contexto de
-  activación y trae la 5.82, donde `SetWindowSubclass` sólo existe por número.
-- **No es la translucidez por sí sola**: está desde la 2.10.0 y la 2.71.0 abre.
+**El arreglo es que no se monta** (2.86.0): la comodidad se va y la ventana vuelve. Y para que no
+vuelva por descuido, **`ventana.Montar` se niega si no corre en el hilo de la ventana** y lo dice en
+el rastro, con su prueba —mutada en rojo de dos formas: la guarda informando sin cortar, y la guarda
+puesta detrás de la creación—. El `recover` que ya había **no cubría esto**: no es un pánico, es una
+espera, y de esa diferencia dependieron trece versiones.
 
-**Lo siguiente, y ya está compilado**: la compilación `ebc246d` trae **tres interruptores** para
-acotarlo en tres arranques — `ESFINGE_SIN_VIDRIO`, `ESFINGE_SIN_SNAP` y `ESFINGE_SIN_CLASE`—. Lo que
-entró entre la 2.71.0 y la 2.72.0 es el menú de Snap y el nombre de clase propio; el vidrio entra en
-la lista porque su Windows **puede ser una máquina virtual** y una ventana translúcida la compone el
-sistema.
+**Y de paso, el aviso que el menú de Snap emitía para compensar que su ventana le robaba el ratón al
+botón de maximizar —`EventoBotonMaximizar`— no lo escuchaba nadie.** O sea que, incluso funcionando,
+el botón se habría quedado sin iluminarse al pasar por encima. Es la familia del método del puente
+que no llama nadie, con un evento en vez de un método.
 
-**Y una sospecha sin comprobar**: su Windows acumuló procesos colgados de `msedgewebview2` en los
-primeros intentos, y ésos **se quedan el bloqueo de la carpeta de datos del motor**. Conviene matarlos
-antes de cada prueba, que si no se mide otra cosa.
+**Lo que queda, en su ficha de abajo**: volver a tener el menú de Snap, que ahora se sabe lo que pide.
 
-**Y el 2026-12-04, antes de volver a pedirle nada, se le ha puesto voz al tramo** — porque tres
-arranques que sólo dicen «cuál de los tres interruptores» son tres pasadas de ida y vuelta con él, y
-una que diga **por dónde se queda** es una. Lo que lleva la compilación nueva:
+### El menú de Snap de Windows, pendiente otra vez
 
-- **Un rastro del arranque**, `%APPDATA%\Esfinge\rastro.log`, sólo con `ESFINGE_DIAGNOSTICO` puesto:
-  los interruptores en efecto, antes de `wails.Run`, la entrada y la salida de `OnStartup`, el vidrio,
-  cada paso del menú de Snap y lo que devuelve `wails.Run`. No es el registro de Wails —que cuenta lo
-  que hace Wails y deja de contar justo donde empieza la pregunta— ni `arranque.log`, que sólo se
-  escribe cuando alguien entra en pánico.
-- **Una sonda de la ventana** (`ventana.Estado`), que la busca por su nombre de clase y dice si
-  **existe**, si está **visible**, sus dos estilos y su rectángulo. Se llama **antes y después** de la
-  red de los tres segundos, y es lo que parte el problema en dos: si no existe, lo que falla es
-  crearla; si existe y no está visible, lo que falla es quien debía enseñarla; y si está visible y no
-  se ve, lo que falla es cómo la compone el sistema —y entonces el sospechoso es la translucidez—.
-  Las tres se ven igual desde la silla y llevan a sitios opuestos. Y **sin nombre de clase propio
-  busca por el de Wails** (`wailsWindow`, leído en su fuente), que si no la única pasada en la que no
-  diría nada sería justo la que descarta el nombre propio.
-- **Y el testigo que de verdad parte el problema: `OnDomReady`.** Wails lo llama **en la primera
-  línea de `navigationCompleted`**, que es la misma función donde enseña la ventana. Si esa línea
-  **no sale en el rastro**, Wails nunca llegó a `ShowWindow` y lo que falla está antes; si sale y la
-  ventana sigue sin verse, lo que falla es cómo la compone el sistema. Dos semanas con esa pregunta
-  abierta y la contesta un gancho de una línea que ya estaba ahí, sin usar.
-- **El menú de Snap cuenta lo que hace.** Eran seis llamadas a Win32 que pueden volverse sin hacer
-  nada —así está escrito a propósito— y «no salió el menú» tenía seis causas indistinguibles.
-- **Y el guion que lo corre todo**, `herramientas/windows-diagnostico.ps1`, que viaja **dentro del
-  artefacto de Windows** —el que espera es `Esfinge-Windows-arm64` de la compilación
-  [47324592203](https://github.com/webcafeina/esfinge/actions/runs/47324592203), del 2026-12-04—: hace los cuatro arranques, mata los `msedgewebview2` que queden entre uno y
-  otro, pregunta si se ha visto la ventana y deja un `.zip` con los doce registros. Va **con BOM**,
-  que PowerShell 5.1 lee en la codificación del sistema sin ella —la misma lección del guion del
-  instalador—, y su sintaxis se comprobó **compatible con 5.1** en un contenedor, que es lo único que
-  se puede hacer sin un Windows: la orden está escrita en su cabecera.
+**Severidad: baja** · es una comodidad · 2026-12-04
 
-Y de paso salió un agujero de los de siempre: **el comentario de `project.nsi` nombraba desde el
-2026-11-23 una prueba que vigilaba su BOM, `TestElGuionDelInstaladorLlevaBOM`, y esa prueba no
-existía en ninguna parte del repositorio**. Ahora existe y mira **la lista entera** —el guion de NSIS
-y el de PowerShell—, mutada en rojo quitándole el BOM a cada uno. Un comentario que nombra una guarda
-que no está es parte del fallo, porque quien lo lee da por puesto lo que no lo está.
+Al pasar por encima de «Maximizar», Windows 11 enseña el menú de las mitades y los cuadrantes.
+Esfinge **no lo tiene**, y la 2.86.0 lo ha quitado porque montarlo como estaba es lo que impedía que
+la ventana se abriera (ficha de arriba).
 
-**De lo que se ha escrito, está mutado en rojo**: la puerta del rastro al revés, el rastro pisando en
-vez de añadiendo, y la sonda preguntando por el nombre de clase nuestro en vez de por el que recibió
-Wails —que es el fallo que importa, porque una sonda que miente manda a buscar donde no hay nada—.
-Lo que **no** se puede comprobar aquí sigue siendo todo lo demás: esto son llamadas a Win32 por
-nombre y en esta máquina no hay ningún Windows.
+**Lo que hace falta para volver a ponerlo**: correr el montaje **en el hilo de la ventana**, y Wails
+v2 no da ninguna forma de pedirlo —`OnStartup` y `OnDomReady` los llama con un `go`, y
+`winc.ControlBase.Invoke` es interno—. Las dos salidas que hay, sin probar ninguna:
 
+- **Un gancho de hilo**: `SetWindowsHookEx(WH_CALLWNDPROC, …, hiloDeLaVentana)`, que dentro del
+  mismo proceso no necesita DLL. El procedimiento del gancho corre **en ese hilo**, y desde ahí se
+  monta y se quita el gancho. Es lo que hacen los complementos que resuelven esto.
+- **Wails v3**, que sí expone la ventana nativa. Hoy la dependencia está fijada en la v2 y eso no se
+  cambia sin preguntar.
+
+**Y no se intenta a ciegas.** Esto ya ha costado trece versiones con el producto sin abrirse en un
+sistema, así que lo que venga sale primero en un artefacto de `compilar.yml` con el rastro puesto, se
+mira en su máquina, y sólo después se publica.
 
 ### La ventana no se maximiza bien en KDE — SIN RESOLVER, aparcado por el cliente
 

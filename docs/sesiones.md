@@ -5151,9 +5151,30 @@ de ahí.
   `[200,200,200,200,200]` donde esperaba un `429` y con el `broken.outputGateBroken` de un Durable
   Object justo antes, que es **la misma firma** de la primera vez. En solitario la tanda del servidor
   pasa entera. Apuntado en su ficha con lo que se vio, no dado por bueno.
-- **Queda abierto**: que corra el diagnóstico en su Windows 11 ARM —la pelota está ahí—; lo de
-  maximizar en KDE, aparcado por él; el intermitente de la banda de actualización; y la traducción al
-  inglés.
+- **Y lo corrió, y el diagnóstico cerró el asunto en una sola pasada: era el menú de Snap.** Cuatro
+  arranques: con Snap montado la ventana **existe y no es visible** —estilo `0x04cf0000` contra el
+  `0x14cf0000` del que funciona: lo único que falta es `WS_VISIBLE`—; **sin vidrio sigue sin abrir**,
+  o sea que la translucidez nunca tuvo nada que ver; y sin Snap abre. Lo de `ESFINGE_SIN_CLASE`
+  «arreglaba» de rebote: sin nombre propio el montaje no encuentra la ventana.
+- **La causa, leída en el fuente de Wails**: `OnStartup` se llama **con un `go`**, o sea en una
+  gorutina y **no en el hilo de la ventana**. En Windows una ventana **pertenece al hilo que la
+  crea**, así que la hija invisible del menú pertenecía a un hilo de Go que no bombea mensajes — y
+  al ir a enseñar la madre, Windows le manda mensajes a la hija con `SendMessage`, que espera a que
+  su dueño conteste. `ShowWindow` se queda dentro para siempre. Eso explica de golpe todo lo que se
+  había medido y no encajaba: proceso vivo, WebView2 sirviendo, `OnDomReady` llegando y nada
+  después.
+- **Y la señal estaba a la vista desde el primer día**: `SetWindowSubclass` tiene la misma condición
+  de hilo y **contestaba que no**. Nadie miraba lo que devolvía.
+- **El arreglo es que no se monta** (2.86.0), y para que no vuelva por descuido **`ventana.Montar` se
+  niega si no corre en el hilo de la ventana**, con su prueba mutada en rojo de dos formas: la guarda
+  informando sin cortar, y la guarda puesta detrás de la creación. El `recover` que ya había **no
+  cubría esto**: no es un pánico, es una espera, y de esa diferencia dependieron trece versiones.
+- **Y de paso**: el aviso que ese menú emitía para compensar que su ventana le robaba el ratón al
+  botón de maximizar —`EventoBotonMaximizar`— **no lo escuchaba nadie**. Incluso funcionando, el
+  botón se habría quedado sin iluminarse.
+- **Queda abierto**: que confirme que **la 2.86.0 abre en su Windows**, que es lo único que falta por
+  ver; el **menú de Snap**, con su ficha nueva y lo que ahora se sabe que pide; lo de maximizar en
+  KDE, aparcado por él; el intermitente de la banda; y la traducción al inglés.
 
 ---
 

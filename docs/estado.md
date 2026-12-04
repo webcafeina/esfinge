@@ -11,15 +11,18 @@ era falta de máquinas y **no los minutos agotados**, que era la otra causa posi
 Y **Chocolatey se ha desatascado**: sirve la 2.85.1, cuando llevaba desde noviembre en la
 2.79.1. winget sigue con sus PRs esperando moderación, ninguno con `Needs-CLA`.
 
-**En marcha: Windows, que no abre desde la 2.72.0.** Es lo único grande que queda y es lo que se
-está haciendo ahora. **La pelota está en su Windows 11 ARM**: el artefacto es
-**`Esfinge-Windows-arm64`** de
-<https://github.com/webcafeina/esfinge/actions/runs/47324592203>, con
-`windows-diagnostico.ps1` dentro —comprobado que va con su BOM—, que hace los cuatro arranques —uno
-normal y uno por interruptor—, pregunta si se ha visto la ventana y deja un `.zip` con los
-registros. **Lo que hay que mirar al recibirlo está en [`deuda.md`](deuda.md)**, en la ficha de
-Windows: la primera pregunta es si la ventana **existe** y si está **visible**, que es lo que parte
-el problema en dos.
+**Windows está resuelto: era el menú de Snap** (2026-12-04). Lo cerró el diagnóstico que corrió
+él en su Windows 11 ARM: con Snap montado la ventana **existe y no es visible**; sin Snap, abre. Y
+la causa está leída en el fuente de Wails, no deducida: **`OnStartup` se llama con un `go`**, o sea
+en una gorutina y no en el hilo de la ventana, y en Windows **una ventana pertenece al hilo que la
+crea** — así que la hija del menú pertenecía a un hilo que no bombea mensajes y `ShowWindow` se
+quedaba esperándola para siempre. **La 2.86.0 quita el montaje**, y `ventana.Montar` se niega ahora
+si no corre en ese hilo. No era la translucidez. Ficha entera en [`deuda.md`](deuda.md) y la
+corrección en la [ADR 0066](adr/0066-el-marco-en-windows.md).
+
+**Lo primero al volver**: que confirme que **la 2.86.0 abre en su Windows** —es lo único que falta
+por ver, y es el artefacto o la versión publicada— y, con eso, la traducción al inglés
+([ADR 0069](adr/0069-el-ingles.md)), que es lo último grande que queda.
 
 **Y lo de maximizar en KDE queda como deuda**, por decisión suya el 2026-12-04 —«como el resto es
 aceptable KDE lo dejamos como deuda»—: la 2.85.2 lleva el arreglo del margen y **sigue sin
