@@ -5172,6 +5172,9 @@ de ahí.
 - **Y de paso**: el aviso que ese menú emitía para compensar que su ventana le robaba el ratón al
   botón de maximizar —`EventoBotonMaximizar`— **no lo escuchaba nadie**. Incluso funcionando, el
   botón se habría quedado sin iluminarse.
+- **Y se publicó la 2.86.0**, entera y a la primera: los seis canales, las dos tiendas, el CLA de
+  winget firmado por el flujo con su etiqueta caída, y el VPS al día **comprobado leyendo la bóveda
+  de Tempero**.
 - **Queda abierto**: que confirme que **la 2.86.0 abre en su Windows**, que es lo único que falta por
   ver; el **menú de Snap**, con su ficha nueva y lo que ahora se sabe que pide; lo de maximizar en
   KDE, aparcado por él; el intermitente de la banda; y la traducción al inglés.

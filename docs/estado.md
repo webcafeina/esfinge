@@ -11,6 +11,12 @@ era falta de máquinas y **no los minutos agotados**, que era la otra causa posi
 Y **Chocolatey se ha desatascado**: sirve la 2.85.1, cuando llevaba desde noviembre en la
 2.79.1. winget sigue con sus PRs esperando moderación, ninguno con `Needs-CLA`.
 
+**La 2.86.0 está publicada** (2026-12-04), con el VPS al día —comprobado leyendo la bóveda de
+Tempero, no con `--version`—, las dos tiendas de extensiones subidas, los seis canales servidos y el
+CLA de winget firmado por el propio flujo, con su etiqueta caída. **Lo que falta por ver es que abra
+en su Windows**: aquí no hay ninguno, y lo que lo respalda es que el arranque `sin-snap` de su
+diagnóstico abría — que es exactamente lo que esta versión hace de serie.
+
 **Windows está resuelto: era el menú de Snap** (2026-12-04). Lo cerró el diagnóstico que corrió
 él en su Windows 11 ARM: con Snap montado la ventana **existe y no es visible**; sin Snap, abre. Y
 la causa está leída en el fuente de Wails, no deducida: **`OnStartup` se llama con un `go`**, o sea
@@ -20,9 +26,8 @@ quedaba esperándola para siempre. **La 2.86.0 quita el montaje**, y `ventana.Mo
 si no corre en ese hilo. No era la translucidez. Ficha entera en [`deuda.md`](deuda.md) y la
 corrección en la [ADR 0066](adr/0066-el-marco-en-windows.md).
 
-**Lo primero al volver**: que confirme que **la 2.86.0 abre en su Windows** —es lo único que falta
-por ver, y es el artefacto o la versión publicada— y, con eso, la traducción al inglés
-([ADR 0069](adr/0069-el-ingles.md)), que es lo último grande que queda.
+**Lo primero al volver**: que confirme que **la 2.86.0 abre en su Windows**, y con eso la traducción
+al inglés ([ADR 0069](adr/0069-el-ingles.md)), que es lo último grande que queda.
 
 **Y lo de maximizar en KDE queda como deuda**, por decisión suya el 2026-12-04 —«como el resto es
 aceptable KDE lo dejamos como deuda»—: la 2.85.2 lleva el arreglo del margen y **sigue sin
