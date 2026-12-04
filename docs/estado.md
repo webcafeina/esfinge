@@ -26,8 +26,37 @@ quedaba esperándola para siempre. **La 2.86.0 quita el montaje**, y `ventana.Mo
 si no corre en ese hilo. No era la translucidez. Ficha entera en [`deuda.md`](deuda.md) y la
 corrección en la [ADR 0066](adr/0066-el-marco-en-windows.md).
 
-**Lo primero al volver**: que confirme que **la 2.86.0 abre en su Windows**, y con eso la traducción
-al inglés ([ADR 0069](adr/0069-el-ingles.md)), que es lo último grande que queda.
+**Y confirmado: la 2.86.0 abre en su Windows** (2026-12-04, con sus palabras: «Perfecto. Se
+abre.»). Con eso no queda ningún sistema sin ver.
+
+## Lo que está en marcha: el aspecto de la extensión
+
+El cliente pidió el 2026-12-04 **auditar el panel y estudiar un aspecto más moderno**. El plan está
+aprobado y vive en `~/.claude/plans/vamos-a-realizar-un-precious-adleman.md`. Cuatro decisiones
+suyas: **el panel y las cuatro piezas de la página de una vez**, **la búsqueda entra en el mismo
+trabajo**, y **el sistema de referencia y qué se toma de él los elige sobre una galería** —pidió
+«verlos todos comparados en una galería de artefacto completa para decidir»—.
+
+**Entregas 0 y 1 hechas** (`30aad2a`, empujado): las cuatro fichas de deuda y las tres guardas, cada
+una mutada en rojo. La tercera **nació roja sobre código publicado** y lo arregló: `#d8d8de` —la
+cara de la esfinge apagada— se pintaba en dos iconos sin estar medida en ninguno.
+
+**Siguiente acción concreta: la Entrega 2, la galería.** Cuatro esqueletos —`vercel` + `vercel-dark`,
+`raycast`, `binance`, `warp`— con **capturas de verdad del panel compilado**, interceptando
+`/panel.css` en `navegador/herramientas/capturas.mjs` y sirviéndolo concatenado con la hoja de la
+variante; más los tres niveles de identidad sobre la pantalla de la lista, y **el buscador dibujado y
+filtrando de verdad**. Y al lado de cada opción, los números que convierten el gusto en coste:
+parejas de color nuevas, cadenas de texto que añade y qué restricción rompe.
+
+**Ojo con una parte del plan que ya está muerta**: describe la segunda guarda como una prueba en Go
+que lee `panel.css` y exige una nota `par:` por declaración. **No se hizo así y no se debe hacer
+así**: son 74 declaraciones de color y 36 de las 42 de `color:` heredan el fondo de un antepasado, o
+sea que el dato no está en el fichero. La guarda **mide en un Chromium de verdad** —sube por los
+antepasados a por el fondo efectivo y aplica el umbral de la WCAG según el tamaño de la letra, en
+seis escenas y los dos temas— y vive en `navegador/pruebas/panel.spec.ts`.
+
+**Y esto va antes de la traducción al inglés** ([ADR 0069](adr/0069-el-ingles.md)), que es lo último
+grande que queda: después significaría traducir dos veces las cadenas que el rediseño añada.
 
 **Y lo de maximizar en KDE queda como deuda**, por decisión suya el 2026-12-04 —«como el resto es
 aceptable KDE lo dejamos como deuda»—: la 2.85.2 lleva el arreglo del margen y **sigue sin

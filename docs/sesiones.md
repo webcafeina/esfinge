@@ -5181,6 +5181,52 @@ de ahí.
 
 ---
 
+- **Y lo confirmó**: la 2.86.0 **abre en su Windows**. Con eso, trece versiones cerradas y ningún
+  sistema sin ver.
+- **Pidió auditar el aspecto de la extensión** y estudiar uno más moderno —del catálogo de 69
+  sistemas del VPS, de lo que haya fuera o de donde haga falta—, y lo dejó en modo plan con cuatro
+  decisiones suyas: **el panel y las piezas de la página de una vez**, **la búsqueda entra en el
+  mismo trabajo**, y el sistema de referencia y qué se toma de él **los decide sobre una galería**.
+  Plan aprobado, en `~/.claude/plans/vamos-a-realizar-un-precious-adleman.md`.
+- **Y pidió apuntar como deuda afinar la interfaz de cada sistema**: «afinaremos la interfaz de cada
+  sistema en un futuro pero vamos a ir avanzando». Ficha puesta, **y no se toca sobre la marcha**.
+- **La auditoría reencuadra el trabajo en cuatro puntos**, y conviene no perderlos: el panel no está
+  recargado, está **más apretado que los 69 sistemas** —controles de 28 cuando el que menos pide 36—
+  y lo que se lee como viejo es **radio 9 en tarjetas con radio 6 en botones** y la profundidad hecha
+  con fondos en vez de con filetes; **el panel no tiene búsqueda**, que es justo donde se movieron
+  Bitwarden y 1Password; las tres reglas más fáciles de romper no las vigilaba nada; y esto va
+  **antes del inglés**, o se traduce dos veces.
+- **Entregas 0 y 1 hechas, comprometidas y empujadas** (`30aad2a`): cuatro fichas en `deuda.md` y
+  **tres guardas, cada una mutada en rojo**.
+- **La guarda del contraste cambió de diseño a mitad, y eso hay que saberlo antes de retomar.** El
+  plan decía leer `panel.css` desde Go y exigir una nota `par:` por declaración; al medirlo son
+  **74 declaraciones de color, no doce**, y de las 42 de `color:` **36 heredan el fondo de un
+  antepasado**, así que el dato no está en el fichero. Ahora **mide en un Chromium de verdad**: sube
+  por los antepasados a por el fondo efectivo y aplica el umbral de la WCAG según el tamaño de la
+  letra, en seis escenas y los dos temas, 154 textos cada uno. No necesita convención nueva, cubre lo
+  que dibuja `panel.ts` en JavaScript y cubre el `:hover`. **La parte del plan que describe la
+  convención `par:` está muerta.**
+- **Y la tercera guarda nació roja sobre código publicado**, como estaba previsto: `#d8d8de` se
+  pintaba tres veces en `icono-barra-apagado.svg` y tres en `icono-barra-cerrado.svg` sin estar
+  medido en ninguno. Es **la cara, el ojo y el ojal de la esfinge apagada** —el mismo papel que la
+  crema del icono normal, que sí estaba medida—, y da 9,91:1: una línea de arreglo y ni un píxel.
+- **Dos fallos míos que salieron de ejecutar la guarda, no de leerla.** Nació midiendo el panel
+  **antes de pintar**, porque esperaba a que `#cargando` se escondiera y `toBeHidden()` pasa al
+  instante cuando el elemento nunca se enseñó — lo delató que ningún `h1` apareciera entre las piezas
+  medidas. Y **daba verde con el oro puesto como texto**, porque ninguna de las cinco escenas
+  primeras enseñaba un botón `.discreto`: los siete nacen `hidden`. Cada escena lleva ahora su señal
+  de que ha pintado y hay **una lista de cobertura afirmada**, para que una pieza no salga de la
+  vigilancia en silencio.
+- **Verificado**: `make comprobar` y `cd navegador && pnpm run comprobar`, los dos en verde con el
+  árbol limpio y empujado. `make e2e` **no** se pasó en esta tanda: lo tocado es la extensión y una
+  prueba de Go, pero va al volver.
+- **Queda abierto, y es lo siguiente**: la **Entrega 2, la galería** —cuatro esqueletos (`vercel` +
+  `vercel-dark`, `raycast`, `binance`, `warp`) con capturas de verdad del panel compilado,
+  interceptando `/panel.css` en `capturas.mjs`, más los tres niveles de identidad y el buscador
+  dibujado y filtrando—. Lo demás sigue como estaba: el inglés, el menú de Snap, maximizar en KDE y
+  el intermitente de la banda.
+
+
 ## Plantilla
 
 ```

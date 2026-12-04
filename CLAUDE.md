@@ -2741,6 +2741,24 @@ por una razón tapa las demás.** Y el corolario de método, que esta vez no se 
 arreglo **no pone roja ninguna prueba en esta máquina**, porque es el caso que aquí no ocurre, así
 que la pasada que lo dice es la de la publicación.
 
+**Y la otra mitad de esa familia: `toBeHidden()` pasa al instante cuando el elemento nunca se
+enseñó.** (2026-12-04.) La guarda que mide el contraste del panel esperaba a que `#cargando` se
+escondiera para dar por pintada la pantalla, y en las escenas donde ese hueco **no late nunca** eso
+no espera nada: medía el panel **antes de pintar** y daba verde habiendo mirado un panel vacío. Lo
+delató que **ningún `h1` apareciera entre las piezas medidas**, no una aserción. Cada escena lleva
+ahora **la señal de que ha pintado**, que es su propio contenido y no la ausencia del hueco de carga.
+**La regla: esperar a que algo desaparezca sólo prueba algo si ese algo llegó a estar**; lo que dice
+que una pantalla existe es una pieza suya, nombrada.
+
+Y con ello la mitad que no es de Playwright, y es la que de verdad vale: **una prueba que recorre
+«todo lo que se pinta» sólo vigila lo que sus escenas enseñen.** La misma guarda **daba verde con el
+oro puesto como texto** —3,73:1, ilegible— porque ninguna de sus cinco escenas primeras enseñaba un
+botón `.discreto`: los siete nacen `hidden` y sólo salen con cuenta. Lo dijo mutarla, no leerla.
+Contar elementos no basta —contaba 108—: hace falta **afirmar la cobertura**, una lista corta de las
+piezas que cargan la pantalla, o una que deje de aparecer sale de la vigilancia **sin que nada se
+ponga rojo**. Es la familia de «probar desde donde está la persona», con el eje cambiado: allí era
+*desde qué pantalla*, aquí es *con qué datos*.
+
 **Una hoja copiada de Apolo lee variables que aquí no escribe nadie, y un `var()` con reserva no
 falla nunca.** (2026-11-27.) La hoja de GNOME pintaba lo recorrido del deslizador con
 `var(--lleno, 0%)`: así se llama en Apolo, y aquí la variable es **`--recorrido`**. El tope del
