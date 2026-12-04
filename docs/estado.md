@@ -11,13 +11,18 @@ era falta de máquinas y **no los minutos agotados**, que era la otra causa posi
 Y **Chocolatey se ha desatascado**: sirve la 2.85.1, cuando llevaba desde noviembre en la
 2.79.1. winget sigue con sus PRs esperando moderación, ninguno con `Needs-CLA`.
 
-**Lo primero al volver: Windows, que no abre desde la 2.72.0.** Es lo que lleva más tiempo
-esperando y lo único grande que queda. Hace falta un artefacto de `compilar.yml` corrido en su
-Windows 11 ARM con `ESFINGE_SIN_VIDRIO`, `ESFINGE_SIN_SNAP` y `ESFINGE_SIN_CLASE`, que es lo
-que separa las tres causas posibles.
+**En marcha: Windows, que no abre desde la 2.72.0.** Es lo único grande que queda y es lo que se
+está haciendo ahora. **La pelota está en su Windows 11 ARM**: hay un artefacto de `compilar.yml`
+esperándole, con `herramientas/windows-diagnostico.ps1` dentro, que hace los cuatro arranques —uno
+normal y uno por interruptor—, pregunta si se ha visto la ventana y deja un `.zip` con los
+registros. **Lo que hay que mirar al recibirlo está en [`deuda.md`](deuda.md)**, en la ficha de
+Windows: la primera pregunta es si la ventana **existe** y si está **visible**, que es lo que parte
+el problema en dos.
 
-**Y está sin confirmar lo de maximizar**: la 2.85.2 lleva el arreglo del margen de la
-decoración, pero nadie lo ha visto todavía en una ventana de verdad.
+**Y lo de maximizar en KDE queda como deuda**, por decisión suya el 2026-12-04 —«como el resto es
+aceptable KDE lo dejamos como deuda»—: la 2.85.2 lleva el arreglo del margen y **sigue sin
+maximizar bien**. Con `ESFINGE_SIN_MARCO=1` sí lo hace, que es el único dato medido y el que dice
+dónde mirar el día que se retome. Ficha en [`deuda.md`](deuda.md). **No se toca sin que lo pida.**
 
 **Lo de esta sesión (2026-12-01)**: el marco de Linux, hecho de verdad al tercer intento, y **KDE
 comparado pieza a pieza con Apolo**. Publicadas la **2.82.0**, la **2.83.0** y la **2.84.0** —VPS

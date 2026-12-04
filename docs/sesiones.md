@@ -5118,6 +5118,43 @@ de ahí.
   banda, **instrumentado y sin causa**; **Windows, que sigue sin abrir desde la 2.72.0**; y la
   traducción al inglés.
 
+## 2026-12-04 · La 2.85.2 publicada, KDE a deuda, y a Windows se le pone voz
+
+- **La 2.85.2 está publicada**, con el VPS al día y comprobado leyendo la bóveda de Tempero, y
+  **Firefox y Chrome subidos**. No había fallado por nuestra culpa: el trabajo de macOS se quedó tres
+  veces sin máquina el 1 de diciembre y al relanzarlo entró a la primera, así que era **falta de
+  máquinas** y no los minutos agotados. Y **Chocolatey se ha desatascado**: sirve la 2.85.1 cuando
+  llevaba desde noviembre en la 2.79.1.
+- **KDE se cierra con una deuda, por decisión suya**: lo de maximizar sigue sin funcionar —«como el
+  resto es aceptable KDE lo dejamos como deuda»— y **no se toca sin que lo pida**. La ficha queda en
+  `deuda.md` con lo único que hay medido: con `ESFINGE_SIN_MARCO=1` **sí maximiza bien**, o sea que
+  lo que estorba es lo que hace `marco_linux.go` y no el CSS de la página. La prueba que compara el
+  margen con el alcance de la sombra está en verde, así que lo que falla no es el número: es que esa
+  regla no la aplica nadie en el estado maximizado de KWin.
+- **Y en Windows no se ha deducido nada: se le ha puesto voz al tramo.** Tres arranques con los
+  interruptores sólo dicen «cuál de los tres» y cuestan tres idas y vueltas con él; lo que hacía
+  falta es que **una pasada diga por dónde se queda**. Lleva cuatro cosas: un **rastro del arranque**
+  (`rastro.log`, sólo con `ESFINGE_DIAGNOSTICO`), una **sonda de la ventana** que dice si existe y si
+  está visible —la pregunta que parte el problema en dos—, el **menú de Snap contando** cada uno de
+  sus seis pasos, y un **guion de PowerShell dentro del artefacto** que hace los cuatro arranques y
+  deja un `.zip`.
+- **Lo que de verdad cambia el coste está en una línea que ya existía y no se usaba**: `OnDomReady`.
+  Wails lo llama **en la primera línea de `navigationCompleted`**, que es la misma función donde
+  enseña la ventana — así que si no sale en el rastro, Wails nunca llegó a `ShowWindow`. Dos semanas
+  con esa pregunta abierta. Es la regla de leer la biblioteca antes de razonar, otra vez.
+- **Verificado**: `make comprobar` y `make e2e` en verde; la compilación cruzada a `windows/arm64`
+  —que es donde esto corre y aquí no se puede ejecutar—; y **las tres protecciones nuevas mutadas en
+  rojo**: la puerta del rastro al revés, el rastro pisando en vez de añadiendo, y la sonda
+  preguntando por el nombre de clase nuestro en vez de por el que recibió Wails. Esa última es la que
+  importa: una sonda que miente manda a buscar donde no hay nada.
+- **Y un intermitente ya conocido volvió a salir**: la prueba de frenos del servidor, con
+  `[200,200,200,200,200]` donde esperaba un `429` y con el `broken.outputGateBroken` de un Durable
+  Object justo antes, que es **la misma firma** de la primera vez. En solitario la tanda del servidor
+  pasa entera. Apuntado en su ficha con lo que se vio, no dado por bueno.
+- **Queda abierto**: que corra el diagnóstico en su Windows 11 ARM —la pelota está ahí—; lo de
+  maximizar en KDE, aparcado por él; el intermitente de la banda de actualización; y la traducción al
+  inglés.
+
 ---
 
 ## Plantilla

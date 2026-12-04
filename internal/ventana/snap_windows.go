@@ -5,6 +5,7 @@
 package ventana
 
 import (
+	"fmt"
 	"log"
 	"sync/atomic"
 	"unsafe"
@@ -106,6 +107,13 @@ var (
 	setWindowSubclass = comctl32.NewProc("SetWindowSubclass")
 	defSubclassProc   = comctl32.NewProc("DefSubclassProc")
 	getModuleHandleW  = kernel32.NewProc("GetModuleHandleW")
+
+	// Para la sonda de `estado_windows.go`. Las cuatro están en todas las
+	// versiones de user32, así que van por `System32` como las demás de ahí.
+	isWindowVisible = user32.NewProc("IsWindowVisible")
+	isIconic        = user32.NewProc("IsIconic")
+	getWindowRect   = user32.NewProc("GetWindowRect")
+	getWindowLongW  = user32.NewProc("GetWindowLongW")
 )
 
 type rect struct{ izq, arriba, der, abajo int32 }
@@ -153,7 +161,17 @@ var (
 //
 // `alAvisar` recibe «encima», «pulsado» o «fuera» para que la interfaz ilumine
 // el botón, porque desde que hay una ventana encima la página ya no ve el ratón.
-func Montar(clase string, alto, ancho int, alAvisar func(string)) {
+//
+// `apuntar` recibe una línea por cada paso, y **no es un adorno**: esto son seis
+// llamadas a Win32 que aquí no se pueden ejecutar y cada una puede volverse sin
+// hacer nada —así está escrito a propósito—, de modo que «no salió el menú de
+// Snap» tiene seis causas y ninguna se distingue desde fuera. Lo recibe por
+// parámetro, como el ejecutor de `escritorio.Botones`: el registro es de quien
+// arranca el programa, no de este paquete.
+func Montar(clase string, alto, ancho int, alAvisar func(string), apuntar func(string)) {
+	if apuntar == nil {
+		apuntar = func(string) {}
+	}
 	// **Y pase lo que pase aquí dentro, la ventana se abre.**
 	//
 	// Esto es una comodidad: el menú de Snap al pasar por encima de «Maximizar».
@@ -164,23 +182,30 @@ func Montar(clase string, alto, ancho int, alAvisar func(string)) {
 	defer func() {
 		if r := recover(); r != nil {
 			log.Printf("esfinge: el menú de Snap no se ha podido montar: %v", r)
+			apuntar(fmt.Sprintf("snap: pánico recogido: %v", r))
 		}
 	}()
 
 	if clase == "" || alto <= 0 || ancho <= 0 || alAvisar == nil {
+		apuntar(fmt.Sprintf("snap: no se monta, falta algo (clase=%q alto=%d ancho=%d avisa=%t)",
+			clase, alto, ancho, alAvisar != nil))
 		return
 	}
 	nombre, err := windows.UTF16PtrFromString(clase)
 	if err != nil {
+		apuntar("snap: el nombre de clase no vale")
 		return
 	}
 	h, _, _ := findWindowW.Call(uintptr(unsafe.Pointer(nombre)), 0)
 	if h == 0 {
+		apuntar(fmt.Sprintf("snap: no se encuentra la ventana de clase %q", clase))
 		return
 	}
+	apuntar(fmt.Sprintf("snap: ventana encontrada (%#x)", h))
 
 	mia, err := windows.UTF16PtrFromString(clase + "Snap")
 	if err != nil {
+		apuntar("snap: el nombre de la clase hija no vale")
 		return
 	}
 	instancia, _, _ := getModuleHandleW.Call(0)
@@ -205,8 +230,10 @@ func Montar(clase string, alto, ancho int, alAvisar func(string)) {
 		h, 0, instancia, 0,
 	)
 	if nueva == 0 {
+		apuntar("snap: no se ha podido crear la ventana hija")
 		return
 	}
+	apuntar(fmt.Sprintf("snap: ventana hija creada (%#x)", nueva))
 
 	padre.Store(h)
 	hija.Store(nueva)
@@ -215,8 +242,10 @@ func Montar(clase string, alto, ancho int, alAvisar func(string)) {
 	avisar.Store(&alAvisar)
 
 	// Para recolocarla cuando la ventana cambie de tamaño o de pantalla.
-	setWindowSubclass.Call(h, windows.NewCallback(delPadre), 1, 0)
+	ok, _, _ := setWindowSubclass.Call(h, windows.NewCallback(delPadre), 1, 0)
+	apuntar(fmt.Sprintf("snap: subclase puesta=%t", ok != 0))
 	colocar(h)
+	apuntar("snap: montado")
 }
 
 // colocar la pone encima del segundo botón por la derecha —entre «Maximizar» y

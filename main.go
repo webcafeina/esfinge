@@ -69,6 +69,10 @@ func main() {
 		}
 	}()
 
+	rastrear(fmt.Sprintf("arrancando · Esfinge %s · %s/%s · interruptores: vidrio=%s snap=%s clase=%s",
+		version, runtime.GOOS, runtime.GOARCH,
+		puestoONo("ESFINGE_SIN_VIDRIO"), puestoONo("ESFINGE_SIN_SNAP"), puestoONo("ESFINGE_SIN_CLASE")))
+
 	escritorio := app.NuevoEscritorio()
 	aplicacion := app.Nueva(version, escritorio)
 
@@ -133,6 +137,10 @@ func main() {
 	// Se calcula aquí, con el escritorio ya leído, por lo mismo que el marco: de
 	// esto depende cómo se ve la ventana desde el primer pintado.
 	hojaDeGTK := app.HojaDeGTK(runtime.GOOS, escritorioDeAqui)
+
+	rastrear(fmt.Sprintf("llamando a wails.Run · sin marco=%t · translúcida=%t · clase=%q",
+		app.MarcoDe(runtime.GOOS, escritorioDeAqui).Propia && runtime.GOOS != "linux",
+		vidrio, claseDeLaVentanaSegunElEntorno()))
 
 	err := wails.Run(&options.App{
 		Title: "Esfinge",
@@ -241,6 +249,9 @@ func main() {
 				}
 			}()
 
+			rastrear("OnStartup: dentro")
+			defer rastrear("OnStartup: fuera")
+
 			ctx = c
 
 			// **Y la ventana se enseña pase lo que pase.**
@@ -260,17 +271,28 @@ func main() {
 			// Si Wails ya la ha enseñado, esto no hace nada.
 			go func() {
 				time.Sleep(3 * time.Second)
+				// **Y de paso dice qué se encuentra, que es la pregunta que
+				// parte el problema en dos**: si la ventana no existe, lo que
+				// falla es crearla; si existe y no está visible, lo que falla es
+				// quien debía enseñarla; y si está visible y no se ve, lo que
+				// falla es cómo la compone el sistema. Las tres se ven igual
+				// desde la silla y llevan a sitios opuestos.
+				rastrear("red de los 3 s: antes · " + ventana.Estado(claseDeLaVentanaSegunElEntorno()))
 				ventanaWails.WindowShow(c)
+				rastrear("red de los 3 s: después · " + ventana.Estado(claseDeLaVentanaSegunElEntorno()))
 			}()
 
 			escritorio.Arrancar(c)
+			rastrear("OnStartup: escritorio arrancado")
 			aplicacion.Arrancar(c)
+			rastrear("OnStartup: aplicación arrancada")
 
 			// El remate del vidrio en macOS, que Wails deja a medias: la ventana
 			// se queda opaca y el material no tiene nada que mezclar. Va aquí
 			// porque hasta ahora no existía la ventana. Ver vidrio_darwin.go.
 			if vidrio {
 				ponerElVidrio()
+				rastrear("OnStartup: vidrio puesto")
 			}
 
 			// **Y el marco en Linux**, que lo dibuja GTK y no nosotros
@@ -296,8 +318,26 @@ func main() {
 				marco := app.MarcoDe(runtime.GOOS, entorno.DeAqui())
 				ventana.Montar(claseDeLaVentana, marco.Alto, marco.AnchoBoton, func(estado string) {
 					escritorio.Avisar(app.EventoBotonMaximizar, estado)
-				})
+				}, rastrear)
+			} else {
+				rastrear("snap: no se monta, ESFINGE_SIN_SNAP está puesto")
 			}
+		},
+
+		// **Y esto no es un gancho de producto, es el testigo que faltaba.**
+		//
+		// Wails llama a `OnDomReady` **en la primera línea de
+		// `navigationCompleted`**, que es la misma función donde enseña la ventana
+		// (leído en `internal/frontend/desktop/windows/frontend.go`). O sea que esta
+		// línea contesta la pregunta que llevaba dos semanas sin respuesta en
+		// Windows: **si no sale en el rastro, Wails nunca llegó a `ShowWindow`**; y
+		// si sale y la ventana sigue sin verse, lo que falla es cómo la compone el
+		// sistema y no quién debía enseñarla. Las dos cosas se ven igual desde la
+		// silla y llevan a sitios opuestos.
+		//
+		// No hace nada más, y con el diagnóstico apagado no escribe nada.
+		OnDomReady: func(context.Context) {
+			rastrear("OnDomReady: la navegación ha terminado · aquí es donde Wails enseña la ventana")
 		},
 
 		Bind: []any{aplicacion},
@@ -348,10 +388,19 @@ func main() {
 			BackdropType:         windows.Mica,
 		},
 	})
+	rastrear(fmt.Sprintf("wails.Run ha vuelto · err=%v", err))
 	if err != nil {
 		apuntarElArranqueFallido(err)
 		log.Fatal(err)
 	}
+}
+
+// puestoONo dice si una variable de entorno está puesta, para el rastro.
+func puestoONo(nombre string) string {
+	if os.Getenv(nombre) != "" {
+		return "sí"
+	}
+	return "no"
 }
 
 // apuntarElArranqueFallido deja por escrito por qué no se ha podido abrir.
@@ -383,6 +432,42 @@ func apuntarElArranqueFallido(err error) {
 	defer f.Close()
 	fmt.Fprintf(f, "%s · Esfinge %s · %s/%s · no se ha podido abrir la ventana: %v\n",
 		time.Now().Format(time.RFC3339), version, runtime.GOOS, runtime.GOARCH, err)
+}
+
+// rastrear deja escrito por dónde va el arranque, paso a paso.
+//
+// **Es el instrumento que faltaba, y es distinto de los dos que ya hay.**
+// `arranque.log` sólo se escribe cuando algo entra en pánico, y el registro de
+// Wails cuenta lo que hace Wails — pero lo que dejó a Esfinge sin abrirse en
+// Windows no entra en ninguno de los dos: el proceso vive, nadie entra en pánico
+// y Wails deja de contar justo donde empieza la pregunta. Lo único que faltaba es
+// **por dónde se queda**, y eso sólo lo puede decir el camino contándolo.
+//
+// Va al lado de las preferencias, se **añade** —dos arranques seguidos dicen más
+// que uno— y **sólo con `ESFINGE_DIAGNOSTICO` puesto**: escribe mucho y no le
+// importa a nadie que no esté arreglando esto. Nada de lo que pasa por aquí es
+// secreto: son pasos del arranque, nunca nada de la bóveda.
+//
+// Y como el programa al que vigila es uno que no arranca, **no puede estorbar**:
+// abre, escribe una línea y cierra; si no se puede, se calla.
+func rastrear(paso string) {
+	if os.Getenv("ESFINGE_DIAGNOSTICO") == "" {
+		return
+	}
+	dir, err := os.UserConfigDir()
+	if err != nil {
+		return
+	}
+	carpeta := filepath.Join(dir, "Esfinge")
+	if err := os.MkdirAll(carpeta, 0o700); err != nil {
+		return
+	}
+	f, err := os.OpenFile(filepath.Join(carpeta, "rastro.log"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
+	if err != nil {
+		return
+	}
+	defer f.Close()
+	fmt.Fprintf(f, "%s · %s\n", time.Now().Format("15:04:05.000"), paso)
 }
 
 // fondoDeLaVentana es transparente cuando hay vidrio y nada cuando no lo hay.

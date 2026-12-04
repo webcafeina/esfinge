@@ -300,6 +300,21 @@ jobs:
             echo "✓ instalador armado: $(ls build/bin/*installer*.exe)"
           fi
 
+      # **Y en Windows va dentro el guion que lo diagnostica.**
+      #
+      # Esfinge no abre en Windows desde la 2.72.0 y aquí no hay ningún Windows
+      # donde ejecutarla: lo que decide es una medición en su máquina. El guion
+      # hace los cuatro arranques —uno normal y uno por interruptor— y se lleva
+      # los registros, así que viaja **al lado del `.exe`**: mandarlo aparte es
+      # pedirle que acierte con dónde ponerlo, y una medición que cuesta doce
+      # pasos se hace a medias o no se hace.
+      - name: El guion de diagnóstico, dentro del artefacto de Windows
+        if: startsWith(matrix.plataforma, 'windows/')
+        shell: bash
+        run: |
+          cp herramientas/windows-diagnostico.ps1 build/bin/
+          test -f build/bin/windows-diagnostico.ps1
+
       # El nombre del artefacto lleva la marca, para que no haya forma de bajarse
       # uno de diagnóstico creyendo que es normal. Y dura menos: no tiene por qué
       # sobrevivir al problema que vino a resolver.
