@@ -1,32 +1,23 @@
 # Estado
 
-Última actualización: **2026-12-01**
+Última actualización: **2026-12-04**
 
-**Lo primero al volver: la 2.85.2 está etiquetada y SIN publicar.** No es un fallo
-nuestro: el trabajo de macOS se quedó **tres veces sin máquina** —`runner` vacío y
-cancelado a los quince minutos clavados en los tres intentos—, y como «Publicar» va
-detrás, se saltó todo lo demás. El código está empujado y la etiqueta puesta, así que
-basta con relanzar cuando haya máquinas:
+**La 2.85.2 está publicada** (2026-12-04), con el VPS actualizado y comprobado leyendo la
+bóveda de Tempero, y **Firefox y Chrome subieron**. No había fallado por nuestra culpa: el
+trabajo de macOS se quedó **tres veces sin máquina** el 2026-12-01 —`runner` vacío, cancelado
+a los quince minutos clavados— y al relanzarlo tres días después entró a la primera. Así que
+era falta de máquinas y **no los minutos agotados**, que era la otra causa posible.
 
-```sh
-gh run rerun 46699481668 --failed
-gh run watch 46699481668
-```
+Y **Chocolatey se ha desatascado**: sirve la 2.85.1, cuando llevaba desde noviembre en la
+2.79.1. winget sigue con sus PRs esperando moderación, ninguno con `Needs-CLA`.
 
-Y cuando salga: `herramientas/actualizar-vps.sh 2.85.2`.
+**Lo primero al volver: Windows, que no abre desde la 2.72.0.** Es lo que lleva más tiempo
+esperando y lo único grande que queda. Hace falta un artefacto de `compilar.yml` corrido en su
+Windows 11 ARM con `ESFINGE_SIN_VIDRIO`, `ESFINGE_SIN_SNAP` y `ESFINGE_SIN_CLASE`, que es lo
+que separa las tres causas posibles.
 
-**Lo que se comprobó antes de tocar nada**: no hay ningún `timeout-minutes` nuestro que
-explique esos quince minutos, GitHub da todos sus servicios por operativos, y
-**`macos-15` no está retirado** —su retirada está anunciada para 2027; lo que se retiró
-el 2026-11-02 fue `macos-14`, que es lo que le pasó a Apolo—. Quedan dos causas
-posibles y **la segunda no se puede mirar desde aquí**: falta de máquinas puntual, o
-**los minutos de macOS agotados** —cuestan diez veces más y hoy han salido cuatro
-versiones—. Eso lo dice la página de facturación de su cuenta en diez segundos; la API
-de facturación pide un permiso que esta sesión no tiene.
-
-**Lo que NO se hizo a propósito**: cambiar `runs-on` a `macos-latest` para esquivar la
-cola. Esa versión está fijada con su razón escrita en el flujo, y cambiarla por una
-incidencia de una tarde sería tocar una decisión del cliente para salir del paso.
+**Y está sin confirmar lo de maximizar**: la 2.85.2 lleva el arreglo del margen de la
+decoración, pero nadie lo ha visto todavía en una ventana de verdad.
 
 **Lo de esta sesión (2026-12-01)**: el marco de Linux, hecho de verdad al tercer intento, y **KDE
 comparado pieza a pieza con Apolo**. Publicadas la **2.82.0**, la **2.83.0** y la **2.84.0** —VPS
