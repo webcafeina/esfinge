@@ -1,4 +1,10 @@
-# Acota por qué Esfinge no abre en Windows, en una sentada y sin recompilar.
+﻿# Acota por qué Esfinge no abre en Windows, en una sentada y sin recompilar.
+#
+# **Este fichero va con marca de orden de bytes (BOM), y no es un adorno.**
+# PowerShell 5.1 —el que trae Windows— sólo sabe que esto es UTF-8 si la lleva;
+# sin ella lo lee en la codificación del sistema y se come las tildes y el «¿»,
+# que es exactamente lo que le pasó al guion del instalador. Hay editores que la
+# quitan al guardar: lo vigila `TestElGuionDelInstaladorLlevaBOM`.
 #
 # Esfinge no abre en Windows desde la 2.72.0 y aquí no hay ningún Windows donde
 # ejecutarla: lo que decide es una medición en la máquina de quien lo sufre, nunca
@@ -13,6 +19,28 @@
 # Cómo se usa, desde la carpeta donde esté `Esfinge.exe`:
 #
 #     powershell -ExecutionPolicy Bypass -File .\windows-diagnostico.ps1
+#
+# **Y aquí no hay PowerShell, así que esto se comprobó en un contenedor.** Un
+# guion de medir que no parsea cuesta otra ida y vuelta con quien lo sufre, y
+# PowerShell 5.1 —el que trae Windows— es más estricto que el 7: `if` como
+# expresión, por ejemplo, allí ni parsea. Se comprueba así, y lo que vale es que
+# **imprima la versión del analizador**: sin eso, el módulo puede no cargar y el
+# «nada que objetar» es falso —pasó a la primera—.
+#
+#     docker run --rm -v "$PWD/herramientas/windows-diagnostico.ps1:/g.ps1:ro" \
+#       mcr.microsoft.com/powershell:7.5-ubuntu-24.04 pwsh -NoProfile -Command '
+#         $ErrorActionPreference = "Stop"
+#         Install-Module PSScriptAnalyzer -Force -Scope CurrentUser | Out-Null
+#         Import-Module PSScriptAnalyzer
+#         "analizador: " + (Get-Module PSScriptAnalyzer).Version
+#         $r = Invoke-ScriptAnalyzer -Path /g.ps1 -IncludeRule UseCompatibleSyntax -Settings @{
+#           Rules = @{ UseCompatibleSyntax = @{ Enable = $true; TargetVersions = @("5.1","7.0") } } }
+#         if ($r) { $r | Format-List RuleName,Line,Message; exit 1 }
+#         "sintaxis compatible con 5.1"'
+#
+# No va en `make comprobar`: pide contenedor y red, y la puerta de aquí no los
+# tiene. Se corre a mano al tocar este fichero. El 2026-12-04 salió limpio con el
+# analizador 1.25.0.
 #
 # **No toca nada de la bóveda.** Lo único que aparta son los tres ficheros de
 # registro de `%APPDATA%\Esfinge`; las preferencias y las bóvedas se quedan donde

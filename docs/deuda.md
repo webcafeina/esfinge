@@ -430,7 +430,16 @@ una que diga **por dónde se queda** es una. Lo que lleva la compilación nueva:
   nada —así está escrito a propósito— y «no salió el menú» tenía seis causas indistinguibles.
 - **Y el guion que lo corre todo**, `herramientas/windows-diagnostico.ps1`, que viaja **dentro del
   artefacto de Windows**: hace los cuatro arranques, mata los `msedgewebview2` que queden entre uno y
-  otro, pregunta si se ha visto la ventana y deja un `.zip` con los doce registros.
+  otro, pregunta si se ha visto la ventana y deja un `.zip` con los doce registros. Va **con BOM**,
+  que PowerShell 5.1 lee en la codificación del sistema sin ella —la misma lección del guion del
+  instalador—, y su sintaxis se comprobó **compatible con 5.1** en un contenedor, que es lo único que
+  se puede hacer sin un Windows: la orden está escrita en su cabecera.
+
+Y de paso salió un agujero de los de siempre: **el comentario de `project.nsi` nombraba desde el
+2026-11-23 una prueba que vigilaba su BOM, `TestElGuionDelInstaladorLlevaBOM`, y esa prueba no
+existía en ninguna parte del repositorio**. Ahora existe y mira **la lista entera** —el guion de NSIS
+y el de PowerShell—, mutada en rojo quitándole el BOM a cada uno. Un comentario que nombra una guarda
+que no está es parte del fallo, porque quien lo lee da por puesto lo que no lo está.
 
 **De lo que se ha escrito, está mutado en rojo**: la puerta del rastro al revés, el rastro pisando en
 vez de añadiendo, y la sonda preguntando por el nombre de clase nuestro en vez de por el que recibió
