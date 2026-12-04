@@ -616,3 +616,220 @@ test("quitado el acceso, el panel lo dice y dice lo que se queda", async ({ page
   await expect(aviso).toContainText("Ya no tienes acceso a esa bóveda");
   await expect(aviso).toContainText("se queda");
 });
+
+/**
+ * **Todo el texto del panel cumple el contraste de la WCAG, en los dos temas.**
+ *
+ * # Por qué se mide y no se lee
+ *
+ * La ADR 0029 dice que «una pareja que no esté en ese test no se usa en el panel», y
+ * hasta hoy eso era disciplina: las citas que cada regla lleva al lado y nada más.
+ * Lo primero que se intentó fue una prueba en Go que leyera `panel.css` y cotejara
+ * cada pareja contra `parejasDe` — y **no se puede**: de las 42 declaraciones de
+ * `color:` que tiene la hoja, **36 heredan el fondo de un antepasado**, así que el
+ * dato que hace falta no está en el fichero. Y no es una ambigüedad a resolver:
+ * `.nombre` tiene dos fondos legítimos, tarjeta y elevada, porque la fila sube un
+ * escalón al pasar el puntero. Reconstruir el árbol desde el CSS es escribir un
+ * navegador dentro de una prueba.
+ *
+ * Aquí hay un Chromium de verdad con el panel compilado dentro, así que **el fondo
+ * efectivo se pregunta en vez de deducirse**: se sube por los antepasados hasta el
+ * primero que pinte. Eso da tres cosas que leer el CSS no podía dar: cubre lo que
+ * dibuja `panel.ts` en JavaScript —la mitad del panel—, cubre el `:hover` de verdad,
+ * y **no necesita ninguna convención nueva en la hoja**.
+ *
+ * # Qué exige
+ *
+ * La regla de la WCAG, con el umbral que le toca a cada texto según su tamaño: 3:1
+ * para el texto grande —24 px, o 18,66 y negrita— y **4,5:1 para todo lo demás**. No
+ * es la lista de parejas de `contraste_test.go`: es la regla de la que esa lista
+ * sale, aplicada a lo que se ve.
+ *
+ * # Qué no puede medir, y lo dice
+ *
+ * Un fondo translúcido, porque el resultado depende de lo que haya debajo y
+ * componerlo aquí sería reimplementar el renderizador; y lo que vaya dentro de algo
+ * con `opacity` parcial. Esos se cuentan y salen en el registro, en vez de callarse.
+ */
+type SinContraste = {
+  donde: string;
+  texto: string;
+  ratio: number;
+  minimo: number;
+  frente: string;
+  fondo: string;
+};
+
+const contrasteDelTexto = (page: Page) =>
+  page.evaluate(() => {
+    const canal = (v: number) => {
+      const s = v / 255;
+      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    };
+    const luminancia = ([r, g, b]: number[]) =>
+      0.2126 * canal(r) + 0.7152 * canal(g) + 0.0722 * canal(b);
+    const ratio = (a: number[], b: number[]) => {
+      const [x, y] = [luminancia(a), luminancia(b)].sort((p, q) => q - p);
+      return (x + 0.05) / (y + 0.05);
+    };
+    const leer = (css: string): number[] | null => {
+      const m = /rgba?\(([^)]+)\)/.exec(css);
+      if (!m) return null;
+      const n = m[1].split(/[\s,/]+/).filter(Boolean).map(Number);
+      if (n.length < 3) return null;
+      // Alfa parcial: no se compone, se descarta.
+      return n.length > 3 && n[3] < 1 ? null : [n[0], n[1], n[2]];
+    };
+    const comoSeLlama = (e: Element) => {
+      const clases = [...e.classList].map((c) => "." + c).join("");
+      return e.tagName.toLowerCase() + (e.id ? "#" + e.id : "") + clases;
+    };
+
+    const malos: SinContraste[] = [];
+    const donde = new Set<string>();
+    let medidos = 0;
+    let sinMedir = 0;
+    for (const e of document.querySelectorAll<HTMLElement>("body *")) {
+      if (!e.getClientRects().length) continue;
+
+      // **Sólo los elementos con texto propio.** Un contenedor hereda el color y no
+      // pinta ninguna letra: medirlo sería contar la misma pareja muchas veces y, lo
+      // que importa, inventarse fallos donde no hay nada escrito.
+      const suyo = [...e.childNodes]
+        .filter((n) => n.nodeType === Node.TEXT_NODE)
+        .map((n) => n.textContent ?? "")
+        .join("")
+        .trim();
+      if (!suyo) continue;
+
+      const cs = getComputedStyle(e);
+      if (cs.visibility === "hidden") continue;
+      const frente = leer(cs.color);
+      if (!frente) {
+        sinMedir++;
+        continue;
+      }
+
+      // El fondo efectivo: el primer antepasado que pinte algo opaco. Y si por el
+      // camino hay opacidad parcial, esto no se puede medir.
+      let fondo: number[] | null = null;
+      let opacidad = false;
+      for (let a: Element | null = e; a; a = a.parentElement) {
+        const ca = getComputedStyle(a);
+        if (Number(ca.opacity) < 1) opacidad = true;
+        const c = leer(ca.backgroundColor);
+        if (c) {
+          fondo = c;
+          break;
+        }
+      }
+      if (!fondo || opacidad) {
+        sinMedir++;
+        continue;
+      }
+
+      const tamano = parseFloat(cs.fontSize);
+      const negrita = Number(cs.fontWeight) >= 700;
+      const minimo = tamano >= 24 || (tamano >= 18.66 && negrita) ? 3 : 4.5;
+      medidos++;
+      // Lo que se apunta es **la pieza**, no el selector entero: lo que la prueba
+      // de cobertura pregunta es si se ha llegado a pintar una fila, un botón
+      // discreto o una etiqueta, no cuál de ellos.
+      donde.add(e.tagName.toLowerCase());
+      for (const c of e.classList) donde.add("." + c);
+      const r = ratio(frente, fondo);
+      if (r < minimo) {
+        malos.push({
+          donde: comoSeLlama(e),
+          texto: suyo.slice(0, 40),
+          ratio: Math.round(r * 100) / 100,
+          minimo,
+          frente: cs.color,
+          fondo: `rgb(${fondo.join(", ")})`,
+        });
+      }
+    }
+    return { malos, medidos, sinMedir, donde: [...donde] };
+  });
+
+for (const [tema, enEspanol] of [
+  ["light", "claro"],
+  ["dark", "oscuro"],
+] as const) {
+  test(`todo el texto del panel cumple el contraste de la WCAG en tema ${enEspanol}`, async ({ browser }) => {
+    const contexto = await browser.newContext({ colorScheme: tema });
+    // Las escenas que deciden: la lista densa, la lista de una, el estado vacío, la
+    // bóveda cerrada —que es la única con campo de contraseña— y el aviso de datos,
+    // que es el que más texto tiene de todo el panel.
+    // **Cada escena lleva la señal de que ha pintado**, y eso no es ceremonia: la
+    // primera versión esperaba a que `#cargando` se escondiera, y `toBeHidden()`
+    // pasa **al instante** cuando el elemento nunca llegó a enseñarse. Así que en
+    // media de las escenas se medía el panel **antes de pintar**, y lo delató que
+    // ningún `h1` apareciera entre las piezas vistas. Es la trampa de contar antes
+    // de que exista el primer elemento, que aquí ya tiró una publicación.
+    const escenas: [string, Guion, string][] = [
+      ["varias cuentas", { cuentas: TRES }, "#lista li .nombre"],
+      ["una cuenta", { cuentas: { ok: true, cuentas: [TRES.cuentas[0]] } }, "#lista li .nombre"],
+      ["sin cuentas de este sitio", { cuentas: { ok: true, cuentas: [] } }, "#estado h1"],
+      ["bóveda cerrada", { cuentas: { ok: false, motivo: "cerrada" } }, "#estado h1"],
+      ["aviso de datos", { cuentas: { ok: true, cuentas: [] }, aceptado: false }, "#aviso h1"],
+      // **Y una con cuenta**, que es la que enciende los gestos del pie y el
+      // selector de bóvedas. Sin ella, los siete botones `.discreto` del panel van
+      // `hidden` y no se mide ni uno: el primer intento de esta prueba tenía cinco
+      // escenas y **daba verde con el oro puesto como texto**, porque ninguna lo
+      // enseñaba. Lo dijo mutarla, no leerla.
+      ["con cuenta y varias bóvedas", { cuentas: TRES, estado: CON_COMPARTIDA }, "#bovedas"],
+    ];
+
+    const fallos: string[] = [];
+    const vistos = new Set<string>();
+    let medidosEnTotal = 0;
+    let saltados = 0;
+    for (const [escena, guion, señal] of escenas) {
+      const page = await contexto.newPage();
+      await abrir(page, guion);
+      await expect(page.locator(señal).first()).toBeVisible();
+
+      for (const momento of ["en reposo", "con el puntero encima"] as const) {
+        if (momento === "con el puntero encima") {
+          const fila = page.locator("#lista li").first();
+          if (!(await fila.count())) continue;
+          await fila.hover();
+        }
+        const { malos, medidos, sinMedir, donde } = await contrasteDelTexto(page);
+        medidosEnTotal += medidos;
+        saltados += sinMedir;
+        for (const d of donde) vistos.add(d);
+        for (const m of malos) {
+          fallos.push(
+            `${escena}, ${momento}: ${m.donde} «${m.texto}» da ${m.ratio}:1 ` +
+              `y hace falta ${m.minimo}:1 — ${m.frente} sobre ${m.fondo}`,
+          );
+        }
+      }
+      await page.close();
+    }
+    await contexto.close();
+
+    console.log(
+      `contraste en tema ${enEspanol}: ${medidosEnTotal} textos medidos, ` +
+        `${saltados} sin medir (fondo translúcido u opacidad parcial)`,
+    );
+    expect(fallos).toEqual([]);
+    // **Y que ha medido algo.** Sin esta línea, un selector que no encuentre nada
+    // —o una escena que no llegue a pintar— deja la prueba en verde sin haber
+    // mirado un solo texto, que es el peor resultado posible: el de una prueba que
+    // dice que todo está bien porque no ha visto nada.
+    expect(medidosEnTotal).toBeGreaterThan(60);
+
+    // **Y que ha visto las piezas que cargan el panel.** Contar textos no basta:
+    // esta prueba sólo puede medir lo que una escena pinte, así que una pieza que
+    // deje de aparecer —porque su escena cambió, o porque nace `hidden`— sale de la
+    // vigilancia **sin que nada se ponga rojo**. Ya pasó: con cinco escenas, ningún
+    // botón `.discreto` se pintaba. Esta lista es la cobertura, escrita.
+    console.log("piezas vistas: " + [...vistos].sort().join(" "));
+    for (const pieza of [".nombre", ".usuario", ".rellenar", ".discreto", ".firma", "h1", "label"]) {
+      expect([...vistos], `ninguna escena pinta «${pieza}»: esta prueba ha dejado de vigilarlo`).toContain(pieza);
+    }
+  });
+}
