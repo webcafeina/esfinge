@@ -429,7 +429,8 @@ una que diga **por dónde se queda** es una. Lo que lleva la compilación nueva:
 - **El menú de Snap cuenta lo que hace.** Eran seis llamadas a Win32 que pueden volverse sin hacer
   nada —así está escrito a propósito— y «no salió el menú» tenía seis causas indistinguibles.
 - **Y el guion que lo corre todo**, `herramientas/windows-diagnostico.ps1`, que viaja **dentro del
-  artefacto de Windows**: hace los cuatro arranques, mata los `msedgewebview2` que queden entre uno y
+  artefacto de Windows** —el que espera es `Esfinge-Windows-arm64` de la compilación
+  [47324592203](https://github.com/webcafeina/esfinge/actions/runs/47324592203), del 2026-12-04—: hace los cuatro arranques, mata los `msedgewebview2` que queden entre uno y
   otro, pregunta si se ha visto la ventana y deja un `.zip` con los doce registros. Va **con BOM**,
   que PowerShell 5.1 lee en la codificación del sistema sin ella —la misma lección del guion del
   instalador—, y su sintaxis se comprobó **compatible con 5.1** en un contenedor, que es lo único que

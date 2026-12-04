@@ -12,8 +12,10 @@ Y **Chocolatey se ha desatascado**: sirve la 2.85.1, cuando llevaba desde noviem
 2.79.1. winget sigue con sus PRs esperando moderación, ninguno con `Needs-CLA`.
 
 **En marcha: Windows, que no abre desde la 2.72.0.** Es lo único grande que queda y es lo que se
-está haciendo ahora. **La pelota está en su Windows 11 ARM**: hay un artefacto de `compilar.yml`
-esperándole, con `herramientas/windows-diagnostico.ps1` dentro, que hace los cuatro arranques —uno
+está haciendo ahora. **La pelota está en su Windows 11 ARM**: el artefacto es
+**`Esfinge-Windows-arm64`** de
+<https://github.com/webcafeina/esfinge/actions/runs/47324592203>, con
+`windows-diagnostico.ps1` dentro —comprobado que va con su BOM—, que hace los cuatro arranques —uno
 normal y uno por interruptor—, pregunta si se ha visto la ventana y deja un `.zip` con los
 registros. **Lo que hay que mirar al recibirlo está en [`deuda.md`](deuda.md)**, en la ficha de
 Windows: la primera pregunta es si la ventana **existe** y si está **visible**, que es lo que parte
