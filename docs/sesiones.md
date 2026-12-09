@@ -5,6 +5,280 @@ dejó aunque se pierda la conversación.
 
 Plantilla al final.
 
+## 2026-12-09 (2) · El icono de verdad en el panel, y la 2.87.0 publicada
+
+- **El buscador comprometido** (`c055f8b`) y enseñado en la galería del artefacto, que es donde el
+  cliente decide desde la fase de nativización.
+- **Tres cambios suyos sobre esas capturas** (`5842309`): aire bajo el campo —se leía pegado a la
+  primera fila, como si fuera parte de la lista—, **el icono de verdad en color en la cabecera** y
+  **la silueta sin placa, en gris y al 8 %**, de fondo del estado vacío. Con ello se va de la
+  extensión la esfinge a trazo (`build/marca.svg`), que ya no la importa nadie.
+- **Los dos dibujos van como imagen con `data:`, no inyectados**, y eso no es estilo: `icono.svg`
+  lleva **tres `id` dentro** —los dos degradados y el recorte del tocado— y el panel lo pinta dos
+  veces. Es justo la regla que `marca.svg` cumplía **no teniendo ninguno**.
+- **El fondo nació mal dos veces, y las dos lo dijo la captura.** Primero con el icono entero: en
+  gris, su placa no deja una silueta, deja **un azulejo** —«mucha mancha», dijo él—. Y después, con
+  la silueta ya puesta, **la cabeza salía plana**. Medido, el dibujo cabía de sobra dentro del
+  aviso: lo recortaba **su propio `viewBox`**, ajustado al trazado porque ese dibujo se hizo para los
+  16 px de la barra, donde los 18 que se sale el contorno de piedra son 0,3 px. Se ensancha en el
+  panel **y no en el fichero**, porque ensancharlo allí encoge la esfinge en la barra, que es lo que
+  ese dibujo existe para no hacer.
+- **Tres guardas nuevas, las tres mutadas en rojo**: la tenue **sin color** —el oro es marca y en una
+  pantalla de trabajo no entra (ADR 0021), y **no lo diría ninguna otra prueba**, porque no es texto
+  y el contraste no lo mide—, **sin placa**, y **el recuadro da para el contorno entero**, con los
+  extremos escritos. Una cuarta mutación —el aire a la mitad— **pasó en verde y era correcto**: el
+  mínimo real son 18, así que no mutaba la conducta vigilada.
+- **`build/icono.svg` entra en `herramientas/fuente-de-la-extension.sh`** y sale `marca.svg`.
+  Comprobado abriendo el zip: sin eso Mozilla rechaza la versión de Firefox, que compara byte a byte.
+- **La 2.87.0 publicada**, los veinte trabajos en verde. **El paquete de Chrome subió**
+  (`PENDING_REVIEW`), así que no hubo revisión que cancelar. **VPS actualizado y comprobado leyendo
+  la bóveda de Tempero**, sin el aviso de «esto puede estar viejo».
+- **winget: Esfinge no está dentro todavía.** El PR de la 2.86.0 lo cerraron esta mañana porque un
+  moderador cazó que el instalador escribía **2.14.3** en el registro — lo que arregló `8473970`. El
+  PR 501558 es **el primero que lleva ese arreglo**, abierto y sin `Needs-CLA`: el flujo lo firmó
+  cuando el bot lo pidió. Chocolatey servía la 2.86.0, al día.
+- **Verificado**: `make comprobar` (cero fallos), `cd navegador && pnpm run comprobar` (216) y
+  `make e2e` (312) — las tres antes de comprometer. La puerta de Go tardó más de lo normal y **se
+  miró la carga antes de sacar conclusiones**: 6,5 sobre cuatro núcleos.
+- **Y `sesiones.md` estaba creciendo por el final**: las entradas de diciembre se apilaban abajo
+  mientras la cabecera dice «la más reciente arriba», así que quien lo abría veía lo del 23 de
+  noviembre. Movidas las tres arriba, sin tocar una línea de contenido. **Queda la del 30 de
+  noviembre al final**, que es del mismo descuido y no se movió por no reordenar el fichero entero
+  en un cierre.
+- **Queda abierto**: la aprobación de las dos tiendas y la del moderador de winget; las **dos lupas**
+  del estado vacío y la galería **sin puerta que la corra** (→ `deuda.md`); y lo de siempre —el
+  inglés, el menú de Snap, maximizar en KDE y el intermitente de la banda—.
+
+
+## 2026-12-09 · La galería decide que no, y entra el buscador
+
+- **Primero, el fallo del instalador de Windows**, que venía de la sesión anterior: `wails.json`
+  llevaba `productVersion` escrito a mano y **se dejó de subir el 2026-09-09**, así que setenta y dos
+  versiones escribieron **2.14.3** en el registro de todos los Windows donde se instaló Esfinge. Lo
+  cazó un moderador de winget, no nosotros. Arreglado con un guion del que preguntan los dos flujos
+  (`herramientas/version-del-instalador.sh`), el campo del repositorio a **`0.0.0`** —un valor
+  plausible es lo que tapó esto tres meses— y una guarda que recorre **trabajo a trabajo**. Comentado
+  y cerrado el PR 496984 de winget. Comprometido en `8473970`.
+- **La guarda nació mal dos veces**, las dos de familias ya conocidas aquí: primero preguntaba por
+  «wails build» con un `Contains` y encontraba **el comentario que lo nombra**; luego comparaba
+  posiciones en el fichero entero, y el primer `wails build` de `publicar.yml` es el de otro trabajo.
+- **La galería, y la vuelta que costó.** La primera eran **cuatro repintados en CSS** y el cliente lo
+  vio en una frase: *«realmente no hay una redefinición de lo visual no?»*. Tenía razón —una hoja
+  superpuesta sólo puede repintar—, así que el arnés pasó a admitir un `.js` por variante y se
+  construyeron **tres anatomías** que sí cambian el marcado: paleta de comandos, una cuenta, ficha de
+  sitio. Con las ocho medidas delante eligió **dejar el panel como está y quedarse sólo con el
+  buscador**, y la tabla le da la razón: hoy corta los mismos dos textos que la mejor y es el más bajo
+  de todos.
+- **Dos mediciones mías nacieron malas**: una contaba los textos cortados **por nombre de clase** y
+  favorecía justo a la variante que los renombraba, y otra daba por hecho que `display:flex` implicaba
+  fila cuando `panel.css` ya tenía esa caja en `column`. Las dos salieron de instrumentar el arnés, no
+  de leer el CSS.
+- **El buscador, entero** (ADR 0075): verbo `buscar` en el canal —Go y el espejo—, en el núcleo con
+  cuenta, la valla en el trabajador y el campo en la pantalla. Busca en **toda la bóveda**, es **sólo
+  del panel**, y de otro sitio **se copia y nunca se rellena**. Y **no toca ninguna comprobación de
+  origen en Go**: el panel vuelve a pedir con el sitio de la propia entrada como origen.
+- **Lo que entrega, escrito en `seguridad.md`**: el freno de 60/min existía para que nadie
+  reconstruyera la lista de sitios con un diccionario de dominios, y esto lo da directamente. Quedan
+  freno propio, mínimo de dos letras, tope de veinte y la valla del panel, **que vive en TypeScript y
+  Go no puede comprobar** — la primera de este canal.
+- **La regla «esto sólo se pide desde el panel» ya existía para los verbos de la cuenta y no la
+  probaba nada.** Sacada a `VERBOS_SOLO_DEL_PANEL`, con una guarda que **lee el fuente del trabajador**
+  y exige la comprobación **pidiendo la función y no el nombre** — buscar el nombre encontraría el
+  comentario que lo explica, que es como nació mal la del instalador.
+- **Tres pruebas mías pasaron en verde con la mutación dentro**, y ninguna por el mismo motivo. El
+  tope de resultados comparaba contra la constante **en los dos lados**. La del mínimo **medía antes
+  de que corriera el plazo**, porque las filas del sitio ya estaban. Y la de Escape pasaba por una
+  razón que no es la mía: en Chromium un `type="search"` **lo vacía el propio navegador**, así que lo
+  que mi código impide —que el panel se cierre— no lo veía nadie, porque `window.close()` no cierra
+  una página que abrió Playwright. El doble cuenta ahora los intentos de cerrar.
+- **Y la captura volvió a ganarle a las pruebas, dos veces.** La primera salió **con la lista de
+  antes**, porque esperaba a una tercera fila y ya había tres — la misma trampa que acababa de
+  arreglar en la prueba, repetida cinco minutos después. Y con los resultados ya a la vista enseñó lo
+  que ninguna aserción dijo: **se cortaba justo el sitio** (`administracion@webcafeina.com · c…`), que
+  es el dato por el que esa fila está ahí. El sitio va ahora **delante** del usuario.
+- **Verificado**: `make comprobar` (cero fallos), `cd navegador && pnpm run comprobar` (215) y
+  `make e2e` (312, 10 saltadas) — las tres en verde. Cada guarda nueva **mutada en rojo**: cuatro en
+  Go, cinco en el panel y dos en la lista de verbos. Y la pantalla **mirada en una captura recién
+  sacada**, en los dos temas.
+- **Queda abierto**: enseñarle `navegador/capturas/buscando-claro.png` y publicar; las **dos lupas**
+  del estado vacío, que las creó este cambio y no se tocan sin que lo pida; la galería **sin puerta
+  que la corra** (→ `deuda.md`); y lo de siempre —el inglés, el menú de Snap, maximizar en KDE y el
+  intermitente de la banda—.
+
+
+## 2026-12-04 · La 2.85.2 publicada, KDE a deuda, y a Windows se le pone voz
+
+- **La 2.85.2 está publicada**, con el VPS al día y comprobado leyendo la bóveda de Tempero, y
+  **Firefox y Chrome subidos**. No había fallado por nuestra culpa: el trabajo de macOS se quedó tres
+  veces sin máquina el 1 de diciembre y al relanzarlo entró a la primera, así que era **falta de
+  máquinas** y no los minutos agotados. Y **Chocolatey se ha desatascado**: sirve la 2.85.1 cuando
+  llevaba desde noviembre en la 2.79.1.
+- **KDE se cierra con una deuda, por decisión suya**: lo de maximizar sigue sin funcionar —«como el
+  resto es aceptable KDE lo dejamos como deuda»— y **no se toca sin que lo pida**. La ficha queda en
+  `deuda.md` con lo único que hay medido: con `ESFINGE_SIN_MARCO=1` **sí maximiza bien**, o sea que
+  lo que estorba es lo que hace `marco_linux.go` y no el CSS de la página. La prueba que compara el
+  margen con el alcance de la sombra está en verde, así que lo que falla no es el número: es que esa
+  regla no la aplica nadie en el estado maximizado de KWin.
+- **Y en Windows no se ha deducido nada: se le ha puesto voz al tramo.** Tres arranques con los
+  interruptores sólo dicen «cuál de los tres» y cuestan tres idas y vueltas con él; lo que hacía
+  falta es que **una pasada diga por dónde se queda**. Lleva cuatro cosas: un **rastro del arranque**
+  (`rastro.log`, sólo con `ESFINGE_DIAGNOSTICO`), una **sonda de la ventana** que dice si existe y si
+  está visible —la pregunta que parte el problema en dos—, el **menú de Snap contando** cada uno de
+  sus seis pasos, y un **guion de PowerShell dentro del artefacto** que hace los cuatro arranques y
+  deja un `.zip`.
+- **Lo que de verdad cambia el coste está en una línea que ya existía y no se usaba**: `OnDomReady`.
+  Wails lo llama **en la primera línea de `navigationCompleted`**, que es la misma función donde
+  enseña la ventana — así que si no sale en el rastro, Wails nunca llegó a `ShowWindow`. Dos semanas
+  con esa pregunta abierta. Es la regla de leer la biblioteca antes de razonar, otra vez.
+- **Verificado**: `make comprobar` y `make e2e` en verde; la compilación cruzada a `windows/arm64`
+  —que es donde esto corre y aquí no se puede ejecutar—; y **las tres protecciones nuevas mutadas en
+  rojo**: la puerta del rastro al revés, el rastro pisando en vez de añadiendo, y la sonda
+  preguntando por el nombre de clase nuestro en vez de por el que recibió Wails. Esa última es la que
+  importa: una sonda que miente manda a buscar donde no hay nada.
+- **Y un intermitente ya conocido volvió a salir**: la prueba de frenos del servidor, con
+  `[200,200,200,200,200]` donde esperaba un `429` y con el `broken.outputGateBroken` de un Durable
+  Object justo antes, que es **la misma firma** de la primera vez. En solitario la tanda del servidor
+  pasa entera. Apuntado en su ficha con lo que se vio, no dado por bueno.
+- **Y lo corrió, y el diagnóstico cerró el asunto en una sola pasada: era el menú de Snap.** Cuatro
+  arranques: con Snap montado la ventana **existe y no es visible** —estilo `0x04cf0000` contra el
+  `0x14cf0000` del que funciona: lo único que falta es `WS_VISIBLE`—; **sin vidrio sigue sin abrir**,
+  o sea que la translucidez nunca tuvo nada que ver; y sin Snap abre. Lo de `ESFINGE_SIN_CLASE`
+  «arreglaba» de rebote: sin nombre propio el montaje no encuentra la ventana.
+- **La causa, leída en el fuente de Wails**: `OnStartup` se llama **con un `go`**, o sea en una
+  gorutina y **no en el hilo de la ventana**. En Windows una ventana **pertenece al hilo que la
+  crea**, así que la hija invisible del menú pertenecía a un hilo de Go que no bombea mensajes — y
+  al ir a enseñar la madre, Windows le manda mensajes a la hija con `SendMessage`, que espera a que
+  su dueño conteste. `ShowWindow` se queda dentro para siempre. Eso explica de golpe todo lo que se
+  había medido y no encajaba: proceso vivo, WebView2 sirviendo, `OnDomReady` llegando y nada
+  después.
+- **Y la señal estaba a la vista desde el primer día**: `SetWindowSubclass` tiene la misma condición
+  de hilo y **contestaba que no**. Nadie miraba lo que devolvía.
+- **El arreglo es que no se monta** (2.86.0), y para que no vuelva por descuido **`ventana.Montar` se
+  niega si no corre en el hilo de la ventana**, con su prueba mutada en rojo de dos formas: la guarda
+  informando sin cortar, y la guarda puesta detrás de la creación. El `recover` que ya había **no
+  cubría esto**: no es un pánico, es una espera, y de esa diferencia dependieron trece versiones.
+- **Y de paso**: el aviso que ese menú emitía para compensar que su ventana le robaba el ratón al
+  botón de maximizar —`EventoBotonMaximizar`— **no lo escuchaba nadie**. Incluso funcionando, el
+  botón se habría quedado sin iluminarse.
+- **Y se publicó la 2.86.0**, entera y a la primera: los seis canales, las dos tiendas, el CLA de
+  winget firmado por el flujo con su etiqueta caída, y el VPS al día **comprobado leyendo la bóveda
+  de Tempero**.
+- **Queda abierto**: que confirme que **la 2.86.0 abre en su Windows**, que es lo único que falta por
+  ver; el **menú de Snap**, con su ficha nueva y lo que ahora se sabe que pide; lo de maximizar en
+  KDE, aparcado por él; el intermitente de la banda; y la traducción al inglés.
+
+---
+
+- **Y lo confirmó**: la 2.86.0 **abre en su Windows**. Con eso, trece versiones cerradas y ningún
+  sistema sin ver.
+- **Pidió auditar el aspecto de la extensión** y estudiar uno más moderno —del catálogo de 69
+  sistemas del VPS, de lo que haya fuera o de donde haga falta—, y lo dejó en modo plan con cuatro
+  decisiones suyas: **el panel y las piezas de la página de una vez**, **la búsqueda entra en el
+  mismo trabajo**, y el sistema de referencia y qué se toma de él **los decide sobre una galería**.
+  Plan aprobado, en `~/.claude/plans/vamos-a-realizar-un-precious-adleman.md`.
+- **Y pidió apuntar como deuda afinar la interfaz de cada sistema**: «afinaremos la interfaz de cada
+  sistema en un futuro pero vamos a ir avanzando». Ficha puesta, **y no se toca sobre la marcha**.
+- **La auditoría reencuadra el trabajo en cuatro puntos**, y conviene no perderlos: el panel no está
+  recargado, está **más apretado que los 69 sistemas** —controles de 28 cuando el que menos pide 36—
+  y lo que se lee como viejo es **radio 9 en tarjetas con radio 6 en botones** y la profundidad hecha
+  con fondos en vez de con filetes; **el panel no tiene búsqueda**, que es justo donde se movieron
+  Bitwarden y 1Password; las tres reglas más fáciles de romper no las vigilaba nada; y esto va
+  **antes del inglés**, o se traduce dos veces.
+- **Entregas 0 y 1 hechas, comprometidas y empujadas** (`30aad2a`): cuatro fichas en `deuda.md` y
+  **tres guardas, cada una mutada en rojo**.
+- **La guarda del contraste cambió de diseño a mitad, y eso hay que saberlo antes de retomar.** El
+  plan decía leer `panel.css` desde Go y exigir una nota `par:` por declaración; al medirlo son
+  **74 declaraciones de color, no doce**, y de las 42 de `color:` **36 heredan el fondo de un
+  antepasado**, así que el dato no está en el fichero. Ahora **mide en un Chromium de verdad**: sube
+  por los antepasados a por el fondo efectivo y aplica el umbral de la WCAG según el tamaño de la
+  letra, en seis escenas y los dos temas, 154 textos cada uno. No necesita convención nueva, cubre lo
+  que dibuja `panel.ts` en JavaScript y cubre el `:hover`. **La parte del plan que describe la
+  convención `par:` está muerta.**
+- **Y la tercera guarda nació roja sobre código publicado**, como estaba previsto: `#d8d8de` se
+  pintaba tres veces en `icono-barra-apagado.svg` y tres en `icono-barra-cerrado.svg` sin estar
+  medido en ninguno. Es **la cara, el ojo y el ojal de la esfinge apagada** —el mismo papel que la
+  crema del icono normal, que sí estaba medida—, y da 9,91:1: una línea de arreglo y ni un píxel.
+- **Dos fallos míos que salieron de ejecutar la guarda, no de leerla.** Nació midiendo el panel
+  **antes de pintar**, porque esperaba a que `#cargando` se escondiera y `toBeHidden()` pasa al
+  instante cuando el elemento nunca se enseñó — lo delató que ningún `h1` apareciera entre las piezas
+  medidas. Y **daba verde con el oro puesto como texto**, porque ninguna de las cinco escenas
+  primeras enseñaba un botón `.discreto`: los siete nacen `hidden`. Cada escena lleva ahora su señal
+  de que ha pintado y hay **una lista de cobertura afirmada**, para que una pieza no salga de la
+  vigilancia en silencio.
+- **Verificado**: `make comprobar` y `cd navegador && pnpm run comprobar`, los dos en verde con el
+  árbol limpio y empujado. `make e2e` **no** se pasó en esta tanda: lo tocado es la extensión y una
+  prueba de Go, pero va al volver.
+- **Queda abierto, y es lo siguiente**: la **Entrega 2, la galería** —cuatro esqueletos (`vercel` +
+  `vercel-dark`, `raycast`, `binance`, `warp`) con capturas de verdad del panel compilado,
+  interceptando `/panel.css` en `capturas.mjs`, más los tres niveles de identidad y el buscador
+  dibujado y filtrando—. Lo demás sigue como estaba: el inglés, el menú de Snap, maximizar en KDE y
+  el intermitente de la banda.
+
+
+## 2026-12-01 · El marco de Linux, hecho de verdad, y KDE comparado con Apolo
+
+- **Se arregló el marco de Linux, al tercer intento, y la causa estaba en el fuente de GTK**:
+  `gtk_window_should_use_csd` pregunta al compositor si prefiere decorar él, y **Mutter no ofrece ese
+  protocolo y KWin sí**. Por eso GNOME salió bien a la primera, por eso `Frameless` no servía, y por
+  eso el arreglo de la mañana **no hizo nada en KDE** —cambiaba la barra que GTK crea, y en KDE GTK no
+  crea ninguna—. Lo que lo cierra es ponerle una de todas formas: `gtk_window_set_titlebar` enciende
+  `client_decorated` y KWin se aparta.
+- **Y el icono genérico era otra cosa de la misma captura**: no se le pasaba a Wails ni `ProgramName`
+  ni `Icon`, así que el `app_id` era `esfinge-gui` y no casaba con ningún `.desktop`.
+- **El marco se copia de Apolo y no se vuelve a derivar.** Lo preguntó él —«¿llevará el mismo diseño
+  que Apolo?»— y al mirarlo la sombra y el radio me los había derivado yo **inventándome la
+  opacidad**, que es lo que costó la vuelta de GNOME. Con los suyos vienen la sombra de segundo plano
+  y el mosaico, y el radio de KDE baja de 10 a 5.
+- **Cuatro cosas más que vio en Kubuntu**, tres arregladas midiendo aquí: la cabecera de la barra
+  lateral no era una banda —y luego **no llegaba a los cantos**, porque la base le pone 10 px de
+  relleno a `.lateral`—; el icono de plegar era un glifo de macOS escrito a mano; y las pestañas de
+  Ajustes se salían y no se repartían, que es **la trampa de redeclarar a medias** una pieza de GNOME.
+  Y el doble clic no maximizaba, porque decía `esGnome()` desde que sólo GNOME dibujaba su marco.
+- **Comparación pieza a pieza con Apolo**, que pidió él: las dos hojas partidas en reglas y comparadas
+  por nombre, 118 contra 116. Ocho diferencias de valor aplicadas, y **tres elegidas por él sobre
+  capturas** —casilla a 16 y pomo a 18 **sabiendo que Breeze dice 20**, el encabezado de grupo y las
+  notas del bloque a la columna del control—.
+- **Lo verificado**: las tres puertas en cada publicación —la última, Go limpio, 200 de la extensión y
+  **312** de interfaz—; dos pruebas nuevas **mutadas** (el doble clic, que **no tenía ninguna ni en
+  GNOME**, y las pestañas); el guardián de que el radio del marco es el mismo en la hoja de GTK y en
+  la de la página, mutado; y que **el cgo compila en las dos arquitecturas** antes de etiquetar.
+- **Publicadas la 2.82.0, la 2.83.0 y la 2.84.0**, con el VPS actualizado en las tres y comprobado
+  leyendo la bóveda de Tempero. **La 2.85.0 se quedó corriendo** al cerrar.
+- **Y tres cosas de método que costaron caro**: razonar sobre un escritorio que aquí no se puede
+  ejecutar salió mal **otra vez** —lo cerró leer el fuente de GTK—; una guarda escrita mirando el caso
+  que funciona describe ese caso y no el que falla (la clase `csd`); y **una comparación mecánica
+  empareja por nombre**, así que se le escapó lo de las notas, que salió de mirar la captura.
+- **Por la tarde, lo que faltaba de su lista.** La 2.85.0 **no llegó a salir**: la tiró el
+  intermitente de la banda de actualización, y la puerta es todo o nada, así que no salió nada a
+  medias. Se publicó la **2.85.1** en su lugar, y con ella **Firefox y Chrome subieron por primera vez
+  desde que Mozilla cambió su acuerdo** — que él aceptó esa misma tarde.
+- **Y de la captura de la ventana maximizada salieron tres cosas.** El margen: con decoración de
+  cliente GTK reserva un margen invisible para su sombra y al maximizar hay que soltarlo; nuestra hoja
+  le quitaba el radio y la sombra **pero no el margen**. Lo acotó él con `ESFINGE_SIN_MARCO=1`, que es
+  para lo que existe ese interruptor. **El idioma numérico**: Wails compone el color de fondo con
+  `printf("%1.1f")` y se protege cambiando el idioma a `en_US.UTF-8`, **que falla sin decir nada si no
+  está generado** —lo normal en un sistema en español—, así que el fondo no se ponía y sólo se veía
+  lanzándola desde un terminal. **Y el cliente de bajada**, que nadie buscaba: el descargador usaba el
+  de comprobar, con **diez segundos de plazo total**, así que una actualización real con línea lenta
+  muere a medias.
+- **El registro del marco hizo su trabajo**: `hoja=puesta`, `barra que había=ninguna` y `clase csd
+  antes=no` confirmaron el diagnóstico entero y dijeron que tocar esa regla servía de algo. Sin él, el
+  arreglo del margen habría sido la cuarta hipótesis a ciegas.
+- **Y dos errores míos que conviene no repetir.** Di el intermitente de la banda **por cerrado con una
+  causa falsa** —el rodeo por el proxy de Vite, que era cierto y estaba mal, pero no era esto: volvió
+  a caer con el arreglo puesto—; la deuda está **reabierta** diciendo eso con todas las letras. Y lo
+  que de verdad movió el diagnóstico no fue leer código: fue **darle voz al fallo**, que pasó de
+  «element(s) not found» a «la descarga había empezado y no terminó · Descargando… 0 %».
+- **La 2.85.2 queda etiquetada y sin publicar**, y no por nosotros: el trabajo de macOS se quedó
+  **tres veces sin máquina** —`runner` vacío, cancelado a los quince minutos clavados—. Comprobado que
+  no hay `timeout` nuestro, que GitHub da sus servicios por operativos y que **`macos-15` no está
+  retirado**. Quedan dos causas y una no se ve desde aquí: falta de máquinas, o **los minutos de macOS
+  agotados**. **No se tocó `runs-on`**, que está fijado con su razón escrita.
+- **Queda abierto**: relanzar la 2.85.2 (`gh run rerun 46699481668 --failed`); el intermitente de la
+  banda, **instrumentado y sin causa**; **Windows, que sigue sin abrir desde la 2.72.0**; y la
+  traducción al inglés.
+
+
 ## 2026-11-23 · Windows no abre, y la auditoría de textos
 
 - **La 2.76.0 publicada** con el arreglo de la actualización de Windows —el guion filtraba `tasklist`
@@ -5054,234 +5328,6 @@ de ahí.
 - **Queda abierto**: ese marco; que las pestañas de Ajustes se solapan en KDE; si revertir el marco
   de KDE mientras tanto; Windows, que sigue sin abrir desde la 2.72.0; las dos elecciones de icono
   marcadas; y la traducción al inglés.
-
-## 2026-12-01 · El marco de Linux, hecho de verdad, y KDE comparado con Apolo
-
-- **Se arregló el marco de Linux, al tercer intento, y la causa estaba en el fuente de GTK**:
-  `gtk_window_should_use_csd` pregunta al compositor si prefiere decorar él, y **Mutter no ofrece ese
-  protocolo y KWin sí**. Por eso GNOME salió bien a la primera, por eso `Frameless` no servía, y por
-  eso el arreglo de la mañana **no hizo nada en KDE** —cambiaba la barra que GTK crea, y en KDE GTK no
-  crea ninguna—. Lo que lo cierra es ponerle una de todas formas: `gtk_window_set_titlebar` enciende
-  `client_decorated` y KWin se aparta.
-- **Y el icono genérico era otra cosa de la misma captura**: no se le pasaba a Wails ni `ProgramName`
-  ni `Icon`, así que el `app_id` era `esfinge-gui` y no casaba con ningún `.desktop`.
-- **El marco se copia de Apolo y no se vuelve a derivar.** Lo preguntó él —«¿llevará el mismo diseño
-  que Apolo?»— y al mirarlo la sombra y el radio me los había derivado yo **inventándome la
-  opacidad**, que es lo que costó la vuelta de GNOME. Con los suyos vienen la sombra de segundo plano
-  y el mosaico, y el radio de KDE baja de 10 a 5.
-- **Cuatro cosas más que vio en Kubuntu**, tres arregladas midiendo aquí: la cabecera de la barra
-  lateral no era una banda —y luego **no llegaba a los cantos**, porque la base le pone 10 px de
-  relleno a `.lateral`—; el icono de plegar era un glifo de macOS escrito a mano; y las pestañas de
-  Ajustes se salían y no se repartían, que es **la trampa de redeclarar a medias** una pieza de GNOME.
-  Y el doble clic no maximizaba, porque decía `esGnome()` desde que sólo GNOME dibujaba su marco.
-- **Comparación pieza a pieza con Apolo**, que pidió él: las dos hojas partidas en reglas y comparadas
-  por nombre, 118 contra 116. Ocho diferencias de valor aplicadas, y **tres elegidas por él sobre
-  capturas** —casilla a 16 y pomo a 18 **sabiendo que Breeze dice 20**, el encabezado de grupo y las
-  notas del bloque a la columna del control—.
-- **Lo verificado**: las tres puertas en cada publicación —la última, Go limpio, 200 de la extensión y
-  **312** de interfaz—; dos pruebas nuevas **mutadas** (el doble clic, que **no tenía ninguna ni en
-  GNOME**, y las pestañas); el guardián de que el radio del marco es el mismo en la hoja de GTK y en
-  la de la página, mutado; y que **el cgo compila en las dos arquitecturas** antes de etiquetar.
-- **Publicadas la 2.82.0, la 2.83.0 y la 2.84.0**, con el VPS actualizado en las tres y comprobado
-  leyendo la bóveda de Tempero. **La 2.85.0 se quedó corriendo** al cerrar.
-- **Y tres cosas de método que costaron caro**: razonar sobre un escritorio que aquí no se puede
-  ejecutar salió mal **otra vez** —lo cerró leer el fuente de GTK—; una guarda escrita mirando el caso
-  que funciona describe ese caso y no el que falla (la clase `csd`); y **una comparación mecánica
-  empareja por nombre**, así que se le escapó lo de las notas, que salió de mirar la captura.
-- **Por la tarde, lo que faltaba de su lista.** La 2.85.0 **no llegó a salir**: la tiró el
-  intermitente de la banda de actualización, y la puerta es todo o nada, así que no salió nada a
-  medias. Se publicó la **2.85.1** en su lugar, y con ella **Firefox y Chrome subieron por primera vez
-  desde que Mozilla cambió su acuerdo** — que él aceptó esa misma tarde.
-- **Y de la captura de la ventana maximizada salieron tres cosas.** El margen: con decoración de
-  cliente GTK reserva un margen invisible para su sombra y al maximizar hay que soltarlo; nuestra hoja
-  le quitaba el radio y la sombra **pero no el margen**. Lo acotó él con `ESFINGE_SIN_MARCO=1`, que es
-  para lo que existe ese interruptor. **El idioma numérico**: Wails compone el color de fondo con
-  `printf("%1.1f")` y se protege cambiando el idioma a `en_US.UTF-8`, **que falla sin decir nada si no
-  está generado** —lo normal en un sistema en español—, así que el fondo no se ponía y sólo se veía
-  lanzándola desde un terminal. **Y el cliente de bajada**, que nadie buscaba: el descargador usaba el
-  de comprobar, con **diez segundos de plazo total**, así que una actualización real con línea lenta
-  muere a medias.
-- **El registro del marco hizo su trabajo**: `hoja=puesta`, `barra que había=ninguna` y `clase csd
-  antes=no` confirmaron el diagnóstico entero y dijeron que tocar esa regla servía de algo. Sin él, el
-  arreglo del margen habría sido la cuarta hipótesis a ciegas.
-- **Y dos errores míos que conviene no repetir.** Di el intermitente de la banda **por cerrado con una
-  causa falsa** —el rodeo por el proxy de Vite, que era cierto y estaba mal, pero no era esto: volvió
-  a caer con el arreglo puesto—; la deuda está **reabierta** diciendo eso con todas las letras. Y lo
-  que de verdad movió el diagnóstico no fue leer código: fue **darle voz al fallo**, que pasó de
-  «element(s) not found» a «la descarga había empezado y no terminó · Descargando… 0 %».
-- **La 2.85.2 queda etiquetada y sin publicar**, y no por nosotros: el trabajo de macOS se quedó
-  **tres veces sin máquina** —`runner` vacío, cancelado a los quince minutos clavados—. Comprobado que
-  no hay `timeout` nuestro, que GitHub da sus servicios por operativos y que **`macos-15` no está
-  retirado**. Quedan dos causas y una no se ve desde aquí: falta de máquinas, o **los minutos de macOS
-  agotados**. **No se tocó `runs-on`**, que está fijado con su razón escrita.
-- **Queda abierto**: relanzar la 2.85.2 (`gh run rerun 46699481668 --failed`); el intermitente de la
-  banda, **instrumentado y sin causa**; **Windows, que sigue sin abrir desde la 2.72.0**; y la
-  traducción al inglés.
-
-## 2026-12-04 · La 2.85.2 publicada, KDE a deuda, y a Windows se le pone voz
-
-- **La 2.85.2 está publicada**, con el VPS al día y comprobado leyendo la bóveda de Tempero, y
-  **Firefox y Chrome subidos**. No había fallado por nuestra culpa: el trabajo de macOS se quedó tres
-  veces sin máquina el 1 de diciembre y al relanzarlo entró a la primera, así que era **falta de
-  máquinas** y no los minutos agotados. Y **Chocolatey se ha desatascado**: sirve la 2.85.1 cuando
-  llevaba desde noviembre en la 2.79.1.
-- **KDE se cierra con una deuda, por decisión suya**: lo de maximizar sigue sin funcionar —«como el
-  resto es aceptable KDE lo dejamos como deuda»— y **no se toca sin que lo pida**. La ficha queda en
-  `deuda.md` con lo único que hay medido: con `ESFINGE_SIN_MARCO=1` **sí maximiza bien**, o sea que
-  lo que estorba es lo que hace `marco_linux.go` y no el CSS de la página. La prueba que compara el
-  margen con el alcance de la sombra está en verde, así que lo que falla no es el número: es que esa
-  regla no la aplica nadie en el estado maximizado de KWin.
-- **Y en Windows no se ha deducido nada: se le ha puesto voz al tramo.** Tres arranques con los
-  interruptores sólo dicen «cuál de los tres» y cuestan tres idas y vueltas con él; lo que hacía
-  falta es que **una pasada diga por dónde se queda**. Lleva cuatro cosas: un **rastro del arranque**
-  (`rastro.log`, sólo con `ESFINGE_DIAGNOSTICO`), una **sonda de la ventana** que dice si existe y si
-  está visible —la pregunta que parte el problema en dos—, el **menú de Snap contando** cada uno de
-  sus seis pasos, y un **guion de PowerShell dentro del artefacto** que hace los cuatro arranques y
-  deja un `.zip`.
-- **Lo que de verdad cambia el coste está en una línea que ya existía y no se usaba**: `OnDomReady`.
-  Wails lo llama **en la primera línea de `navigationCompleted`**, que es la misma función donde
-  enseña la ventana — así que si no sale en el rastro, Wails nunca llegó a `ShowWindow`. Dos semanas
-  con esa pregunta abierta. Es la regla de leer la biblioteca antes de razonar, otra vez.
-- **Verificado**: `make comprobar` y `make e2e` en verde; la compilación cruzada a `windows/arm64`
-  —que es donde esto corre y aquí no se puede ejecutar—; y **las tres protecciones nuevas mutadas en
-  rojo**: la puerta del rastro al revés, el rastro pisando en vez de añadiendo, y la sonda
-  preguntando por el nombre de clase nuestro en vez de por el que recibió Wails. Esa última es la que
-  importa: una sonda que miente manda a buscar donde no hay nada.
-- **Y un intermitente ya conocido volvió a salir**: la prueba de frenos del servidor, con
-  `[200,200,200,200,200]` donde esperaba un `429` y con el `broken.outputGateBroken` de un Durable
-  Object justo antes, que es **la misma firma** de la primera vez. En solitario la tanda del servidor
-  pasa entera. Apuntado en su ficha con lo que se vio, no dado por bueno.
-- **Y lo corrió, y el diagnóstico cerró el asunto en una sola pasada: era el menú de Snap.** Cuatro
-  arranques: con Snap montado la ventana **existe y no es visible** —estilo `0x04cf0000` contra el
-  `0x14cf0000` del que funciona: lo único que falta es `WS_VISIBLE`—; **sin vidrio sigue sin abrir**,
-  o sea que la translucidez nunca tuvo nada que ver; y sin Snap abre. Lo de `ESFINGE_SIN_CLASE`
-  «arreglaba» de rebote: sin nombre propio el montaje no encuentra la ventana.
-- **La causa, leída en el fuente de Wails**: `OnStartup` se llama **con un `go`**, o sea en una
-  gorutina y **no en el hilo de la ventana**. En Windows una ventana **pertenece al hilo que la
-  crea**, así que la hija invisible del menú pertenecía a un hilo de Go que no bombea mensajes — y
-  al ir a enseñar la madre, Windows le manda mensajes a la hija con `SendMessage`, que espera a que
-  su dueño conteste. `ShowWindow` se queda dentro para siempre. Eso explica de golpe todo lo que se
-  había medido y no encajaba: proceso vivo, WebView2 sirviendo, `OnDomReady` llegando y nada
-  después.
-- **Y la señal estaba a la vista desde el primer día**: `SetWindowSubclass` tiene la misma condición
-  de hilo y **contestaba que no**. Nadie miraba lo que devolvía.
-- **El arreglo es que no se monta** (2.86.0), y para que no vuelva por descuido **`ventana.Montar` se
-  niega si no corre en el hilo de la ventana**, con su prueba mutada en rojo de dos formas: la guarda
-  informando sin cortar, y la guarda puesta detrás de la creación. El `recover` que ya había **no
-  cubría esto**: no es un pánico, es una espera, y de esa diferencia dependieron trece versiones.
-- **Y de paso**: el aviso que ese menú emitía para compensar que su ventana le robaba el ratón al
-  botón de maximizar —`EventoBotonMaximizar`— **no lo escuchaba nadie**. Incluso funcionando, el
-  botón se habría quedado sin iluminarse.
-- **Y se publicó la 2.86.0**, entera y a la primera: los seis canales, las dos tiendas, el CLA de
-  winget firmado por el flujo con su etiqueta caída, y el VPS al día **comprobado leyendo la bóveda
-  de Tempero**.
-- **Queda abierto**: que confirme que **la 2.86.0 abre en su Windows**, que es lo único que falta por
-  ver; el **menú de Snap**, con su ficha nueva y lo que ahora se sabe que pide; lo de maximizar en
-  KDE, aparcado por él; el intermitente de la banda; y la traducción al inglés.
-
----
-
-- **Y lo confirmó**: la 2.86.0 **abre en su Windows**. Con eso, trece versiones cerradas y ningún
-  sistema sin ver.
-- **Pidió auditar el aspecto de la extensión** y estudiar uno más moderno —del catálogo de 69
-  sistemas del VPS, de lo que haya fuera o de donde haga falta—, y lo dejó en modo plan con cuatro
-  decisiones suyas: **el panel y las piezas de la página de una vez**, **la búsqueda entra en el
-  mismo trabajo**, y el sistema de referencia y qué se toma de él **los decide sobre una galería**.
-  Plan aprobado, en `~/.claude/plans/vamos-a-realizar-un-precious-adleman.md`.
-- **Y pidió apuntar como deuda afinar la interfaz de cada sistema**: «afinaremos la interfaz de cada
-  sistema en un futuro pero vamos a ir avanzando». Ficha puesta, **y no se toca sobre la marcha**.
-- **La auditoría reencuadra el trabajo en cuatro puntos**, y conviene no perderlos: el panel no está
-  recargado, está **más apretado que los 69 sistemas** —controles de 28 cuando el que menos pide 36—
-  y lo que se lee como viejo es **radio 9 en tarjetas con radio 6 en botones** y la profundidad hecha
-  con fondos en vez de con filetes; **el panel no tiene búsqueda**, que es justo donde se movieron
-  Bitwarden y 1Password; las tres reglas más fáciles de romper no las vigilaba nada; y esto va
-  **antes del inglés**, o se traduce dos veces.
-- **Entregas 0 y 1 hechas, comprometidas y empujadas** (`30aad2a`): cuatro fichas en `deuda.md` y
-  **tres guardas, cada una mutada en rojo**.
-- **La guarda del contraste cambió de diseño a mitad, y eso hay que saberlo antes de retomar.** El
-  plan decía leer `panel.css` desde Go y exigir una nota `par:` por declaración; al medirlo son
-  **74 declaraciones de color, no doce**, y de las 42 de `color:` **36 heredan el fondo de un
-  antepasado**, así que el dato no está en el fichero. Ahora **mide en un Chromium de verdad**: sube
-  por los antepasados a por el fondo efectivo y aplica el umbral de la WCAG según el tamaño de la
-  letra, en seis escenas y los dos temas, 154 textos cada uno. No necesita convención nueva, cubre lo
-  que dibuja `panel.ts` en JavaScript y cubre el `:hover`. **La parte del plan que describe la
-  convención `par:` está muerta.**
-- **Y la tercera guarda nació roja sobre código publicado**, como estaba previsto: `#d8d8de` se
-  pintaba tres veces en `icono-barra-apagado.svg` y tres en `icono-barra-cerrado.svg` sin estar
-  medido en ninguno. Es **la cara, el ojo y el ojal de la esfinge apagada** —el mismo papel que la
-  crema del icono normal, que sí estaba medida—, y da 9,91:1: una línea de arreglo y ni un píxel.
-- **Dos fallos míos que salieron de ejecutar la guarda, no de leerla.** Nació midiendo el panel
-  **antes de pintar**, porque esperaba a que `#cargando` se escondiera y `toBeHidden()` pasa al
-  instante cuando el elemento nunca se enseñó — lo delató que ningún `h1` apareciera entre las piezas
-  medidas. Y **daba verde con el oro puesto como texto**, porque ninguna de las cinco escenas
-  primeras enseñaba un botón `.discreto`: los siete nacen `hidden`. Cada escena lleva ahora su señal
-  de que ha pintado y hay **una lista de cobertura afirmada**, para que una pieza no salga de la
-  vigilancia en silencio.
-- **Verificado**: `make comprobar` y `cd navegador && pnpm run comprobar`, los dos en verde con el
-  árbol limpio y empujado. `make e2e` **no** se pasó en esta tanda: lo tocado es la extensión y una
-  prueba de Go, pero va al volver.
-- **Queda abierto, y es lo siguiente**: la **Entrega 2, la galería** —cuatro esqueletos (`vercel` +
-  `vercel-dark`, `raycast`, `binance`, `warp`) con capturas de verdad del panel compilado,
-  interceptando `/panel.css` en `capturas.mjs`, más los tres niveles de identidad y el buscador
-  dibujado y filtrando—. Lo demás sigue como estaba: el inglés, el menú de Snap, maximizar en KDE y
-  el intermitente de la banda.
-
-
-## 2026-12-09 · La galería decide que no, y entra el buscador
-
-- **Primero, el fallo del instalador de Windows**, que venía de la sesión anterior: `wails.json`
-  llevaba `productVersion` escrito a mano y **se dejó de subir el 2026-09-09**, así que setenta y dos
-  versiones escribieron **2.14.3** en el registro de todos los Windows donde se instaló Esfinge. Lo
-  cazó un moderador de winget, no nosotros. Arreglado con un guion del que preguntan los dos flujos
-  (`herramientas/version-del-instalador.sh`), el campo del repositorio a **`0.0.0`** —un valor
-  plausible es lo que tapó esto tres meses— y una guarda que recorre **trabajo a trabajo**. Comentado
-  y cerrado el PR 496984 de winget. Comprometido en `8473970`.
-- **La guarda nació mal dos veces**, las dos de familias ya conocidas aquí: primero preguntaba por
-  «wails build» con un `Contains` y encontraba **el comentario que lo nombra**; luego comparaba
-  posiciones en el fichero entero, y el primer `wails build` de `publicar.yml` es el de otro trabajo.
-- **La galería, y la vuelta que costó.** La primera eran **cuatro repintados en CSS** y el cliente lo
-  vio en una frase: *«realmente no hay una redefinición de lo visual no?»*. Tenía razón —una hoja
-  superpuesta sólo puede repintar—, así que el arnés pasó a admitir un `.js` por variante y se
-  construyeron **tres anatomías** que sí cambian el marcado: paleta de comandos, una cuenta, ficha de
-  sitio. Con las ocho medidas delante eligió **dejar el panel como está y quedarse sólo con el
-  buscador**, y la tabla le da la razón: hoy corta los mismos dos textos que la mejor y es el más bajo
-  de todos.
-- **Dos mediciones mías nacieron malas**: una contaba los textos cortados **por nombre de clase** y
-  favorecía justo a la variante que los renombraba, y otra daba por hecho que `display:flex` implicaba
-  fila cuando `panel.css` ya tenía esa caja en `column`. Las dos salieron de instrumentar el arnés, no
-  de leer el CSS.
-- **El buscador, entero** (ADR 0075): verbo `buscar` en el canal —Go y el espejo—, en el núcleo con
-  cuenta, la valla en el trabajador y el campo en la pantalla. Busca en **toda la bóveda**, es **sólo
-  del panel**, y de otro sitio **se copia y nunca se rellena**. Y **no toca ninguna comprobación de
-  origen en Go**: el panel vuelve a pedir con el sitio de la propia entrada como origen.
-- **Lo que entrega, escrito en `seguridad.md`**: el freno de 60/min existía para que nadie
-  reconstruyera la lista de sitios con un diccionario de dominios, y esto lo da directamente. Quedan
-  freno propio, mínimo de dos letras, tope de veinte y la valla del panel, **que vive en TypeScript y
-  Go no puede comprobar** — la primera de este canal.
-- **La regla «esto sólo se pide desde el panel» ya existía para los verbos de la cuenta y no la
-  probaba nada.** Sacada a `VERBOS_SOLO_DEL_PANEL`, con una guarda que **lee el fuente del trabajador**
-  y exige la comprobación **pidiendo la función y no el nombre** — buscar el nombre encontraría el
-  comentario que lo explica, que es como nació mal la del instalador.
-- **Tres pruebas mías pasaron en verde con la mutación dentro**, y ninguna por el mismo motivo. El
-  tope de resultados comparaba contra la constante **en los dos lados**. La del mínimo **medía antes
-  de que corriera el plazo**, porque las filas del sitio ya estaban. Y la de Escape pasaba por una
-  razón que no es la mía: en Chromium un `type="search"` **lo vacía el propio navegador**, así que lo
-  que mi código impide —que el panel se cierre— no lo veía nadie, porque `window.close()` no cierra
-  una página que abrió Playwright. El doble cuenta ahora los intentos de cerrar.
-- **Y la captura volvió a ganarle a las pruebas, dos veces.** La primera salió **con la lista de
-  antes**, porque esperaba a una tercera fila y ya había tres — la misma trampa que acababa de
-  arreglar en la prueba, repetida cinco minutos después. Y con los resultados ya a la vista enseñó lo
-  que ninguna aserción dijo: **se cortaba justo el sitio** (`administracion@webcafeina.com · c…`), que
-  es el dato por el que esa fila está ahí. El sitio va ahora **delante** del usuario.
-- **Verificado**: `make comprobar` (cero fallos), `cd navegador && pnpm run comprobar` (215) y
-  `make e2e` (312, 10 saltadas) — las tres en verde. Cada guarda nueva **mutada en rojo**: cuatro en
-  Go, cinco en el panel y dos en la lista de verbos. Y la pantalla **mirada en una captura recién
-  sacada**, en los dos temas.
-- **Queda abierto**: enseñarle `navegador/capturas/buscando-claro.png` y publicar; las **dos lupas**
-  del estado vacío, que las creó este cambio y no se tocan sin que lo pida; la galería **sin puerta
-  que la corra** (→ `deuda.md`); y lo de siempre —el inglés, el menú de Snap, maximizar en KDE y el
-  intermitente de la banda—.
-
 
 ## Plantilla
 

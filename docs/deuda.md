@@ -1,6 +1,6 @@
 # Deuda y cabos sueltos
 
-Última actualización: **2026-11-12**
+Última actualización: **2026-12-09**
 
 Lo que sabemos que está a medias, mal o sin comprobar. Los bloqueantes primero. Lo saldado se tacha
 y se queda.
@@ -798,6 +798,22 @@ es una decisión de producto de la ADR 0055 y acortarlo en pruebas cambiaría lo
 ejercitan las que sí lo miden —«escribir la secuencia con los tiempos de quien la
 vive»—. Lo que falta es **quién lo para**: algo que cancele `a.ag.reloj` al cerrar
 el `App`, y que las pruebas llamen.
+
+### En el estado vacío del panel salen dos lupas
+
+**Severidad: baja.** Apuntado el 2026-12-09 — y **se dio por apuntado el día anterior y no lo
+estaba**: `estado.md` decía que vivía aquí. Es la misma familia de «lo que no está escrito solo lo
+sabe quien lo dejó así», con el agravante de que la nota que lo delata era nuestra.
+
+Con el buscador (ADR 0075), la pantalla «No hay cuentas de este sitio» enseña **dos lupas**: la del
+campo de buscar, que es nueva, y la del propio aviso, que se dibujó cuando no había buscador y era
+la única. No molesta a nada —ninguna prueba la mira y el aviso se lee igual—, pero dice dos veces lo
+mismo a diez píxeles de distancia.
+
+**No se toca.** El cliente dejó dicho el 2026-11-17 que lo visual se aborda en una fase aparte y que
+mientras tanto lo que se vea raro **se apunta y no se arregla sobre la marcha**. Cuando se retome,
+la decisión no es cuál quitar sino **qué dice cada una**: la del campo es una acción y la del aviso
+es un estado, así que lo probable es que la segunda pase a ser otro glifo, no que desaparezca.
 
 ### La galería de la extensión no la corre nada
 

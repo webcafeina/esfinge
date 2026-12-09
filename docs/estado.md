@@ -55,8 +55,43 @@ decidir de verdad.
   directamente. Quedan freno propio (20/min), mínimo de dos letras, tope de veinte y la valla del
   panel — **que vive en TypeScript y Go no puede comprobar**, que es la primera vez en este canal.
 
-**Siguiente acción concreta: enseñarle la captura `navegador/capturas/buscando-claro.png`** y, con su
-visto bueno, publicar. Está también el tema oscuro al lado.
+~~**Siguiente acción concreta: enseñarle la captura.**~~ **Hecho, aprobado y publicado el mismo día**
+(abajo).
+
+## Publicada la 2.87.0, con el buscador y el icono de verdad (2026-12-09)
+
+**El panel estrena el icono de Esfinge**, pedido sobre las capturas del buscador: **en color en la
+cabecera** y **la silueta sin placa, en gris y al 8 %**, de fondo del estado vacío. Se va con ello de
+la extensión la esfinge a trazo (`build/marca.svg`), que ya no la importa nadie. Tres cosas que no
+se tocan a ciegas:
+
+- **Van como imagen con `data:`, no inyectados.** `icono.svg` lleva **tres `id` dentro** —los dos
+  degradados y el recorte del tocado— y el panel lo pinta dos veces: inyectado, chocarían. Es la
+  regla que `marca.svg` cumplía **no teniendo ninguno**.
+- **La placa es lo que no sirve de fondo**: en gris no deja una silueta, deja un azulejo. Por eso el
+  fondo es la silueta de la barra y no el icono entero.
+- **Y esa silueta tiene el `viewBox` ajustado al trazado**, porque se hizo para los 16 px de la
+  barra: el contorno de piedra se sale 18 por arriba y por abajo y **lo recorta su propio recuadro**.
+  Allí son 0,3 px; a 112, una cabeza plana. **Se ensancha en el panel y no en el fichero**, o se
+  encoge la esfinge en la barra, que es lo que ese dibujo existe para no hacer.
+
+**Y `build/icono.svg` está en `herramientas/fuente-de-la-extension.sh`**, comprobado abriendo el zip:
+lo que la extensión importe de `build/` y no esté ahí **hace que Mozilla rechace la versión de
+Firefox**, que compara el fuente byte a byte.
+
+**La 2.87.0 publicada** (`v2.87.0`, los veinte trabajos en verde), con **el VPS actualizado y
+comprobado leyendo la bóveda de Tempero** —sin el aviso de «esto puede estar viejo», que es la
+primera línea que hay que mirar y no el listado—. **El paquete de Chrome subió** y está en revisión,
+así que esta vez **no hubo revisión que cancelar**.
+
+**Y winget sigue sin tener Esfinge dentro.** El PR de la 2.86.0 lo cerraron la mañana del 2026-12-09
+porque un moderador cazó que el instalador escribía **2.14.3** en el registro — lo que arregló
+`8473970`. El **PR 501558** es el primero que lleva ese arreglo: abierto, sin `Needs-CLA` —el flujo
+lo firmó cuando el bot lo pidió— y **esperando moderador**. Chocolatey servía la 2.86.0, al día.
+
+**Siguiente acción concreta: mirar en qué han quedado las tres puertas de fuera** —Chrome, Firefox y
+el PR 501558 de winget—, que es lo único de la 2.87.0 que no depende de nosotros. Después, **el
+inglés** ([ADR 0069](adr/0069-el-ingles.md)), que es lo último grande que queda.
 
 **Y dos cosas que apuntó la sesión y no se tocan sin que lo pida**: en el estado «no hay cuentas de
 este sitio» ahora salen **dos lupas**, la del campo y la del propio estado —que se dibujó cuando no
