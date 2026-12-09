@@ -2705,6 +2705,68 @@ para la escritura» y **sí instalaba eligiendo otra carpeta**. Los nombres con 
 en `project.nsi` —que sí lleva BOM— **antes del `!include`**, que es lo que hace que Wails no los
 toque; y la carpeta va **sin tilde**, porque depende de que toda la cadena la trate igual.
 
+**Y una versión escrita a mano en un segundo sitio miente tres meses sin que nada se entere.**
+(2026-12-09.) `wails.json` tiene `productVersion`, y de ahí sale el `INFO_PRODUCTVERSION` del
+`wails_tools.nsh` que genera Wails —que **no está en el repositorio y se reescribe en cada
+compilación**, su `GenerateNSISInstaller` lo hace siempre—, y con él la **`DisplayVersion` de la clave
+de desinstalación** y la `VIProductVersion` del `.exe`. La versión del binario viaja por `-ldflags` y
+está bien; ésta era **un literal que había que subir a mano** y se dejó de subir el 2026-09-09: setenta
+y dos versiones escribieron «2.14.3» en el registro de todos los Windows donde se instaló Esfinge.
+
+**Lo que lo hace una trampa es que aquí nadie lo lee.** Ningún `.go` toca esa clave, así que no había
+nada que ponerse rojo ni nada que mirar: Programas y características decía 2.14.3 y no se le pregunta
+a nadie. Lo que rompe está fuera, y es peor de lo que parece: **winget compara esa versión con la de
+su manifiesto**, así que para él lo instalado era la 2.14.3 y habría ofrecido la actualización **para
+siempre**. Lo cazó **un moderador de winget** el 2026-12-07 —«this package seems to write 2.14.3 as
+the version in the registry»—, y el PR de esa versión **no se puede arreglar editando el manifiesto**:
+declare lo que declare, el instalador escribe lo que lleva dentro.
+
+Tres cosas que deja, y ninguna es de NSIS:
+
+- **Un valor que parece bien es peor que uno que falta.** Lo que tapó esto tres meses no fue un hueco,
+  fue **un número plausible**. Ahora en el repositorio ese campo es `0.0.0` y lo pone el flujo en cada
+  compilación: si el parche no corre, lo que sale es un 0.0.0 que se ve a la primera, no una versión de
+  hace un año. La guarda se pone roja si alguien vuelve a escribir ahí un número de verdad, que acierta
+  durante una versión y miente en las siguientes.
+- **La cadena hay que recorrerla hasta el final, no hasta el nombre de la variable.** Que el número
+  viaje por `-ldflags` era cierto **y era otro número**. Dos cosas que se llaman «la versión» y una de
+  ellas no pasa por donde se cree.
+- **Y el guion vive en un sitio del que preguntan los dos flujos** (`herramientas/version-del-instalador.sh`),
+  como `herramientas/nsis.sh`: `publicar.yml` para que lo publicado diga la verdad y `compilar.yml` para
+  que una errata no se descubra con la etiqueta empujada. **Exige un `x.y.z` y no recorta por su cuenta**,
+  porque NSIS no admite otra cosa en `VIProductVersion` y `compilar.yml` sabe fabricar «dev-a1b2c3d» y
+  «2.86.0-inspector»: quien tenga una versión que no es un número decide **en su flujo** si llamarlo o
+  quedarse en 0.0.0. Y ese `case` va por **clase negativa** (`*[!0-9.]*`) y no por `[0-9]*.[0-9]*.[0-9]*`,
+  que casa con «2.86.0-inspector» —el último `[0-9]*` se come «0-inspector»— y habría tumbado la
+  compilación entera, porque los pasos de Actions corren con `set -e`.
+
+**Un plazo de `go test` agotado con la prueba que corre a un segundo no es un bloqueo: es la
+máquina.** (2026-12-09.) `make comprobar` murió dos veces en `internal/app` con `panic: test timed out`
+—a los 10 minutos por omisión y, al repetirlo con `-timeout 25m`, **también a los 25**—, y eso parecía
+inequívocamente algo colgado. No lo era. La pila dice **qué pruebas corrían** y la que había llevaba
+**un segundo** las dos veces: con una colgada ahí saldría su nombre con los minutos al lado. Lo que
+pasaba es que el paquete entero no cabía, porque el VPS tenía **carga 22 sobre cuatro núcleos** —un
+`cargo test` de Apolo con sus `clang++`, un Playwright con Docker y Chromium de otro proyecto, y un
+`python` al 95 %— y `-race` sobre un paquete que deriva con argon2 (64 MiB y cuatro hilos por
+derivación) se arrastra. Medido después en reposo y con la máquina ya al doble: **380 s de los 600 del
+plazo**. O sea que el plazo nunca fue el problema y no se ha tocado — subirlo habría cambiado un fallo
+ruidoso por uno que tarda el doble en aparecer.
+
+Tres cosas que deja. **Antes de creerse una medición de tiempo, mirar `/proc/loadavg`**: la segunda
+pasada no medía `internal/app`, medía una máquina saturada, que es la familia de «un experimento que no
+comprueba que su montaje funcionó está midiendo otra cosa» — y esta vez el montaje era la máquina.
+**Lo que carga el VPS puede no ser nuestro**, así que se mira de quién es antes de tocar nada: aquí no
+había ni un resto propio. Y **la línea `running tests:` del pánico es el diagnóstico**, no la pila: con
+ella se distingue en diez segundos un bloqueo de una máquina ocupada, y sin ella se gasta una hora.
+
+**Y la guarda nació mal dos veces, las dos de familias conocidas.** Primero preguntaba por «wails
+build» con un `Contains` y encontraba **el comentario que lo nombra**, que en los dos flujos va antes
+del mandato: decía «se llama después» con la llamada bien puesta. Y luego comparaba posiciones **en el
+fichero entero**, cuando el primer `wails build` de `publicar.yml` es el de otro trabajo —ahí se
+compila para los tres sistemas—, así que no decía nada sobre el de Windows. Ahora recorre **trabajo a
+trabajo** y **afirma que ha entrado en alguno**, porque el día que el `-nsis` cambie de forma lo peor
+posible es que pase en verde sin haber mirado nada.
+
 **Y una prueba que fija una frase entera se cae con cada retoque de copia.** (2026-11-23.) Al aplicar
 la auditoría de textos se cayeron cuatro que citaban la frase completa —«Abre tu bóveda para ver tus
 proyectos»— cuando lo que vigilan es que la pantalla **diga qué hacer**. Se cita **el trozo que lleva

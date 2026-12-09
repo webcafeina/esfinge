@@ -281,6 +281,23 @@ jobs:
                 -o "build/windows/installer/esfinge-$cual.exe" "./cmd/esfinge-$cual"
             done
             nsis="-nsis"
+            # **Y la versión que el instalador escribirá en el registro**, que sale de
+            # `wails.json` y no de `-ldflags`. Sólo si es un x.y.z: el guion exige eso
+            # porque NSIS no admite otra cosa en `VIProductVersion`, y aquí la versión
+            # puede ser «dev-a1b2c3d» o llevar el sufijo del inspector. Cuando no lo
+            # es se queda el 0.0.0 de `wails.json`, que es lo correcto para una
+            # compilación que no se publica **y se ve a la primera** en «Programas y
+            # características» — que es justo lo que no tenía el 2.14.3 escrito a mano.
+            # La condición va por **clase negativa** y no por un «[0-9]*.[0-9]*.[0-9]*»:
+            # ese glob casa con «2.86.0-inspector», porque el último `[0-9]*` se come
+            # «0-inspector» — y entonces el guion saldría con error **tumbando la
+            # compilación**, que los pasos de Actions corren con `set -e`. Así sólo
+            # entra lo que son dígitos y puntos, y un build con sufijo se queda en
+            # 0.0.0, que es lo que le corresponde a algo que no se publica.
+            case "$version" in
+              *[!0-9.]*) echo "versión «$version»: el instalador se queda en 0.0.0" ;;
+              *) bash herramientas/version-del-instalador.sh "$version" ;;
+            esac
           fi
           wails build -platform ${{ matrix.plataforma }} -clean \
             ${etiquetas:+-tags "$etiquetas"} \

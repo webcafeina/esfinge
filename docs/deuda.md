@@ -765,3 +765,36 @@ hilo con «try again later in 26175 seconds», siete horas—. Se decidió esper
 **Cuando se pueda entrar y aceptar**, se reempuja **ese canal suelto**, no
 «todos»: con «todos» se devolverían el tap, el AUR y winget a una versión vieja y
 la comprobación final diría que todo va bien, que es la lección de Chocolatey.
+
+### El reloj del respiro de un agente sobrevive a la prueba que lo armó
+
+**Severidad:** baja · **Apuntada:** 2026-12-09
+
+`programarLaVuelta` (`internal/app/agente_bovedas.go:255`) arma un
+`time.AfterFunc(RespiroDelAgente, …)`, y **lo único que lo cancela es la siguiente
+conmutación**: no hay cierre, ni limpieza de prueba, ni nada que lo pare. Y el
+respiro son **diez segundos a fuego**, también en las pruebas.
+
+Así que cualquier prueba que haga conmutar a un agente deja un reloj armado que
+**sobrevive a su prueba**. Diez segundos después dispara, en mitad de la que esté
+corriendo entonces, e intenta devolver la ventana a una bóveda cuya carpeta
+temporal ya se ha borrado. Se vio en la puerta del 2026-12-09:
+
+```
+esfinge: no se ha podido devolver la ventana a su bóveda: La bóveda no cuadra por
+dentro: alguien ha editado el fichero a mano o está a medias
+```
+
+**Lo que cuesta hoy: nada que rompa.** La clausura apunta al `App` de la prueba
+muerta, así que lo que toca es la carpeta de aquélla y no la de la que corre. Pero
+son dos cosas que en esta casa ya han costado caro: **un reloj que toca el disco
+después de que su prueba acabe** es la familia de interferencia entre pruebas que
+tiró una publicación (`enConfiguracionDePruebas`), y **un error en el registro que
+sale sin que nada falle** es ruido que tapa al de verdad el día que haya uno —y ese
+día no se distinguirá de éste—.
+
+**No se arregla subiendo el respiro a una variable de pruebas sin más**: el valor
+es una decisión de producto de la ADR 0055 y acortarlo en pruebas cambiaría lo que
+ejercitan las que sí lo miden —«escribir la secuencia con los tiempos de quien la
+vive»—. Lo que falta es **quién lo para**: algo que cancele `a.ag.reloj` al cerrar
+el `App`, y que las pruebas llamen.

@@ -573,3 +573,111 @@ func TestElTapNoSeEmpujaSinQueLasRecetasCarguen(t *testing.T) {
 			"tumba también la fórmula")
 	}
 }
+
+// **La versión del instalador de Windows no se escribe a mano, y todo flujo que arme
+// el instalador la pone.**
+//
+// # Por qué existe
+//
+// `wails.json` → `productVersion` → el `wails_tools.nsh` que genera Wails → la
+// `DisplayVersion` de la clave de desinstalación y la `VIProductVersion` del `.exe`.
+// Ese número era **un literal escrito a mano y se dejó de subir el 2026-09-09**:
+// setenta y dos versiones escribieron «2.14.3» en el registro de todos los Windows
+// donde se instaló Esfinge.
+//
+// Lo que lo hace una trampa y no un descuido es que **nada de Esfinge lo lee**, así
+// que aquí no se notó en tres meses. Lo que rompe está fuera: winget compara esa
+// versión con la de su manifiesto, así que para él lo instalado era la 2.14.3 y
+// habría ofrecido la actualización **para siempre**. Lo cazó un moderador de winget
+// el 2026-12-07, no una puerta de aquí.
+//
+// # Las dos mitades
+//
+// **El marcador.** En el repositorio ese número es `0.0.0` a propósito: el valor que
+// lo tapó tres meses no era un error visible, era **un número que parecía bien**, y
+// un 0.0.0 en «Programas y características» se ve a la primera. Escribir ahí un
+// número de verdad es reintroducir exactamente el fallo, porque acierta durante una
+// versión y miente en las siguientes — así que esto se pone rojo si alguien lo hace.
+//
+// **Y que lo llamen todos.** Es la familia que aquí ya ha costado ocho veces: si un
+// flujo nuevo arma el instalador y no pone la versión, ese instalador miente y nada
+// se pone rojo. La condición se mira **por posición**: el guion tiene que nombrarse
+// antes del `wails build` que lleva `-nsis`, porque llamarlo después no sirve de nada
+// —Wails lee `wails.json` al generar— y es el mismo descuido que ya costó una vuelta
+// con la guarda del hilo de la ventana.
+func TestLaVersionDelInstaladorNoSeEscribeAMano(t *testing.T) {
+	const guion = "herramientas/version-del-instalador.sh"
+
+	// El marcador, leído de wails.json.
+	puesta := regexp.MustCompile(`"productVersion":\s*"([^"]*)"`).
+		FindStringSubmatch(leer(t, "../../wails.json"))
+	if puesta == nil {
+		t.Fatalf("wails.json ya no declara «productVersion»: entonces %s no puede ponerla "+
+			"y el instalador volvería a mentir", guion)
+	}
+	if puesta[1] != "0.0.0" {
+		t.Errorf("wails.json dice productVersion «%s», y ahí no va un número de verdad: lo pone %s "+
+			"en cada compilación. Escrito a mano acierta una versión y miente en las siguientes, "+
+			"que es como se estuvo tres meses escribiendo 2.14.3 en el registro.", puesta[1], guion)
+	}
+
+	// Y que **el trabajo** que arme el instalador lo llame antes de compilarlo.
+	//
+	// Se recorre trabajo a trabajo y no el fichero entero, y las dos cosas costaron una
+	// vuelta cada una. **Una**: la primera versión buscaba «wails build» con un
+	// `Contains` y encontraba el comentario que lo nombra, que en los dos flujos va
+	// antes del mandato — así que decía «después» con la llamada bien puesta. Es la
+	// trampa de la guarda que pregunta por la prosa. **Dos**: comparando posiciones en
+	// todo el fichero, el primer `wails build` de `publicar.yml` es **el de otro
+	// trabajo** —ahí se compila para los tres sistemas—, así que la comparación no
+	// decía nada sobre el de Windows. Un trabajo empieza por una clave a dos espacios.
+	losTrabajos := regexp.MustCompile(`(?m)^  [a-z0-9-]+:$`)
+	elMandato := regexp.MustCompile(`(?m)^\s*wails build`)
+	armaElInstalador := regexp.MustCompile(`(?m)^\s*(nsis="-nsis"|wails build[^\n]*-nsis)`)
+
+	for _, f := range []string{"compilar.yml", "publicar.yml"} {
+		yaml := leer(t, "../../.github/workflows/"+f)
+
+		cortes := losTrabajos.FindAllStringIndex(yaml, -1)
+		if len(cortes) == 0 {
+			t.Fatalf("%s: no se reconoce ningún trabajo, así que esta prueba no está mirando nada", f)
+		}
+		armaron := 0
+		for i, c := range cortes {
+			hasta := len(yaml)
+			if i+1 < len(cortes) {
+				hasta = cortes[i+1][0]
+			}
+			trabajo := yaml[c[0]:hasta]
+			if !armaElInstalador.MatchString(trabajo) {
+				continue
+			}
+			armaron++
+			nombre := strings.TrimSpace(yaml[c[0]:c[1]])
+
+			donde := strings.Index(trabajo, guion)
+			if donde < 0 {
+				t.Errorf("%s · trabajo «%s» arma el instalador de Windows y no llama a %s: "+
+					"ese instalador escribiría %s en el registro de quien lo instale",
+					f, nombre, guion, puesta[1])
+				continue
+			}
+			// **Antes del `wails build`, no después.** Wails lee `wails.json` al generar
+			// el `wails_tools.nsh`, así que ponerla luego no cambia nada y la
+			// publicación saldría igual de verde.
+			if m := elMandato.FindStringIndex(trabajo); m != nil && donde > m[0] {
+				t.Errorf("%s · trabajo «%s» llama a %s **después** del «wails build»: Wails lee "+
+					"wails.json al generar el instalador, así que ahí ya no sirve de nada",
+					f, nombre, guion)
+			}
+		}
+		// **Y que de verdad haya mirado algo.** Sin esta línea, el día que el `-nsis`
+		// cambie de forma esta prueba pasaría en verde sin haber entrado en ningún
+		// trabajo, que es el peor resultado posible para una guarda.
+		if armaron == 0 {
+			t.Errorf("%s: ningún trabajo parece armar el instalador, así que esta prueba no ha "+
+				"comprobado nada. Si el -nsis cambió de forma, arréglala; si ese flujo ya no "+
+				"arma instalador, quítalo de la lista", f)
+		}
+	}
+}

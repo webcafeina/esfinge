@@ -340,6 +340,14 @@ jobs:
             -o build/windows/installer/esfinge-mcp.exe ./cmd/esfinge-mcp
           ls -lh build/windows/installer/esfinge-puente.exe build/windows/installer/esfinge-mcp.exe
 
+      # **La versión que el instalador escribirá en el registro**, que no viaja por
+      # `-ldflags` como la del binario: sale de `wails.json` y de ahí la saca el
+      # `wails_tools.nsh` que genera Wails. Era un literal escrito a mano y se quedó
+      # en «2.14.3» setenta y dos versiones; el porqué entero está en el guion.
+      - name: Poner la versión en el instalador
+        shell: bash
+        run: bash herramientas/version-del-instalador.sh "${{ steps.v.outputs.n }}"
+
       - name: Compilar la aplicación y su instalador
         shell: bash
         run: |
