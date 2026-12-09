@@ -248,6 +248,41 @@ parte más expuesta de todo el producto, y conviene decir por qué y hasta dónd
   la extensión no descarga código. Las dos bibliotecas van a versión exacta, y lo que hacen se comprueba
   contra los vectores fijos del formato y **cruzado con Go** en cada publicación.
 
+### El buscador del panel: lo que se entrega a cambio
+
+Desde la ADR 0075 el panel busca en **toda la bóveda** y no sólo en el sitio de la pestaña. Eso abre
+un callejón que estaba cerrado —si aquí no hay cuentas, ya no se acaba el camino— y **entrega algo
+que hasta hoy estaba protegido, y conviene decirlo con sus palabras**.
+
+El freno de sesenta preguntas por minuto de este canal existe, literalmente, «para que nadie
+reconstruyera la lista de sitios de la bóveda con un diccionario de dominios» — que es lo mismo que
+la ADR 0024 decidió cifrar en el disco. **Con un buscador sobre toda la bóveda no hace falta ningún
+diccionario**: se pide «a», «b», «c». Quien tenga el testigo de emparejamiento y pueda hablar por el
+canal puede ir sacando esa lista a trozos, despacio.
+
+Lo que queda en su lugar, y hay que leerlo junto porque por separado no vale:
+
+- **Sólo el panel puede pedirlo.** Lo impone el trabajador de la extensión mirando la dirección de
+  quien habla, no el nombre del puerto, que lo elige él. **Y Esfinge no puede comprobarlo**: desde Go
+  no se sabe quién está al otro lado del socket, así que ésta es la primera frontera de este canal que
+  vive en el otro lado. Dicho de otro modo: contra un programa que hable por el canal haciéndose pasar
+  por la extensión, esto no protege — lo que protege es el permiso que se dio en la ventana y que se
+  puede retirar.
+- **Un freno propio y más estrecho** que el de preguntar, veinte por minuto, que no se comparte con el
+  panel ni con el refresco del icono.
+- **Un largo mínimo de dos letras**, que no es una comodidad de la pantalla: con una letra, buscar es
+  volcar la bóveda en veintisiete peticiones.
+- **Un tope de veinte resultados.**
+- **Sin secretos**, como la lista de cuentas de siempre: título, usuario, sitio e identificador.
+
+Y lo que **no** cambia, que es la parte que importa: **lo que se encuentra de otro sitio se puede
+copiar y nunca rellenar**. Copiar lo hace Esfinge —el secreto no cruza el canal y el portapapeles se
+borra solo— y escribir en el formulario de la página donde estás la contraseña de otro sitio es el
+único camino por el que una página que imite a otra acabaría con una credencial de un tercero dentro.
+Para copiar, el panel manda **el sitio de la propia entrada** como origen, así que la comprobación de
+siempre sigue en pie sin que haya habido que relajarla; a una página el trabajador le pisa el origen
+con la dirección de su pestaña, y por ahí no se puede hacer lo mismo.
+
 ## Dónde queda algo en disco
 
 | Qué | Dónde | Permisos |

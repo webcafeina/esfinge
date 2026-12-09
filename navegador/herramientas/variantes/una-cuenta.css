@@ -1,0 +1,69 @@
+/* ===========================================================================
+ * A · «Una cuenta, no una lista» — ANATOMÍA, no repintado.
+ *
+ * Qué deja de existir: el muro de oro (una acción, no siete), los dos renglones
+ * de cabecera, y la lista de iguales. El truncamiento se va solo, porque la
+ * cuenta que importa tiene el ancho entero.
+ * =========================================================================== */
+
+:root { --radio: 10px; --radio-chico: 6px; --alto-control: 36px; --texto: 14px; }
+
+/* La cabecera, en una tira. */
+header.tira { gap: var(--espacio-2); align-items: center; }
+header.tira .cabecera > strong { display: none; }
+header.tira .sitio { font-size: var(--texto); }
+
+/* La cuenta que contesta la pregunta. */
+li.principal {
+  /* Rejilla de dos columnas: el cuadro y el texto a su lado, y la acción cruzando
+   * las dos. Con `display:block` el monograma se quedaba solo en su renglón y la
+   * ficha medía 60 px de más por nada. */
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--espacio-3);
+  align-items: center;
+  background: transparent;
+  border: 1px solid var(--filete);
+  border-radius: var(--radio);
+  padding: var(--espacio-3);
+}
+li.principal:hover { background: transparent; }
+li.principal .monograma { width: 32px; height: 32px; font-size: var(--texto); }
+li.principal .nombre { font-size: var(--texto-grande); }
+li.principal .texto-cuenta { margin: 0; }
+.pie-principal { grid-column: 1 / -1; display: flex; gap: var(--espacio-2); margin-top: var(--espacio-3); }
+.pie-principal .rellenar { flex: 1; min-width: 0; }
+.pie-principal .acciones { display: flex; gap: var(--espacio-2); }
+
+/* Todo lo demás, recogido. */
+.resto { margin-top: var(--espacio-3); }
+.abrir-resto {
+  width: 100%;
+  height: var(--alto-control);
+  padding: 0 var(--espacio-2);
+  text-align: left;
+  background: transparent;
+  border: 0;
+  color: var(--apagado);
+  font-size: var(--texto-chico);
+}
+.abrir-resto:hover { color: var(--cuerpo); }
+.dentro-resto { display: flex; flex-direction: column; gap: 2px; }
+li.compacta { padding: var(--espacio-2); background: transparent; }
+li.compacta:hover { background: var(--tarjeta); }
+li.compacta .usuario { display: none; }
+li.compacta .rellenar {
+  min-width: 0; height: 26px; padding: 0 var(--espacio-2);
+  background: transparent; color: var(--apagado);
+  border: 1px solid var(--filete); font-size: var(--texto-chico);
+}
+li.compacta:hover .rellenar { background: var(--relleno); color: var(--sobre-acento); border-color: transparent; }
+
+.buscador {
+  width: 100%; height: 32px; box-sizing: border-box;
+  padding: 0 var(--espacio-2); margin-bottom: var(--espacio-2);
+  border: 1px solid var(--filete); border-radius: var(--radio-chico);
+  background: var(--campo); color: var(--cuerpo); font: inherit; font-size: var(--texto-chico);
+}
+.buscador::placeholder { color: var(--apagado); }
+.buscador:focus-visible { outline: 1px solid var(--acento); outline-offset: -1px; }

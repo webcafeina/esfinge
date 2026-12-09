@@ -1,0 +1,54 @@
+/* ===========================================================================
+ * Esqueleto «binance» — SOLO ESTRUCTURA.
+ *
+ * Su respuesta a «quién se queda con el ancho»: **el dato**. Es el sistema de
+ * las filas densas con datos, y resuelve el oro igual que aquí —relleno
+ * amarillo con tinta oscura, nunca blanco encima—, así que es el único de los
+ * cuatro que no obliga a tocar nada de la paleta.
+ *
+ * Qué se toma (~/sistemas-diseno-empresas/sistemas/binance):
+ *   · Radios 4 / 8: la esquina casi recta de una tabla.
+ *   · Separador de 1 px entre filas en vez de tarjeta: la fila no es un objeto,
+ *     es un renglón.
+ *   · La acción, al final y del alto del renglón.
+ * =========================================================================== */
+
+:root {
+  --radio: 8px;
+  --radio-chico: 4px;
+  --alto-control: 32px;
+  --texto: 14px;
+}
+
+ul { gap: 0; }
+li {
+  background: transparent;
+  border-radius: 0;
+  border-bottom: 1px solid var(--filete);
+  padding: var(--espacio-2) var(--espacio-1);
+}
+li:last-child { border-bottom: 0; }
+li:hover { background: var(--tarjeta); }
+
+.rellenar {
+  min-width: 0;
+  font-weight: 600;
+  font-size: var(--texto-chico);
+  padding: 0 var(--espacio-2);
+}
+
+.buscador {
+  width: 100%;
+  height: 36px;
+  box-sizing: border-box;
+  padding: 0 var(--espacio-2);
+  margin-bottom: var(--espacio-2);
+  border: 1px solid var(--filete);
+  border-radius: var(--radio-chico);
+  background: var(--campo);
+  color: var(--cuerpo);
+  font: inherit;
+  font-size: var(--texto);
+}
+.buscador::placeholder { color: var(--apagado); }
+.buscador:focus-visible { outline: 1px solid var(--acento); outline-offset: -1px; }

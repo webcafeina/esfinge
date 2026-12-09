@@ -1,0 +1,66 @@
+/* ===========================================================================
+ * Esqueleto «raycast» — SOLO ESTRUCTURA.
+ *
+ * Su respuesta a «quién se queda con el ancho»: **nadie**. El panel es una
+ * paleta de comandos —lista que se recorre con el teclado y se cierra en tres
+ * segundos—, así que la acción principal **no es un botón**: es la fila. Se
+ * pulsa la fila y rellena; a la derecha sólo aparece la tecla que lo haría.
+ *
+ * Qué se toma (~/sistemas-diseno-empresas/sistemas/raycast):
+ *   · El buscador **es la cabecera**: 44 px, sin marco, el primer elemento.
+ *   · La fila más densa de los 69: sin tarjeta, sin filete, sólo realce al pasar.
+ *   · Radios 8 / 10, y micro-piezas para las acciones de fila (la tecla).
+ * =========================================================================== */
+
+:root {
+  --radio: 10px;
+  --radio-chico: 8px;
+  --alto-control: 32px;
+  --texto: 14px;
+}
+
+/* La fila pierde la tarjeta: lo que la separa es el aire y el realce. */
+li {
+  background: transparent;
+  border-radius: var(--radio-chico);
+  padding: var(--espacio-2) var(--espacio-2);
+}
+li:hover { background: var(--elevada); }
+ul { gap: 0; }
+
+/* «Rellenar» deja de ser un bloque de oro y pasa a ser la tecla que lo hace.
+ * El oro se reserva para decir cuál está elegida, que es una cosa y no siete. */
+.rellenar {
+  min-width: 0;
+  height: 24px;
+  padding: 0 var(--espacio-2);
+  background: transparent;
+  color: var(--apagado);
+  border: 1px solid var(--filete);
+  border-radius: var(--radio-chico);
+  font-size: var(--texto-chico);
+  font-weight: 500;
+}
+li:hover .rellenar {
+  background: var(--relleno);
+  color: var(--sobre-acento);
+  border-color: transparent;
+}
+
+/* El buscador manda: es lo primero y es lo más alto de la pantalla. */
+.buscador {
+  width: 100%;
+  height: 44px;
+  box-sizing: border-box;
+  padding: 0 var(--espacio-2);
+  margin-bottom: var(--espacio-2);
+  border: 0;
+  border-bottom: 1px solid var(--filete);
+  border-radius: 0;
+  background: transparent;
+  color: var(--cuerpo);
+  font: inherit;
+  font-size: var(--texto-grande);
+}
+.buscador::placeholder { color: var(--apagado); }
+.buscador:focus-visible { outline: none; border-bottom-color: var(--acento); }

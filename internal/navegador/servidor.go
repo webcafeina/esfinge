@@ -7,6 +7,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"time"
 
@@ -49,6 +50,9 @@ type Fuente interface {
 	Estado() Estado
 	// CuentasDe son las entradas de ese dominio, **sin secretos**.
 	CuentasDe(dominio string) ([]Cuenta, error)
+	// Buscar son las entradas de **toda la bóveda** que casan con el texto, sin
+	// secretos y con su sitio dentro (ADR 0075). No filtra por origen: es el único.
+	Buscar(texto string) ([]Cuenta, error)
 	// CopiarSecreto pone la contraseña de una entrada en el portapapeles del
 	// sistema, **si es de ese dominio**. Devuelve en cuántos segundos se borrará.
 	//
@@ -149,7 +153,14 @@ const (
 	preguntasPorMinuto  = 60
 	rellenosPorMinuto   = 12
 	escriturasPorMinuto = 6
-	ventanaDeCuenta     = time.Minute
+	// Y desde la ADR 0075 hay un cuarto, **el de buscar**. Veinte por minuto: una
+	// persona teclea y el panel manda una consulta por pausa, no por tecla, así que
+	// veinte son muchas más de las que hace nadie. Es el más estrecho de los de
+	// leer a propósito, porque es el único que **no filtra por sitio**: lo que un
+	// relleno de más entrega es una contraseña, y lo que una búsqueda de más
+	// entrega es un trozo de la lista de sitios de la bóveda.
+	busquedasPorMinuto = 20
+	ventanaDeCuenta    = time.Minute
 )
 
 // Servidor atiende a la extensión del navegador.
@@ -314,6 +325,7 @@ type frenos struct {
 	preguntas  contador
 	rellenos   contador
 	escrituras contador
+	busquedas  contador
 }
 
 func nuevosFrenos() *frenos {
@@ -321,6 +333,7 @@ func nuevosFrenos() *frenos {
 		preguntas:  contador{tope: preguntasPorMinuto},
 		rellenos:   contador{tope: rellenosPorMinuto},
 		escrituras: contador{tope: escriturasPorMinuto},
+		busquedas:  contador{tope: busquedasPorMinuto},
 	}
 }
 
@@ -349,6 +362,12 @@ func (s *Servidor) Atender(p Peticion) Respuesta {
 		if esEscritura(p.Que) && !s.frenos.escrituras.cabe(ahora) {
 			return mal(MotivoDemasiado, "Demasiados cambios seguidos en la bóveda")
 		}
+		// **Y buscar gasta del suyo además del de preguntar**, no en vez de él: es
+		// el único verbo que no filtra por sitio, así que tiene que ser más caro
+		// que preguntar y no una forma más barata de hacerlo.
+		if p.Que == QueBuscar && !s.frenos.busquedas.cabe(ahora) {
+			return mal(MotivoDemasiado, "Demasiadas búsquedas seguidas")
+		}
 	}
 
 	// El estado y el emparejamiento son lo único que se contesta sin testigo, y
@@ -368,6 +387,32 @@ func (s *Servidor) Atender(p Peticion) Respuesta {
 	if !s.fuente.Emparejado(p.Testigo) {
 		return mal(MotivoSinEmparejar,
 			"Este navegador todavía no tiene permiso para hablar con la bóveda")
+	}
+
+	// **Buscar es la excepción a lo de abajo, y la única** (ADR 0075): busca en toda
+	// la bóveda, así que no tiene un origen con el que filtrar. Exigírselo igual
+	// sería copiar la forma de la regla sin su motivo, y además dejaría sin buscador
+	// justo el momento en que más se quiere —una pestaña en blanco, donde no hay
+	// origen que valga—. Lo que lo acota está en [QueBuscar] y nada de eso es el
+	// origen.
+	if p.Que == QueBuscar {
+		if e := s.fuente.Estado(); !e.Abierta {
+			if !e.Existe {
+				return mal(MotivoSinBoveda, "Aquí no hay ninguna bóveda todavía")
+			}
+			return mal(MotivoCerrada, "La bóveda está cerrada")
+		}
+		if len([]rune(strings.TrimSpace(p.Texto))) < MinimoDeLaBusqueda {
+			return mal(MotivoNoEncaja, "Escribe al menos dos letras")
+		}
+		cuentas, err := s.fuente.Buscar(strings.TrimSpace(p.Texto))
+		if err != nil {
+			return mal(MotivoCerrada, err.Error())
+		}
+		if len(cuentas) > TopeDeResultados {
+			cuentas = cuentas[:TopeDeResultados]
+		}
+		return Respuesta{OK: true, Cuentas: cuentas}
 	}
 
 	// A partir de aquí todo toca la bóveda, así que todo necesita un origen y la

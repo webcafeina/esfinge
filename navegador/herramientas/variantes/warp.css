@@ -1,0 +1,46 @@
+/* ===========================================================================
+ * Esqueleto «warp» — SOLO ESTRUCTURA.
+ *
+ * Su respuesta a «quién se queda con el ancho»: **se aprieta todo**. Es la
+ * escala más ceñida de los 69 —pasos de 2 px, radios de 1 a 6— y el único con
+ * un estado vacío que cabe en 360 sin reinterpretarlo.
+ *
+ * Es la apuesta contraria a las otras tres: en vez de quitarle sitio al oro,
+ * fabrica sitio. Lo que hay que mirar en su captura es si a 13 px y con esos
+ * radios el panel sigue pareciendo una aplicación o ya parece una tabla.
+ * =========================================================================== */
+
+:root {
+  --radio: 6px;
+  --radio-chico: 3px;
+  --alto-control: 28px;
+  --espacio-2: 6px;
+  --espacio-3: 10px;
+}
+
+li {
+  background: transparent;
+  border: 1px solid var(--filete);
+  border-radius: var(--radio-chico);
+  padding: var(--espacio-2);
+}
+li:hover { background: var(--tarjeta); }
+ul { gap: 2px; }
+
+.rellenar { min-width: 0; padding: 0 var(--espacio-2); font-size: var(--texto-chico); }
+
+.buscador {
+  width: 100%;
+  height: 28px;
+  box-sizing: border-box;
+  padding: 0 var(--espacio-2);
+  margin-bottom: var(--espacio-2);
+  border: 1px solid var(--filete);
+  border-radius: var(--radio-chico);
+  background: var(--campo);
+  color: var(--cuerpo);
+  font: inherit;
+  font-size: var(--texto-chico);
+}
+.buscador::placeholder { color: var(--apagado); }
+.buscador:focus-visible { outline: 1px solid var(--acento); outline-offset: -1px; }

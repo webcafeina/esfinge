@@ -2,7 +2,9 @@ import { expect, test } from "@playwright/test";
 import { Boveda } from "../src/nucleo/boveda";
 import { atender } from "../src/nucleo/fuente";
 import type { Entrada } from "../src/nucleo/entrada";
+import { soloDelPanel, VERBOS_SOLO_DEL_PANEL } from "../src/protocolo";
 import type { Peticion } from "../src/protocolo";
+import { readFileSync } from "node:fs";
 
 /**
  * Los verbos contestados con la bóveda del navegador (ADR 0040), con las reglas de
@@ -452,4 +454,63 @@ test("compartida: con editar se ofrece y se escribe como en la propia", async ()
   const g = await atender(p({ que: "guardar-cuenta", origen: "https://nuevo.es/entrar", usuario: "yo", secreto: "s" }), ajena, t);
   expect(g.ok).toBe(true);
   expect(b.buscar("Nuevo").length).toBe(1);
+});
+
+/* ------------------------------------------- el buscador (ADR 0075) */
+
+test("buscar: encuentra en toda la bóveda y no sólo en el sitio de la pestaña", async () => {
+  const { b } = await bovedaDePrueba();
+  // **Sin origen a propósito**: es el único verbo que no lo necesita, y lo que lo
+  // hace útil es poder buscar en una pestaña en blanco.
+  const r = await atender(p({ que: "buscar", texto: "correo" }), { existe: true, boveda: b });
+  expect(r.ok).toBe(true);
+  expect(r.cuentas?.map((c) => [c.titulo, c.sitio])).toEqual([["Correo", "correo.es"]]);
+});
+
+test("buscar: sólo credenciales, y sin secretos", async () => {
+  const { b } = await bovedaDePrueba();
+  // «banco» casa también con la nota segura, que no se rellena en ningún formulario.
+  const r = await atender(p({ que: "buscar", texto: "banco" }), { existe: true, boveda: b });
+  expect(r.cuentas?.map((c) => c.titulo)).toEqual(["Banco"]);
+  expect(JSON.stringify(r)).not.toContain("clave-banco");
+});
+
+test("buscar: con menos del mínimo no se busca", async () => {
+  const { b } = await bovedaDePrueba();
+  for (const texto of ["b", " b ", ""]) {
+    const r = await atender(p({ que: "buscar", texto }), { existe: true, boveda: b });
+    expect([texto, r.ok]).toEqual([texto, false]);
+  }
+});
+
+test("buscar: con la bóveda cerrada no sale nada", async () => {
+  const r = await atender(p({ que: "buscar", texto: "banco" }), { existe: true, boveda: null });
+  expect([r.ok, r.motivo]).toEqual([false, "cerrada"]);
+});
+
+/**
+ * **La valla del verbo vive en el trabajador y Go no puede comprobarla**, así que lo
+ * único que impide que un verbo nuevo de la lista se quede sin ella es esto: leer el
+ * fuente de `fondo.ts` y exigir que cada uno se compruebe contra `esPanel`.
+ *
+ * Es la familia de «una regla en dos listas se desalinea sola», que aquí ya ha
+ * costado ocho veces. Y la guarda **busca la comprobación y no el nombre**: con un
+ * `includes` a secas encontraría el comentario que la explica, que es exactamente
+ * cómo nació mal la del instalador de Windows.
+ */
+test("cada verbo de los del panel lo comprueba el trabajador contra esPanel", () => {
+  const fondo = readFileSync(new URL("../src/fondo.ts", import.meta.url), "utf8");
+  // La línea que decide, sin comentarios: las de `//` se van antes de buscar.
+  const codigo = fondo
+    .split("\n")
+    .filter((l) => !l.trim().startsWith("//") && !l.trim().startsWith("*"))
+    .join("\n");
+  expect(VERBOS_SOLO_DEL_PANEL.length).toBeGreaterThan(0);
+  for (const que of VERBOS_SOLO_DEL_PANEL) {
+    expect(soloDelPanel(que)).toBe(true);
+  }
+  // Y que la comprobación esté, pedida por la función y no por el verbo: si alguien
+  // la escribe a mano para uno de ellos, la lista deja de mandar.
+  expect(codigo).toContain("soloDelPanel(");
+  expect(codigo).toMatch(/soloDelPanel\(.*\)\s*&&\s*!esPanel/);
 });

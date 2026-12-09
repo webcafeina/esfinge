@@ -24,6 +24,7 @@ import { ahora as ahoraDelNucleo, type Boveda } from "./boveda";
 import { codigoEn, leerSemilla, quedan } from "./codigos";
 import { dominioDeOrigen, encaja, hostDe } from "./dominios";
 import { cambiarSecreto, rfc3339, type Entrada } from "./entrada";
+import { MINIMO_DE_LA_BUSQUEDA, TOPE_DE_RESULTADOS } from "../protocolo";
 import type { Afirmacion, Cuenta, Oferta, Peticion, Respuesta } from "../protocolo";
 import {
   crearLlave,
@@ -68,6 +69,11 @@ const holgados = typeof __FRENOS_HOLGADOS__ !== "undefined" && __FRENOS_HOLGADOS
 const PREGUNTAS_POR_MINUTO = holgados ? 600 : 60;
 const RELLENOS_POR_MINUTO = holgados ? 120 : 12;
 const ESCRITURAS_POR_MINUTO = holgados ? 60 : 6;
+// Y el de buscar (ADR 0075), **el más estrecho de los de leer** y por una razón:
+// es el único verbo que no filtra por sitio, así que lo que una búsqueda de más
+// entrega es un trozo de la lista de sitios de la bóveda.
+const BUSQUEDAS_POR_MINUTO = holgados ? 200 : 20;
+
 
 /** Un freno de ventana fija de un minuto, como `contador` en Go. */
 class Freno {
@@ -95,6 +101,7 @@ const frenos = {
   preguntas: new Freno(PREGUNTAS_POR_MINUTO),
   rellenos: new Freno(RELLENOS_POR_MINUTO),
   escrituras: new Freno(ESCRITURAS_POR_MINUTO),
+  busquedas: new Freno(BUSQUEDAS_POR_MINUTO),
 };
 
 const mal = (motivo: Respuesta["motivo"], error: string): Respuesta => ({ ok: false, motivo, error });
@@ -124,9 +131,30 @@ export async function atender(p: Peticion, e: EstadoDeLaFuente, ahora = Date.now
   if (esEscritura(p.que) && !frenos.escrituras.cabe(ahora)) {
     return mal("demasiado", "Demasiados cambios seguidos en la bóveda");
   }
+  if (p.que === "buscar" && !frenos.busquedas.cabe(ahora)) {
+    return mal("demasiado", "Demasiadas búsquedas seguidas");
+  }
 
   if (p.que === "estado") return { ok: true, estado: { existe: e.existe, abierta: e.boveda !== null } };
   if (p.que === "emparejar") return { ok: true, testigo: "cuenta" };
+
+  // **Buscar es la excepción a lo de abajo, y la única** (ADR 0075): busca en toda
+  // la bóveda, así que no tiene un origen con el que filtrar. Exigírselo igual
+  // dejaría sin buscador justo donde más se quiere, una pestaña en blanco.
+  //
+  // Y **quién puede pedirlo no se decide aquí**: lo decide `fondo.ts` mirando a
+  // quién pertenece el puerto. Esto es el núcleo, y le llega lo que el trabajador
+  // ya ha dejado pasar.
+  if (p.que === "buscar") {
+    const b0 = e.boveda;
+    if (!b0) {
+      if (!e.existe) return mal("sin-boveda", "Aquí no hay ninguna bóveda todavía");
+      return mal("cerrada", "La bóveda está cerrada");
+    }
+    const texto = (p.texto ?? "").trim();
+    if ([...texto].length < MINIMO_DE_LA_BUSQUEDA) return mal("no-encaja", "Escribe al menos dos letras");
+    return { ok: true, cuentas: buscarEn(b0, texto) };
+  }
 
   // El origen se comprueba **antes** de mirar si hay bóveda, como en Go: una
   // dirección que no vale contesta siempre lo mismo, esté abierta o cerrada.
@@ -407,6 +435,25 @@ export function cuentasDe(b: Boveda, dominio: string): Cuenta[] {
   for (const x of b.buscar("")) {
     if (x.tipo !== "credencial" || !leEncaja(x, dominio)) continue;
     out.push(cuentaDe(b.ver(x.id)!));
+  }
+  return out;
+}
+
+/**
+ * Toda la bóveda, **sin filtrar por sitio** (ADR 0075). Sólo credenciales, igual
+ * que `cuentasDe`, y con el sitio de cada una dentro: es lo que el panel devuelve
+ * como origen al copiar, para que la comprobación de siempre pase por construcción.
+ *
+ * Se corta **antes** de abrir cada entrada, no después: saber si tiene segundo
+ * factor obliga a mirarla entera, y hacerlo con todo lo que casa con «ab» sería
+ * leer la bóveda para tirar casi todo.
+ */
+export function buscarEn(b: Boveda, texto: string): Cuenta[] {
+  const out: Cuenta[] = [];
+  for (const x of b.buscar(texto)) {
+    if (x.tipo !== "credencial") continue;
+    if (out.length >= TOPE_DE_RESULTADOS) break;
+    out.push({ ...cuentaDe(b.ver(x.id)!), sitio: x.sitios?.[0] ?? "" });
   }
   return out;
 }

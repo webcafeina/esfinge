@@ -5227,6 +5227,62 @@ de ahí.
   el intermitente de la banda.
 
 
+## 2026-12-09 · La galería decide que no, y entra el buscador
+
+- **Primero, el fallo del instalador de Windows**, que venía de la sesión anterior: `wails.json`
+  llevaba `productVersion` escrito a mano y **se dejó de subir el 2026-09-09**, así que setenta y dos
+  versiones escribieron **2.14.3** en el registro de todos los Windows donde se instaló Esfinge. Lo
+  cazó un moderador de winget, no nosotros. Arreglado con un guion del que preguntan los dos flujos
+  (`herramientas/version-del-instalador.sh`), el campo del repositorio a **`0.0.0`** —un valor
+  plausible es lo que tapó esto tres meses— y una guarda que recorre **trabajo a trabajo**. Comentado
+  y cerrado el PR 496984 de winget. Comprometido en `8473970`.
+- **La guarda nació mal dos veces**, las dos de familias ya conocidas aquí: primero preguntaba por
+  «wails build» con un `Contains` y encontraba **el comentario que lo nombra**; luego comparaba
+  posiciones en el fichero entero, y el primer `wails build` de `publicar.yml` es el de otro trabajo.
+- **La galería, y la vuelta que costó.** La primera eran **cuatro repintados en CSS** y el cliente lo
+  vio en una frase: *«realmente no hay una redefinición de lo visual no?»*. Tenía razón —una hoja
+  superpuesta sólo puede repintar—, así que el arnés pasó a admitir un `.js` por variante y se
+  construyeron **tres anatomías** que sí cambian el marcado: paleta de comandos, una cuenta, ficha de
+  sitio. Con las ocho medidas delante eligió **dejar el panel como está y quedarse sólo con el
+  buscador**, y la tabla le da la razón: hoy corta los mismos dos textos que la mejor y es el más bajo
+  de todos.
+- **Dos mediciones mías nacieron malas**: una contaba los textos cortados **por nombre de clase** y
+  favorecía justo a la variante que los renombraba, y otra daba por hecho que `display:flex` implicaba
+  fila cuando `panel.css` ya tenía esa caja en `column`. Las dos salieron de instrumentar el arnés, no
+  de leer el CSS.
+- **El buscador, entero** (ADR 0075): verbo `buscar` en el canal —Go y el espejo—, en el núcleo con
+  cuenta, la valla en el trabajador y el campo en la pantalla. Busca en **toda la bóveda**, es **sólo
+  del panel**, y de otro sitio **se copia y nunca se rellena**. Y **no toca ninguna comprobación de
+  origen en Go**: el panel vuelve a pedir con el sitio de la propia entrada como origen.
+- **Lo que entrega, escrito en `seguridad.md`**: el freno de 60/min existía para que nadie
+  reconstruyera la lista de sitios con un diccionario de dominios, y esto lo da directamente. Quedan
+  freno propio, mínimo de dos letras, tope de veinte y la valla del panel, **que vive en TypeScript y
+  Go no puede comprobar** — la primera de este canal.
+- **La regla «esto sólo se pide desde el panel» ya existía para los verbos de la cuenta y no la
+  probaba nada.** Sacada a `VERBOS_SOLO_DEL_PANEL`, con una guarda que **lee el fuente del trabajador**
+  y exige la comprobación **pidiendo la función y no el nombre** — buscar el nombre encontraría el
+  comentario que lo explica, que es como nació mal la del instalador.
+- **Tres pruebas mías pasaron en verde con la mutación dentro**, y ninguna por el mismo motivo. El
+  tope de resultados comparaba contra la constante **en los dos lados**. La del mínimo **medía antes
+  de que corriera el plazo**, porque las filas del sitio ya estaban. Y la de Escape pasaba por una
+  razón que no es la mía: en Chromium un `type="search"` **lo vacía el propio navegador**, así que lo
+  que mi código impide —que el panel se cierre— no lo veía nadie, porque `window.close()` no cierra
+  una página que abrió Playwright. El doble cuenta ahora los intentos de cerrar.
+- **Y la captura volvió a ganarle a las pruebas, dos veces.** La primera salió **con la lista de
+  antes**, porque esperaba a una tercera fila y ya había tres — la misma trampa que acababa de
+  arreglar en la prueba, repetida cinco minutos después. Y con los resultados ya a la vista enseñó lo
+  que ninguna aserción dijo: **se cortaba justo el sitio** (`administracion@webcafeina.com · c…`), que
+  es el dato por el que esa fila está ahí. El sitio va ahora **delante** del usuario.
+- **Verificado**: `make comprobar` (cero fallos), `cd navegador && pnpm run comprobar` (215) y
+  `make e2e` (312, 10 saltadas) — las tres en verde. Cada guarda nueva **mutada en rojo**: cuatro en
+  Go, cinco en el panel y dos en la lista de verbos. Y la pantalla **mirada en una captura recién
+  sacada**, en los dos temas.
+- **Queda abierto**: enseñarle `navegador/capturas/buscando-claro.png` y publicar; las **dos lupas**
+  del estado vacío, que las creó este cambio y no se tocan sin que lo pida; la galería **sin puerta
+  que la corra** (→ `deuda.md`); y lo de siempre —el inglés, el menú de Snap, maximizar en KDE y el
+  intermitente de la banda—.
+
+
 ## Plantilla
 
 ```

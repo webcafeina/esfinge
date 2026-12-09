@@ -1,0 +1,53 @@
+/* ===========================================================================
+ * Esqueleto «vercel» — SOLO ESTRUCTURA. La paleta sigue siendo la nuestra.
+ *
+ * Qué se toma del sistema (~/sistemas-diseno-empresas/sistemas/vercel):
+ *   · Radios 6 / 8 en vez de 9 con 6: **un solo lenguaje de esquina**.
+ *   · Controles de 32, que es el escalón chico de sus tres (32/40/48). El panel
+ *     está hoy en 28, por debajo del que menos pide de los 69 sistemas.
+ *   · **La profundidad sale del filete, no del relleno**: es su regla escrita.
+ *     Las filas pierden el fondo de tarjeta y ganan un borde de 1 px.
+ *   · Texto de 14, que es lo que usan los 69. Hoy son 13.
+ * =========================================================================== */
+
+:root {
+  --radio: 8px;
+  --radio-chico: 6px;
+  --alto-control: 32px;
+  --texto: 14px;
+  --texto-chico: 13px;
+}
+
+/* La fila deja de ser una tarjeta rellena y pasa a ser una caja con filete. */
+li {
+  background: transparent;
+  border: 1px solid var(--filete);
+  padding: var(--espacio-3) var(--espacio-2);
+}
+li:hover {
+  background: var(--tarjeta);
+  border-color: var(--filete-fuerte);
+}
+
+/* El oro deja de gritar: pasa de bloque ancho a botón del tamaño de su texto. */
+.primario {
+  min-width: 0;
+  font-weight: 500;
+}
+
+/* El buscador, que es lo que hoy no existe. 40 px, el escalón mediano. */
+.buscador {
+  width: 100%;
+  height: 40px;
+  box-sizing: border-box;
+  padding: 0 var(--espacio-3);
+  margin-bottom: var(--espacio-3);
+  border: 1px solid var(--filete);
+  border-radius: var(--radio-chico);
+  background: var(--lienzo);
+  color: var(--cuerpo);
+  font: inherit;
+  font-size: var(--texto);
+}
+.buscador::placeholder { color: var(--apagado); }
+.buscador:focus-visible { outline: 2px solid var(--acento); outline-offset: -1px; }

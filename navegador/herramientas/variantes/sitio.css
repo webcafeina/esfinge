@@ -1,0 +1,45 @@
+/* ===========================================================================
+ * C · «Tarjeta de sitio» — ANATOMÍA.
+ *
+ * Qué deja de existir: el monograma de cada fila —el sitio ya está arriba, con
+ * su icono de verdad— y la jerarquía invertida, porque lo que distingue dos
+ * cuentas del mismo sitio es el usuario y hoy va debajo y en gris.
+ * =========================================================================== */
+
+:root { --radio: 10px; --radio-chico: 6px; --alto-control: 30px; --texto: 14px; }
+
+header.ficha {
+  align-items: center;
+  padding: var(--espacio-3);
+  background: var(--tarjeta);
+  border-radius: var(--radio);
+  margin-bottom: var(--espacio-3);
+}
+header.ficha .marca { display: none; }
+header.ficha .cabecera > strong { font-size: var(--texto-chico); color: var(--apagado); font-weight: 400; }
+header.ficha .sitio { font-size: var(--texto-grande); font-weight: 600; }
+header.ficha #favicon { width: 20px; height: 20px; }
+header.ficha .cuantas { display: block; font-size: var(--texto-chico); color: var(--apagado); }
+
+li.dentro-ficha {
+  background: transparent;
+  border-bottom: 1px solid var(--filete);
+  border-radius: 0;
+  padding: var(--espacio-2) var(--espacio-1);
+}
+li.dentro-ficha:last-child { border-bottom: 0; }
+li.dentro-ficha:hover { background: var(--tarjeta); }
+li.dentro-ficha .usuario { font-size: var(--texto); color: var(--cuerpo); font-weight: 600; }
+li.dentro-ficha .nombre.secundario { font-size: var(--texto-chico); color: var(--apagado); font-weight: 400; }
+li.dentro-ficha .rellenar {
+  min-width: 0; padding: 0 var(--espacio-3); font-size: var(--texto-chico); font-weight: 600;
+}
+
+.buscador {
+  width: 100%; height: 32px; box-sizing: border-box;
+  padding: 0 var(--espacio-2); margin-bottom: var(--espacio-2);
+  border: 1px solid var(--filete); border-radius: var(--radio-chico);
+  background: var(--campo); color: var(--cuerpo); font: inherit; font-size: var(--texto-chico);
+}
+.buscador::placeholder { color: var(--apagado); }
+.buscador:focus-visible { outline: 1px solid var(--acento); outline-offset: -1px; }

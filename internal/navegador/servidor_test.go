@@ -3,6 +3,7 @@ package navegador
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net"
 	"path/filepath"
 	"reflect"
@@ -23,6 +24,7 @@ type bovedaFalsa struct {
 	escritas        int        // cuántas veces se ha escrito en la bóveda
 	ultimoOrigen    string     // con qué origen llegó la última petición de llaves
 	vecesDominios   int        // cuántas veces se ha pedido la lista de dominios
+	buscadas        int        // cuántas veces se ha buscado en toda la bóveda
 	vecesCrear      int        // cuántas veces se ha pedido crear una llave
 	noPuedeCrear    bool       // para el caso en que crear no está disponible
 	ultimaNueva     LlaveNueva // con qué llegó la última petición de crear
@@ -46,6 +48,20 @@ func (b *bovedaFalsa) CuentasDe(dominio string) ([]Cuenta, error) {
 	for _, e := range lasEntradas {
 		if Encaja(e.sitio, dominio) {
 			out = append(out, Cuenta{ID: e.id, Titulo: e.titulo, Usuario: e.usuario})
+		}
+	}
+	return out, nil
+}
+
+// Buscar mira en todas las entradas y **no filtra por sitio**, que es justo lo que
+// la hace distinta de CuentasDe: devuelve el sitio de cada una para que quien la
+// enseñe pueda volver a pedirla con él como origen (ADR 0075).
+func (b *bovedaFalsa) Buscar(texto string) ([]Cuenta, error) {
+	b.buscadas++
+	var out []Cuenta
+	for _, e := range lasEntradas {
+		if strings.Contains(strings.ToLower(e.titulo+" "+e.usuario+" "+e.sitio), strings.ToLower(texto)) {
+			out = append(out, Cuenta{ID: e.id, Titulo: e.titulo, Usuario: e.usuario, Sitio: e.sitio})
 		}
 	}
 	return out, nil
@@ -830,4 +846,131 @@ func TestCrearUnaLlaveEsUnaEscritura(t *testing.T) {
 	if b.vecesCrear != antes+1 {
 		t.Errorf("la fuente se ha llamado %d veces más de lo esperado", b.vecesCrear-antes-1)
 	}
+}
+
+// El camino entero del buscador (ADR 0075): se busca algo de **otro** sitio, y lo
+// que se encuentra se puede copiar.
+//
+// **Lo que de verdad prueba esto no es que encuentre**, que es lo fácil: es que
+// copiar un resultado de otro sitio funcione **sin relajar ninguna comprobación de
+// origen**. El panel vuelve a llamar con el sitio que el propio buscador le ha
+// dado, y `copiar-secreto` se queda exactamente como estaba. Si alguien quita el
+// `Sitio` de la respuesta, esto se cae: no habría con qué volver a pedirla.
+func TestElCaminoDelBuscador(t *testing.T) {
+	b := nuevaFalsa()
+	s := &Servidor{fuente: b}
+
+	// Estando en un sitio, se busca algo que no es de ese sitio.
+	r := pedir(s, Peticion{
+		Que: QueBuscar, Testigo: "el-testigo", Texto: "correo",
+		Origen: "https://www.banco.es/entrar",
+	})
+	if !r.OK || len(r.Cuentas) != 1 || r.Cuentas[0].Titulo != "Correo" {
+		t.Fatalf("buscar: %+v", r)
+	}
+	if r.Cuentas[0].Sitio != "https://correo.com" {
+		t.Fatalf("el resultado no trae su sitio, así que no se puede volver a pedir: %+v", r.Cuentas[0])
+	}
+	// Y sin secretos, igual que `cuentas`.
+	crudo, _ := json.Marshal(r)
+	if strings.Contains(string(crudo), "otra clave") {
+		t.Errorf("el buscador devuelve la contraseña dentro: %s", crudo)
+	}
+
+	// Con el sitio que ha dicho el buscador, copiar funciona. **Éste es el punto.**
+	r = pedir(s, Peticion{
+		Que: QueCopiarSecreto, Testigo: "el-testigo",
+		ID: r.Cuentas[0].ID, Origen: r.Cuentas[0].Sitio,
+	})
+	if !r.OK {
+		t.Fatalf("copiar lo que el buscador encontró: %+v", r)
+	}
+	if b.portapapeles != "otra clave" {
+		t.Errorf("portapapeles = %q", b.portapapeles)
+	}
+
+	// Y lo que sigue sin poder pasar: rellenar en el sitio donde estás una cuenta
+	// de otro. No hace falta una guarda nueva —la de siempre lo impide—, y esta
+	// línea existe para que se note si alguien la quita.
+	r = pedir(s, Peticion{
+		Que: QueRellenar, Testigo: "el-testigo", ID: "2",
+		Origen: "https://www.banco.es/entrar",
+	})
+	if r.OK {
+		t.Error("ha rellenado en banco.es una cuenta de correo.com")
+	}
+}
+
+// Buscar **no exige origen**, que es lo que lo hace útil justo donde más se quiere:
+// una pestaña en blanco, donde no hay dirección que valga.
+func TestBuscarNoExigeOrigen(t *testing.T) {
+	s := &Servidor{fuente: nuevaFalsa()}
+	r := pedir(s, Peticion{Que: QueBuscar, Testigo: "el-testigo", Texto: "banco"})
+	if !r.OK || len(r.Cuentas) != 1 {
+		t.Fatalf("buscar sin origen: %+v", r)
+	}
+	// Pero sí testigo: es lo único que no se relaja.
+	if r2 := pedir(s, Peticion{Que: QueBuscar, Texto: "banco"}); r2.OK {
+		t.Error("ha buscado sin estar emparejado")
+	}
+}
+
+// Lo que acota el daño, junto: sin estas tres, buscar es volcar la bóveda.
+func TestBuscarEstaAcotado(t *testing.T) {
+	// **Una letra no es una búsqueda, es un volcado en veintisiete peticiones.**
+	s := &Servidor{fuente: nuevaFalsa()}
+	if r := pedir(s, Peticion{Que: QueBuscar, Testigo: "el-testigo", Texto: "b"}); r.OK {
+		t.Error("ha buscado con una sola letra")
+	}
+	// Y los espacios no cuentan como letras.
+	if r := pedir(s, Peticion{Que: QueBuscar, Testigo: "el-testigo", Texto: " b "}); r.OK {
+		t.Error("ha buscado con una letra y espacios alrededor")
+	}
+
+	// **El tope de resultados**, y el número va **escrito y no leído de la
+	// constante**. La primera versión decía `cuantas: TopeDeResultados + 5` y
+	// comparaba contra `TopeDeResultados`: los dos lados salían del mismo sitio, así
+	// que subir la constante a 9999 movía la bóveda falsa con ella y **la prueba
+	// pasaba en verde** — comprobado mutándola. Es la trampa de la casa, la de
+	// comparar algo consigo mismo. Si el tope se cambia a propósito, este 20 se
+	// cambia a mano, que es lo que lo convierte en una decisión.
+	muchas := &falsaConMuchas{bovedaFalsa: nuevaFalsa(), cuantas: 50}
+	s = &Servidor{fuente: muchas}
+	r := pedir(s, Peticion{Que: QueBuscar, Testigo: "el-testigo", Texto: "cuenta"})
+	if !r.OK || len(r.Cuentas) != 20 {
+		t.Fatalf("tope: salieron %d de 20, con %d en la bóveda", len(r.Cuentas), muchas.cuantas)
+	}
+
+	// **Y su propio freno, más estrecho que el de preguntar.** Se gastan las
+	// búsquedas y se comprueba que `cuentas` sigue contestando: si buscar gastara
+	// del freno general, esta línea se caería y el fallo sería del tamaño
+	// equivocado —se quedaría sin panel quien sólo ha buscado—.
+	s = &Servidor{fuente: nuevaFalsa(), frenos: nuevosFrenos()}
+	for i := 0; i < busquedasPorMinuto; i++ {
+		if r := pedir(s, Peticion{Que: QueBuscar, Testigo: "el-testigo", Texto: "banco"}); !r.OK {
+			t.Fatalf("la búsqueda %d ya no cabe: %+v", i, r)
+		}
+	}
+	if r := pedir(s, Peticion{Que: QueBuscar, Testigo: "el-testigo", Texto: "banco"}); r.OK {
+		t.Error("ha buscado por encima de su freno")
+	}
+	if r := pedir(s, Peticion{
+		Que: QueCuentas, Testigo: "el-testigo", Origen: "https://www.banco.es/x",
+	}); !r.OK {
+		t.Errorf("gastar las búsquedas ha dejado sin panel: %+v", r)
+	}
+}
+
+// falsaConMuchas tiene más entradas que el tope, para poder verlo.
+type falsaConMuchas struct {
+	*bovedaFalsa
+	cuantas int
+}
+
+func (b *falsaConMuchas) Buscar(string) ([]Cuenta, error) {
+	var out []Cuenta
+	for i := 0; i < b.cuantas; i++ {
+		out = append(out, Cuenta{ID: fmt.Sprint(i), Titulo: "Cuenta", Sitio: "https://ejemplo.com"})
+	}
+	return out, nil
 }

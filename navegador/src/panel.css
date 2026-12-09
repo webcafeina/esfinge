@@ -162,6 +162,65 @@ header {
 .monograma[data-tinte="7"] { background: var(--tinte-icono-7); }
 .monograma[data-tinte="8"] { background: var(--tinte-icono-8); }
 
+/* ----------------------------------------------------------- buscador */
+
+/* El campo de buscar en toda la bóveda (ADR 0075). **Los mismos tokens que los
+ * campos de la cuenta**, a propósito: el aspecto del panel no cambia con esto —lo
+ * eligió el cliente después de ver siete alternativas en una galería— y reusar la
+ * pareja ya medida es lo que impide estrenar una sin querer. */
+.buscador {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.buscador .icono-buscar {
+  position: absolute;
+  left: var(--espacio-2);
+  display: flex;
+  pointer-events: none;
+  color: var(--apagado); /* el glifo de la lupa, sobre el campo */
+}
+
+/* **El tamaño se dice aquí.** `ICONOS.lupa` es un `svg` con `viewBox` y sin ancho
+ * ni alto, y eso en este proyecto ya salió una vez midiendo doscientos píxeles y
+ * encogiendo a cero el texto de al lado. */
+.buscador .icono-buscar svg {
+  width: 14px;
+  height: 14px;
+}
+
+.buscador input {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--alto-control);
+  /* Sitio para la lupa a la izquierda: el relleno del campo más el glifo. */
+  padding: 0 var(--espacio-2) 0 calc(var(--espacio-2) * 2 + 14px);
+  font-family: var(--fuente);
+  font-size: var(--texto);
+  color: var(--tinta); /* «lo que se teclea en un campo» */
+  background: var(--campo);
+  border: 0.5px solid var(--filete-fuerte);
+  border-radius: var(--radio-chico);
+  /* La cruz de limpiar que pinta el navegador trae su propio color y su propio
+   * tamaño, así que no se usa: lo que vacía el campo es Escape, y está dicho. */
+  appearance: none;
+}
+
+.buscador input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.buscador input::placeholder {
+  color: var(--apagado); /* «el texto de ejemplo de un campo» */
+}
+
+.buscador input:focus-visible {
+  outline: none;
+  border-color: var(--acento); /* «borde de un campo con el foco» */
+  box-shadow: 0 0 0 1px var(--acento);
+}
+
 /* --------------------------------------------------------------- lista */
 
 ul {

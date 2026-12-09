@@ -1,0 +1,11 @@
+/* ===========================================================================
+ * «actual» — el panel de HOY, sin una sola línea de cambio. sin-buscador
+ *
+ * Existe para que la comparación sea justa: las variantes se miran con siete
+ * cuentas, y la captura de hoy que había era de tres. Comparar esas dos sería
+ * comparar dos cosas distintas y darle la razón a la que tiene menos filas.
+ *
+ * La marca `sin-buscador` de arriba le dice al arnés que no le inyecte el campo
+ * de búsqueda —hoy no existe, que es justo lo que hay que ver— y que por tanto
+ * tampoco exija verlo.
+ * =========================================================================== */

@@ -219,6 +219,45 @@ func (f fuenteDelNavegador) CuentasDe(dominio string) ([]navegador.Cuenta, error
 	return out, nil
 }
 
+// Buscar es el único de esta interfaz que **no filtra por sitio** (ADR 0075).
+//
+// Lo que sí filtra, y es deliberado: **sólo credenciales**, igual que [CuentasDe].
+// Una nota segura o una tarjeta no se rellenan en un formulario y su secreto no es
+// una contraseña, así que enseñarlas aquí sería ofrecer acciones que no existen.
+// El día que el panel sepa hacer algo con ellas, esto se amplía y se dice.
+//
+// Y **se corta antes de mirar los códigos**, no después: saber si una entrada tiene
+// segundo factor obliga a abrirla entera con `Ver`, y hacerlo con todo lo que casa
+// con «a» sería leer la bóveda entera para tirar casi todo. El tope del protocolo
+// sigue estando, porque esto es una implementación y aquello es la promesa.
+func (f fuenteDelNavegador) Buscar(texto string) ([]navegador.Cuenta, error) {
+	b := f.a.boveda()
+	if b == nil {
+		return nil, boveda.ErrCerrada
+	}
+	var out []navegador.Cuenta
+	for _, e := range b.Buscar(texto) {
+		if e.Tipo != boveda.TipoCredencial {
+			continue
+		}
+		if len(out) >= navegador.TopeDeResultados {
+			break
+		}
+		// El sitio va dentro porque es lo que el panel devolverá como origen al
+		// copiar; sin él, esa entrada se puede enseñar y no se puede usar.
+		sitio := ""
+		if len(e.Sitios) > 0 {
+			sitio = e.Sitios[0]
+		}
+		completa, _ := b.Ver(e.ID)
+		out = append(out, navegador.Cuenta{
+			ID: e.ID, Titulo: e.Titulo, Usuario: e.Usuario,
+			TieneCodigo: completa.TOTP != "", Sitio: sitio,
+		})
+	}
+	return out, nil
+}
+
 // CopiarSecreto y CopiarCodigo **copian por Go**, y ése es el motivo de que en
 // esta entrega no salga ni un secreto hacia el navegador.
 //

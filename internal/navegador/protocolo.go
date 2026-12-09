@@ -70,6 +70,40 @@ const (
 	// que va a caducar antes de que alguien pulse «Verificar».
 	QueRellenarCodigo = "rellenar-codigo"
 
+	// QueBuscar busca en **toda la bóveda**, no en el sitio de la pestaña, y es el
+	// único verbo de este canal que no filtra por origen (ADR 0075).
+	//
+	// **Rompe la regla de la cabecera de este fichero**, y eso merece decirse aquí y
+	// no sólo en la ficha: hasta hoy «una entrada de otro sitio no sale por aquí»
+	// era cierto sin excepciones. Lo pidió el cliente porque el panel, sin esto, es
+	// un callejón sin salida en cuanto el sitio no tiene cuentas guardadas — y la
+	// pantalla de ese estado lleva dibujada una lupa que no busca nada.
+	//
+	// Lo que cuesta, dicho en voz alta: **el freno de [preguntasPorMinuto] existe
+	// para que nadie reconstruya la lista de sitios de la bóveda con un diccionario
+	// de dominios**, que es lo que la ADR 0024 decidió cifrar en el disco. Con esto
+	// no hace falta diccionario: se pide «a», «b», «c». Lo que queda:
+	//
+	//   - **Sólo el panel lo puede pedir**, y eso lo impone el trabajador de la
+	//     extensión mirando `sender.url` —no el nombre del puerto, que lo elige
+	//     quien lo abre—. **Aquí no se puede comprobar**: es el primer verbo de este
+	//     canal cuya valla vive al otro lado, y por eso lo demás de esta lista es
+	//     cinturón y no adorno.
+	//   - **Freno propio** ([busquedasPorMinuto]), más estrecho que el de preguntar.
+	//   - **Largo mínimo** ([MinimoDeLaBusqueda]): una consulta de una letra es un
+	//     volcado con otro nombre.
+	//   - **Tope de resultados** ([TopeDeResultados]).
+	//   - **Sin secretos**, como [QueCuentas]: título, usuario, sitio e
+	//     identificador, y nada más.
+	//
+	// Y **devuelve el sitio de cada entrada**, que no es un dato de adorno: es lo
+	// que permite que copiar la contraseña de un resultado de otro sitio **no toque
+	// ninguna comprobación de origen**. El panel vuelve a llamar con ese sitio como
+	// origen y [QueCopiarSecreto] se queda exactamente como estaba. Una página no
+	// puede hacer lo mismo porque el trabajador le pisa el `Origen` con la
+	// dirección de su pestaña.
+	QueBuscar = "buscar"
+
 	// Los cuatro verbos de la entrega 3, **los primeros que escriben en la bóveda**
 	// desde el navegador (ADR 0032). Hasta aquí el navegador solo leía.
 	//
@@ -129,11 +163,21 @@ const (
 // LoQueSePuedePedir es la lista, en un sitio, para que añadir algo sea una
 // decisión y no un efecto de haber escrito un `case` más.
 var LoQueSePuedePedir = []string{
-	QueEstado, QueEmparejar, QueCuentas, QueCopiarSecreto, QueCopiarCodigo,
+	QueEstado, QueEmparejar, QueCuentas, QueBuscar, QueCopiarSecreto, QueCopiarCodigo,
 	QueRellenar, QueRellenarCodigo,
 	QueOfrecer, QueGuardarCuenta, QueActualizarCuenta, QueNuncaAqui,
 	QueLlaves, QueFirmarLlave, QueCrearLlave,
 }
+
+// Lo que acota [QueBuscar], y va junto porque por separado no vale.
+//
+// **El mínimo no es una comodidad de la interfaz**: con una letra, buscar es
+// volcar la bóveda en veintisiete peticiones. Y el tope tampoco: sin él, una sola
+// consulta corta devuelve la lista de sitios entera.
+const (
+	MinimoDeLaBusqueda = 2
+	TopeDeResultados   = 20
+)
 
 // VersionDelProtocolo la manda la extensión en cada petición.
 //
@@ -154,6 +198,8 @@ type Peticion struct {
 	ID     string `json:"id,omitempty"`
 	// Testigo es lo que se le dio a esta extensión al emparejarla.
 	Testigo string `json:"testigo,omitempty"`
+	// Texto es lo que se busca, y sólo lo usa [QueBuscar].
+	Texto string `json:"texto,omitempty"`
 	// Quien es el nombre que la extensión da de sí misma, para poder enseñarlo al
 	// emparejar. **No se cree**: sirve para escribir «Chrome» en un diálogo, no
 	// para decidir nada.
@@ -312,6 +358,13 @@ type Cuenta struct {
 	// —que esa cuenta tiene segundo factor—, y hace falta de todas formas para
 	// rellenar el código solo, que es lo siguiente.
 	TieneCodigo bool `json:"tieneCodigo,omitempty"`
+	// Sitio es el primero de los de la entrada, y **sólo lo rellena [QueBuscar]**.
+	//
+	// No es informativo: es lo que el panel manda como `Origen` al copiar, para que
+	// la comprobación de siempre pase por construcción y no haya que relajarla.
+	// En [QueCuentas] va vacío a propósito — allí el sitio ya lo sabe quien pregunta,
+	// porque es el suyo, y decirlo sería repetir el dato que se usó para filtrar.
+	Sitio string `json:"sitio,omitempty"`
 }
 
 // Estado es lo poco que se puede saber sin haber abierto nada.

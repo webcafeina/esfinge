@@ -53,6 +53,7 @@ import {
   type UsuarioEscrito,
 } from "./pendientes";
 import {
+  soloDelPanel,
   VERSION_DEL_PROTOCOLO,
   type Peticion,
   type Respuesta,
@@ -830,6 +831,18 @@ api.runtime.onConnect.addListener((puerto) => {
         // Así pasó con un permiso que faltaba en el manifiesto: `api.storage` era
         // undefined, esto lanzaba en la primera línea, y desde fuera parecía un
         // problema del puente. Cinco versiones persiguiendo eso.
+        // **Y buscar, sólo desde el panel** (ADR 0075). Es el único verbo del canal
+        // que **no filtra por sitio**, así que por el puerto de una página sería la
+        // lista de cuentas de la bóveda entera saliendo hacia la web de otro. Esta
+        // línea es toda la valla que tiene: en Go no se puede comprobar —allí no se
+        // sabe quién habla—, y por eso el verbo lleva además freno propio, largo
+        // mínimo y tope. Quién está al otro lado lo dice `esPanel`, que mira la
+        // dirección de quien habla y no el nombre del puerto, que lo elige él.
+        if (soloDelPanel((p as Peticion).que) && !esPanel) {
+          contestar({ ok: false, motivo: "no-entiendo", error: "Eso solo se pide desde el panel" });
+          return;
+        }
+
         // **Lo de la cuenta solo desde el panel.** Una página no puede entrar, salir
         // ni desbloquear: por su puerto, eso ni se mira.
         if ((p as PeticionDeCuenta).cuenta !== undefined) {

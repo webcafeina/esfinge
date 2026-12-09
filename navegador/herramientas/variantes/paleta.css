@@ -1,0 +1,63 @@
+/* ===========================================================================
+ * B · «Paleta de comandos» — ANATOMÍA.
+ *
+ * Qué deja de existir: la cabecera de marca, el segundo renglón de cada fila y
+ * los botones en reposo. Lo que queda es una lista de una línea que se recorre
+ * con el teclado, con el buscador de cabecera.
+ * =========================================================================== */
+
+:root { --radio: 8px; --radio-chico: 6px; --alto-control: 28px; --texto: 14px; }
+
+/* La cabecera se queda en el punto de estado, alineado con el buscador. */
+header.solo-estado { padding: 0; min-height: 0; }
+header.solo-estado .marca,
+header.solo-estado .cabecera > strong { display: none; }
+header.solo-estado .sitio { font-size: var(--texto-chico); }
+
+.buscador {
+  width: 100%; height: 44px; box-sizing: border-box;
+  padding: 0 var(--espacio-2); margin: 0 0 var(--espacio-2);
+  border: 0; border-bottom: 1px solid var(--filete); border-radius: 0;
+  background: transparent; color: var(--cuerpo); font: inherit; font-size: var(--texto-grande);
+}
+.buscador::placeholder { color: var(--apagado); }
+.buscador:focus-visible { outline: none; border-bottom-color: var(--acento); }
+
+ul { gap: 0; }
+li.renglon {
+  background: transparent;
+  border-radius: var(--radio-chico);
+  padding: var(--espacio-1) var(--espacio-2);
+  gap: var(--espacio-2);
+}
+li.renglon:hover { background: var(--elevada); }
+li.renglon .monograma { width: 20px; height: 20px; font-size: 11px; border-radius: 4px; }
+li.renglon .nombre { font-size: var(--texto); }
+li.renglon .cola { margin-left: var(--espacio-2); color: var(--apagado); font-size: var(--texto-chico); }
+/* **`flex-direction` escrito, no heredado.** `panel.css` pone esta caja en
+ * `column` para apilar nombre y usuario; declarar sólo `display:flex` deja esa
+ * dirección puesta y el usuario sigue debajo — con el DOM ya correcto, que es lo
+ * que lo hace difícil de ver: la captura sale igual que antes por un motivo que
+ * no está en el guion. */
+li.renglon .texto-cuenta {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: var(--espacio-2);
+  min-width: 0;
+}
+li.renglon .cola { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* En reposo no hay botones: sólo aparecen cuando esa fila es la elegida. */
+li.renglon .rellenar,
+li.renglon .icono { display: none; }
+li.renglon:hover .icono { display: inline-flex; }
+.tecla {
+  display: none;
+  padding: 1px 6px;
+  border: 1px solid var(--filete);
+  border-radius: 4px;
+  color: var(--apagado);
+  font-size: var(--texto-chico);
+}
+li.renglon:hover .tecla { display: inline-block; background: var(--relleno); color: var(--sobre-acento); border-color: transparent; }

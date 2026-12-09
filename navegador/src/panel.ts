@@ -25,6 +25,7 @@ import { api } from "./api";
 import { aceptado, aceptar } from "./consentimiento";
 import { dibujar } from "./dibujo";
 import type { EstadoDeCuenta, PeticionDeCuenta, RespuestaDeCuenta } from "./concuenta";
+import { MINIMO_DE_LA_BUSQUEDA } from "./protocolo";
 import type { Cuenta, Motivo, Peticion, Respuesta } from "./protocolo";
 
 const donde = document.getElementById("donde") as HTMLElement;
@@ -34,6 +35,8 @@ const abierta = document.getElementById("abierta") as HTMLElement;
 const cargando = document.getElementById("cargando") as HTMLElement;
 const lista = document.getElementById("lista") as HTMLElement;
 const estado = document.getElementById("estado") as HTMLElement;
+const buscador = document.getElementById("buscador") as HTMLElement;
+const busqueda = document.getElementById("busqueda") as HTMLInputElement;
 const aviso = document.getElementById("aviso") as HTMLElement;
 const resultado = document.getElementById("resultado") as HTMLElement;
 const pie = document.getElementById("pie") as HTMLElement;
@@ -916,6 +919,10 @@ function botonIcono(icono: keyof typeof ICONOS, nombre: string, alPulsar: () => 
   dibujar(boton, ICONOS[icono]);
   boton.title = nombre;
   boton.setAttribute("aria-label", nombre);
+  // **Y dice qué glifo lleva.** No es decoración: es por donde el teclado encuentra
+  // el botón de copiar en una fila que no se puede rellenar (ADR 0075), y por su
+  // rótulo no se puede buscar sin escribirlo dos veces.
+  boton.dataset.glifo = icono;
   boton.addEventListener("click", async () => {
     boton.disabled = true;
     await alPulsar();
@@ -934,12 +941,23 @@ function monograma(clave: string, texto: string): HTMLElement {
   return cuadro;
 }
 
-function fila(cuenta: Cuenta, origen: string, pestana: number | undefined): HTMLElement {
+function fila(
+  cuenta: Cuenta,
+  origen: string,
+  pestana: number | undefined,
+  deOtroSitio?: string,
+): HTMLElement {
   const li = document.createElement("li");
   li.tabIndex = 0;
+  // **Y dice qué va a hacer Intro, que no es lo mismo en las dos filas** (ADR 0075):
+  // una cuenta de otro sitio no se rellena aquí, se copia. Prometer «rellenar» en
+  // una fila que no puede es peor que no decir nada.
   li.setAttribute(
     "aria-label",
-    `${cuenta.titulo || "Sin título"}, ${cuenta.usuario || "sin usuario"}. Intro para rellenar.`,
+    deOtroSitio
+      ? `${cuenta.titulo || "Sin título"}, ${cuenta.usuario || "sin usuario"}. De ${deOtroSitio}. ` +
+          `Intro para copiar la contraseña.`
+      : `${cuenta.titulo || "Sin título"}, ${cuenta.usuario || "sin usuario"}. Intro para rellenar.`,
   );
 
   // **El color sale del sitio de la pestaña**, que es el que tienen todas las
@@ -959,8 +977,16 @@ function fila(cuenta: Cuenta, origen: string, pestana: number | undefined): HTML
 
   const usuario = document.createElement("span");
   usuario.className = cuenta.usuario ? "usuario" : "usuario sin-usuario";
-  usuario.textContent = cuenta.usuario || "Sin usuario";
-  if (cuenta.usuario) usuario.title = cuenta.usuario;
+  // **El sitio va en la misma línea que el usuario y no en una tercera**: en un panel
+  // de 360 px una línea más por fila es una cuenta menos a la vista.
+  //
+  // Y va **delante**, que es lo que dijo la captura y no ninguna prueba: detrás, lo
+  // que se cortaba era el sitio —«administracion@webcafeina.com · c…»—, que es
+  // precisamente el dato por el que esa fila está ahí. Delante se corta el usuario,
+  // que suele ser el mismo en todas y se adivina.
+  const quien = cuenta.usuario || "Sin usuario";
+  usuario.textContent = deOtroSitio ? `${deOtroSitio} · ${quien}` : quien;
+  usuario.title = usuario.textContent;
   texto.append(usuario);
 
   li.append(texto);
@@ -1085,6 +1111,15 @@ function ponerElSitio(pestana: chrome.tabs.Tab | undefined) {
 function atenderAlTeclado() {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
+      // **Con algo escrito, Escape borra la búsqueda y no cierra el panel.** Cerrarlo
+      // sería tirar lo que se acaba de teclear por el gesto con el que en todas
+      // partes se deshace.
+      if (busqueda.value !== "") {
+        busqueda.value = "";
+        buscar().catch(() => {});
+        busqueda.focus();
+        return;
+      }
       window.close();
       return;
     }
@@ -1107,7 +1142,12 @@ function atenderAlTeclado() {
     const fila = actual && activa === actual ? actual : !activa || activa === document.body ? filas[0] : null;
     if (fila) {
       e.preventDefault();
-      fila.querySelector<HTMLButtonElement>(".rellenar")?.click();
+      // **Y si esa fila no se puede rellenar, se copia** (ADR 0075): una fila de otro
+      // sitio no tiene «Rellenar», y sin esta línea Intro no haría nada en silencio.
+      const boton =
+        fila.querySelector<HTMLButtonElement>(".rellenar") ??
+        fila.querySelector<HTMLButtonElement>('[data-glifo="llave"]');
+      boton?.click();
     }
   });
   document.addEventListener("pointerdown", () => lista.classList.remove("con-teclado"));
@@ -1117,6 +1157,7 @@ async function arrancar() {
   dibujar(document.querySelector(".marca") as HTMLElement, marcaSVG);
   pie.textContent = `Extensión ${api.runtime.getManifest().version}`;
   atenderAlTeclado();
+  atenderAlBuscador();
 
   const [pestana] = await api.tabs.query({ active: true, currentWindow: true });
   const origen = pestana?.url ?? "";
@@ -1151,17 +1192,108 @@ async function arrancar() {
 /** El sitio de la pestaña, para volver a pintar sus cuentas tras sincronizar. */
 let sitioDelPanel: { origen: string; pestana: number | undefined } = { origen: "", pestana: undefined };
 
+/**
+ * El buscador (ADR 0075): busca en **toda** la bóveda y lo que encuentra de otro
+ * sitio se puede copiar, nunca rellenar.
+ *
+ * **La serie cuenta peticiones, no respuestas**, que es la regla de esta casa para
+ * todo lo que llega tarde: la pregunta no es «¿ha cambiado algo?» sino «¿hay una
+ * más nueva que ésta?». Sin eso, teclear «ba» y luego «banco» puede acabar
+ * enseñando los resultados de «ba» si la primera contesta después.
+ *
+ * **Y no se pregunta por tecla, se pregunta por pausa.** Buscar tiene su propio
+ * freno —veinte por minuto— y una pregunta por pulsación se lo come escribiendo un
+ * nombre.
+ */
+const ESPERA_DE_LA_BUSQUEDA = 250;
+let serieDeLaBusqueda = 0;
+let relojDeLaBusqueda: ReturnType<typeof setTimeout> | undefined;
+
+function atenderAlBuscador() {
+  dibujar(buscador.querySelector(".icono-buscar") as HTMLElement, ICONOS.lupa);
+  busqueda.addEventListener("input", () => {
+    clearTimeout(relojDeLaBusqueda);
+    relojDeLaBusqueda = setTimeout(() => {
+      buscar().catch(() => {});
+    }, ESPERA_DE_LA_BUSQUEDA);
+  });
+  // Intro en el campo **lleva el foco al primer resultado**, no copia nada: con
+  // «copiar» ahí, teclear y pulsar Intro sacaría una contraseña al portapapeles sin
+  // que nadie haya elegido cuál.
+  busqueda.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    lista.querySelector<HTMLElement>("li")?.focus();
+    lista.classList.add("con-teclado");
+  });
+}
+
+async function buscar() {
+  const texto = busqueda.value.trim();
+  // Por debajo del mínimo se vuelve a lo del sitio, que es lo que había antes de
+  // escribir: vaciar el campo tiene que deshacer la búsqueda, no dejar la lista
+  // vacía.
+  if ([...texto].length < MINIMO_DE_LA_BUSQUEDA) {
+    serieDeLaBusqueda++;
+    await pintarCuentas();
+    return;
+  }
+
+  const mia = ++serieDeLaBusqueda;
+  const r = await pedir({ que: "buscar", texto });
+  if (mia !== serieDeLaBusqueda) return;
+
+  lista.replaceChildren();
+  if (!r.ok) {
+    ensenar(queHacer(r.motivo, r.error));
+    return;
+  }
+  const cuentas = r.cuentas ?? [];
+  if (cuentas.length === 0) {
+    ensenar({
+      titulo: "No hay nada que se llame así",
+      texto: "Se busca en el título, el usuario y el sitio de cada cuenta.",
+      glifo: "lupa",
+    });
+    return;
+  }
+
+  const aqui = dominioDe(sitioDelPanel.origen);
+  for (const c of cuentas) {
+    const suyo = dominioDe(c.sitio ?? "");
+    // **La fila se rellena sólo si es de este sitio**, y entonces es la fila de
+    // siempre. Si es de otro, va sin «Rellenar» —eso sale de no pasarle la pestaña,
+    // que es la condición que ya existía— y copiar le pasa **su** sitio como origen,
+    // con lo que la comprobación de Esfinge pasa por construcción y no hay nada que
+    // relajar.
+    const deAqui = suyo !== "" && suyo === aqui;
+    lista.append(
+      deAqui
+        ? fila(c, sitioDelPanel.origen, sitioDelPanel.pestana)
+        : fila(c, c.sitio ?? "", undefined, suyo || "otro sitio"),
+    );
+  }
+  estado.hidden = true;
+  cargando.hidden = true;
+  lista.hidden = false;
+}
+
 /** pintarCuentas pide las cuentas del sitio y las pone en la lista, o dice por qué no hay. */
 async function pintarCuentas() {
   const { origen, pestana } = sitioDelPanel;
   const r = await pedir({ que: "cuentas", origen });
   lista.replaceChildren();
+  buscador.hidden = true;
   if (!r.ok) {
     ensenar(queHacer(r.motivo, r.error));
     return;
   }
   // Si contesta con cuentas —aunque sean cero—, la bóveda está abierta.
   abierta.hidden = false;
+  // **Y entonces sale el buscador**, también —sobre todo— cuando aquí no hay
+  // ninguna cuenta: ése era el callejón sin salida que la ADR 0075 vino a abrir.
+  // Con la bóveda cerrada no sale, que ahí lo que toca es la contraseña maestra.
+  buscador.hidden = false;
 
   const cuentas = r.cuentas ?? [];
   if (cuentas.length === 0) {

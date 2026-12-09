@@ -10,12 +10,47 @@
  */
 export const VERSION_DEL_PROTOCOLO = 1;
 
+/**
+ * Lo que acota «buscar» (ADR 0075), y es la copia de las constantes de Go.
+ *
+ * **El mínimo no es una comodidad de la interfaz**: con una letra, buscar es volcar
+ * la bóveda en veintisiete peticiones. Lo comprueba Esfinge además del panel, que
+ * es lo que lo hace una frontera y no un detalle de la pantalla.
+ */
+export const MINIMO_DE_LA_BUSQUEDA = 2;
+export const TOPE_DE_RESULTADOS = 20;
+
+/**
+ * Los verbos que **sólo puede pedir el panel**, en un sitio.
+ *
+ * Hoy es uno, «buscar» (ADR 0075), y aun así va en una lista con nombre por dos
+ * razones. Una: es el único verbo del canal cuya valla vive en TypeScript —Go no
+ * sabe quién habla—, así que tiene que poder encontrarse buscando, no leyendo un
+ * `if` en medio de `fondo.ts`. Y dos: hay una prueba que **lee el fuente del
+ * trabajador** y exige que cada verbo de aquí se compruebe allí contra `esPanel`,
+ * que es lo que impide que añadir el segundo sea añadirlo sólo aquí.
+ *
+ * Lo de la cuenta —entrar, salir, desbloquear— tiene la misma regla y **no pasa por
+ * esta lista**: se reconoce por llevar el campo `cuenta` y no por su verbo, así que
+ * su comprobación es otra, al lado, en el mismo sitio.
+ */
+export const VERBOS_SOLO_DEL_PANEL = ["buscar"] as const;
+
+export const soloDelPanel = (que: string): boolean =>
+  (VERBOS_SOLO_DEL_PANEL as readonly string[]).includes(que);
+
 export type Peticion = {
   version: number;
   que:
     | "estado"
     | "emparejar"
     | "cuentas"
+    // **Busca en toda la bóveda, no en el sitio de la pestaña** (ADR 0075). Es el
+    // único verbo que no filtra por origen, y por eso el trabajador sólo lo deja
+    // pasar desde el panel: por el puerto de una página sería la lista de cuentas
+    // entera saliendo hacia la web de otro. Esa valla vive aquí y Go no puede
+    // comprobarla.
+    | "buscar"
     | "copiar-secreto"
     | "copiar-codigo"
     | "rellenar"
@@ -30,6 +65,8 @@ export type Peticion = {
     | "crear-llave";
   origen?: string;
   id?: string;
+  /** Lo que se busca, y sólo lo usa «buscar». */
+  texto?: string;
   testigo?: string;
   quien?: string;
   /** Lo que se acaba de enviar en un formulario (entrega 3). */
@@ -145,6 +182,15 @@ export type Cuenta = {
    * `undefined`, que el panel trata como «no se sabe» y enseña el botón igual.
    */
   tieneCodigo?: boolean;
+  /**
+   * El sitio de la entrada, y **sólo lo rellena «buscar»** (ADR 0075).
+   *
+   * No es informativo: es lo que el panel devuelve como `origen` al copiar un
+   * resultado de otro sitio, y lo que hace que la comprobación de siempre pase por
+   * construcción en vez de haber que relajarla. Sin él, un resultado se puede
+   * enseñar y no se puede usar.
+   */
+  sitio?: string;
 };
 
 export type Estado = {

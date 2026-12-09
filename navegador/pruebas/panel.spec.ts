@@ -41,6 +41,8 @@ test.beforeAll(async () => {
 type Guion = {
   /** Lo que contesta el trabajador a «cuentas». */
   cuentas: unknown;
+  /** Lo que contesta el trabajador a «buscar» (ADR 0075). */
+  buscado?: unknown;
   /**
    * Lo que contestan las tramas de la página al pedir «rellenar», con el retraso
    * de cada una. **Varias a propósito**: `tabs.connect` llega a todas las tramas.
@@ -71,6 +73,16 @@ type Rastro = {
   __mensajes: { que: string }[];
   /** Lo que el panel ha guardado en `storage.local`. */
   __guardado: Record<string, { version: number }>;
+  /**
+   * Cuántas veces el panel ha intentado cerrarse.
+   *
+   * **Hace falta porque `window.close()` no cierra esta página**: Playwright la abre
+   * con `goto`, no un guion, así que el navegador se niega y no pasa nada. Sin
+   * contarlo, una prueba de «Escape **no** cierra el panel» pasa en verde con el
+   * arreglo quitado — y encima por otra razón que tampoco es la suya: en Chromium un
+   * `type="search"` lo vacía **el propio navegador** con Escape. Comprobado mutando.
+   */
+  __cerrado: number;
 };
 
 const ORIGEN = "http://panel.esfinge.test";
@@ -112,6 +124,10 @@ async function abrir(page: Page, guion: Guion) {
       };
     };
     const rastro = globalThis as unknown as Rastro;
+    rastro.__cerrado = 0;
+    window.close = () => {
+      rastro.__cerrado++;
+    };
     rastro.__mensajes = [];
     rastro.__guardado =
       g.aceptado === false ? {} : { consentimiento: { version: g.aviso ?? 0 } };
@@ -139,7 +155,9 @@ async function abrir(page: Page, guion: Guion) {
                 ? { ok: true, estado: g.estado }
                 : p.que === "cuentas"
                   ? g.cuentas
-                  : { ok: true, copiado: { portapapeles: 30 } };
+                  : p.que === "buscar"
+                    ? g.buscado
+                    : { ok: true, copiado: { portapapeles: 30 } };
             setTimeout(() => oyentes.forEach((f) => f(r)), 10);
           }),
       },
@@ -615,6 +633,181 @@ test("quitado el acceso, el panel lo dice y dice lo que se queda", async ({ page
   await expect(aviso).toBeVisible();
   await expect(aviso).toContainText("Ya no tienes acceso a esa bóveda");
   await expect(aviso).toContainText("se queda");
+});
+
+/* ------------------------------------------- el buscador (ADR 0075) */
+
+/** Dos resultados de otro sitio y uno de éste, para los casos de abajo. */
+const ENCONTRADAS = {
+  ok: true,
+  cuentas: [
+    { id: "9", titulo: "Banco", usuario: "yo@ejemplo.es", sitio: "https://banco.es", tieneCodigo: false },
+    { id: "8", titulo: "Correo", usuario: "yo@ejemplo.es", sitio: "https://login.ejemplo.es" },
+  ],
+};
+
+/** Escribe en el buscador como una persona y espera a que la lista conteste. */
+async function buscarEnElPanel(page: Page, texto: string) {
+  await page.locator("#busqueda").pressSequentially(texto, { delay: 20 });
+}
+
+/**
+ * **El caso que la ADR 0075 vino a abrir**: aquí no hay ninguna cuenta y antes eso
+ * era el final del camino. La lupa de ese estado estaba dibujada y no buscaba nada.
+ */
+test("el buscador sale con la bóveda abierta, también cuando aquí no hay cuentas", async ({
+  page,
+}) => {
+  const errores = await abrir(page, { cuentas: { ok: true, cuentas: [] } });
+  await expect(page.locator("#estado")).toContainText("No hay cuentas de este sitio");
+  await expect(page.locator("#buscador")).toBeVisible();
+  await expect(page.locator("#busqueda")).toHaveAttribute("placeholder", "Buscar en la bóveda");
+  expect(errores).toEqual([]);
+});
+
+/** Y con la bóveda cerrada no sale: ahí lo que toca es la contraseña maestra. */
+test("con la bóveda cerrada no hay buscador", async ({ page }) => {
+  await abrir(page, { cuentas: { ok: false, motivo: "cerrada", error: "La bóveda está cerrada" } });
+  await expect(page.locator("#estado")).toBeVisible();
+  await expect(page.locator("#buscador")).toBeHidden();
+});
+
+/**
+ * **El punto de toda la ficha**: una cuenta de otro sitio se encuentra, se copia **y
+ * no se rellena** — y lo que se le manda a Esfinge para copiarla lleva **el sitio de
+ * la propia entrada** como origen, que es lo que hace que no haya que relajar
+ * ninguna comprobación.
+ */
+test("un resultado de otro sitio se copia con su propio sitio, y no se puede rellenar", async ({
+  page,
+}) => {
+  const errores = await abrir(page, { cuentas: TRES, buscado: ENCONTRADAS });
+  await buscarEnElPanel(page, "banco");
+
+  const deOtro = page.locator("#lista li").first();
+  await expect(deOtro.locator(".nombre")).toHaveText("Banco");
+  // El sitio va **en la línea del usuario y delante de él**: detrás se cortaba justo
+  // el sitio, que es el dato por el que esa fila está en la lista. Lo dijo una
+  // captura, no una prueba.
+  await expect(deOtro.locator(".usuario")).toHaveText("banco.es · yo@ejemplo.es");
+  await expect(deOtro.locator(".rellenar")).toHaveCount(0);
+
+  await deOtro.locator('[data-glifo="llave"]').click();
+  const mandado = await page.evaluate(
+    () => (window as unknown as Rastro).__mensajes.filter((m) => m.que === "copiar-secreto"),
+  );
+  expect(mandado).toHaveLength(1);
+  expect((mandado[0] as { origen?: string }).origen).toBe("https://banco.es");
+  expect(errores).toEqual([]);
+});
+
+/** Lo que sí es de este sitio se rellena, que es la fila de siempre. */
+test("un resultado de este sitio conserva «Rellenar»", async ({ page }) => {
+  await abrir(page, { cuentas: TRES, buscado: ENCONTRADAS });
+  await buscarEnElPanel(page, "correo");
+  const deAqui = page.locator("#lista li").nth(1);
+  await expect(deAqui.locator(".nombre")).toHaveText("Correo");
+  await expect(deAqui.locator(".rellenar")).toHaveCount(1);
+  // Y sin el sufijo del sitio: es el de la pestaña y decirlo sería ruido.
+  await expect(deAqui.locator(".usuario")).toHaveText("yo@ejemplo.es");
+});
+
+/**
+ * **Por debajo del mínimo no se pregunta**, y no es una comodidad de la pantalla:
+ * con una letra, buscar es volcar la bóveda en veintisiete peticiones. Y vaciar el
+ * campo tiene que devolver lo del sitio, no dejar la lista vacía.
+ */
+test("con una letra no se pregunta, y al vaciar vuelve lo de este sitio", async ({ page }) => {
+  await abrir(page, { cuentas: TRES, buscado: ENCONTRADAS });
+  await buscarEnElPanel(page, "b");
+  // **Se espera a que el plazo haya corrido de verdad, y eso no se ve en la lista**:
+  // las tres filas del sitio ya estaban ahí, así que `toHaveCount(3)` pasaba al
+  // instante y la prueba medía antes de que pasara nada — en verde con el mínimo
+  // quitado, comprobado mutándolo. Lo que sí lo dice es que por debajo del mínimo el
+  // panel **vuelve a pedir las cuentas del sitio**: cuando llega la segunda, el reloj
+  // ha disparado.
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => (window as unknown as Rastro).__mensajes.filter((m) => m.que === "cuentas").length,
+      ),
+    )
+    .toBeGreaterThan(1);
+  const preguntas = await page.evaluate(
+    () => (window as unknown as Rastro).__mensajes.filter((m) => m.que === "buscar").length,
+  );
+  expect(preguntas).toBe(0);
+});
+
+/**
+ * Escape con algo escrito **borra la búsqueda**; sin nada, cierra el panel. Cerrarlo
+ * con el texto puesto sería tirar lo tecleado con el gesto que en todas partes
+ * deshace.
+ */
+test("Escape borra la búsqueda antes de cerrar el panel", async ({ page }) => {
+  await abrir(page, { cuentas: TRES, buscado: ENCONTRADAS });
+  await buscarEnElPanel(page, "banco");
+  await expect(page.locator("#lista li")).toHaveCount(2);
+
+  await page.locator("#busqueda").press("Escape");
+  // **Lo que afirma esta prueba es que el panel no se cierra**, no que el campo se
+  // vacíe: en Chromium eso lo hace el navegador por ser un `type="search"`, así que
+  // con el arreglo quitado el campo se vaciaba igual y la prueba pasaba. Lo que
+  // cambia de verdad es que sin él Escape llamaría a `window.close()`, y en un popup
+  // de verdad eso tira lo que se acaba de teclear.
+  expect(await page.evaluate(() => (window as unknown as Rastro).__cerrado)).toBe(0);
+  await expect(page.locator("#busqueda")).toHaveValue("");
+  await expect(page.locator("#lista li")).toHaveCount(3);
+
+  // Y sin nada escrito, Escape **sí** cierra: es el gesto de siempre del panel.
+  await page.locator("#busqueda").press("Escape");
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as Rastro).__cerrado))
+    .toBeGreaterThan(0);
+});
+
+/**
+ * Intro en el campo **lleva el foco al primer resultado y no copia nada**: con
+ * «copiar» ahí, teclear y pulsar Intro sacaría una contraseña al portapapeles sin
+ * que nadie hubiera elegido cuál.
+ */
+test("Intro en el buscador lleva el foco al primer resultado, sin copiar", async ({ page }) => {
+  await abrir(page, { cuentas: TRES, buscado: ENCONTRADAS });
+  await buscarEnElPanel(page, "banco");
+  await page.locator("#busqueda").press("Enter");
+
+  await expect(page.locator("#lista li").first()).toBeFocused();
+  const copiados = await page.evaluate(
+    () => (window as unknown as Rastro).__mensajes.filter((m) => m.que === "copiar-secreto").length,
+  );
+  expect(copiados).toBe(0);
+});
+
+/**
+ * **Y el campo no estrena ninguna pareja de color**: reusa los tokens de los campos
+ * que ya hay, que son los medidos en `parejasDe`. Se compara contra el token y no
+ * contra otro elemento, que sería compararlo consigo mismo.
+ */
+test("el buscador usa los colores ya medidos de un campo", async ({ page }) => {
+  await abrir(page, { cuentas: { ok: true, cuentas: [] } });
+  const medido = await page.evaluate(() => {
+    const campo = document.getElementById("busqueda") as HTMLElement;
+    const raiz = getComputedStyle(document.documentElement);
+    const color = (v: string) => {
+      const d = document.createElement("div");
+      d.style.color = v;
+      document.body.append(d);
+      const r = getComputedStyle(d).color;
+      d.remove();
+      return r;
+    };
+    const suyo = getComputedStyle(campo);
+    return {
+      tinta: suyo.color === color(raiz.getPropertyValue("--tinta")),
+      campo: suyo.backgroundColor === color(raiz.getPropertyValue("--campo")),
+    };
+  });
+  expect(medido).toEqual({ tinta: true, campo: true });
 });
 
 /**

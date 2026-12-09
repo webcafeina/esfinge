@@ -1,6 +1,6 @@
 # Estado
 
-Última actualización: **2026-12-04**
+Última actualización: **2026-12-09**
 
 **La 2.85.2 está publicada** (2026-12-04), con el VPS actualizado y comprobado leyendo la
 bóveda de Tempero, y **Firefox y Chrome subieron**. No había fallado por nuestra culpa: el
@@ -29,7 +29,41 @@ corrección en la [ADR 0066](adr/0066-el-marco-en-windows.md).
 **Y confirmado: la 2.86.0 abre en su Windows** (2026-12-04, con sus palabras: «Perfecto. Se
 abre.»). Con eso no queda ningún sistema sin ver.
 
-## Lo que está en marcha: el aspecto de la extensión
+## Lo último: el rediseño se cancela y entra el buscador (2026-12-09)
+
+**El aspecto del panel se queda como está.** El cliente lo decidió mirando la galería: *«realmente
+viendo la galería el diseño lo quedaría como lo tenemos hoy. Con el buscador, eso sí»*. Y la
+medición le da la razón — es la tabla que vive ya en la [ADR 0075](adr/0075-el-buscador-del-panel.md):
+el panel de hoy corta **los mismos dos textos** que la mejor alternativa y es **el más bajo de
+todos** (459 px); `vercel`, el que más prometía sobre el papel, es estrictamente peor (cinco cortados
+y 600 px). Ninguna de las ocho estrenaba una pareja de color.
+
+Antes de eso hizo falta una vuelta entera, y la lección se queda: la primera galería eran **cuatro
+repintados en CSS**, y él lo vio en una frase —*«realmente no hay una redefinición de lo visual no?»*—.
+Tenía razón: una hoja superpuesta sólo puede repintar, y lo que hace a un panel otro panel es el
+marcado. Las tres anatomías que sí lo cambian se construyeron después, y son las que permitieron
+decidir de verdad.
+
+**El buscador está hecho y las tres puertas en verde** (sin publicar todavía). Lo que hay que saber:
+
+- **Busca en toda la bóveda**, es un verbo **sólo del panel** y de otro sitio **se copia, nunca se
+  rellena**. Las tres las eligió él.
+- **No toca ninguna comprobación de origen en Go**: el panel vuelve a pedir con **el sitio de la
+  propia entrada** como origen, así que la guarda de siempre pasa por construcción.
+- **Lo que cuesta está escrito** en [`seguridad.md`](seguridad.md): el freno de 60/min existía para
+  que nadie reconstruyera la lista de sitios con un diccionario de dominios, y esto lo entrega
+  directamente. Quedan freno propio (20/min), mínimo de dos letras, tope de veinte y la valla del
+  panel — **que vive en TypeScript y Go no puede comprobar**, que es la primera vez en este canal.
+
+**Siguiente acción concreta: enseñarle la captura `navegador/capturas/buscando-claro.png`** y, con su
+visto bueno, publicar. Está también el tema oscuro al lado.
+
+**Y dos cosas que apuntó la sesión y no se tocan sin que lo pida**: en el estado «no hay cuentas de
+este sitio» ahora salen **dos lupas**, la del campo y la del propio estado —que se dibujó cuando no
+había buscador—; y la galería (`navegador/herramientas/galeria.mjs` y sus ocho variantes) **se queda
+sin que la corra ninguna puerta**, apuntado en [`deuda.md`](deuda.md).
+
+## Lo que estaba en marcha: el aspecto de la extensión
 
 El cliente pidió el 2026-12-04 **auditar el panel y estudiar un aspecto más moderno**. El plan está
 aprobado y vive en `~/.claude/plans/vamos-a-realizar-un-precious-adleman.md`. Cuatro decisiones
@@ -41,7 +75,8 @@ trabajo**, y **el sistema de referencia y qué se toma de él los elige sobre un
 una mutada en rojo. La tercera **nació roja sobre código publicado** y lo arregló: `#d8d8de` —la
 cara de la esfinge apagada— se pintaba en dos iconos sin estar medida en ninguno.
 
-**Siguiente acción concreta: la Entrega 2, la galería.** Cuatro esqueletos —`vercel` + `vercel-dark`,
+~~**Siguiente acción concreta: la Entrega 2, la galería.**~~ **Hecha el 2026-12-09, y el resultado
+fue «ninguno»** (arriba). Cuatro esqueletos —`vercel` + `vercel-dark`,
 `raycast`, `binance`, `warp`— con **capturas de verdad del panel compilado**, interceptando
 `/panel.css` en `navegador/herramientas/capturas.mjs` y sirviéndolo concatenado con la hoja de la
 variante; más los tres niveles de identidad sobre la pantalla de la lista, y **el buscador dibujado y

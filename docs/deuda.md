@@ -798,3 +798,16 @@ es una decisión de producto de la ADR 0055 y acortarlo en pruebas cambiaría lo
 ejercitan las que sí lo miden —«escribir la secuencia con los tiempos de quien la
 vive»—. Lo que falta es **quién lo para**: algo que cancele `a.ag.reloj` al cerrar
 el `App`, y que las pruebas llamen.
+
+### La galería de la extensión no la corre nada
+
+**Severidad: baja.** Apuntado el 2026-12-09.
+
+`navegador/herramientas/galeria.mjs` y las ocho hojas de `herramientas/variantes/` son el arnés con
+el que se midieron las alternativas de aspecto del panel antes de la ADR 0075. **No entran en
+`pnpm run comprobar` ni en ninguna puerta**, así que el día que `panel.css` o `capturas.mjs` cambien
+de forma dejarán de funcionar y nadie se enterará hasta que alguien vuelva a necesitarlos.
+
+Se quedan a propósito —medirlas otra vez cuesta una tarde— y **lo que de verdad hay que conservar ya
+no está ahí**: la tabla de medidas vive en la propia ADR 0075. Si el arnés se pone a dar error, la
+decisión barata es borrarlo, no arreglarlo.

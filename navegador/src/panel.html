@@ -31,6 +31,24 @@
         <div class="hueco"></div>
       </div>
 
+      <!-- El buscador (ADR 0075). Va **encima de la lista y no en la cabecera**: la
+           cabecera es el lockup y el sitio de la pestaña, y meterlo ahí haría crecer
+           lo que no cambia. Sale sólo con la bóveda abierta —con la bóveda cerrada no
+           hay nada que buscar y lo que toca es la contraseña maestra— y busca en
+           **toda** la bóveda, no sólo en este sitio, que es lo que lo hace útil
+           cuando aquí no hay cuentas. -->
+      <div id="buscador" class="buscador" hidden>
+        <span class="icono-buscar" aria-hidden="true"></span>
+        <input
+          id="busqueda"
+          type="search"
+          placeholder="Buscar en la bóveda"
+          aria-label="Buscar en toda la bóveda"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+
       <ul id="lista" aria-label="Cuentas de este sitio" hidden></ul>
 
       <!-- El aviso de qué datos toca la extensión (ADR 0033), la primera vez que se

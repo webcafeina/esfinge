@@ -77,12 +77,26 @@ const estados = {
 estados.rellenado = estados.varias;
 // Y el aviso de datos de la primera vez (ADR 0033), que tapa todo lo demás.
 estados.aviso = estados.una;
+// Y el buscador con algo escrito (ADR 0075). Parte de «varias» porque lo que hay que
+// ver es **la diferencia entre una fila de aquí y una de otro sitio**: la de otro no
+// lleva «Rellenar» y dice de dónde es, y eso sólo se nota con las dos a la vista.
+estados.buscando = estados.varias;
+
+/** Lo que contesta el trabajador a «buscar», con una de este sitio y dos de fuera. */
+const ENCONTRADAS = {
+  ok: true,
+  cuentas: [
+    { id: "1", titulo: "Cloudflare", usuario: "info@webcafeina.com", sitio: "https://login.brevo.com", tieneCodigo: true },
+    { id: "7", titulo: "Cloudflare · DNS", usuario: "info@webcafeina.com", sitio: "https://dash.cloudflare.com", tieneCodigo: true },
+    { id: "8", titulo: "Cloudflare Registrar", usuario: "administracion@webcafeina.com", sitio: "https://cloudflare.com" },
+  ],
+};
 
 /**
  * La `chrome` de mentira. Se inyecta antes de que cargue el panel, y contesta por
  * puerto igual que el trabajador de verdad.
  */
-function falsa([respuesta, aceptado, versionDelAviso]) {
+function falsa([respuesta, aceptado, versionDelAviso, encontradas]) {
   const puerto = (alMandar) => {
     const oyentes = [];
     const alIrse = [];
@@ -100,7 +114,14 @@ function falsa([respuesta, aceptado, versionDelAviso]) {
   globalThis.chrome = {
     runtime: {
       getManifest: () => ({ version: "2.22.0" }),
-      connect: () => puerto((m) => (m.que === "cuentas" ? respuesta : { ok: true, copiado: { portapapeles: 30 } })),
+      connect: () =>
+        puerto((m) =>
+          m.que === "cuentas"
+            ? respuesta
+            : m.que === "buscar"
+              ? encontradas
+              : { ok: true, copiado: { portapapeles: 30 } },
+        ),
     },
     tabs: {
       query: async () => [{ id: 7, url: "https://login.brevo.com/entrar?x=1", favIconUrl: "data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27><rect width=%2716%27 height=%2716%27 rx=%274%27 fill=%27%230b996e%27/></svg>" }],
@@ -142,12 +163,21 @@ for (const tema of ["light", "dark"]) {
     const errores = [];
     pagina.on("pageerror", (e) => errores.push(String(e)));
     pagina.on("console", (m) => m.type() === "error" && errores.push(m.text()));
-    await pagina.addInitScript(falsa, [respuesta, nombre !== "aviso", VERSION_DEL_AVISO]);
+    await pagina.addInitScript(falsa, [respuesta, nombre !== "aviso", VERSION_DEL_AVISO, ENCONTRADAS]);
     await pagina.goto(panel);
     await pagina.waitForTimeout(250);
     if (nombre === "rellenado") {
       await pagina.locator(".rellenar").first().click();
       await pagina.waitForTimeout(200);
+    }
+    if (nombre === "buscando") {
+      // Se teclea de verdad, como una persona: el panel pregunta **por pausa** y no
+      // por tecla, así que un `fill()` no dispararía nada.
+      await pagina.locator("#busqueda").pressSequentially("cloudflare", { delay: 20 });
+      // **Se espera a algo que sólo existe en los resultados**, no a que haya tres
+      // filas: «varias» ya tiene tres, así que esperar un número retrataba la lista
+      // de antes —pasó, y la captura salía sin buscar nada—.
+      await pagina.locator("#lista li", { hasText: "Registrar" }).waitFor();
     }
     // El panel de una extensión mide lo que mide su contenido: se recorta al
     // cuerpo, que es lo que el navegador enseña.
