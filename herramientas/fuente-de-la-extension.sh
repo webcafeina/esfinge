@@ -29,7 +29,7 @@ cd "$raiz"
 # Lo que sigue git y lo nuevo que no ignora: así también vale antes de confirmar.
 git ls-files -z --cached --others --exclude-standard -- \
   navegador \
-  build/marca.svg \
+  build/icono.svg \
   build/icono-barra.svg \
   frontend/src/monograma.ts \
   frontend/src/tokens.css |

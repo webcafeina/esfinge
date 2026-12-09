@@ -19,7 +19,8 @@
  * se escribe con `textContent`**, y los dibujos —la marca y los iconos, nuestros— se
  * insertan con `dibujar`, **sin `innerHTML` en ningún sitio** (ADR 0033).
  */
-import marcaSVG from "../../build/marca.svg?raw";
+import iconoSVG from "../../build/icono.svg?raw";
+import siluetaSVG from "../../build/icono-barra.svg?raw";
 import { dominioDe, inicialDe, tinteDe } from "../../frontend/src/monograma";
 import { api } from "./api";
 import { aceptado, aceptar } from "./consentimiento";
@@ -226,6 +227,67 @@ function queHacer(motivo: Motivo | undefined, error: string | undefined): QueHac
   }
 }
 
+/**
+ * El icono de Esfinge, **como imagen y no inyectado**.
+ *
+ * `dibujar` mete el SVG como nodos, y eso aquí no vale: este icono lleva **tres
+ * `id` dentro** —los dos degradados y el recorte del tocado— y en el panel sale dos
+ * veces, en la cabecera y en el estado vacío. Inyectado dos veces, los
+ * identificadores chocarían; es exactamente la regla que `marca.svg` cumplía **no
+ * teniendo ninguno**. Como `src` de un `<img>`, cada uno es su propio documento y no
+ * hay nada que chocar.
+ *
+ * Y va en claro con `encodeURIComponent`, no en base64: se lee en el fuente, que es
+ * lo que mira la revisión de Mozilla. Tampoco es `innerHTML` —se pone un atributo—,
+ * así que la regla de la ADR 0033 sigue en pie.
+ */
+const comoImagen = (svg: string) => `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+
+/**
+ * **El `viewBox` de la silueta está ajustado al trazado, y el contorno se sale.**
+ *
+ * Ese dibujo se hizo para la barra del navegador, donde el cuadro es de 16 px y lo
+ * que importa es que la esfinge lo llene: su `viewBox` empieza en 123 y el tocado
+ * en 150, con un contorno de piedra de 90 que se extiende **45 por fuera** del
+ * trazado. O sea que arriba sobresale 18 y abajo otros 18, y **el propio `viewBox`
+ * los recorta**. A 16 px eso es un tercio de píxel y no lo ve nadie; a 112 la cabeza
+ * sale **plana**, que es como lo vio el cliente.
+ *
+ * Se ensancha aquí y no en el fichero porque ensanchar allí encoge la esfinge dentro
+ * del cuadro de la barra, que es justo lo que ese dibujo existe para no hacer.
+ */
+const MEDIO_CONTORNO = 45;
+
+function conAire(svg: string, aire: number): string {
+  return svg.replace(/viewBox="([-\d.\s]+)"/, (entero, dentro: string) => {
+    const [x, y, ancho, alto] = dentro.trim().split(/\s+/).map(Number);
+    if ([x, y, ancho, alto].some((n) => !Number.isFinite(n))) return entero;
+    return `viewBox="${x - aire} ${y - aire} ${ancho + aire * 2} ${alto + aire * 2}"`;
+  });
+}
+
+/** El icono de la aplicación, con su placa: va **sólo en la cabecera**, y en color. */
+const ICONO = comoImagen(iconoSVG);
+
+/**
+ * Y la silueta sin placa —la misma de la barra del navegador— para el fondo del
+ * estado vacío (pedido el 2026-12-09, tras ver el de la placa en gris).
+ *
+ * **La placa es lo que sobraba**: en gris no deja una silueta, deja un azulejo, y de
+ * fondo de un aviso eso es una mancha. Esta tiene los mismos trazados con el
+ * `viewBox` ajustado al dibujo, así que al desaturarla queda la esfinge y nada más.
+ */
+const SILUETA = comoImagen(conAire(siluetaSVG, MEDIO_CONTORNO));
+
+function ponerImagen(donde: Element, src: string): void {
+  const img = (donde.ownerDocument ?? document).createElement("img");
+  img.src = src;
+  // Vacío a propósito: al lado va el nombre escrito, así que leerlo sería decirlo
+  // dos veces.
+  img.alt = "";
+  donde.replaceChildren(img);
+}
+
 /** enseñar pone el estado en lugar de la lista. */
 function ensenar(q: QueHacer) {
   cargando.hidden = true;
@@ -233,7 +295,7 @@ function ensenar(q: QueHacer) {
   estado.hidden = false;
   estado.classList.toggle("error", Boolean(q.error));
   const tenue = estado.querySelector(".tenue") as HTMLElement;
-  if (!tenue.firstChild) dibujar(tenue, marcaSVG);
+  if (!tenue.firstChild) ponerImagen(tenue, SILUETA);
   dibujar(estado.querySelector(".glifo") as HTMLElement, ICONOS[q.glifo]);
   (estado.querySelector("h1") as HTMLElement).textContent = q.titulo;
   (estado.querySelector(".texto") as HTMLElement).textContent = q.texto;
@@ -1154,7 +1216,7 @@ function atenderAlTeclado() {
 }
 
 async function arrancar() {
-  dibujar(document.querySelector(".marca") as HTMLElement, marcaSVG);
+  ponerImagen(document.querySelector(".marca") as HTMLElement, ICONO);
   pie.textContent = `Extensión ${api.runtime.getManifest().version}`;
   atenderAlTeclado();
   atenderAlBuscador();

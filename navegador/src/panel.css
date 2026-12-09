@@ -59,21 +59,19 @@ header {
   padding: 0 var(--espacio-1) var(--espacio-3);
 }
 
+/* **En la cabecera va el icono de verdad, en color** (pedido el 2026-12-09). Antes
+ * era la silueta a trazo teñida de tinta; aquí la marca sí es marca —está al lado
+ * del nombre y del sitio—, no una pieza de trabajo. */
 .marca {
   width: 26px;
   height: 26px;
   flex-shrink: 0;
-  color: var(--tinta);
 }
 
-.marca svg {
+.marca img {
   display: block;
   width: 100%;
   height: 100%;
-}
-
-.marca svg g {
-  stroke-width: 64;
 }
 
 .cabecera {
@@ -213,6 +211,13 @@ header {
 
 .buscador input::placeholder {
   color: var(--apagado); /* «el texto de ejemplo de un campo» */
+}
+
+/* **El aire de debajo.** Sin él el campo se lee pegado a la primera fila, como si
+ * fuera parte de la lista; lo vio el cliente en la captura. Es el mismo hueco que
+ * deja la cabecera por arriba, así que el campo queda en su banda. */
+.buscador {
+  margin-bottom: var(--espacio-3);
 }
 
 .buscador input:focus-visible {
@@ -494,14 +499,26 @@ button:focus-visible {
   transform: translateY(-50%);
   width: 112px;
   height: 112px;
-  color: var(--filete); /* Filete sobre Lienzo: «la esfinge tenue del historial vacío» */
   pointer-events: none;
 }
 
-.estado .tenue svg {
+/* **La silueta sin placa, en gris y tenue** (pedido el 2026-12-09). No lleva color
+ * porque no es marca: es el fondo de una pantalla de trabajo, y ahí el oro no entra
+ * (ADR 0021). El gris sale de quitarle el color al propio dibujo, así que no hay
+ * ninguna pareja nueva que medir ni ningún color escrito a mano.
+ *
+ * Y **sin placa a propósito**: con la del icono de la aplicación, en gris no quedaba
+ * una silueta sino un azulejo —se vio en la captura, y es lo que el cliente llamó
+ * «mucha mancha»—. */
+.estado .tenue img {
   display: block;
   width: 100%;
   height: 100%;
+  filter: grayscale(1);
+  /* **El 8 lo eligió el cliente** (2026-12-09), viendo el 16 y el 10 al lado. Un
+   * solo número para los dos temas, así que la hoja no se parte por tema, que sería
+   * la primera vez aquí. */
+  opacity: 0.08;
 }
 
 .estado .glifo,

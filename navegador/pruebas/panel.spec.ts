@@ -380,11 +380,65 @@ test("con el teclado: las flechas marcan y mueven, e Intro rellena la marcada", 
   await expect(page.locator("#resultado")).toHaveText("Rellenado.");
 });
 
-test("la esfinge tenue en los avisos y la firma al pie", async ({ page }) => {
+/**
+ * **La esfinge tenue es el icono de verdad y va sin color** (pedido el 2026-12-09).
+ *
+ * Lo del color no es gusto: el oro es marca y **en una pantalla de trabajo no entra**
+ * (ADR 0021). Quitarle el `grayscale` dejaría el icono entero —oro incluido— de fondo
+ * de un aviso, que es exactamente lo que esa ficha prohíbe, y **no lo diría ninguna
+ * otra prueba**: no es texto, así que el contraste no lo mide.
+ */
+test("la esfinge tenue en los avisos, sin color, y la firma al pie", async ({ page }) => {
   await abrir(page, { cuentas: { ok: true, cuentas: [] } });
   await expect(page.locator("#estado h1")).toHaveText("No hay cuentas de este sitio");
-  await expect(page.locator("#estado .tenue svg")).toHaveCount(1);
+  const tenue = page.locator("#estado .tenue img");
+  await expect(tenue).toHaveCount(1);
+  // **Y es la silueta sin placa, no el icono de la aplicación.** Con la placa, en
+  // gris no queda una silueta sino un azulejo, y de fondo de un aviso eso es una
+  // mancha: lo vio el cliente en la captura del 2026-12-09. Se mira el dibujo que
+  // viaja dentro, que es lo único que distingue los dos.
+  const dibujo = decodeURIComponent(
+    (await tenue.getAttribute("src"))!.replace("data:image/svg+xml;utf8,", ""),
+  );
+  expect(dibujo).toContain("<svg");
+  expect(dibujo).not.toContain('rx="228"'); // la placa del icono de la aplicación
+
+  // **Y el recuadro da para el contorno entero.** El `viewBox` del fichero está
+  // ajustado al trazado, así que el contorno de piedra —90 de grosor, o sea 45 por
+  // fuera— se sale por arriba y por abajo y **lo recorta el propio `viewBox`**. En
+  // la barra son 0,3 px; a 112 la cabeza sale plana, que es como lo vio el cliente
+  // el 2026-12-09. Los dos números son los extremos del dibujo con su contorno: el
+  // tocado empieza en 150 y el ojal acaba en 946.
+  const [x, y, ancho, alto] = /viewBox="([-\d.\s]+)"/
+    .exec(dibujo)![1]
+    .trim()
+    .split(/\s+/)
+    .map(Number);
+  expect(y).toBeLessThanOrEqual(150 - 45);
+  expect(y + alto).toBeGreaterThanOrEqual(946 + 45);
+  // Y de lado, que el tocado es lo más ancho: de 214 a 810.
+  expect(x).toBeLessThanOrEqual(214 - 45);
+  expect(x + ancho).toBeGreaterThanOrEqual(810 + 45);
+  const como = await tenue.evaluate((e) => {
+    const s = getComputedStyle(e);
+    return { filtro: s.filter, opacidad: Number(s.opacity) };
+  });
+  expect(como.filtro).toContain("grayscale");
+  // Y tenue de verdad: de fondo, no compitiendo con el texto de delante.
+  expect(como.opacidad).toBeGreaterThan(0);
+  expect(como.opacidad).toBeLessThan(0.3);
   await expect(page.locator("footer .firma")).toHaveText("▍webcafeína");
+});
+
+/**
+ * **Y en la cabecera va en color**, que es la otra mitad de lo mismo: ahí la marca sí
+ * es marca —está al lado del nombre— y no el fondo de una pantalla de trabajo.
+ */
+test("el icono de la cabecera va en color", async ({ page }) => {
+  await abrir(page, { cuentas: TRES });
+  const marca = page.locator("header .marca img");
+  await expect(marca).toHaveCount(1);
+  expect(await marca.evaluate((e) => getComputedStyle(e).filter)).not.toContain("grayscale");
 });
 
 /**
