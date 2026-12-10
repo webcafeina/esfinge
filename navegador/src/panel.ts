@@ -1003,10 +1003,18 @@ function monograma(clave: string, texto: string): HTMLElement {
   return cuadro;
 }
 
+/** reservaParaElCodigo dice si esta lista le deja sitio al reloj. **Es de la lista y
+ * no de la fila**: decidiéndolo cada fila por su cuenta, las columnas de unas y otras
+ * no cuadrarían. Y por eso vive aquí y no copiada en cada sitio que pinta una lista. */
+function reservaParaElCodigo(cuentas: Cuenta[]): boolean {
+  return cuentas.some((c) => c.tieneCodigo !== false);
+}
+
 function fila(
   cuenta: Cuenta,
   origen: string,
   pestana: number | undefined,
+  reservaCodigo: boolean,
   deOtroSitio?: string,
 ): HTMLElement {
   const li = document.createElement("li");
@@ -1086,21 +1094,6 @@ function fila(
   acciones.append(
     botonIcono("llave", "Copiar la contraseña", () => copiar("copiar-secreto", cuenta, origen)),
   );
-  if (cuenta.tieneCodigo !== false) {
-    acciones.append(
-      botonIcono("reloj", "Copiar el código de un solo uso", () =>
-        copiar("copiar-codigo", cuenta, origen),
-      ),
-    );
-  } else {
-    // Un hueco del mismo ancho, para que el «Rellenar» de todas las filas caiga en
-    // la misma columna.
-    const hueco = document.createElement("span");
-    hueco.className = "icono-hueco";
-    hueco.setAttribute("aria-hidden", "true");
-    acciones.append(hueco);
-  }
-
   // Mandar una copia **solo con cuenta** (ADR 0043): sin ella no hay identidad
   // con que cifrarla ni servidor por donde mandarla.
   if (conCuenta) {
@@ -1109,6 +1102,25 @@ function fila(
         pantallaCompartir(cuenta);
       }),
     );
+  }
+
+  // **El código va el último, y su hueco sólo existe si alguna cuenta de la lista lo
+  // usa.** Lo que obliga a reservar sitio es que «Rellenar» caiga en la misma columna
+  // en todas las filas; con el reloj en medio, una cuenta sin código dejaba un diente
+  // de menos **entre dos botones**, que es donde se ve, y la mayoría no tienen código.
+  // Al final el hueco se lee como el aire de la fila, y en una lista donde nadie tiene
+  // código no hay hueco en ninguna parte.
+  if (cuenta.tieneCodigo !== false) {
+    acciones.append(
+      botonIcono("reloj", "Copiar el código de un solo uso", () =>
+        copiar("copiar-codigo", cuenta, origen),
+      ),
+    );
+  } else if (reservaCodigo) {
+    const hueco = document.createElement("span");
+    hueco.className = "icono-hueco";
+    hueco.setAttribute("aria-hidden", "true");
+    acciones.append(hueco);
   }
 
   li.append(acciones);
@@ -1321,6 +1333,7 @@ async function buscar() {
   }
 
   const aqui = dominioDe(sitioDelPanel.origen);
+  const reservaCodigo = reservaParaElCodigo(cuentas);
   for (const c of cuentas) {
     const suyo = dominioDe(c.sitio ?? "");
     // **La fila se rellena sólo si es de este sitio**, y entonces es la fila de
@@ -1331,8 +1344,8 @@ async function buscar() {
     const deAqui = suyo !== "" && suyo === aqui;
     lista.append(
       deAqui
-        ? fila(c, sitioDelPanel.origen, sitioDelPanel.pestana)
-        : fila(c, c.sitio ?? "", undefined, suyo || "otro sitio"),
+        ? fila(c, sitioDelPanel.origen, sitioDelPanel.pestana, reservaCodigo)
+        : fila(c, c.sitio ?? "", undefined, reservaCodigo, suyo || "otro sitio"),
     );
   }
   estado.hidden = true;
@@ -1366,8 +1379,9 @@ async function pintarCuentas() {
     });
     return;
   }
+  const reservaCodigo = reservaParaElCodigo(cuentas);
   for (const c of cuentas) {
-    lista.append(fila(c, origen, pestana));
+    lista.append(fila(c, origen, pestana, reservaCodigo));
   }
   estado.hidden = true;
   cargando.hidden = true;

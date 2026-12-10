@@ -219,6 +219,57 @@ test("los botones de rellenar están alineados aunque falte el de código", asyn
 });
 
 /**
+ * **El reloj va el último de la fila, y su hueco sólo existe si alguien lo usa**
+ * (2026-12-10). El hueco está para lo de arriba —que «Rellenar» no se mueva—, y con el
+ * reloj en medio, una fila sin código enseñaba un diente de menos **entre dos botones**.
+ *
+ * **Las dos pruebas van con cuenta a propósito**, que es lo único que saca el botón de
+ * «Mandar una copia». Sin él, el reloj es el último por no haber nadie detrás, así que el
+ * orden viejo y el nuevo son **indistinguibles**: la prueba no podría ver lo que dice
+ * vigilar. Y es el caso del cliente, que es donde se vio.
+ *
+ * Mutadas las dos, las dos rojas: devolver el reloj al medio cae en la primera, y volver
+ * a poner el hueco siempre cae en la segunda.
+ */
+const glifos = (page: Page) =>
+  page.locator("#lista li .acciones").evaluateAll((as) =>
+    as.map((a) => [...a.children].map((e) => e.getAttribute("data-glifo") ?? e.className)),
+  );
+
+test("el reloj va el último de la fila, detrás del sobre", async ({ page }) => {
+  await abrir(page, { cuentas: TRES, estado: CON_COMPARTIDA });
+  await expect(page.locator("#lista li")).toHaveCount(3);
+  await expect(page.getByRole("button", { name: "Mandar una copia" }).first()).toBeVisible();
+  expect(await glifos(page)).toEqual([
+    ["rellenar", "llave", "sobre", "reloj"],
+    ["rellenar", "llave", "sobre", "icono-hueco"],
+    ["rellenar", "llave", "sobre", "reloj"],
+  ]);
+});
+
+test("sin ninguna cuenta con código, la columna del reloj no existe", async ({ page }) => {
+  await abrir(page, {
+    cuentas: {
+      ok: true,
+      cuentas: [
+        { id: "1", titulo: "Correo", usuario: "yo@ejemplo.es", tieneCodigo: false },
+        { id: "2", titulo: "Correo de la agencia", usuario: "agencia@ejemplo.es", tieneCodigo: false },
+      ],
+    },
+    estado: CON_COMPARTIDA,
+  });
+  await expect(page.locator("#lista li")).toHaveCount(2);
+  await expect(page.getByRole("button", { name: "Mandar una copia" }).first()).toBeVisible();
+  expect(await glifos(page)).toEqual([
+    ["rellenar", "llave", "sobre"],
+    ["rellenar", "llave", "sobre"],
+  ]);
+  // Y lo que el hueco protege sigue en pie: todos los «Rellenar» en la misma columna.
+  const xs = await page.locator(".rellenar").evaluateAll((bs) => bs.map((b) => Math.round(b.getBoundingClientRect().left)));
+  expect(new Set(xs).size).toBe(1);
+});
+
+/**
  * Lo que viene de la bóveda se escribe como texto. El título de una entrada lo
  * escribió alguien —o salió de un CSV importado—, y el panel vive dentro de la
  * extensión, con sus permisos.
