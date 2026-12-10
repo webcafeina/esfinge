@@ -89,9 +89,20 @@ porque un moderador cazó que el instalador escribía **2.14.3** en el registro 
 `8473970`. El **PR 501558** es el primero que lleva ese arreglo: abierto, sin `Needs-CLA` —el flujo
 lo firmó cuando el bot lo pidió— y **esperando moderador**. Chocolatey servía la 2.86.0, al día.
 
-**Siguiente acción concreta: mirar en qué han quedado las tres puertas de fuera** —Chrome, Firefox y
-el PR 501558 de winget—, que es lo único de la 2.87.0 que no depende de nosotros. Después, **el
-inglés** ([ADR 0069](adr/0069-el-ingles.md)), que es lo último grande que queda.
+~~**Siguiente acción concreta: mirar en qué han quedado las tres puertas de fuera.**~~ **Miradas el
+2026-12-10, y las dos que importaban están abiertas**: Chrome aprobó la 2.87.0 **el mismo día** y
+Firefox la sirve desde AMO. Quedan Chocolatey —subida y en su moderación, que puede tardar días— y
+**el PR 501558 de winget**, con las validaciones pasadas, `New-Package` y sin `Needs-CLA`: espera
+moderador, y `manifests/w/Webcafeina/Esfinge` sigue dando 404. Ninguna de las dos depende de
+nosotros.
+
+**Y el buscador está probado por el cliente en un navegador de verdad** (2026-12-10, en Chrome): la
+búsqueda en toda la bóveda, el resultado de otro sitio que se copia y no se rellena, y Escape
+borrando lo escrito. Es lo que aquí no se puede comprobar —el arnés sirve el panel por un origen de
+mentira—.
+
+**Siguiente acción concreta: el inglés** ([ADR 0069](adr/0069-el-ingles.md)), que es lo último grande
+que queda.
 
 **Y dos cosas que apuntó la sesión y no se tocan sin que lo pida**: en el estado «no hay cuentas de
 este sitio» ahora salen **dos lupas**, la del campo y la del propio estado —que se dibujó cuando no
