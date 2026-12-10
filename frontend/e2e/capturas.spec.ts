@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import {
   CARPETA,
   MAESTRA,
+  aCifrar,
   abrirLaBoveda,
   pasarLaBienvenida,
   raiz,
@@ -40,6 +41,7 @@ test.describe("Capturas", () => {
     // de la cuenta. Se retrata y se elige «En este ordenador», que es lo que
     // recorre el resto.
     await pasarLaBienvenida(page, () => foto("00-bienvenida"));
+    await aCifrar(page);
 
     // El rótulo de «Modo desarrollo» es cierto aquí y mentira en la portada del
     // repositorio, que es donde acaban estas capturas.
@@ -469,6 +471,7 @@ test.describe("Capturas", () => {
     await page.setViewportSize({ width: 980, height: 680 });
     await page.goto(raiz());
     await pasarLaBienvenida(page);
+    await aCifrar(page);
     if (process.env.CAPTURAS_SIN_DEV) {
       await page.addStyleTag({ content: ".herramientas .aparte{visibility:hidden}" });
     }

@@ -151,3 +151,20 @@ export async function abrirLaBoveda(page: Page) {
   }
   await page.locator("#boveda-buscar").waitFor({ timeout: 20_000 });
 }
+
+/**
+ * Lleva a «Cifrar».
+ *
+ * **Desde el 2026-12-10 la aplicación abre en la bóveda** (ADR 0077), así que el
+ * recorrido ya no empieza donde empezaba. Y las secciones **se esconden, no se
+ * desmontan**: una captura que vaya directa a los campos de cifrar los encuentra en
+ * el DOM pero invisibles, y lo que se ve es un plazo agotado sobre un elemento que el
+ * registro enseña resuelto.
+ *
+ * Esto no lo cazó `make e2e`: **el recorrido de capturas es otro objetivo** y no corre
+ * en esa tanda, así que el cambio pasó por una puerta verde y se cayó al retratar.
+ */
+export async function aCifrar(page: Page) {
+  await page.locator(".lateral").getByRole("button", { name: "Cifrar", exact: true }).click();
+  await expect(page.getByLabel("Qué quieres cifrar"), "no se ha llegado a «Cifrar»").toBeVisible();
+}
