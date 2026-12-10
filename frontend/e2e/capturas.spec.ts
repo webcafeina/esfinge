@@ -1,4 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+import { PESTANAS_DE_AJUSTES, estaDeclarada, idDePestana } from "./catalogo-de-pantallas";
 
 /**
  * No comprueba nada: recorre la interfaz sacando capturas para poder mirarla
@@ -40,6 +42,28 @@ function raiz(extra = ""): string {
   const cola = q.toString();
   return cola ? `/?${cola}` : "/";
 }
+/**
+ * Saca una captura, **y sólo si está declarada** en `catalogo-de-pantallas.ts`.
+ *
+ * Vive aquí y no dentro de cada prueba porque eran tres copias de la misma línea
+ * —la cuarta se habría escrito igual—, y porque la comprobación tiene que valer
+ * para las tres: una captura que nadie ha declarado es una pantalla que la
+ * galería va a enseñar sin que exista en ninguna lista, y eso es exactamente lo
+ * que no se podía ver antes de que hubiera catálogo.
+ */
+function retrato(donde: string, tema: string, page: Page) {
+  return (n: string) => {
+    if (!estaDeclarada(n)) {
+      throw new Error(
+        `La captura «${n}» no está declarada en catalogo-de-pantallas.ts, o está marcada como ` +
+          `todavía sin retratar. Declárala ahí primero: el catálogo es la lista de lo que la ` +
+          `galería puede enseñar.`,
+      );
+    }
+    return page.screenshot({ path: `${donde}/${n}-${tema}.png` });
+  };
+}
+
 test.describe("Capturas", () => {
   test.skip(!process.env.CAPTURAS, "Solo cuando se piden con CAPTURAS=1");
 
@@ -48,7 +72,7 @@ test.describe("Capturas", () => {
     const donde = CARPETA;
     const clave = (p: typeof page) => p.locator("input[type=password]:visible");
 
-    const foto = (n: string) => page.screenshot({ path: `${donde}/${n}-${tema}.png` });
+    const foto = retrato(donde, tema, page);
 
     await page.setViewportSize({ width: 980, height: 680 });
     await page.goto(raiz());
@@ -105,14 +129,21 @@ test.describe("Capturas", () => {
     // recorrido se paraba en el historial.
     await page.locator(".lateral").getByRole("button", { name: "Ajustes", exact: true }).click();
     await page.waitForTimeout(400);
-    for (const pestana of ["Cuenta", "Bóveda", "Navegador", "Agentes", "Actualizaciones"]) {
+    // **La lista sale del catálogo**, no de aquí. Escrita a mano se había quedado
+    // con cinco de las seis pestañas que pinta `App.tsx`: faltaba «Apariencia»,
+    // que es justo donde viven el selector de tema y la frase del vidrio. Una
+    // prueba compara el catálogo con las pestañas de la aplicación.
+    for (const pestana of PESTANAS_DE_AJUSTES) {
       // Las pestañas son `role="tab"`, no botones: pedirlas como botones no
       // encuentra ninguna y el bucle se saltaba Ajustes entero, en silencio.
       const boton = page.locator(".contenido").getByRole("tab", { name: pestana, exact: true });
-      if (!(await boton.count())) continue;
-      await boton.first().click();
+      // **Y no se salta la que no encuentre.** Con un `continue` aquí, cambiarle el
+      // rótulo a una pestaña dejaba de retratarla sin que nada lo dijera — que es
+      // la misma forma en la que esto se quedó sin «Apariencia».
+      await expect(boton, `la pestaña «${pestana}» no está en Ajustes`).toHaveCount(1);
+      await boton.click();
       await page.waitForTimeout(350);
-      await foto(`6-ajustes-${pestana.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")}`);
+      await foto(idDePestana(pestana));
     }
   });
 
@@ -127,7 +158,7 @@ test.describe("Capturas", () => {
   test("desbloquear con la huella", async ({ page }, info) => {
     const tema = info.project.name;
     const donde = CARPETA;
-    const foto = (n: string) => page.screenshot({ path: `${donde}/${n}-${tema}.png` });
+    const foto = retrato(donde, tema, page);
     const maestra = "caballo grapa batería correcto";
     const dentro = page.locator(".contenido");
     const boton = (n: string) => dentro.getByRole("button", { name: n, exact: true });
@@ -305,7 +336,7 @@ test.describe("Capturas", () => {
   test("un dato personal", async ({ page }, info) => {
     const tema = info.project.name;
     const donde = CARPETA;
-    const foto = (n: string) => page.screenshot({ path: `${donde}/${n}-${tema}.png` });
+    const foto = retrato(donde, tema, page);
     const maestra = "caballo grapa batería correcto";
     const dentro = page.locator(".contenido");
     const boton = (n: string) => dentro.getByRole("button", { name: n, exact: true });

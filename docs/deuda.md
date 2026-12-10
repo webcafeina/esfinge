@@ -909,3 +909,69 @@ La ADR 0065 sacó el lockup y la firma `▍ webcafeína` de la barra lateral de 
 componente `Firma` sigue exportado en `componentes.tsx` e importado en `App.tsx:41`, y su CSS vive
 en dos sitios de `estilos.css`. O lo usa alguien o sobra; mientras siga ahí, el día que alguien lo
 lea creerá que la firma se pinta.
+
+### «Sincronizar ahora» del panel no dijo nada una vez, y la puerta cayó con ello
+
+**Severidad: media.** Apuntado el 2026-12-10.
+
+En `make comprobar` del 2026-12-10, `pruebas-reales/con-cuenta.spec.ts > a quien no tiene cuenta,
+la copia le espera y sale cuando la crea` falló en su línea 517: pulsa `#sincronizar` en el panel y
+espera que `#resultado` diga «Sincronizada con tu cuenta.», y el elemento **se quedó oculto y vacío
+los veinte segundos** —`43 × locator resolved to <p hidden … class="resultado"></p>`—.
+
+**Lo que se vio**, que es lo único que hay y por eso se copia aquí: el panel estaba **dentro de la
+cuenta** (`extension-1796923203203@ejemplo.com`, con «Sincronizar ahora», «Bloquear» y «Salir de la
+cuenta» delante), en una pestaña donde no se rellena —«Aquí no se rellena · De esa dirección no se
+puede sacar un dominio»—. O sea que el botón existía, se pudo pulsar y **no contestó nada**. El
+`error-context.md` está guardado fuera del repositorio, en el scratchpad de esa sesión; dentro se lo
+lleva la tanda siguiente, que es la lección del 2026-10-01.
+
+**Es intermitente, no determinista**: volviendo a correr la tanda entera de `pruebas-reales`, las 17
+pasaron. Eso **no lo cierra** —«pasó tres veces» no es «funciona», y un intermitente conocido es la
+mejor tapadera que tiene un fallo nuevo—, y pesa porque **esta tanda es puerta de `publicar.yml`**:
+puede tirar una publicación.
+
+**Dos candidatos, ninguno comprobado.** Que la sincronización se hiciera y el panel no lo contara
+—que sería el fallo de producto, y tiene parientes: «Sincronizar ahora» de la ventana ya falló al
+pulsarse en el instante sin sincronización, saldado el 2026-11-10 esperando hasta segundo y medio—;
+o que el trabajador de fondo estuviera dormido en ese momento y la pregunta se perdiera sin que
+nadie lo corrigiera, que es exactamente la forma de `pedir` devolviendo `ok: false` **sin motivo**.
+
+**Lo que haría falta antes de perseguirlo**, y es lo que cerró el intermitente de la llave: que la
+prueba **diga en qué tramo se quedó** en vez de mirar sólo el final. La bitácora del trabajador en
+`storage.session` ya existe en la compilación de pruebas y no se está leyendo aquí.
+
+### La pestaña de clase activa no enseña su rótulo, y la hoja dice que sí
+
+**Severidad: media.** Apuntado el 2026-12-10, en la auditoría de la ventana de macOS.
+
+En la bóveda, las ocho pestañas de clase salen **sin rótulo ninguno, tampoco la activa**, cuando la
+regla escrita dice lo contrario: `.segmentado.compacto button[aria-selected="true"] .rotulo` abre a
+`12rem` en 280 ms, y su comentario cuenta que se hizo así **a propósito** en la 2.70.x para que el
+rótulo «se abra» en vez de aparecer de golpe. O sea que hay una decisión del cliente que hoy no se
+ve. Se encontró **mirando la captura**, no una prueba.
+
+**Lo medido** (`?sistema=darwin`, 980×680, preguntándole a la página):
+
+| | activa («Todo») | las otras siete |
+|---|---|---|
+| `aria-selected` | `true` | `false` |
+| `max-width` del rótulo | **192 px** | 0 px |
+| `opacity` | **1** | 0 |
+| ancho real del rótulo | **4 px** | 0 px |
+| ancho del botón | **35 px** | 43 px |
+
+O sea que **la regla sí se aplica** —`max-width` y `opacity` son los de la activa— y aun así el
+rótulo mide 4 px, que son exactamente su `padding-left`: **el texto ocupa cero**. Y el botón activo
+sale **más estrecho** que los inactivos, que es al revés de lo que haría un rótulo abierto.
+
+**Lo que no se ha comprobado, y por eso no se arregla aquí**: quién lo aplana. El sospechoso es
+`:root[data-sistema="darwin"] .segmentado > button { flex: 1 1 0; min-width: 0 }`, que reparte el
+ancho **ignorando lo que mide cada rótulo** — pero los anchos medidos son **desiguales** (35 y 43),
+así que esa regla no es la que gana y seguir deduciendo sería la tercera vez que aquí el síntoma
+llega bien y la causa mal. Hace falta pedirle a la página los estilos calculados **del botón**, no
+sólo los del rótulo.
+
+**Se arregla en la tanda que viste ese control** —el marco y la escala—, porque tocarlo antes es
+pintar sobre una anatomía que va a cambiar. Y lo que haya que hacer vale para los **cuatro**
+sistemas: la regla del rótulo vive en la hoja base.
