@@ -75,7 +75,19 @@ type Tarea =
 type Modo = "texto" | "ficheros";
 
 export default function App() {
-  const [tarea, setTarea] = useState<Tarea>("cifrar");
+  /**
+   * **Se abre en la bóveda** (2026-12-10, pedido por el cliente al agrupar la barra
+   * lateral, ADR 0077): «debe abrir en Personal ya, que es el primer elemento que
+   * sale». Abría en «Cifrar», que era la primera fila cuando las secciones eran una
+   * lista plana y pasó a estar en el segundo grupo: al arrancar, lo marcado quedaba
+   * en medio de la barra y lo primero que se lee no era dónde estás.
+   *
+   * Sin bóveda creada, esta pantalla es la que ofrece crearla, así que estrenar
+   * Esfinge lleva directo a lo que hay que hacer en vez de a cifrar un fichero
+   * suelto. Y con bóveda, a la pantalla que pide la contraseña maestra, que es lo
+   * que se iba a hacer de todos modos.
+   */
+  const [tarea, setTarea] = useState<Tarea>("boveda");
 
   /**
    * El panel de navegación, en los tres estados del NavigationView de WinUI.

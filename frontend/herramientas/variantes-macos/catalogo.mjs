@@ -120,4 +120,42 @@ export const VARIANTES = [
       "«Datos» es la palabra más gastada que hay, y no distingue esto de cualquier otra pantalla " +
       "del programa.",
   },
+  {
+    id: "t1-el-nombre-de-la-boveda",
+    ronda: 3,
+    titulo: "El nombre de la bóveda",
+    pregunta: "¿El título dice en qué bóveda estás, en vez de en qué sección?",
+    porque:
+      "Es **el tratamiento que ya aprobaste** el 2026-10-02 para un proyecto abierto —antetítulo " +
+      "«Proyecto», nombre en el título—, aplicado a la personal. Y arregla que la izquierda diga " +
+      "«Personal» y el centro «Bóveda».",
+    pega:
+      "No toca la ficha de una entrada: su nombre sigue en el cuerpo, en negrita pequeña debajo de " +
+      "la fila de acciones, que es el hallazgo del que salió todo esto.",
+  },
+  {
+    id: "t2-la-ficha-dice-la-entrada",
+    ronda: 3,
+    titulo: "La ficha dice la entrada",
+    pregunta: "¿Y al entrar en una entrada, el título pasa a ser ella?",
+    porque:
+      "Lo que más se lee dice **qué estás mirando** y no en qué sección estás, que es lo que hace " +
+      "macOS 27 y lo que ya se decidió para los proyectos. El antetítulo sigue diciendo de qué " +
+      "bóveda es.",
+    pega:
+      "El título de la ventana cambia al entrar y al salir de cada entrada, así que la barra deja " +
+      "de ser un sitio quieto.",
+  },
+  {
+    id: "t3-la-ficha-dice-la-clase",
+    ronda: 3,
+    titulo: "La ficha dice la clase",
+    pregunta: "¿Y si el antetítulo es la clase en vez de la bóveda?",
+    porque:
+      "Gana algo que las otras dos no: **la clase deja de estar huérfana en el cuerpo**. Hoy " +
+      "«Credencial» sale suelto debajo de la fila de acciones y se lee como un rótulo perdido.",
+    pega:
+      "Se pierde de vista en qué bóveda estás justo cuando estás mirando un secreto, que es el " +
+      "momento en que más importa. La barra lateral lo sigue diciendo.",
+  },
 ];

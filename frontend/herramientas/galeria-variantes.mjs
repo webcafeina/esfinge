@@ -33,7 +33,9 @@ const TEMAS = ["claro", "oscuro"];
 const TITULO =
   RONDA === 2
     ? "Tanda A · cómo se llama el primer grupo"
-    : "Tanda A · el marco: las candidatas";
+    : RONDA === 3
+      ? "Tanda A · qué dice el título de la ventana"
+      : "Tanda A · el marco: las candidatas";
 const ENTRADILLA =
   RONDA === 2
     ? "La anatomía ya está elegida —la barra lateral con cabeceras de grupo—, así que aquí sólo se " +
@@ -42,10 +44,20 @@ const ENTRADILLA =
       "Esa pantalla registra lo que hacen Cifrar y Descifrar, y la bóveda no escribe en ella nunca, " +
       "así que va con las herramientas. El grupo de arriba se queda con las dos bóvedas: la tuya y " +
       "las de proyecto."
-    : "El «hoy» —marcado en oro— contra las propuestas, en tres pantallas y los dos temas. " +
-      "<strong>Cada una contesta una pregunta distinta</strong>, no son variaciones del mismo gesto.";
+    : RONDA === 3
+      ? "La barra lateral dice «Personal» y el título de la ventana sigue diciendo «Bóveda»: la " +
+        "izquierda y el centro llaman a la misma pantalla de dos formas. Y hay un hallazgo anterior " +
+        "del mismo asunto —<strong>el título dice en qué sección estás, nunca qué estás " +
+        "mirando</strong>—, así que las dos cosas se deciden aquí, juntas. Las tres candidatas usan " +
+        "<strong>la anatomía que ya está aprobada</strong> para un proyecto abierto: antetítulo " +
+        "pequeño encima, nombre en el título. Lo que se elige es hasta dónde llega."
+      : "El «hoy» —marcado en oro— contra las propuestas, en tres pantallas y los dos temas. " +
+        "<strong>Cada una contesta una pregunta distinta</strong>, no son variaciones del mismo gesto.";
 const PANTALLAS = [
-  ["marco", "El marco", "La pantalla con la que abre la aplicación. Aquí se ve la barra lateral entera y el título."],
+  // **La primera ya no es «Cifrar».** Desde el 2026-12-10 la aplicación abre en la
+  // bóveda, así que esta captura enseña lo que de verdad se ve al arrancar: con bóveda
+  // creada, la pantalla que pide la contraseña maestra.
+  ["marco", "Al arrancar", "Lo primero que se ve al abrir Esfinge. Aquí se mira la barra lateral entera."],
   ["lista", "La bóveda", "Con una entrada dentro, que es la pantalla de todos los días."],
   ["ficha", "Una ficha", "Dentro de una credencial: es donde se mira qué dice el título de la ventana."],
 ];
