@@ -44,7 +44,7 @@ test.beforeEach(async ({ request }) => {
  * demás la abren. Aquí solo la tocan estas dos pruebas.
  */
 async function conLaBovedaAbierta(page: Page) {
-  await seccion(page, "Bóveda").click();
+  await seccion(page, "Personal").click();
 
   const crear = accion(page, "Crear la bóveda");
   const abrir = accion(page, "Abrir la bóveda");

@@ -116,7 +116,7 @@ test.describe("Capturas", () => {
 
     await pasarLaBienvenida(page);
 
-    await page.locator(".lateral").getByRole("button", { name: "Bóveda", exact: true }).click();
+    await page.locator(".lateral").getByRole("button", { name: "Personal", exact: true }).click();
     // **Se espera a que haya algo antes de preguntar cuál hay.** `isVisible` no
     // espera: con la pantalla aún pintándose contesta que no a las dos, no se crea
     // ni se abre nada, y lo que falla es la línea de después. Es la misma trampa
@@ -168,7 +168,7 @@ test.describe("Capturas", () => {
     // lo que sí hay que hacer es **volver a entrar en Bóveda**, porque al recargar la
     // aplicación abre en «Cifrar».
     await page.reload();
-    await page.locator(".lateral").getByRole("button", { name: "Bóveda", exact: true }).click();
+    await page.locator(".lateral").getByRole("button", { name: "Personal", exact: true }).click();
     await page.locator("#boveda-buscar").waitFor({ timeout: 20_000 });
 
     await page.locator("#sugerencia-activar").waitFor({ state: "visible", timeout: 20_000 });
@@ -189,7 +189,7 @@ test.describe("Capturas", () => {
     // segunda, así que la casilla no volvía a salir nunca y el `waitFor` agotaba sus
     // 20 s. Las dos pantallas **no pueden coexistir en el tiempo**, y por eso se
     // retrata la de desbloquear antes de tocar el interruptor.
-    await page.locator(".lateral").getByRole("button", { name: "Bóveda", exact: true }).click();
+    await page.locator(".lateral").getByRole("button", { name: "Personal", exact: true }).click();
     await boton("Cerrar la bóveda").click();
     await page.locator("#boveda-activar-al-abrir").waitFor({ state: "visible", timeout: 20_000 });
     await page.waitForTimeout(300);
@@ -218,7 +218,7 @@ test.describe("Capturas", () => {
     // **En reposo**: el llavero dice que no, así que la pantalla se queda con la
     // huella quieta. Si dijera que sí abriría sola y no habría nada que retratar.
     await page.request.get("/api/_llavero?dice=no");
-    await page.locator(".lateral").getByRole("button", { name: "Bóveda", exact: true }).click();
+    await page.locator(".lateral").getByRole("button", { name: "Personal", exact: true }).click();
     await boton("Cerrar la bóveda").click();
     await page.locator("#boveda-con-el-sistema").waitFor({ state: "visible", timeout: 20_000 });
     await page.waitForTimeout(500);
@@ -274,7 +274,7 @@ test.describe("Capturas", () => {
     await page.setViewportSize({ width: 980, height: 680 });
     await page.goto(raiz());
     await pasarLaBienvenida(page);
-    await page.locator(".lateral").getByRole("button", { name: "Bóveda", exact: true }).click();
+    await page.locator(".lateral").getByRole("button", { name: "Personal", exact: true }).click();
     await abrirLaBoveda(page);
     // Las pestañas, que es donde el glifo nuevo tiene que distinguirse del de la
     // identidad. De cerca y con la escala de CSS, que a tamaño de pantalla no se
@@ -329,7 +329,7 @@ test.describe("Capturas", () => {
     // antes de decirlo. La bóveda sigue abierta: la tiene Go, no la página.
     const aLaLista = async () => {
       await page.reload();
-      await page.locator(".lateral").getByRole("button", { name: "Bóveda", exact: true }).click();
+      await page.locator(".lateral").getByRole("button", { name: "Personal", exact: true }).click();
       await page.locator("#boveda-buscar").waitFor({ timeout: 20_000 });
     };
     await aLaLista();
@@ -384,7 +384,7 @@ test.describe("Capturas", () => {
     await foto("9f-entregar");
 
     // Y llevar una entrada a esa bóveda, desde la ficha de la entrada.
-    await page.locator(".lateral").getByRole("button", { name: "Bóveda", exact: true }).click();
+    await page.locator(".lateral").getByRole("button", { name: "Personal", exact: true }).click();
     await page.locator(".panel:visible .lista-boveda li").first().locator("button").click();
     await boton("Llevar a otra bóveda").click();
     await page.waitForTimeout(300);
@@ -426,7 +426,7 @@ test.describe("Capturas", () => {
     // **Se sale antes de acabar.** Una captura que deje la ventana dentro de un proyecto
     // deja a las pruebas siguientes mirando otra bóveda, y eso ya tiró una publicación.
     await page.locator(".herramientas .salir-proyecto").click();
-    await page.locator(".lateral").getByRole("button", { name: "Bóveda", exact: true }).click();
+    await page.locator(".lateral").getByRole("button", { name: "Personal", exact: true }).click();
     // **Salir devuelve tu bóveda abierta**, y aquí había escrito lo contrario.
     //
     // Hasta el 2026-10-05 salir de un proyecto pedía la contraseña maestra, y esto

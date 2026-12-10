@@ -17,6 +17,21 @@ entienda se apunta igual: una pregunta sin respuesta es más útil que una respu
 
 ## Tanda A · El marco, la escala y la herencia
 
+**La primera fila ya no es por donde abre la aplicación.** (2026-12-10, al implementar la ADR
+[0077](adr/0077-la-barra-lateral-por-grupos.md).) La barra lateral pasa a tener «Bóvedas» arriba
+—Personal, Proyectos— y «Herramientas» debajo, y el programa sigue abriendo en **Cifrar**, que
+ahora está en el segundo grupo: al arrancar, lo marcado está en medio de la barra y lo primero que
+se lee no es donde estás. No es incoherente —se abre en una herramienta y la bóveda se abre cuando
+uno quiere— pero **nadie lo ha decidido**: el orden lo cambió el agrupamiento, no una elección
+sobre por dónde entrar. **A decidir:** si al arrancar se va a la bóveda, si se queda en Cifrar, o
+si se recuerda la última sección.
+
+**Y el título sigue diciendo «Bóveda» mientras la fila dice «Personal».** (2026-12-10, de lo
+mismo.) La barra de herramientas no se tocó porque la candidata que la tocaba es otra y no se
+eligió, así que ahora mismo la izquierda y el centro de la ventana llaman a esa pantalla de dos
+formas distintas. **A decidir** con el hallazgo de aquí abajo, que es el mismo asunto: qué dice el
+`<h1>` de la bóveda y qué dice en una ficha.
+
 **El título de la ventana dice la sección, nunca qué estás mirando.** (2026-12-10.) En la ficha de
 una credencial el `<h1>` sigue diciendo «Bóveda» y el nombre de la entrada va **en el cuerpo**, en
 negrita pequeña, debajo de la fila de acciones. Pasa igual en la ficha de un dato personal y en la

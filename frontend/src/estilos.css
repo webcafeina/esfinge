@@ -257,6 +257,29 @@ body {
   padding: 5px 10px;
 }
 
+/* **La cabecera de un grupo de la barra lateral** (2026-12-10, elegido por el cliente
+ * sobre la galería de la Tanda A). Gris, pequeña, con aire encima y pegada a la fila
+ * que encabeza: lo que separa los grupos es el espacio, no un filete.
+ *
+ * Va en la base porque **el marcado es el mismo en los cuatro sistemas** y una hoja
+ * que no la vista dejaría un párrafo con la letra del cuerpo en medio de la barra. Los
+ * números de aquí son el suelo; cada sistema los afina en la suya.
+ *
+ * **Sin mayúsculas forzadas**: macOS 27 las dejó, y en español una versalita de
+ * «Bóvedas» pierde la tilde en según qué letra. */
+.lateral .grupo-lateral {
+  margin: 14px 0 2px;
+  padding: 0 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--apagado);
+}
+
+/* La primera no lleva aire encima: ya lo pone la barra. */
+.lateral .grupo-lateral:first-child {
+  margin-top: 0;
+}
+
 .lateral .rotulo {
   display: flex;
   flex-direction: column;

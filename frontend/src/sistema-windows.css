@@ -684,6 +684,9 @@
 }
 
 :root[data-sistema="windows"] .ventana[data-panel="compacto"] .lateral .rotulo,
+/* Y la cabecera de grupo, que plegada no cabe y además no encabeza nada visible:
+   lo que queda es una columna de iconos. */
+:root[data-sistema="windows"] .ventana[data-panel="compacto"] .lateral .grupo-lateral,
 :root[data-sistema="windows"] .ventana[data-panel="compacto"] .lateral .version {
   display: none;
 }

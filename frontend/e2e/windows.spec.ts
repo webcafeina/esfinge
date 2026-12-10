@@ -140,7 +140,7 @@ test("los iconos son los de Fluent, no los dibujados de la casa", async ({ page 
   // la tanda completa —donde alguna prueba de antes ha dejado la bóveda abierta o
   // cerrada—. Es la fuga de estado de siempre, vista desde el otro lado.
   const boveda = page
-    .locator(".lateral nav button", { hasText: "Bóveda" })
+    .locator(".lateral nav button", { hasText: "Personal" })
     .locator("svg")
     .first()
     .locator("path");
@@ -149,7 +149,7 @@ test("los iconos son los de Fluent, no los dibujados de la casa", async ({ page 
 
   // Los de Fluent son de relleno; los nuestros, de trazo. Si esto se invirtiera,
   // el icono se vería como una mancha o no se vería.
-  const svg = page.locator(".lateral nav button", { hasText: "Bóveda" }).locator("svg").first();
+  const svg = page.locator(".lateral nav button", { hasText: "Personal" }).locator("svg").first();
   expect(await svg.evaluate((s) => s.getAttribute("fill"))).toBe("currentColor");
 
   // Y la reserva de tamaño sigue en pie: lo que esto impide es el icono de

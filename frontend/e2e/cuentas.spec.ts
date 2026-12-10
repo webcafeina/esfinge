@@ -454,7 +454,7 @@ async function bovedaDeB(page: Page, request: APIRequestContext): Promise<string
   } else {
     // La ventana arranca en Cifrar: a la bóveda se va por la barra lateral, y el
     // selector se acota ahí porque «Bóveda» también es el título de la pantalla.
-    const aLaBoveda = page.locator(".lateral").getByRole("button", { name: "Bóveda" });
+    const aLaBoveda = page.locator(".lateral").getByRole("button", { name: "Personal" });
     await expect(aLaBoveda).toBeVisible({ timeout: 30_000 });
     await aLaBoveda.click();
     // Y otra vez: se espera a que la pantalla esté, y solo entonces se mira si
@@ -862,7 +862,7 @@ test("cambiar la clave de una bóveda de proyecto", async ({ page, request }) =>
   await expect(page.locator("#boveda-buscar")).toBeVisible({ timeout: 30_000 });
 
   // Algo dentro, para poder comprobar después que se sigue leyendo.
-  await seccion("Bóveda").click();
+  await seccion("Personal").click();
   await accion(page, "Nueva").click();
   await page.locator("#boveda-titulo").fill("Antes de cambiar la clave");
   await page.locator("#boveda-secreto").fill("s3cr3t0");
@@ -897,7 +897,7 @@ test("cambiar la clave de una bóveda de proyecto", async ({ page, request }) =>
   await expect(boton).toHaveText("Cambiar la clave de esta bóveda");
 
   // Y la bóveda se sigue usando con la clave nueva, que es la mitad que de verdad importa.
-  await seccion("Bóveda").click();
+  await seccion("Personal").click();
   await expect(page.locator(".lista-boveda")).toContainText("Antes de cambiar la clave", { timeout: 20_000 });
   await accion(page, "Nueva").click();
   await page.locator("#boveda-titulo").fill("Después de cambiar la clave");

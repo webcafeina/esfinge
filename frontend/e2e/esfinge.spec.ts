@@ -1223,7 +1223,7 @@ const MAESTRA = "una maestra de prueba";
  * dos casos.
  */
 async function conLaBovedaAbierta(page: Page) {
-  await seccion(page, "Bóveda").click();
+  await seccion(page, "Personal").click();
 
   const crear = accion(page, "Crear la bóveda");
   const abrir = accion(page, "Abrir la bóveda");
@@ -2104,15 +2104,15 @@ test("la barra lateral dice si la bóveda está abierta o cerrada", async ({ pag
   // prueba culpable por su nombre. Antes la fuga no la veía nadie hasta que algo
   // caía en el segundo tema sin relación aparente. Si vuelve a salir, lo que hay que
   // arreglar no es esta aserción.
-  await expect(seccion(page, "Bóveda")).toHaveAttribute("title", "La bóveda está abierta");
+  await expect(seccion(page, "Personal")).toHaveAttribute("title", "La bóveda está abierta");
   await seccion(page, "Cifrar").click();
   await page.locator(".lateral").screenshot({ path: `test-results/candado-abierta-${test.info().project.name}.png` });
-  await seccion(page, "Bóveda").click();
+  await seccion(page, "Personal").click();
 
   // Cerrada desde fuera de la ventana —como la cierra el reloj de inactividad—.
   expect((await request.post("/api/CerrarBoveda", { data: [] })).ok()).toBe(true);
   await expect(candado).toHaveAttribute("data-abierta", "no");
-  await expect(seccion(page, "Bóveda")).toHaveAttribute("title", "La bóveda está cerrada");
+  await expect(seccion(page, "Personal")).toHaveAttribute("title", "La bóveda está cerrada");
   await page.locator(".lateral").screenshot({ path: `test-results/candado-cerrada-${test.info().project.name}.png` });
   expect(errores).toEqual([]);
 });
@@ -2150,7 +2150,7 @@ test("la bóveda se abre con el sistema, y la maestra sigue abriendo", async ({ 
   // **La bóveda lo ofrece sola la primera vez** (2.27.2), que es lo que impide
   // que esto sea una función que solo encuentra quien ya la buscaba: el
   // interruptor vive en Ajustes y ahí no entra quien no sabe que existe.
-  await seccion(page, "Bóveda").click();
+  await seccion(page, "Personal").click();
   const ofrecer = page.locator("#sugerencia-activar");
   await expect(ofrecer).toBeVisible({ timeout: 20_000 });
   await expect(ofrecer).toHaveText(/Touch ID/);
@@ -2209,7 +2209,7 @@ test("la bóveda se abre con el sistema, y la maestra sigue abriendo", async ({ 
   // y la orden cabe la huella automática, y lo que se mira depende de quién llegue
   // primero. Así no hay carrera que valga.
   await page.request.get("/api/_llavero?dice=no");
-  await seccion(page, "Bóveda").click();
+  await seccion(page, "Personal").click();
   await accion(page, "Cerrar la bóveda").click();
   const conElSistema = page.locator("#boveda-con-el-sistema");
   await expect(conElSistema).toBeVisible({ timeout: 20_000 });
@@ -2234,7 +2234,7 @@ test("la bóveda se abre con el sistema, y la maestra sigue abriendo", async ({ 
   await expect(conElSistema).toBeVisible({ timeout: 20_000 });
   await page.request.get("/api/_llavero?dice=si");
   await page.reload();
-  await seccion(page, "Bóveda").click();
+  await seccion(page, "Personal").click();
   await expect(page.locator("#boveda-buscar")).toBeVisible({ timeout: 20_000 });
 
   // Y al quitarlo, la pantalla de desbloquear deja de ofrecerlo.
@@ -2242,7 +2242,7 @@ test("la bóveda se abre con el sistema, y la maestra sigue abriendo", async ({ 
   await page.getByRole("tab", { name: "Bóveda" }).click();
   await page.locator("#desbloqueo-del-sistema").click();
   await expect(page.locator("#desbloqueo-del-sistema")).not.toBeChecked({ timeout: 20_000 });
-  await seccion(page, "Bóveda").click();
+  await seccion(page, "Personal").click();
   await accion(page, "Cerrar la bóveda").click();
   await expect(page.locator("#boveda-con-el-sistema")).toHaveCount(0);
 
@@ -2543,7 +2543,7 @@ test("una bóveda de proyecto: se crea, se entra y lo de dentro es lo suyo", asy
   // Y la barra lateral lo dice también, **sin dejar de llamarse «Bóveda»**: el nombre
   // accesible es por lo que localizan las pruebas, y el proyecto va en un rótulo oculto
   // para quien lee la pantalla y en el `title` para quien la escucha.
-  await expect(seccion(page, "Bóveda")).toContainText(nombre);
+  await expect(seccion(page, "Personal")).toContainText(nombre);
 
   // **Lo de la bóveda personal no está aquí.** Es la comprobación que importa: sin
   // ella, «se ha abierto otra bóveda» podría ser la misma con otro rótulo.
@@ -2570,7 +2570,7 @@ test("una bóveda de proyecto: se crea, se entra y lo de dentro es lo suyo", asy
   // que la etiqueta no cuenta es que volver **pide la maestra otra vez** —la personal
   // no se queda abierta por detrás, que son dos bóvedas abiertas a la vez—, y eso sin
   // avisar se vive como que Esfinge se ha bloqueado solo.
-  await seccion(page, "Bóveda").click();
+  await seccion(page, "Personal").click();
   const salir = page.locator(".herramientas .salir-proyecto");
   await expect(salir).toHaveText("Salir del proyecto");
   await salir.click();
@@ -2585,7 +2585,7 @@ test("una bóveda de proyecto: se crea, se entra y lo de dentro es lo suyo", asy
   // Y lo que de verdad lo separa de «Cerrar todo», que es lo que preguntó el cliente:
   // **la bóveda personal vuelve abierta**. Se va a ella sin teclear nada y lo suyo
   // está ahí. Si esto pidiera la maestra, los dos botones volverían a ser lo mismo.
-  await seccion(page, "Bóveda").click();
+  await seccion(page, "Personal").click();
   await expect(page.locator(".lista-boveda").getByRole("button", { name: mia })).toBeVisible({
     timeout: 20_000,
   });
@@ -2728,7 +2728,7 @@ test("quién tiene acceso: la fila no pierde el nombre y la huella va antes", as
   // compruebe sea que **el camino nuevo lo abre**, y no que ya estaba abierto.
   await activa.getByRole("button", { name: "Quién tiene acceso…" }).click();
   await expect(page.locator(".panel:visible .el-acceso")).toHaveCount(0);
-  await seccion(page, "Bóveda").click();
+  await seccion(page, "Personal").click();
   await page.locator(".herramientas").getByRole("button", { name: "Quién tiene acceso…" }).click();
   await expect(page.locator(".panel:visible .el-acceso")).toBeVisible({ timeout: 20_000 });
   await expect(page.locator("#acceso-correo")).toBeVisible();
@@ -2938,7 +2938,7 @@ test("una entrada se lleva a la bóveda de un proyecto, con su contraseña", asy
   ).toBeVisible({ timeout: 20_000 });
 
   // Una entrada en la bóveda personal.
-  await seccion(page, "Bóveda").click();
+  await seccion(page, "Personal").click();
   const titulo = `Servidor de Beta ${Date.now()}`;
   await accion(page, "Nueva").click();
   await page.locator("#boveda-titulo").fill(titulo);
@@ -3414,7 +3414,7 @@ test("el permiso que no caduca se anuncia en cualquier pantalla y se puede quita
 
   // **En cualquier pantalla**, que es la condición con la que se dio. Antes esto
   // recorría las pestañas de Ajustes, o sea el sitio donde ya se sabía que salía.
-  for (const pantalla of ["Cifrar", "Historial", "Bóveda"]) {
+  for (const pantalla of ["Cifrar", "Historial", "Personal"]) {
     await seccion(page, pantalla).click();
     await expect(aviso, `el aviso desaparece en «${pantalla}»`).toBeVisible();
   }
@@ -3871,7 +3871,7 @@ test("la tarjeta de un agente sale en cualquier pantalla, no solo en Ajustes", a
 
   // En las pantallas de trabajo, una por una. La bóveda va primera porque es donde se
   // está cuando se le pide algo a un agente, y es la que no salía.
-  for (const pantalla of ["Bóveda", "Cifrar", "Descifrar", "Historial"]) {
+  for (const pantalla of ["Personal", "Cifrar", "Descifrar", "Historial"]) {
     await seccion(page, pantalla).click();
     await expect(tarjeta, `no sale en «${pantalla}»`).toBeVisible();
     await expect(tarjeta).toContainText("Hacienda");
@@ -3880,7 +3880,7 @@ test("la tarjeta de un agente sale en cualquier pantalla, no solo en Ajustes", a
   // La ventana entera, para mirarla: lo que esta banda tiene que parecer es la propia
   // ventana hablando —como la de versión nueva— y no una tarjeta del trabajo. Eso no
   // lo dice ninguna aserción.
-  await seccion(page, "Bóveda").click();
+  await seccion(page, "Personal").click();
   await page.screenshot({
     path: `test-results/agente-pide-en-la-boveda-${test.info().project.name}.png`,
   });
@@ -3946,13 +3946,13 @@ test("la tarjeta de un navegador sale en cualquier pantalla, no solo en Ajustes"
   // Y no dentro del panel de la pantalla, que es donde estaba.
   await expect(page.locator(".panel .grupo.peligro").filter({ hasText: "Firefox" })).toHaveCount(0);
 
-  for (const pantalla of ["Bóveda", "Cifrar", "Historial"]) {
+  for (const pantalla of ["Personal", "Cifrar", "Historial"]) {
     await seccion(page, pantalla).click();
     await expect(tarjeta, `no sale en «${pantalla}»`).toBeVisible();
   }
 
   // Y se contesta desde donde se está.
-  await seccion(page, "Bóveda").click();
+  await seccion(page, "Personal").click();
   await tarjeta.getByRole("button", { name: "Permitirlo" }).click();
   await expect(tarjeta).toHaveCount(0, { timeout: 20_000 });
 
@@ -4150,7 +4150,7 @@ test("con la bóveda cerrada no se ofrece comparar la huella del servidor", asyn
 
     // Se cierra a mano, que es lo que hace el botón de la bóveda, y **se vuelve a
     // Ajustes**: lo que se comprueba es lo que ve quien estaba aquí.
-    await seccion(page, "Bóveda").click();
+    await seccion(page, "Personal").click();
     await accion(page, "Cerrar la bóveda").click();
     await seccion(page, "Ajustes").click();
 

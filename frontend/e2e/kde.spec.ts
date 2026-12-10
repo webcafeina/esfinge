@@ -382,7 +382,7 @@ test("en KDE no se mezclan los iconos de Breeze con los dibujados a mano", async
   // protocolo, que no es de ningún escritorio y es el mismo en los cuatro —lo
   // pidió así el cliente, porque un glifo inventado para un protocolo no lo
   // reconoce nadie—.
-  const secciones = ["Cifrar", "Descifrar", "Generar", "Bóveda", "Proyectos", "Historial", "Ajustes"];
+  const secciones = ["Cifrar", "Descifrar", "Generar", "Personal", "Proyectos", "Historial", "Ajustes"];
   const cajas: (string | null)[] = [];
   for (const nombre of secciones) {
     const icono = page.locator(".lateral").getByRole("button", { name: nombre, exact: true }).locator("svg.icono");

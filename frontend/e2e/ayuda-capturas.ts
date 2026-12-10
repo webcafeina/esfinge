@@ -133,7 +133,7 @@ export async function abrirLaBoveda(page: Page) {
   const dentro = page.locator(".contenido");
   const boton = (n: string) => dentro.getByRole("button", { name: n, exact: true });
   const maestra = MAESTRA;
-  await page.locator(".lateral").getByRole("button", { name: "Bóveda", exact: true }).click();
+  await page.locator(".lateral").getByRole("button", { name: "Personal", exact: true }).click();
   await boton("Crear la bóveda")
     .or(boton("Abrir la bóveda"))
     .or(page.locator("#boveda-buscar"))

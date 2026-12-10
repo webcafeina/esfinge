@@ -63,13 +63,14 @@ export function Marca({ lado, clase }: { lado: number; clase?: string }) {
  *   problema.
  * - Las pruebas localizan las secciones con «.lateral + getByRole("button")».
  *   Un botón o un enlace de más aquí rompería ese localizador en todo el fichero
- *   de pruebas, y hay una prueba que cuenta cuántos hay. **Son siete desde que
- *   están las bóvedas de proyecto** (ADR 0050); seis desde la bóveda.
+ *   de pruebas, y hay una prueba que cuenta cuántos hay. **Son ocho**: seis
+ *   secciones más MCP y Ajustes. Decía siete y llevaba tiempo sin cuadrar. Las
+ *   cabeceras de grupo **no son botones**, así que no entran en esa cuenta.
  *
  * **La fila de la bóveda dice si está abierta o cerrada** con un candado pequeño
  * a la derecha, apagado como los iconos, que lo pidió el cliente con la 2.24.3.
  * Va marcado como decorativo y el estado se dice en el `title`: si entrara en el
- * nombre accesible, la sección dejaría de llamarse «Bóveda» para quien la busca
+ * nombre accesible, la sección dejaría de llamarse «Personal» para quien la busca
  * por su nombre —las pruebas, y quien usa un lector de pantalla—. Sin bóveda
  * creada no sale nada: no hay nada que esté abierto ni cerrado.
  */
@@ -122,8 +123,8 @@ export function BarraLateral<T extends string>({
         }
       >
         <Icono nombre={v} />
-        {/* El rótulo y, debajo, el proyecto. **El nombre accesible del botón sigue
-            siendo «Bóveda»** —de ahí el `aria-hidden`—: hay pruebas que localizan
+        {/* El rótulo y, debajo, el proyecto. **El nombre accesible del botón es
+            el rótulo a secas, desde el 2026-12-10 «Personal»** —de ahí el `aria-hidden`—: hay pruebas que localizan
             la sección por él, y el nombre del proyecto ya lo dice el `title`. */}
         <span className="rotulo">
           {etiqueta}
@@ -146,12 +147,34 @@ export function BarraLateral<T extends string>({
     <aside className="lateral">
       <div className="semaforos" />
 
+      {/* **Dos grupos con cabecera**, elegido por el cliente el 2026-12-10 sobre la
+          galería de la Tanda A. Seis filas seguidas no dicen en qué parte del
+          programa estás, y agruparlas cuesta dos filas de alto.
+
+          **Arriba van las dos bóvedas y el grupo se llama «Bóvedas»**, en plural, y
+          por eso la personal se llama aquí **«Personal»**: con el grupo diciendo
+          «Bóveda» y una fila debajo diciendo lo mismo, la palabra salía dos veces,
+          una encima de la otra. Así el grupo son las bóvedas y dentro están la tuya
+          y las de proyecto, que es como funciona esto desde la ADR 0050.
+
+          **Y el Historial va con las herramientas, no con las bóvedas**, que es
+          donde estaba en la primera maqueta y era un error: esa pantalla registra lo
+          que hacen Cifrar y Descifrar, y **la bóveda no escribe en ella nunca** —es
+          regla absoluta, `credenciales-dashlane.csv` ahí sería una señal de tráfico
+          apuntando a lo que alguien acaba de exportar en claro—.
+
+          Las cabeceras son `<p>` y no encabezados a propósito: la barra lateral va
+          **antes** que la barra de herramientas en el marcado, así que un `h2` aquí
+          quedaría por delante del `h1` del título y el documento se leería al revés. */}
       <nav aria-label="Secciones">
+        <p className="grupo-lateral">Bóvedas</p>
+        {fila("boveda", "Personal")}
+        {fila("proyectos", "Proyectos")}
+
+        <p className="grupo-lateral">Herramientas</p>
         {fila("cifrar", "Cifrar")}
         {fila("descifrar", "Descifrar")}
         {fila("generar", "Generar")}
-        {fila("boveda", "Bóveda")}
-        {fila("proyectos", "Proyectos")}
         {fila("historial", "Historial")}
       </nav>
 
