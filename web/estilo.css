@@ -173,6 +173,29 @@ code {
   padding: 1px 6px;
 }
 
+/* Un bloque de órdenes para instalar. **Misma pareja de color que `code`**, a
+   propósito: así esto no estrena ninguna combinación que no esté medida. */
+pre {
+  font-family: var(--fuente-mono);
+  font-size: 14px;
+  color: var(--cuerpo); /* «texto dentro de un panel» */
+  background: var(--tarjeta);
+  border-radius: var(--radio-chico);
+  padding: 12px 14px;
+  /* **Una orden larga se parte, no se corta.** Con `overflow-x` se veía
+     «…/esfinge.asc https://esfinge.webcafein» y había que arrastrar para leer el
+     resto, que en una orden que se copia es lo peor posible. Al partirse no se
+     mete ningún salto de línea, así que copiarla sigue dando la orden entera. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+pre code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+}
+
 .seccion {
   padding-block: calc(var(--seccion) / 2);
 }

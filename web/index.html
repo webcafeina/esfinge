@@ -15,7 +15,7 @@
     <header class="contenedor barra">
       <a class="lockup" href="./"><img src="imagenes/icono.png" alt="" />Esfinge</a>
       <nav aria-label="Principal">
-        <a href="#descargar">Descargar</a>
+        <a href="#descargar">Instalar</a>
         <a href="#extension">Extensión</a>
         <a href="privacidad.html">Privacidad</a>
         <a href="condiciones.html">Condiciones</a>
@@ -84,11 +84,36 @@
 
       <section id="descargar" class="contenedor seccion">
         <div class="lectura">
-          <h2>Descargar</h2>
+          <h2>Instalar</h2>
           <p>
             Para <strong>macOS</strong> —Apple Silicon e Intel—, <strong>Windows</strong> y
             <strong>Linux</strong>. Se actualiza sola desde dentro.
           </p>
+
+          <h3>Con tu gestor de paquetes</h3>
+          <p>Lo más cómodo: una orden, y las actualizaciones te las pone él.</p>
+          <p><strong>macOS</strong>, con <a href="https://brew.sh">Homebrew</a>:</p>
+          <pre><code>brew install --cask webcafeina/esfinge/esfinge</code></pre>
+          <p><strong>Windows</strong>, con <a href="https://chocolatey.org">Chocolatey</a>:</p>
+          <pre><code>choco install esfinge</code></pre>
+          <p><strong>Debian y Ubuntu</strong>, desde nuestro repositorio firmado:</p>
+          <pre><code>sudo install -d -m 755 /etc/apt/keyrings
+sudo curl -fsSL -o /etc/apt/keyrings/esfinge.asc https://esfinge.webcafeina.com/esfinge.asc
+sudo curl -fsSL -o /etc/apt/sources.list.d/esfinge.sources https://esfinge.webcafeina.com/apt/esfinge.sources
+sudo apt update &amp;&amp; sudo apt install esfinge</code></pre>
+          <p><strong>Fedora y RHEL</strong>:</p>
+          <pre><code>sudo curl -fsSL -o /etc/yum.repos.d/esfinge.repo https://esfinge.webcafeina.com/rpm/esfinge.repo
+sudo dnf install esfinge</code></pre>
+          <p><strong>Arch Linux</strong>:</p>
+          <pre><code>curl -fsSL -O https://esfinge.webcafeina.com/aur/PKGBUILD &amp;&amp; makepkg -si</code></pre>
+          <p>
+            <strong>Solo la línea de comandos</strong>, sin ventana: en macOS,
+            <code>brew install webcafeina/esfinge/esfinge</code>; en Linux ya viene dentro del mismo
+            paquete. En <strong>winget</strong> todavía no está: el paquete se da de alta por primera
+            vez y lo tiene que aprobar un moderador.
+          </p>
+
+          <h3>O el fichero suelto</h3>
           <div class="botones">
             <a class="boton primario" href="https://github.com/webcafeina/esfinge/releases/latest">Ir a la última versión</a>
           </div>

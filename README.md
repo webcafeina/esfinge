@@ -17,7 +17,42 @@ En tu ordenador, sin cuentas ni servidores; o en todos tus equipos, con una cuen
 
 </div>
 
+## Instalar
+
+**Lo más cómodo es el gestor de paquetes de tu sistema**: una orden, y las actualizaciones te las
+pone él.
+
+| Sistema | Orden |
+|---|---|
+| **macOS** · [Homebrew](https://brew.sh) | `brew install --cask webcafeina/esfinge/esfinge` |
+| **Windows** · [Chocolatey](https://chocolatey.org) | `choco install esfinge` |
+| **Arch Linux** | `curl -fsSL -O https://esfinge.webcafeina.com/aur/PKGBUILD && makepkg -si` |
+
+**Debian y Ubuntu**, desde nuestro repositorio firmado:
+
+```sh
+sudo install -d -m 755 /etc/apt/keyrings
+sudo curl -fsSL -o /etc/apt/keyrings/esfinge.asc https://esfinge.webcafeina.com/esfinge.asc
+sudo curl -fsSL -o /etc/apt/sources.list.d/esfinge.sources https://esfinge.webcafeina.com/apt/esfinge.sources
+sudo apt update && sudo apt install esfinge
+```
+
+**Fedora y RHEL**:
+
+```sh
+sudo curl -fsSL -o /etc/yum.repos.d/esfinge.repo https://esfinge.webcafeina.com/rpm/esfinge.repo
+sudo dnf install esfinge
+```
+
+**Solo la línea de comandos**, sin ventana: en macOS, `brew install webcafeina/esfinge/esfinge`; en
+Linux ya viene dentro del mismo paquete.
+
+En **winget** todavía no está: el paquete se da de alta por primera vez y lo tiene que aprobar un
+moderador.
+
 ## Descargar
+
+Si prefieres el fichero suelto, o tu sistema no está arriba:
 
 <!-- descargas:inicio · las escribe herramientas/actualizar-descargas.sh -->
 

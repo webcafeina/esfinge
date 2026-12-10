@@ -6,11 +6,17 @@
 # y comprueba que sale **lo mismo byte a byte**. Si no sale, rechaza la versión.
 #
 # **Qué lleva**: lo que sigue git en `navegador/` —nunca `node_modules`, `dist` ni las
-# capturas—, más los cuatro ficheros de fuera que la extensión importa, en sus mismas
-# rutas para que los `import` sigan valiendo, y `COMPILAR.md` en la raíz con la
-# versión escrita. Si la extensión empieza a importar otro fichero de fuera, hay que
-# añadirlo aquí: lo detecta `comprobar-fuente-de-la-extension.sh`, porque sin él la
-# compilación falla.
+# capturas—, más los ficheros de fuera que la extensión importa, en sus mismas rutas
+# para que los `import` sigan valiendo, y `COMPILAR.md` en la raíz con la versión
+# escrita.
+#
+# **Si la extensión empieza a importar otro fichero de fuera, hay que añadirlo a la
+# lista de abajo**, y eso lo vigila `navegador/herramientas/fuente.mjs`, que corre en
+# `pnpm run comprobar`: compara la lista con lo que los fuentes importan de verdad,
+# **en los dos sentidos**. Hasta el 2026-12-10 aquí ponía que lo detectaba un
+# `comprobar-fuente-de-la-extension.sh` **que no existía**, así que lo único que lo
+# paraba era el paso byte a byte de `publicar.yml` — o sea al publicar, con la
+# etiqueta ya empujada y costando la versión de Firefox.
 #
 # Uso: herramientas/fuente-de-la-extension.sh 2.22.0 dist/esfinge-extension-2.22.0-fuente.zip
 set -euo pipefail
@@ -31,8 +37,7 @@ git ls-files -z --cached --others --exclude-standard -- \
   navegador \
   build/icono.svg \
   build/icono-barra.svg \
-  frontend/src/monograma.ts \
-  frontend/src/tokens.css |
+  frontend/src/monograma.ts |
   xargs -0 cp --parents -t "$tmp"
 
 sed "s/{{VERSION}}/$version/g" navegador/COMPILAR.md >"$tmp/COMPILAR.md"
