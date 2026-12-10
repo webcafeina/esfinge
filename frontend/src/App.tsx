@@ -511,7 +511,9 @@ export default function App() {
               «Bóveda» y la pantalla parecía la personal. Lo vio el cliente con la
               2.38.0 —«parecería que estoy en mi bóveda personal»—. */}
           <div className="titulo">
-            {enUnProyecto && tarea === "boveda" && <span className="antetitulo">Proyecto</span>}
+            {tarea === "boveda" && (
+              <span className="antetitulo">{enUnProyecto ? "Proyecto" : "Bóveda"}</span>
+            )}
             <h1>{enUnProyecto && tarea === "boveda" ? nombreDelProyecto : TITULOS[tarea]}</h1>
           </div>
           {/* Y la salida, **siempre a la vista** mientras haya un proyecto abierto.
@@ -760,7 +762,13 @@ const TITULOS: Record<Tarea, string> = {
   cifrar: "Cifrar",
   descifrar: "Descifrar",
   generar: "Generar una contraseña",
-  boveda: "Bóveda",
+  // **«Personal», con «Bóveda» de antetítulo** (2026-12-10, elegido por el cliente
+  // entre tres candidatas). La barra lateral llama a esta fila «Personal» desde la
+  // ADR 0077 y el título seguía diciendo «Bóveda»: la izquierda y el centro de la
+  // ventana nombraban la misma pantalla de dos formas. Es el mismo tratamiento que
+  // un proyecto abierto —antetítulo pequeño encima, nombre debajo—, que estaba
+  // decidido desde el 2026-10-02 y sólo valía para los proyectos.
+  boveda: "Personal",
   proyectos: "Proyectos",
   historial: "Historial",
   mcp: "Ajustes",

@@ -33,6 +33,24 @@ function seccion(page: Page, nombre: string) {
   return page.locator(".lateral").getByRole("button", { name: nombre, exact: true });
 }
 
+/**
+ * Lleva a «Cifrar», que es donde trabaja esta prueba.
+ *
+ * **Desde el 2026-12-10 la aplicación abre en la bóveda** (ADR 0077), así que la
+ * pantalla de cifrar ya no es la primera. Y las secciones **se esconden, no se
+ * desmontan**, de modo que una prueba que vaya directa a sus campos los encuentra en
+ * el DOM pero invisibles: el síntoma es un `fill` agotando su plazo sobre un elemento
+ * que el registro enseña resuelto, que no se parece a la causa.
+ *
+ * **Afirma que ha llegado**, porque si el clic no hiciera nada lo que vendría detrás
+ * sería el mismo plazo agotado y el mismo desconcierto.
+ */
+async function aCifrar(page: Page) {
+  await seccion(page, "Cifrar").click();
+  await expect(page.getByLabel("Qué quieres cifrar"), "no se ha llegado a «Cifrar»").toBeVisible();
+}
+
+
 /** Lo que cada página ha escrito en la consola, para mirarlo al acabar. */
 const avisos = new WeakMap<Page, string[]>();
 
@@ -121,6 +139,7 @@ test("la escala de libadwaita va en puntos, no en píxeles", async ({ page }) =>
 
 test("los controles y los radios son los de libadwaita", async ({ page }) => {
   await enGnome(page);
+  await aCifrar(page);
 
   // 34 de alto contra los 28 de la base, radio 9 y **en negrita**, que es el
   // botón de libadwaita.
@@ -144,6 +163,7 @@ test("los controles y los radios son los de libadwaita", async ({ page }) => {
 
 test("la fila activa lleva el gris de GNOME y el oro va en su icono", async ({ page }) => {
   await enGnome(page);
+  await aCifrar(page);
 
   const activa = page.locator('.lateral nav button[aria-current="page"]');
   await expect(activa).toHaveCount(1);
@@ -620,6 +640,7 @@ test("donde el sistema pone su barra de menús, el botón no existe", async ({ p
 
 test("los atajos de las secciones siguen funcionando sin barra de menús", async ({ page }) => {
   await enGnome(page);
+  await aCifrar(page);
 
   // Ctrl+1 … Ctrl+6 colgaban del menú «Ver». Al quitar la barra en GNOME se
   // habrían perdido sin que nada se pusiera rojo: la pantalla sigue ahí, sólo

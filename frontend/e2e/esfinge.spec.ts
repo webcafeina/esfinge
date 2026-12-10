@@ -15,6 +15,24 @@ function seccion(page: Page, nombre: string) {
 }
 
 /**
+ * Lleva a «Cifrar», que es donde trabaja esta prueba.
+ *
+ * **Desde el 2026-12-10 la aplicación abre en la bóveda** (ADR 0077), así que la
+ * pantalla de cifrar ya no es la primera. Y las secciones **se esconden, no se
+ * desmontan**, de modo que una prueba que vaya directa a sus campos los encuentra en
+ * el DOM pero invisibles: el síntoma es un `fill` agotando su plazo sobre un elemento
+ * que el registro enseña resuelto, que no se parece a la causa.
+ *
+ * **Afirma que ha llegado**, porque si el clic no hiciera nada lo que vendría detrás
+ * sería el mismo plazo agotado y el mismo desconcierto.
+ */
+async function aCifrar(page: Page) {
+  await seccion(page, "Cifrar").click();
+  await expect(page.getByLabel("Qué quieres cifrar"), "no se ha llegado a «Cifrar»").toBeVisible();
+}
+
+
+/**
  * El botón de acción de la pantalla, acotado al contenido por la misma razón:
  * «Cifrar» nombra la sección y el botón que cifra.
  */
@@ -105,6 +123,7 @@ function olvidarEsperado(errores: string[], patron: RegExp) {
 test("cifra un texto y lo vuelve a abrir", async ({ page }) => {
   const errores = vigilarConsola(page);
   await page.goto("/");
+  await aCifrar(page);
 
   await page.getByLabel("Qué quieres cifrar").fill(SECRETO);
   await clave(page).fill(CLAVE);
@@ -145,6 +164,7 @@ test("con la clave equivocada lo dice, y no revienta", async ({ page }) => {
 
 test("el botón de cifrar no se puede pulsar sin lo que hace falta", async ({ page }) => {
   await page.goto("/");
+  await aCifrar(page);
   const boton = accion(page, "Cifrar");
 
   await expect(boton).toBeDisabled();
@@ -158,6 +178,7 @@ test("el botón de cifrar no se puede pulsar sin lo que hace falta", async ({ pa
 
 test("el medidor valora la clave mientras se teclea", async ({ page }) => {
   await page.goto("/");
+  await aCifrar(page);
 
   await clave(page).fill("1234");
   await expect(page.locator(".medidor:visible")).toHaveAttribute("data-nivel", "0", { timeout: 10_000 });
@@ -191,6 +212,7 @@ test("genera contraseñas y avisa de las que rompen una URL", async ({ page }) =
 
 test("cifra una tanda de ficheros", async ({ page }) => {
   await page.goto("/");
+  await aCifrar(page);
 
   await page.getByRole("tab", { name: "Ficheros" }).click();
   await page.locator(".soltar:visible").click(); // el diálogo del sistema
@@ -208,6 +230,7 @@ test("cifra una tanda de ficheros", async ({ page }) => {
 
 test("el historial enseña lo hecho y se puede vaciar", async ({ page }) => {
   await page.goto("/");
+  await aCifrar(page);
 
   await page.getByLabel("Qué quieres cifrar").fill("algo que dejará rastro");
   await clave(page).fill(CLAVE);
@@ -218,7 +241,11 @@ test("el historial enseña lo hecho y se puede vaciar", async ({ page }) => {
   await expect(page.locator(".historial li:visible").first()).toBeVisible();
 
   // Y dice dónde vive, para que no haya que fiarse de la palabra de nadie.
-  await expect(page.getByText("Se guarda en")).toBeVisible();
+  // **Se pide la nota del historial, no un texto suelto.** Desde que la aplicación
+  // abre en la bóveda, esa sección está montada —se esconden, no se desmontan— y
+  // dentro dice «…no se guarda en ninguna parte», que casa con lo mismo: el síntoma
+  // es un «strict mode violation» que no se parece a la causa.
+  await expect(page.locator(".contenido .nota.seleccionable:visible")).toContainText("Se guarda en");
 
   await page.getByRole("button", { name: "Vaciar historial" }).click();
   await expect(page.getByText("Todavía no has hecho nada.")).toBeVisible();
@@ -572,6 +599,7 @@ test("un .esf de fichero abre descifrar en modo ficheros", async ({ page }) => {
 test("un .esf que lleva un texto abre descifrar en modo texto, con la línea puesta", async ({ page }) => {
   const errores = vigilarConsola(page);
   await page.goto("/");
+  await aCifrar(page);
 
   // Primero se fabrica uno de verdad: se cifra un texto y se guarda, que es
   // exactamente como aparece un .esf de esta clase en el disco de alguien.
@@ -686,6 +714,7 @@ test("con vidrio, nada se pinta por delante del material del sistema", async ({ 
 test("la fila activa de la barra lateral no cambia al pasar el ratón", async ({ page }) => {
   const errores = vigilarConsola(page);
   await page.goto("/");
+  await aCifrar(page);
 
   // La fila activa ya dice lo que tiene que decir con su color de selección;
   // pintarle otro encima al pasar por encima es decir dos cosas a la vez.
@@ -694,6 +723,14 @@ test("la fila activa de la barra lateral no cambia al pasar el ratón", async ({
   // regla general de «button:hover», y esos empates vuelven solos en cuanto
   // alguien añade una regla más abajo en el fichero.
   const activa = seccion(page, "Cifrar");
+
+  // **Se aparta el ratón y se espera antes de medir el reposo.** `aCifrar` llega aquí
+  // pulsando esa misma fila, así que el puntero se queda encima y el fondo a medio
+  // transicionar: medido ahí, «antes» es un color intermedio —un `oklab` con alfa— y
+  // la prueba se cae comparándolo con el de después, que ya ha llegado.
+  await page.mouse.move(600, 400);
+  await page.waitForTimeout(300);
+
   const antes = await activa.evaluate((e) => getComputedStyle(e).backgroundColor);
 
   await activa.hover();
@@ -758,6 +795,7 @@ test("la contraseña generada se puede usar como clave, avisando de que no está
 test("se puede generar una clave desde la propia pantalla de cifrar", async ({ page }) => {
   const errores = vigilarConsola(page);
   await page.goto("/");
+  await aCifrar(page);
 
   // Se escribe primero lo que se va a cifrar: sacar una clave **no puede
   // llevarse por delante el texto**. Es lo que pasaría si esto se resolviera
@@ -783,6 +821,7 @@ test("se puede generar una clave desde la propia pantalla de cifrar", async ({ p
 test("cambiar de sección ya no borra lo escrito", async ({ page }) => {
   const errores = vigilarConsola(page);
   await page.goto("/");
+  await aCifrar(page);
 
   // Era la deuda: se tecleaba el secreto, se iba uno a Generar a por una clave
   // —el camino que la propia aplicación propone con «Usar como clave»— y al
@@ -1099,8 +1138,11 @@ for (const sistema of ["base", "windows", "darwin", "linux"]) {
     const rgb = (c: string) => c.match(/\d+/g)!.slice(0, 3).join(",");
 
     if (enLosIconos) {
+      // **El icono de la fila, que es hijo directo.** La fila elegida es la de la
+      // bóveda desde que la aplicación abre ahí, y ésa lleva **dos**: el suyo y el
+      // candado que dice si está abierta, dentro de `.estado-boveda`.
       const icono = await activa
-        .locator(".icono")
+        .locator("> .icono")
         .evaluate((el) => getComputedStyle(el).color);
       const oroLateral = await token("--oro-lateral");
       expect(rgb(icono), `en ${nombre} el icono de la fila elegida es ${icono}`).toBe(
@@ -1132,6 +1174,7 @@ test("el foco de un campo se sigue viendo con el acento dorado", async ({ page }
   // contorno de 2 px—, y sin pedirla esto medía lo que contestara Go, que en esta
   // máquina es GNOME.
   await page.goto("/?sistema=base");
+  await aCifrar(page);
 
   // **Esta prueba existe por un fallo que casi se cuela.** «make contraste» mide
   // parejas de tokens, no sitios: con el filete de foco pintado del oro habría
@@ -1160,6 +1203,7 @@ test("el foco de un campo se sigue viendo con el acento dorado", async ({ page }
 test("el historial vacío enseña la esfinge, y desaparece al haber algo", async ({ page }) => {
   const errores = vigilarConsola(page);
   await page.goto("/");
+  await aCifrar(page);
 
   // **Se cifra primero a propósito.** Entrar en Historial y preguntar en el acto
   // si «Vaciar» está activo es la trampa que este fichero ya ha pisado dos
@@ -1573,6 +1617,7 @@ test("Ajustes manda sobre los dos relojes de la bóveda", async ({ page }) => {
 test("pegar una clave con el menú activa el botón de cifrar", async ({ page }) => {
   const errores = vigilarConsola(page);
   await page.goto("/");
+  await aCifrar(page);
 
   // **Esto estuvo roto desde que existen los menús propios y no lo vio nadie.**
   // La prueba del menú ejercitaba «seleccionar todo», que es lo fácil de mirar, y
@@ -1605,6 +1650,7 @@ test("pegar una clave con el menú activa el botón de cifrar", async ({ page })
 test("la clave se puede destapar para leerla y volver a tapar", async ({ page }) => {
   const errores = vigilarConsola(page);
   await page.goto("/");
+  await aCifrar(page);
 
   const campo = page.locator("#clave-cifrar");
   await page.getByRole("button", { name: "Generar una clave" }).click();
@@ -1643,6 +1689,7 @@ test("copiar la clave con el menú sale por Go, que es el único camino que func
   });
 
   await page.goto("/");
+  await aCifrar(page);
   await page.getByRole("button", { name: "Generar una clave" }).click();
   await expect(page.locator("#clave-cifrar")).not.toHaveValue("");
   const generada = await page.locator("#clave-cifrar").inputValue();

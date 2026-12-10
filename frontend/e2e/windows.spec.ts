@@ -38,6 +38,24 @@ function seccion(page: Page, nombre: string) {
   return page.locator(".lateral").getByRole("button", { name: nombre, exact: true });
 }
 
+/**
+ * Lleva a «Cifrar», que es donde trabaja esta prueba.
+ *
+ * **Desde el 2026-12-10 la aplicación abre en la bóveda** (ADR 0077), así que la
+ * pantalla de cifrar ya no es la primera. Y las secciones **se esconden, no se
+ * desmontan**, de modo que una prueba que vaya directa a sus campos los encuentra en
+ * el DOM pero invisibles: el síntoma es un `fill` agotando su plazo sobre un elemento
+ * que el registro enseña resuelto, que no se parece a la causa.
+ *
+ * **Afirma que ha llegado**, porque si el clic no hiciera nada lo que vendría detrás
+ * sería el mismo plazo agotado y el mismo desconcierto.
+ */
+async function aCifrar(page: Page) {
+  await seccion(page, "Cifrar").click();
+  await expect(page.getByLabel("Qué quieres cifrar"), "no se ha llegado a «Cifrar»").toBeVisible();
+}
+
+
 const alto = (l: Locator) => l.evaluate((e) => e.getBoundingClientRect().height);
 const ancho = (l: Locator) => l.evaluate((e) => e.getBoundingClientRect().width);
 
@@ -84,6 +102,7 @@ test("la escala de Fluent: cuerpo de 14 con interlineado de 20", async ({ page }
 
 test("los controles y los radios son los de WinUI", async ({ page }) => {
   await enWindows(page);
+  await aCifrar(page);
 
   // 32 de alto, contra los 28 de la base. **Se mide el botón de acción y no el
   // primero que haya**: el primero es el del control segmentado, que tiene su
@@ -161,6 +180,7 @@ test("la marca sigue siendo nuestra: el botón de acción es oro con piedra enci
   page,
 }) => {
   await enWindows(page);
+  await aCifrar(page);
 
   // El acento **no es el de Windows** (ADR 0021): el azul del sistema se
   // descartó a propósito, y eso no cambia porque la ventana se vista de Fluent.
