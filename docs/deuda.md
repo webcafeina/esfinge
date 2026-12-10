@@ -1,6 +1,6 @@
 # Deuda y cabos sueltos
 
-Última actualización: **2026-12-09**
+Última actualización: **2026-12-10**
 
 Lo que sabemos que está a medias, mal o sin comprobar. Los bloqueantes primero. Lo saldado se tacha
 y se queda.
@@ -798,6 +798,35 @@ es una decisión de producto de la ADR 0055 y acortarlo en pruebas cambiaría lo
 ejercitan las que sí lo miden —«escribir la secuencia con los tiempos de quien la
 vive»—. Lo que falta es **quién lo para**: algo que cancele `a.ag.reloj` al cerrar
 el `App`, y que las pruebas llamen.
+
+### El arnés de capturas del panel no retrata el modo con cuenta
+
+**Severidad: media.** Apuntado el 2026-12-10, y **lo destapó un fallo de verdad**, no una lectura.
+
+`navegador/herramientas/capturas.mjs` levanta una `chrome` de mentira cuyo trabajador contesta a
+`{que: "cuentas"}` y a `{que: "buscar"}`, y **todo lo demás cae en un `else`** que devuelve lo del
+portapapeles. Entre ese todo lo demás va `{cuenta: "estado"}`, así que `pintarGestos` no se llama
+nunca, `conCuenta` se queda en `false` y **el botón «Mandar una copia» no sale en ninguna captura**
+—ni en la galería del artefacto, que es donde el cliente decide desde la fase de nativización—.
+
+Lo que costó: el hueco que reserva la fila sin código quedaba, en las capturas, **al final de la
+fila**, donde se lee como aire. En el panel del cliente —que sí tiene cuenta— queda **entre la llave
+y el sobre**, donde se lee como un botón que falta. Lo vio él, y aquí no se podía ver mirando: las
+capturas enseñaban otra cosa. Se arregló con un montaje de usar y tirar en el *scratchpad*, que se
+pierde al cerrar la sesión.
+
+Es la familia de **«probar desde donde está la persona»** con el eje cambiado: allí era *desde qué
+pantalla* y aquí es *con qué datos*. Y tiene la agravante de siempre: no hay nada en rojo, porque el
+arnés no es una prueba y **no afirma nada**; simplemente retrata un panel que ningún cliente con
+cuenta ve.
+
+**Lo que haría falta**, cuando se retome: que el doble conteste al estado de la cuenta y que las
+escenas se dupliquen —o se elija una— **con cuenta**, con la forma entera de `EstadoDeCuenta`, que es
+lo que costó la primera vuelta: con medio objeto, el panel se cae por dentro con un
+`Cannot read properties of undefined (reading 'length')` y enseña «La extensión ha fallado por
+dentro», que no se parece en nada a la causa. Son unas quince líneas, y no se hizo hoy porque el
+cliente había pedido deuda acotada y esto abre la pregunta de **cuántas escenas se duplican**, que es
+decisión suya: las capturas son lo que él mira.
 
 ### En el estado vacío del panel salen dos lupas
 

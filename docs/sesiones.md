@@ -5,6 +5,39 @@ dejó aunque se pierda la conversación.
 
 Plantilla al final.
 
+## 2026-12-10 · Tres fichas de deuda, y el hueco del código de la fila
+
+- **Antes de nada, las tres puertas de fuera**, que es lo que la sesión anterior dejó pedido:
+  Chrome **aprobó la 2.87.0 el mismo día** que se publicó y Firefox la sirve. Chocolatey subió y
+  está en su moderación; el PR 501558 de winget sigue abierto, con las validaciones pasadas y sin
+  `Needs-CLA`, y `manifests/w/Webcafeina/Esfinge` sigue dando 404. Las dos que faltan esperan
+  moderador.
+- **El cliente pidió bajar deuda antes de cosas nuevas** y eligió tres, en ese orden.
+- **El guion de la fuente de la extensión, con puerta** (`8a61262`): `navegador/herramientas/fuente.mjs`
+  compara la lista del guion con los `import` de fuera de `navegador/` **en los dos sentidos**, y
+  corre en `pnpm run comprobar`. **Nació roja** sobre `frontend/src/tokens.css`. Tres mutaciones y
+  tres rojas, y la tercera es la que suele faltar: romper la forma del guion para que la lista no se
+  pueda leer, porque una comprobación que lee un fichero ajeno puede quedarse sin leer nada y dar
+  verde.
+- **Los canales, en el README y en la web** (`8a61262`). Las órdenes salen de `canales.yml` y las
+  cuatro URL se comprobaron una a una. Dos avisos que evitan mandar a alguien contra un muro: Arch
+  va con el `PKGBUILD` de la web —el AUR no tiene el paquete— y **winget se nombra y no se ofrece**.
+  De mirarlo en una captura salió lo que ninguna aserción diría: **las órdenes largas salían
+  cortadas** por la derecha.
+- **Repaso de `deuda.md`**: 74 → 53 abiertas. Tres estaban saldadas y seguían diciendo «Abierto»,
+  una de ellas **desde el 30 de noviembre** y cerrada por el propio cliente mirando su Ubuntu. La
+  nota segura queda decidida: se deja como está, con el porqué escrito.
+- **Y lo que preguntó al final: el hueco del código** (`2924b16`). La causa no era el orden —era que
+  **el hueco lo decidía cada fila**—. El reloj pasa al final y la reserva la decide la lista, así que
+  donde nadie tiene código no hay hueco. Enseñado en la galería antes de aprobarlo, con lo que cuesta
+  dicho encima: los dos botones de copiar dejan de ir juntos.
+- **Lo que esto deja aprendido**: el arnés de capturas **sólo retrata el modo local**, así que el
+  botón de «Mandar una copia» no sale en ninguna captura de la galería y el hueco quedaba al final
+  por casualidad. El fallo era **invisible desde aquí** y sólo se veía en su panel. Apuntado en
+  [`deuda.md`](deuda.md); lo de hoy se hizo con un montaje de usar y tirar.
+- **Las tres puertas en verde** antes de cada commit. Nada quedó corriendo.
+- **Pendiente para esta tarde, dicho por él**: publicar una versión con el hueco del código.
+
 ## 2026-12-09 (2) · El icono de verdad en el panel, y la 2.87.0 publicada
 
 - **El buscador comprometido** (`c055f8b`) y enseñado en la galería del artefacto, que es donde el

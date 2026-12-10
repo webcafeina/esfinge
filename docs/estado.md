@@ -1,6 +1,6 @@
 # Estado
 
-Última actualización: **2026-12-09**
+Última actualización: **2026-12-10**
 
 **La 2.85.2 está publicada** (2026-12-04), con el VPS actualizado y comprobado leyendo la
 bóveda de Tempero, y **Firefox y Chrome subieron**. No había fallado por nuestra culpa: el
@@ -101,8 +101,38 @@ búsqueda en toda la bóveda, el resultado de otro sitio que se copia y no se re
 borrando lo escrito. Es lo que aquí no se puede comprobar —el arnés sirve el panel por un origen de
 mentira—.
 
-**Siguiente acción concreta: el inglés** ([ADR 0069](adr/0069-el-ingles.md)), que es lo último grande
-que queda.
+## La deuda del 2026-12-10, y una versión que falta por publicar
+
+**Tres fichas de deuda cerradas y el hueco del código arreglado.** Nada de esto está publicado: la
+2.87.0 es lo último que hay en las tiendas.
+
+- **El paquete de fuente de la extensión ya tiene puerta** (`8a61262`). La cabecera del guion
+  prometía una comprobación que **no existía**, y lo único que cazaba un `import` nuevo de fuera de
+  `navegador/` era el paso byte a byte de `publicar.yml`, o sea al publicar, costando la versión de
+  Firefox. Ahora la hace `navegador/herramientas/fuente.mjs` dentro de `pnpm run comprobar`, en los
+  dos sentidos. **Nació roja** sobre `frontend/src/tokens.css`, que seguía listado sin importarlo
+  nadie. Tres mutaciones, tres rojas.
+- **Los cinco canales se cuentan en el README y en la web** (`8a61262`): «Instalar» va delante de
+  «Descargar», con las órdenes verificadas contra lo que publica `canales.yml`. **Arch va con el
+  `PKGBUILD` de la web y no con `yay`** —el paquete del AUR no existe— y **winget se dice y no se
+  ofrece**. La web está desplegada y comprobada pidiéndole la página, no mirando el verde del flujo.
+- **Repaso de `deuda.md`**: de 74 fichas abiertas a 53. Tres estaban hechas y decían «Abierto» —las
+  dos de color desde el 2026-12-04 y **la ventana de GNOME, que cerró la ADR 0073** y vio el cliente
+  en su Ubuntu el 30 de noviembre—. Y la nota segura queda **decidida**: se deja como está.
+- **El hueco del código, al final de la fila y sólo si alguien lo usa** (`2924b16`), aprobado en la
+  galería. Lo vio él: con el reloj en medio, una cuenta sin código dejaba un diente **entre dos
+  botones**, y la mayoría no tienen código. Ahora la reserva **la decide la lista y no la fila**, así
+  que donde nadie tiene código no hay hueco y esas filas ganan 28 px —el usuario cabe entero—.
+
+**Las dos puertas que importaban están abiertas**: Chrome aprobó la 2.87.0 **el mismo día** y Firefox
+la sirve. Chocolatey y el PR 501558 de winget esperan moderador, y no dependen de nosotros.
+
+**Siguiente acción concreta: publicar una versión con el hueco del código**, que es lo que el cliente
+dejó dicho para esta tarde (2026-12-10). Es empujar una etiqueta `v*` y, después y sin saltarse nada,
+`herramientas/actualizar-vps.sh <version>`. Si esa versión cambia `navegador/` —y lo hace—, decírselo
+por si Chrome tiene una revisión abierta: pararla es decisión suya.
+
+**Y después, el inglés** ([ADR 0069](adr/0069-el-ingles.md)), que es lo último grande que queda.
 
 **Y dos cosas que apuntó la sesión y no se tocan sin que lo pida**: en el estado «no hay cuentas de
 este sitio» ahora salen **dos lupas**, la del campo y la del propio estado —que se dibujó cuando no
