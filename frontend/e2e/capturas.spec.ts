@@ -64,6 +64,26 @@ function retrato(donde: string, tema: string, page: Page) {
   };
 }
 
+/**
+ * Pasa la bienvenida de la cuenta (ADR 0039), que tapa la ventana entera mientras no
+ * haya bóveda ni modo elegido.
+ *
+ * **La alternativa del `or(...)` tiene que ser algo que no pueda convivir con la
+ * bienvenida**, y ahí estaba el fallo: se esperaba al botón **o al campo de Cifrar**,
+ * y ese campo ya está pintado por debajo —las secciones se esconden, no se desmontan
+ * (2.9.0)—, así que el `or` se cumplía al instante, se preguntaba por el número
+ * cuando la bienvenida todavía no existía, se contestaba cero y **no se pulsaba
+ * nada**. El recorrido seguía, el campo estaba tapado, y el fallo salía treinta
+ * segundos después señalando a otra línea.
+ *
+ * La barra lateral sí sirve de alternativa: durante la bienvenida no hay ninguna.
+ */
+async function laBienvenida(page: Page) {
+  const boton = page.getByRole("button", { name: "Usar en este ordenador" });
+  await boton.or(page.locator(".lateral")).first().waitFor();
+  return (await boton.isVisible()) ? boton : null;
+}
+
 test.describe("Capturas", () => {
   test.skip(!process.env.CAPTURAS, "Solo cuando se piden con CAPTURAS=1");
 
@@ -80,15 +100,8 @@ test.describe("Capturas", () => {
     // Con el servidor de desarrollo recién arrancado, lo primero es la bienvenida
     // de la cuenta. Se retrata y se elige «En este ordenador», que es lo que
     // recorre el resto.
-    const bienvenida = page.getByRole("button", { name: "Usar en este ordenador" });
-    // Se espera a que haya algo: preguntar en el acto si se ve, con la página aún
-    // pintándose, decía que no y el recorrido se quedaba en la bienvenida.
-    await bienvenida.or(page.getByLabel("Qué quieres cifrar")).first().waitFor();
-    // **Se pregunta por el número y no por la visibilidad**: entre el `waitFor` y
-    // el `isVisible` cabe el final de la transición, y entonces se contestaba que no
-    // está, no se pulsaba, y el recorrido se quedaba en la bienvenida —con el fallo
-    // apareciendo tres pantallas más adelante—. `click` ya espera a que se pueda.
-    if (await bienvenida.count()) {
+    const bienvenida = await laBienvenida(page);
+    if (bienvenida) {
       await foto("00-bienvenida");
       await bienvenida.click();
     }
@@ -166,9 +179,7 @@ test.describe("Capturas", () => {
     await page.setViewportSize({ width: 980, height: 680 });
     await page.goto(raiz());
 
-    const bienvenida = page.getByRole("button", { name: "Usar en este ordenador" });
-    await bienvenida.or(page.getByLabel("Qué quieres cifrar")).first().waitFor();
-    if (await bienvenida.count()) await bienvenida.click();
+    await (await laBienvenida(page))?.click();
 
     await page.locator(".lateral").getByRole("button", { name: "Bóveda", exact: true }).click();
     // **Se espera a que haya algo antes de preguntar cuál hay.** `isVisible` no
@@ -342,9 +353,7 @@ test.describe("Capturas", () => {
     const boton = (n: string) => dentro.getByRole("button", { name: n, exact: true });
     await page.setViewportSize({ width: 980, height: 680 });
     await page.goto(raiz());
-    const bienvenida = page.getByRole("button", { name: "Usar en este ordenador" });
-    await bienvenida.or(page.getByLabel("Qué quieres cifrar")).first().waitFor();
-    if (await bienvenida.count()) await bienvenida.click();
+    await (await laBienvenida(page))?.click();
     await page.locator(".lateral").getByRole("button", { name: "Bóveda", exact: true }).click();
     await boton("Crear la bóveda")
       .or(boton("Abrir la bóveda"))
@@ -531,5 +540,59 @@ test.describe("Capturas", () => {
       await boton("Abrir la bóveda").click();
     }
     await abierta.waitFor({ timeout: 20_000 });
+  });
+
+  /**
+   * Descifrar, que hasta hoy no se retrataba ni una vez.
+   *
+   * Va aparte del recorrido por una razón de método: necesita **una línea `ESF1` de
+   * verdad**, y la única forma de tenerla es cifrar antes. Escrita a mano no abre, y
+   * entonces lo que se retrataría no es «la pantalla con algo pegado» sino la pantalla
+   * con basura, que es otro estado. Así que se cifra, se recoge lo que salga y eso es
+   * lo que se pega.
+   *
+   * Y los dos estados van en este orden a propósito: el formulario relleno primero y
+   * el error después, porque el error **no se puede deshacer** sin volver a empezar.
+   */
+  test("descifrar", async ({ page }, info) => {
+    const tema = info.project.name;
+    const donde = CARPETA;
+    const foto = retrato(donde, tema, page);
+    const clave = () => page.locator("input[type=password]:visible");
+    const dentro = page.locator(".contenido");
+
+    await page.setViewportSize({ width: 980, height: 680 });
+    await page.goto(raiz());
+    await (await laBienvenida(page))?.click();
+    if (process.env.CAPTURAS_SIN_DEV) {
+      await page.addStyleTag({ content: ".herramientas .aparte{visibility:hidden}" });
+    }
+
+    // 1. Cifrar algo de verdad para tener qué descifrar.
+    await page.getByLabel("Qué quieres cifrar").fill("postgres://usuario:secreto@host/basededatos");
+    await clave().fill("caballo grapa batería correcto");
+    await dentro.getByRole("button", { name: "Cifrar", exact: true }).click();
+    await page.waitForSelector(".resultado", { timeout: 20_000 });
+    const salida = (await page.locator(".resultado").first().innerText()) ?? "";
+    const linea = /ESF1\.[A-Za-z0-9+/=._-]+/.exec(salida)?.[0] ?? "";
+    // **Se afirma que hay línea antes de seguir.** Sin esto, un cambio en cómo se
+    // pinta el resultado dejaría el campo vacío y las dos capturas saldrían de una
+    // pantalla en blanco, en verde y sin que nadie lo mirara.
+    expect(linea, "no se ha podido recoger la línea ESF1 del resultado").not.toBe("");
+
+    // 2. La pantalla de descifrar con esa línea pegada.
+    await page.locator(".lateral").getByRole("button", { name: "Descifrar", exact: true }).click();
+    await page.getByLabel("El texto cifrado").fill(linea);
+    await clave().fill("ésta no es la clave");
+    await page.waitForTimeout(500);
+    await foto("c-descifrar");
+
+    // 3. Y lo que pasa con la clave equivocada, que es el estado que más se ve y el
+    //    que nadie ha mirado: aquí vive el mensaje que la 2.30.0 dejó señalando a
+    //    otro sitio durante una tarde entera.
+    await dentro.getByRole("button", { name: "Descifrar", exact: true }).click();
+    await page.locator(".error").waitFor({ timeout: 20_000 });
+    await page.waitForTimeout(400);
+    await foto("c-descifrar-error");
   });
 });

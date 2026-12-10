@@ -975,3 +975,27 @@ sólo los del rótulo.
 **Se arregla en la tanda que viste ese control** —el marco y la escala—, porque tocarlo antes es
 pintar sobre una anatomía que va a cambiar. Y lo que haya que hacer vale para los **cuatro**
 sistemas: la regla del rótulo vive en la hoja base.
+
+### El medidor de fuerza sale también al descifrar, y felicita a la clave equivocada
+
+**Severidad: media.** Apuntado el 2026-12-10, la primera vez que Descifrar tuvo una captura.
+
+Debajo del campo de clave de **Descifrar** salen las cinco barras del medidor y su rótulo. Medir la
+fuerza tiene sentido al **elegir** una clave; al abrir algo que ya existe no se está eligiendo nada,
+y lo que dice ahí es ruido en el mejor caso. En el peor —que es el que se retrató— la pantalla
+enseña **cinco barras verdes y «Excelente» encima del error** «La clave no es correcta»: o sea que
+felicita por la clave con la que acaba de fallar. Leído de corrido, eso dice que la clave está bien
+y que el problema es otro, que es justo lo que un mensaje tiene que no hacer.
+
+**No es un descuido de bulto, y por eso vale la pena mirarlo:** `CampoClave` se llama igual en las
+dos pantallas, pero `alGenerar` **sí** va condicionado a `cifrando` —por eso en Descifrar no hay
+«Generar una»—. O sea que las afordancias de ese campo se pensaron pantalla por pantalla y el
+medidor se quedó fuera de esa decisión, porque vive **dentro** del componente y no en quien lo usa.
+Es la familia de «lo que se decide en un sitio y se olvida en el de al lado».
+
+**Lo que hay que decidir, y por eso no se arregla aquí**: si el medidor pasa a ser una propiedad de
+quien usa el campo —como `alGenerar`— o si se apaga al descifrar y punto. Lo primero es más
+honesto, porque el campo deja de suponer para qué se le usa; lo segundo es una línea. Va en la
+tanda de Cifrar, Descifrar y Generar, que son la misma pantalla parametrizada.
+
+**Y vale para los cuatro sistemas**: esto no es de la hoja de macOS, es del componente.

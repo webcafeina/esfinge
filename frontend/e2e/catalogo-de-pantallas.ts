@@ -298,20 +298,20 @@ export const CATALOGO: Pantalla[] = [
     tanda: "C",
     pantalla: "Descifrar",
     estado: "con una línea `ESF1` pegada",
-    retratada: false,
+    retratada: true,
     nota:
-      "**Descifrar no sale ni una vez en todo el recorrido.** Es una de las seis secciones de la " +
-      "barra lateral y la mitad de lo que hace el producto.",
+      "La línea se cifra de verdad antes de pegarla: una escrita a mano no abre, y entonces lo " +
+      "retratado no sería esta pantalla sino la de un texto que no es un contenedor.",
   },
   {
     id: "c-descifrar-error",
     tanda: "C",
     pantalla: "Descifrar",
     estado: "con la clave equivocada",
-    retratada: false,
+    retratada: true,
     nota:
-      "`.error` no está en ninguna captura, y es la pieza que más veces se ve cuando algo va mal. " +
-      "Su hermana `.exito` tampoco.",
+      "Aquí vive el mensaje que la 2.30.0 dejó señalando a otro sitio una tarde entera, y hasta " +
+      "hoy no estaba en ninguna captura. Su hermana `.exito` sigue sin salir.",
   },
   {
     id: "c-tanda-de-ficheros",
