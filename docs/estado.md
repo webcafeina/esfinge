@@ -127,10 +127,23 @@ mentira—.
 **Las dos puertas que importaban están abiertas**: Chrome aprobó la 2.87.0 **el mismo día** y Firefox
 la sirve. Chocolatey y el PR 501558 de winget esperan moderador, y no dependen de nosotros.
 
-**Siguiente acción concreta: publicar una versión con el hueco del código**, que es lo que el cliente
-dejó dicho para esta tarde (2026-12-10). Es empujar una etiqueta `v*` y, después y sin saltarse nada,
-`herramientas/actualizar-vps.sh <version>`. Si esa versión cambia `navegador/` —y lo hace—, decírselo
-por si Chrome tiene una revisión abierta: pararla es decisión suya.
+**La 2.87.1 está publicada** (2026-12-10, tarde), con el arreglo del hueco del código. El VPS al día
+—comprobado leyendo la bóveda de Tempero, no con `--version`—, **Firefox ya la sirve pública** y Chrome
+la subió (`crxVersion 2.87.1`, `uploadState SUCCEEDED`, en revisión). Los cinco canales preguntados uno
+a uno: Homebrew, el AUR y el repositorio de APT sirven la 2.87.1.
+
+**Y volvió el fallo del 2026-12-01: no había máquina de macOS.** La puerta «Las recetas cargan en un
+Mac» se canceló a los **quince minutos clavados** —`runner` vacío— y arrastró a los dos trabajos que
+cuelgan de ella, así que el tap de Homebrew se quedó en la 2.87.0 **con todo lo demás publicado**.
+Relanzar los fallidos (`gh run rerun <id> --failed`, que repite también los saltados que dependían)
+lo arregló a la primera. Es falta de máquinas y no nuestro código: conviene mirar siempre ese trabajo
+al publicar, porque **la release sale igual** y el único canal que se queda atrás es el de los Mac.
+
+**Ojo con `gh run watch`**: se cayó dos veces con un `HTTP 503` de la API de GitHub y **salió con
+código 0** la primera, o sea que dijo «terminado» con la publicación corriendo. La espera buena
+pregunta por `status`/`conclusion` del propio trabajo y **trata el 503 como «sigo esperando»**, no
+como una respuesta. Es la regla de «un éxito que no mira el código de salida», esta vez con la
+herramienta mintiendo en el código de salida.
 
 **Y después, el inglés** ([ADR 0069](adr/0069-el-ingles.md)), que es lo último grande que queda.
 

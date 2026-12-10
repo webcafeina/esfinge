@@ -36,7 +36,14 @@ Plantilla al final.
   por casualidad. El fallo era **invisible desde aquí** y sólo se veía en su panel. Apuntado en
   [`deuda.md`](deuda.md); lo de hoy se hizo con un montaje de usar y tirar.
 - **Las tres puertas en verde** antes de cada commit. Nada quedó corriendo.
-- **Pendiente para esta tarde, dicho por él**: publicar una versión con el hueco del código.
+- **Y por la tarde, publicada la 2.87.1** con ese arreglo: VPS al día y comprobado leyendo Tempero,
+  Firefox pública el mismo día, Chrome subido y en revisión, y los cinco canales preguntados uno a uno.
+- **Dos cosas de la publicación que no eran nuestras y costaron rato.** Una: **no había máquina de
+  macOS**, así que la puerta que carga las recetas se canceló a los quince minutos clavados —el fallo
+  del 2026-12-01— y dejó el tap de Homebrew en la 2.87.0 **con todo lo demás publicado**; lo arregló
+  `gh run rerun --failed`, que repite también los saltados que dependían de ella. Y dos: **`gh run
+  watch` salió con código 0 tras caerse con un `HTTP 503`**, o sea que dio por terminada una
+  publicación que seguía corriendo.
 
 ## 2026-12-09 (2) · El icono de verdad en el panel, y la 2.87.0 publicada
 
