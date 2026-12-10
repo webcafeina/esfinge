@@ -1,0 +1,79 @@
+# El rediseño de la ventana, empezando por macOS
+
+Lo que la galería tiene que enseñar, tanda por tanda. **Esto no es deuda** —no hay nada roto en la
+mayoría— sino **lo que hay que decidir**, que es otra cosa: la deuda se arregla y esto se elige.
+Lo que sí está roto va a [deuda.md](deuda.md) y aquí se nombra con un enlace.
+
+El plan, las decisiones ya tomadas con el cliente y el porqué de cada tanda están en la ADR del
+método. Aquí sólo se acumula **lo que se ha visto mirando capturas de verdad**, con la fecha, para
+que llegue entero a la galería en vez de perderse en una conversación.
+
+## Cómo se apunta
+
+Cada hallazgo dice **qué se ve** y **qué hay que decidir**, en ese orden. Lo que se vea y no se
+entienda se apunta igual: una pregunta sin respuesta es más útil que una respuesta inventada.
+
+---
+
+## Tanda A · El marco, la escala y la herencia
+
+**El título de la ventana dice la sección, nunca qué estás mirando.** (2026-12-10.) En la ficha de
+una credencial el `<h1>` sigue diciendo «Bóveda» y el nombre de la entrada va **en el cuerpo**, en
+negrita pequeña, debajo de la fila de acciones. Pasa igual en la ficha de un dato personal y en la
+de una red, así que es sistemático y no un olvido. Es **el mismo problema que ya se resolvió para
+los proyectos** el 2026-10-02 —«con un proyecto abierto, el nombre del proyecto es el título»— y que
+no se aplicó a las entradas. **A decidir:** si al entrar en una ficha el título pasa a ser la
+entrada, con «Bóveda» de antetítulo, que es lo que hace macOS 27.
+
+## Tanda B · La bóveda
+
+**«Traer de otro gestor» ocupa más pantalla que la bóveda.** (2026-12-10.) Con una entrada dentro,
+la lista mide una fila de 40 px y debajo hay **doscientos** dedicados a una tarjeta de importación
+—seis gestores, dos botones y tres párrafos— que se usa **una vez en la vida**. Es la pantalla
+donde se vive, y lo que más ocupa es lo que menos se hace. **A decidir:** si eso se pliega en «Traer
+de otro gestor…» una vez hay entradas, o si se va a Ajustes, o si sólo sale con la bóveda vacía.
+
+**El código de un solo uso se enseña a la vista y la contraseña no.** (2026-12-10.) En la misma
+tarjeta, «Contraseña» sale con puntos y un «Ver», y «Código de un solo uso» sale **en claro, sin
+pedirlo**. Tiene defensa —todos los autenticadores lo hacen y el código caduca en 30 s— pero **no
+hay ni una línea que lo diga**, y la ficha de la red wifi sí se tomó la molestia de escribir que
+enseñar el QR «es la primera vez que Esfinge enseña un secreto sin que nadie lo pida», que mirando
+esto no es verdad. **A decidir:** si se queda a la vista —y entonces se escribe por qué, como se
+hizo con el QR— o si se tapa igual que la contraseña.
+
+**Copiar está en unos campos y no en otros.** (2026-12-10.) En la ficha de una credencial, «Copiar»
+sale en la contraseña y en el código, y **no** en el usuario ni en el sitio; en la de un dato
+personal sale sólo en los campos ocultos, así que el correo y el teléfono **no se pueden copiar**.
+Copiar el usuario es un gesto diario en un gestor de contraseñas. **A decidir:** si copiar es de
+todos los campos o sólo de los secretos.
+
+**Las tres acciones de la ficha pesan lo mismo, y una es borrar.** (2026-12-10.) «Llevar a otra
+bóveda», «Editar» y «Borrar» van en fila, con el mismo marco y el mismo tamaño, y «Volver» es otro
+botón con marco al otro lado. En macOS 27 esto vive en la barra de herramientas, la destructiva se
+separa o se mete en un menú, y volver es un chevron. **A decidir:** la anatomía entera de esa fila.
+
+**La cuenta atrás del código lo dice dos veces.** (2026-12-10.) Una barra que ocupa media fila y,
+debajo, «Vale 16 s más». **A decidir:** cuál de las dos se queda.
+
+**La pestaña de clase activa no enseña su rótulo**, que sí es un fallo y está en
+[deuda.md](deuda.md) con lo medido.
+
+## Tanda C · Cifrar, Descifrar y Generar
+
+**El medidor de fuerza sale también al descifrar**, felicitando a la clave equivocada. Es un fallo y
+está en [deuda.md](deuda.md).
+
+**El error va al final del formulario, lejos del campo que falló.** (2026-12-10.) En Descifrar con
+la clave mal, el mensaje sale **debajo del botón**, a cuatro filas del campo de la clave y justo
+debajo de las cinco barras verdes del medidor. **A decidir:** si el error se pega al campo, que es
+lo que hace macOS.
+
+**La frase de ayuda vive fuera de la tarjeta.** (2026-12-10.) «Hace falta la misma clave con la que
+se cifró» flota sobre la tarjeta, sin fondo, entre el título y el formulario. **A decidir:** si eso
+es antetítulo, pie de la tarjeta o no es nada.
+
+## Tanda D · Ajustes
+
+**«Apariencia» es la pestaña más vacía de las seis.** (2026-12-10.) Una tarjeta entera, con su
+título, para un solo control segmentado de tres opciones; y encima de ella, ocupando más sitio, el
+aviso de los iconos. **A decidir:** si esa pestaña existe o si el tema vuelve a otra.

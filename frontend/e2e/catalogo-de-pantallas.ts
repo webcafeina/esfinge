@@ -117,10 +117,10 @@ export const CATALOGO: Pantalla[] = [
     tanda: "A",
     pantalla: "Cifrar",
     estado: "con la barra lateral plegada",
-    retratada: false,
+    retratada: true,
     nota:
       "La cápsula de plegar y el hueco de los semáforos son dos de las once aserciones de " +
-      "`macos.spec.ts`, y plegada no se ha mirado nunca. Basta con pulsar el botón de plegar.",
+      "`macos.spec.ts`. Lo que hay que mirar: dónde queda la cápsula sin barra lateral debajo.",
   },
   {
     id: "a-menu-de-la-ventana",
@@ -202,17 +202,17 @@ export const CATALOGO: Pantalla[] = [
     tanda: "B",
     pantalla: "La bóveda · ficha",
     estado: "una credencial, con el secreto oculto",
-    retratada: false,
+    retratada: true,
     nota:
-      "**Es la pantalla que más se mira de todo el producto** y no tiene captura: las dos fichas " +
-      "que hay son de un dato personal y de una red. Hace falta crear una credencial.",
+      "**Es la pantalla que más se mira de todo el producto.** Las otras dos fichas son de un " +
+      "dato personal y de una red, que no tienen ni secreto que destapar ni código.",
   },
   {
     id: "b-credencial-secreto",
     tanda: "B",
     pantalla: "La bóveda · ficha",
     estado: "la misma, con la contraseña destapada por su ojo",
-    retratada: false,
+    retratada: true,
     nota: "El ojo dentro del campo y a la derecha es una decisión escrita (ADR 0021) que nadie ha mirado.",
   },
   {
@@ -220,7 +220,8 @@ export const CATALOGO: Pantalla[] = [
     tanda: "B",
     pantalla: "La bóveda · ficha",
     estado: "con el código y su cuenta atrás",
-    retratada: false,
+    retratada: true,
+    detalle: true,
     nota:
       "Lleva un reloj que la ventana vuelve a pedir cada treinta segundos, así que la captura hay " +
       "que sacarla en un momento estable de la cuenta atrás.",
@@ -230,8 +231,10 @@ export const CATALOGO: Pantalla[] = [
     tanda: "B",
     pantalla: "La bóveda · papelera",
     estado: "con una entrada borrada dentro",
-    retratada: false,
-    nota: "Treinta días de contenido guardado (ADR 0026) y ni una captura.",
+    retratada: true,
+    nota:
+      "Treinta días de contenido guardado (ADR 0026). El botón sólo aparece cuando hay algo " +
+      "dentro, y dice cuántas: un botón que no lleva a ninguna parte no se pone.",
   },
   {
     id: "b-traer",
@@ -246,10 +249,10 @@ export const CATALOGO: Pantalla[] = [
     tanda: "B",
     pantalla: "La bóveda, cerrada",
     estado: "pidiendo la contraseña maestra, sin biometría",
-    retratada: false,
+    retratada: true,
     nota:
-      "Es **lo primero que se ve cada día** y lo único que hay es la variante con huella. Sin " +
-      "biometría la pantalla es otra: la maestra manda y no hay «o».",
+      "Es **lo primero que se ve cada día**. Aquí sale sin biometría, que es la otra variante: " +
+      "la maestra manda y no hay «o». La de la huella tiene su propia escena.",
   },
   {
     id: "b-crear",
@@ -274,7 +277,7 @@ export const CATALOGO: Pantalla[] = [
     tanda: "B",
     pantalla: "La bóveda · cambiar la maestra",
     estado: "con el medidor de fortaleza",
-    retratada: false,
+    retratada: true,
     nota: "El medidor pide aire vertical, que es una de las correcciones que trajo Windows.",
   },
 
@@ -346,7 +349,7 @@ export const CATALOGO: Pantalla[] = [
     tanda: "D",
     pantalla: "Ajustes · Agentes",
     estado: "cómo conectarlo, con sus cuatro clientes",
-    retratada: false,
+    retratada: true,
     nota:
       "Los cuatro caminos existen porque el genérico falla callado en la mitad de los sitios " +
       "(ADR 0054), y la pantalla que los explica no se ha mirado.",

@@ -84,6 +84,45 @@ async function laBienvenida(page: Page) {
   return (await boton.isVisible()) ? boton : null;
 }
 
+/** La contraseña maestra de las capturas. No es un secreto de nadie: la bóveda la
+ *  crea el recorrido en la carpeta aislada del servidor de desarrollo. */
+const MAESTRA = "caballo grapa batería correcto";
+
+/**
+ * Deja la bóveda abierta y la lista delante, creándola si hace falta.
+ *
+ * **Se espera a que haya algo antes de preguntar cuál hay.** `isVisible` no espera:
+ * con la pantalla aún pintándose contesta que no a las dos, no se crea ni se abre
+ * nada, y lo que falla es la línea de después. Es la misma trampa que la bienvenida.
+ *
+ * Y vale para las tres escenas que entran en la bóveda porque **el Go es uno y la
+ * bóveda sobrevive entre pruebas y entre temas**: la primera la crea y las demás se
+ * la encuentran hecha, así que el baile tiene que saber hacer las dos cosas. Escrito
+ * tres veces se desalinea solo, que es lo que aquí ya ha costado ocho veces.
+ */
+async function abrirLaBoveda(page: Page) {
+  const dentro = page.locator(".contenido");
+  const boton = (n: string) => dentro.getByRole("button", { name: n, exact: true });
+  const maestra = MAESTRA;
+  await page.locator(".lateral").getByRole("button", { name: "Bóveda", exact: true }).click();
+  await boton("Crear la bóveda")
+    .or(boton("Abrir la bóveda"))
+    .or(page.locator("#boveda-buscar"))
+    .first()
+    .waitFor({ timeout: 20_000 });
+  if (await boton("Crear la bóveda").isVisible().catch(() => false)) {
+    await page.locator("#boveda-maestra").fill(maestra);
+    await page.locator("#boveda-maestra-2").fill(maestra);
+    await boton("Crear la bóveda").click();
+    await page.getByText("La he apuntado en un sitio seguro").click();
+    await boton("Continuar").click();
+  } else if (await boton("Abrir la bóveda").isVisible().catch(() => false)) {
+    await page.locator("#boveda-llave").fill(maestra);
+    await boton("Abrir la bóveda").click();
+  }
+  await page.locator("#boveda-buscar").waitFor({ timeout: 20_000 });
+}
+
 test.describe("Capturas", () => {
   test.skip(!process.env.CAPTURAS, "Solo cuando se piden con CAPTURAS=1");
 
@@ -186,22 +225,7 @@ test.describe("Capturas", () => {
     // espera: con la pantalla aún pintándose contesta que no a las dos, no se crea
     // ni se abre nada, y lo que falla es la línea de después. Es la misma trampa
     // que ya está escrita arriba, en la bienvenida del recorrido.
-    await boton("Crear la bóveda")
-      .or(boton("Abrir la bóveda"))
-      .or(page.locator("#boveda-buscar"))
-      .first()
-      .waitFor({ timeout: 20_000 });
-    if (await boton("Crear la bóveda").isVisible().catch(() => false)) {
-      await page.locator("#boveda-maestra").fill(maestra);
-      await page.locator("#boveda-maestra-2").fill(maestra);
-      await boton("Crear la bóveda").click();
-      await page.getByText("La he apuntado en un sitio seguro").click();
-      await boton("Continuar").click();
-    } else if (await boton("Abrir la bóveda").isVisible().catch(() => false)) {
-      await page.locator("#boveda-llave").fill(maestra);
-      await boton("Abrir la bóveda").click();
-    }
-    await page.locator("#boveda-buscar").waitFor({ timeout: 20_000 });
+    await abrirLaBoveda(page);
 
     // **La sugerencia se pide, no se espera: esta prueba se prepara su propio punto
     // de partida.**
@@ -355,22 +379,7 @@ test.describe("Capturas", () => {
     await page.goto(raiz());
     await (await laBienvenida(page))?.click();
     await page.locator(".lateral").getByRole("button", { name: "Bóveda", exact: true }).click();
-    await boton("Crear la bóveda")
-      .or(boton("Abrir la bóveda"))
-      .or(page.locator("#boveda-buscar"))
-      .first()
-      .waitFor({ timeout: 20_000 });
-    if (await boton("Crear la bóveda").isVisible().catch(() => false)) {
-      await page.locator("#boveda-maestra").fill(maestra);
-      await page.locator("#boveda-maestra-2").fill(maestra);
-      await boton("Crear la bóveda").click();
-      await page.getByText("La he apuntado en un sitio seguro").click();
-      await boton("Continuar").click();
-    } else if (await boton("Abrir la bóveda").isVisible().catch(() => false)) {
-      await page.locator("#boveda-llave").fill(maestra);
-      await boton("Abrir la bóveda").click();
-    }
-    await page.locator("#boveda-buscar").waitFor({ timeout: 20_000 });
+    await abrirLaBoveda(page);
     // Las pestañas, que es donde el glifo nuevo tiene que distinguirse del de la
     // identidad. De cerca y con la escala de CSS, que a tamaño de pantalla no se
     // ve lo que se ve en un Mac.
@@ -594,5 +603,112 @@ test.describe("Capturas", () => {
     await page.locator(".error").waitFor({ timeout: 20_000 });
     await page.waitForTimeout(400);
     await foto("c-descifrar-error");
+  });
+
+  /**
+   * La bóveda por dentro: la ficha de una credencial, su secreto destapado, la
+   * papelera, la pantalla de seguridad, el panel plegado, la bóveda cerrada y MCP.
+   *
+   * Es la tanda que más gana del rediseño —`boveda.tsx` son 2.909 líneas y la hoja de
+   * macOS no redeclara ni una de sus clases— y hasta hoy de todo esto sólo se
+   * retrataba la lista.
+   *
+   * **Va la última a propósito**, porque acaba cerrando la bóveda: cualquier escena
+   * posterior se la encontraría pidiendo la maestra.
+   */
+  test("la bóveda por dentro", async ({ page }, info) => {
+    const tema = info.project.name;
+    const donde = CARPETA;
+    const foto = retrato(donde, tema, page);
+    const dentro = page.locator(".contenido");
+    const boton = (n: string) => dentro.getByRole("button", { name: n, exact: true });
+
+    await page.setViewportSize({ width: 980, height: 680 });
+    await page.goto(raiz());
+    await (await laBienvenida(page))?.click();
+    await abrirLaBoveda(page);
+
+    // **El título lleva el tema dentro.** El Go es uno y las entradas se quedan entre
+    // temas, así que con «Brevo» a secas el segundo tema encontraría dos y el clic
+    // fallaría por modo estricto —dos y ninguna elegible—. Es la misma razón por la
+    // que el nombre del proyecto lo lleva.
+    const titulo = `Brevo ${tema}`;
+    await boton("Nueva").click();
+    // **En el editor las clases van en singular** —«Credencial»— y en la lista en
+    // plural —«Credenciales»—. Son dos controles distintos y se parecen lo bastante
+    // como para pedir el que no es, que es lo que pasó al escribir esto.
+    await dentro.getByRole("tab", { name: "Credencial", exact: true }).click();
+    await page.locator("#boveda-titulo").fill(titulo);
+    await page.locator("#boveda-usuario").fill("alvaro@webcafeina.com");
+    await page.locator("#boveda-secreto").fill("una-contraseña-de-ejemplo");
+    await page.locator("#boveda-sitios").fill("app.brevo.com");
+    // La semilla del segundo factor (ADR 0025), que es lo que convierte la ficha en
+    // la pantalla con el código y su cuenta atrás. Es el vector de ejemplo del RFC:
+    // cualquier cadena de letras es base32 válida, así que una inventada entraría
+    // igual y daría códigos que no son de nadie.
+    await page.getByLabel("Semilla del código de un solo uso").fill("JBSWY3DPEHPK3PXP");
+    await boton("Guardar").click();
+
+    await page.getByText(titulo).first().click();
+    await page.waitForTimeout(300);
+    await foto("b-credencial-ficha");
+
+    // Y el código de cerca, con la escala de CSS: lo que hay que mirar es si la
+    // cuenta atrás se lee y si las seis cifras se pueden copiar de un vistazo.
+    await page
+      .locator(".codigo-unico")
+      .first()
+      .screenshot({ path: `${donde}/b-codigo-de-un-solo-uso-${tema}.png`, scale: "css" });
+
+    // Y con la contraseña destapada, que es lo que esa pantalla existe para enseñar.
+    await dentro.getByRole("button", { name: "Ver", exact: true }).first().click();
+    await page.waitForTimeout(300);
+    await foto("b-credencial-secreto");
+
+    // La papelera (ADR 0026). **Entre los dos clics se espera al rótulo nuevo**: los
+    // dos caen en el mismo render y el segundo no confirma, vuelve a armar.
+    await boton("Borrar").click();
+    await boton("Sí, a la papelera").waitFor({ timeout: 20_000 });
+    await boton("Sí, a la papelera").click();
+    // **El botón dice cuántas hay**, y eso cambia con el tema: el primero deja una
+    // dentro y el segundo se la encuentra. Por eso se pide por su principio y no
+    // por su texto entero.
+    const papelera = dentro.getByRole("button", { name: /^Papelera \(/ });
+    await papelera.waitFor({ timeout: 20_000 });
+    await papelera.click();
+    await page.waitForTimeout(400);
+    await foto("b-papelera");
+
+    // **Se vuelve recargando**: la bóveda la tiene Go, no la página, así que sigue
+    // abierta. Es el mismo camino que usa la escena del dato personal.
+    await page.reload();
+    await abrirLaBoveda(page);
+    await dentro.getByRole("button", { name: /^Contraseña maestra/ }).click();
+    await page.waitForTimeout(400);
+    await foto("b-seguridad");
+
+    await page.reload();
+    await abrirLaBoveda(page);
+    // **Se llama «Ocultar la barra lateral», no «Plegar el menú».** Ese otro rótulo
+    // existe, en otro componente, y pedirlo aquí se come treinta segundos de plazo
+    // antes de decir que no está.
+    await page.getByRole("button", { name: "Ocultar la barra lateral" }).click();
+    await page.waitForTimeout(400);
+    await foto("a-panel-plegado");
+    await page.getByRole("button", { name: "Enseñar la barra lateral" }).click();
+    await page.waitForTimeout(400);
+
+    // La fila de MCP (ADR 0054), que no es una pantalla: abre su bloque de Ajustes y
+    // se queda marcada ella, para que el clic no parezca no haber hecho nada.
+    await page.locator(".lateral").getByRole("button", { name: "MCP", exact: true }).click();
+    await page.waitForTimeout(500);
+    await foto("d-mcp");
+
+    // Y la bóveda cerrada, pidiendo la maestra. **Sin biometría**, que es lo que se ve
+    // en una máquina sin huella: donde no la hay no se ofrece nada.
+    await abrirLaBoveda(page);
+    await boton("Cerrar la bóveda").click();
+    await page.waitForTimeout(500);
+    await foto("b-cerrada");
   });
 });
