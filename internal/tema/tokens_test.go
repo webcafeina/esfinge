@@ -605,3 +605,70 @@ func TestElRadioDelMarcoEsElMismoEnLasDosHojas(t *testing.T) {
 		})
 	}
 }
+
+// Las medidas de macOS 27 «Golden Gate», tal y como las lista la ADR 0068. Viven
+// aquí y no sólo en el CSS por la razón de siempre en esta casa: **repartidas a
+// mano, una regla en N sitios se desalinea sola**. Hoy estos números están en las
+// declaraciones de `sistema-macos.css` y, además, a mano en nueve pruebas de
+// `macos.spec.ts`, así que replantear la escala obligaba a cambiarlos en diez sitios.
+//
+// **No dice que la ventana se vea bien**: dice que los tokens de la hoja son los que
+// la ficha dice que son. Lo que se ve lo mide `medir-macos.spec.ts`, que es un
+// instrumento y no una guarda.
+var medidasDeMacOS = map[string]string{
+	"--radio-chico":     "4px",
+	"--radio":           "6px",
+	"--radio-grande":    "10px",
+	"--alto-control":    "24px",
+	"--alto-fila":       "36px",
+	"--barra-lateral":   "240px",
+	"--hueco-semaforos": "52px",
+	"--texto-chico":     "11px",
+	"--texto":           "13px",
+	"--texto-grande":    "13px",
+	"--titulo":          "15px",
+	"--hueco-barra":     "18px",
+}
+
+func TestLasMedidasDeMacOSSalenDeLaTabla(t *testing.T) {
+	ruta := filepath.Join("..", "..", "frontend", "src", "sistema-macos.css")
+	hoja, err := os.ReadFile(ruta)
+	if err != nil {
+		t.Fatalf("no se puede leer la hoja de macOS: %v", err)
+	}
+	texto := string(hoja)
+
+	// El bloque de `:root[data-sistema="darwin"] {`, que es donde se declaran. Se acota
+	// a propósito: el mismo nombre aparece más abajo dentro de reglas de estado, y
+	// medir ahí contestaría a otra pregunta.
+	ini := strings.Index(texto, `:root[data-sistema="darwin"] {`)
+	if ini < 0 {
+		t.Fatal("la hoja de macOS ya no declara sus tokens en «:root[data-sistema=\"darwin\"]»")
+	}
+	fin := strings.Index(texto[ini:], "\n}")
+	if fin < 0 {
+		t.Fatal("el bloque de tokens de macOS no se cierra")
+	}
+	bloque := texto[ini : ini+fin]
+
+	vistos := 0
+	for token, valor := range medidasDeMacOS {
+		re := regexp.MustCompile(`(?m)^\s*` + regexp.QuoteMeta(token) + `:\s*([^;]+);`)
+		m := re.FindStringSubmatch(bloque)
+		if m == nil {
+			t.Errorf("la hoja de macOS no declara %s, que la ADR 0068 fija en %s", token, valor)
+			continue
+		}
+		vistos++
+		if got := strings.TrimSpace(m[1]); got != valor {
+			t.Errorf("%s vale %s y la ADR 0068 dice %s.\n"+
+				"Si la escala se ha replanteado, se cambia la ficha y esta tabla; si no, es un desliz.",
+				token, got, valor)
+		}
+	}
+	// Y que haya mirado de verdad: con el bloque movido de sitio, lo de arriba no
+	// compara nada y sale en verde.
+	if vistos != len(medidasDeMacOS) {
+		t.Errorf("sólo se han comprobado %d de %d medidas", vistos, len(medidasDeMacOS))
+	}
+}

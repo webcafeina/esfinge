@@ -5,6 +5,35 @@ dejó aunque se pierda la conversación.
 
 Plantilla al final.
 
+## 2026-12-10 · La Tanda A del rediseño de la ventana, cerrada
+
+- **Lo decidido por el cliente, sobre galerías de capturas de la aplicación de verdad** (ADR 0077):
+  la barra lateral **por grupos** —«Bóvedas»: Personal, Proyectos; «Herramientas»: Cifrar,
+  Descifrar, Generar, Historial—, la bóveda personal pasa a llamarse **«Personal»**, la aplicación
+  **abre ahí**, y el título dice «Personal» con «Bóveda» de antetítulo. Eligió en tres rondas: las
+  cuatro candidatas del marco, los cuatro nombres del grupo y las tres del título.
+- **Y de mirar su captura con su pega delante salió un error que no era de diseño**: el **Historial
+  estaba en el grupo de las bóvedas**, cuando esa pantalla registra lo que hacen Cifrar y Descifrar
+  y la bóveda no escribe en ella nunca.
+- **El barrido de la herencia no se hizo porque no había nada que barrer**, y es el hallazgo del
+  día. Medido por tres caminos: los números a pelo de la base (14 heredados, todos de producto),
+  cada pieza contra la tabla del kit (114 «fuera» que deduplican a cinco, las cinco a propósito) y
+  qué se dibuja igual que en la base propiedad a propiedad (la sombra la decide macOS entera, 0 de
+  37). Las reglas de la base van **con los tokens** que macOS redefine, así que contar clases
+  redeclaradas mide cuánto CSS hay escrito y no cuánto desfase se ve. Corregido en la ADR 0076, que
+  es donde estaba escrita la premisa.
+- **Verificado**: `make comprobar`, `make e2e` (312 pruebas, los cuatro sistemas y los dos temas) y
+  `make capturas-macos` (las 50 pantallas, 99 imágenes). `TestLasMedidasDeMacOSSalenDeLaTabla`,
+  nueva, **mutada dos veces y roja las dos**. Y la prueba del resaltado de la barra lateral se
+  mutó para ver si seguía vigilando algo: **verde tres veces seguidas** porque las tres mutaciones
+  perdían la cascada —o sea que no mutaban nada—, y roja a la cuarta.
+- **Lo que costó, y conviene no repetir**: abrir en la bóveda **tiró 40 pruebas** que daban por
+  hecho por dónde abría la aplicación sin decirlo; y el recorrido de capturas, que `make e2e` **no
+  corre**, se cayó por lo mismo **después** de una puerta verde.
+- **Queda abierto**: la **Tanda B, la bóveda**, que el cliente dejó para mañana; decidir el
+  recorrido corto de capturas dentro de la tanda (ficha en `deuda.md`); y las 14 pantallas del
+  catálogo sin retratar, varias de las cuales piden el servidor de cuentas.
+
 ## 2026-12-10 · Tres fichas de deuda, y el hueco del código de la fila
 
 - **Antes de nada, las tres puertas de fuera**, que es lo que la sesión anterior dejó pedido:

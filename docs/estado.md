@@ -29,7 +29,57 @@ corrección en la [ADR 0066](adr/0066-el-marco-en-windows.md).
 **Y confirmado: la 2.86.0 abre en su Windows** (2026-12-04, con sus palabras: «Perfecto. Se
 abre.»). Con eso no queda ningún sistema sin ver.
 
-## Lo último: el rediseño se cancela y entra el buscador (2026-12-09)
+## Lo último: la Tanda A del rediseño de la ventana, cerrada (2026-12-10)
+
+**La siguiente acción concreta es la Tanda B, la bóveda** —lo dejó él para mañana—. Lo que hay que
+hacer primero está escrito en la ADR [0076](adr/0076-el-metodo-del-rediseno-de-la-ventana.md):
+galería de **arquitectura** con candidatas de `.js`, se elige, se escribe el marcado, y **después**
+la galería de pintura sobre el marcado nuevo. Primero dónde y después cómo, que reordenar dos veces
+es caro y repintar dos veces no.
+
+**Lo decidido y hecho hoy** (ADR [0077](adr/0077-la-barra-lateral-por-grupos.md)), todo elegido por
+él sobre galerías de capturas de la aplicación de verdad:
+
+- **La barra lateral va por grupos**: «Bóvedas» (Personal, Proyectos) y «Herramientas» (Cifrar,
+  Descifrar, Generar, Historial).
+- **La bóveda personal se llama «Personal»**, y con ello **cambia el nombre accesible** de esa fila
+  —eran 29 sitios en las pruebas, y se dijo al ofrecer la opción—.
+- **El Historial estaba en el grupo que no era**, y eso no era diseño: esa pantalla registra lo que
+  hacen Cifrar y Descifrar, y la bóveda no escribe en ella nunca.
+- **La aplicación abre en Personal**, que es la primera fila.
+- **El título dice «Personal» con «Bóveda» de antetítulo**, el mismo tratamiento que un proyecto
+  abierto, que estaba decidido desde el 2026-10-02 y sólo valía para los proyectos.
+
+**Y el barrido de la herencia no se hizo porque no había nada que barrer.** Es el hallazgo del día
+y está entero en la 0076: las reglas de la base van **con los tokens** que macOS redefine, así que
+una clase «no redeclarada» mide lo de macOS 27 por la vía de la variable. Contar clases redeclaradas
+mide **cuánto CSS hay escrito**, no cuánto desfase se ve. Se comprobó por tres caminos —los números
+a pelo, cada pieza contra la tabla del kit, y qué se dibuja igual que en la base propiedad a
+propiedad— y los tres dicen lo mismo. Con eso, **la escala de la 0068 queda confirmada midiendo** y
+entra `TestLasMedidasDeMacOSSalenDeLaTabla`, que ata los doce tokens a la tabla de la ficha; mutada
+dos veces, roja las dos. `TestCadaClaseDeLaBaseLaDecideMacOS` **no se escribe**, y el porqué está
+dicho.
+
+**El instrumento se queda**: `frontend/e2e/medir-macos.spec.ts`, que corre sólo con `MEDIR=1` y por
+tanto no entra en `make e2e`. No es una guarda — mide y escribe un informe. Sus tres primeras
+versiones contestaban a otra pregunta, lo que es su propia lección y está apuntado.
+
+**Deuda nueva, y es de las que importan**: `make e2e` **no corre el recorrido de capturas**, que es
+otro objetivo, así que un cambio pasa por una puerta verde y rompe el retrato de las 50 pantallas
+—que es la herramienta con la que se decide el rediseño—. Pasó hoy. Lo tapa que la guarda de Go
+**sí** lee ese fichero: lee lo que el recorrido dice retratar, no que llegue a hacerlo. La propuesta
+—un recorrido corto de tres pantallas dentro de la tanda— está en [`deuda.md`](deuda.md) y **se
+decide al cerrar la Tanda A**, o sea ahora.
+
+**Las galerías publicadas hoy**, por si hay que volver a ellas: el inventario de las 50 pantallas
+(`BQHoBQKT1tzwo4wUVAhfCz`, ya con la barra y el título nuevos), las candidatas del marco
+(`HdD9VbzHzUw1j1dwWhPYfe`), los nombres del grupo (`HYZxuxHpJPquTfyAbSRtpj`) y las del título
+(`JbyBi7GctKSTWZEa7Mi3wh`).
+
+**Lo que no se ha visto**: nada de esto en un Mac. Lo que hay aquí es el aspecto simulado con
+`?sistema=darwin`.
+
+## El panel de la extensión: el rediseño se cancela y entra el buscador (2026-12-09)
 
 **El aspecto del panel se queda como está.** El cliente lo decidió mirando la galería: *«realmente
 viendo la galería el diseño lo quedaría como lo tenemos hoy. Con el buscador, eso sí»*. Y la

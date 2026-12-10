@@ -27,15 +27,24 @@
  *
  * # Lo que NO cambia
  *
- * **La fila activa de la barra lateral sigue rellena de oro** (ADR 0021). En
- * Apolo, Golden Gate se la llevó al gris y puso el oro en los iconos; aquí eso
- * es una decisión de marca que no se toma en una hoja de estilos — va a la
- * galería con las dos opciones. La tipografía no se toca nunca (ADR 0007), y el
+ * **La tipografía no se toca nunca** (ADR 0007), y el
  * marcado es el mismo que en los otros tres: lo vigila
  * `TestElAspectoNoSeDecideEnElMarcado`.
  *
  * Todo cuelga de `:root[data-sistema="darwin"]`, que pone `plataforma.ts` antes
- * del primer pintado; desde el navegador se pide con `?sistema=macos`. */
+ * del primer pintado; desde el navegador se pide con **`?sistema=darwin`**. Decía
+ * `macos`, que **no existe**: la simulación por URL acepta `darwin`, `windows`,
+ * `linux` y `base`, y lo que no reconoce lo ignora en silencio dejando el aspecto de
+ * esta máquina. O sea que seguir ese comentario deja mirando GNOME y creyendo que es
+ * macOS, que es la familia del consejo falso.
+ *
+ * # La fila elegida de la barra lateral
+ *
+ * **Gris, con el oro en el icono**, decidido el 2026-11-20 sobre capturas. Este
+ * comentario decía lo contrario —que seguía rellena de oro y que iría a la galería
+ * con las dos opciones—, y envejeció con la mitad que nadie volvió a mirar. Lo mide
+ * «la fila activa de la barra lateral lleva el oro en …», que lo comprueba en los
+ * cuatro sistemas. */
 
 :root[data-sistema="darwin"] {
   --radio-chico: 4px;
