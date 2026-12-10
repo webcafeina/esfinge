@@ -78,10 +78,31 @@ function retrato(donde: string, tema: string, page: Page) {
  *
  * La barra lateral sí sirve de alternativa: durante la bienvenida no hay ninguna.
  */
-async function laBienvenida(page: Page) {
+async function pasarLaBienvenida(page: Page, antesDePulsar?: () => Promise<void>) {
   const boton = page.getByRole("button", { name: "Usar en este ordenador" });
-  await boton.or(page.locator(".lateral")).first().waitFor();
-  return (await boton.isVisible()) ? boton : null;
+  // **Se espera a la bienvenida con plazo, no a «lo que llegue antes».** Que salga
+  // depende de que Go conteste si hay modo elegido, y la barra lateral se pinta
+  // antes de eso: esperando «el botón o la barra» se cumple con la barra, se
+  // pregunta por el botón cuando todavía no existe, no se pulsa, y la bienvenida
+  // aparece **encima** un instante después. Entonces lo que falla es el `fill` de
+  // la línea siguiente, contra un campo que está ahí y tapado. Son ocho segundos
+  // sólo cuando no hay bienvenida, que es el caso del servidor reutilizado.
+  const haySaludo = await boton
+    .waitFor({ state: "visible", timeout: 8_000 })
+    .then(() => true)
+    .catch(() => false);
+  if (haySaludo) {
+    if (antesDePulsar) await antesDePulsar();
+    await boton.click();
+  }
+  // **Y se afirma que se ha pasado de verdad.** Pulsar y seguir deja el fallo
+  // saliendo en la línea de después —un `fill` que espera noventa segundos por un
+  // campo que está tapado—, y eso manda a mirar el campo en vez de la bienvenida.
+  // Pasó dos veces el 2026-12-10, las dos con el mismo síntoma engañoso.
+  await expect(
+    page.locator(".lateral"),
+    "no se ha pasado de la bienvenida: no se pulsó o pulsar no hizo nada",
+  ).toBeVisible({ timeout: 20_000 });
 }
 
 /** La contraseña maestra de las capturas. No es un secreto de nadie: la bóveda la
@@ -126,6 +147,18 @@ async function abrirLaBoveda(page: Page) {
 test.describe("Capturas", () => {
   test.skip(!process.env.CAPTURAS, "Solo cuando se piden con CAPTURAS=1");
 
+  /**
+   * **Noventa segundos, no treinta.** Los 30 s de serie están pensados para pruebas
+   * que no arrancan nada; aquí Playwright espera a que los servidores contesten,
+   * pero Vite contesta **antes de haber compilado la aplicación** y la primera
+   * carga paga la transformación entera de React. En frío eso se come el plazo, y
+   * entonces caen **las dos primeras del primer tema** por un `fill` que parece no
+   * encontrar el campo —que es el síntoma de la bienvenida sin pasar, o sea el que
+   * manda a mirar donde no está el fallo—. Pasó el 2026-12-10 sacando los dos temas
+   * seguidos: ocho en verde y las dos primeras en rojo.
+   */
+  test.describe.configure({ timeout: 90_000 });
+
   test("recorrido", async ({ page }, info) => {
     const tema = info.project.name;
     const donde = CARPETA;
@@ -139,11 +172,7 @@ test.describe("Capturas", () => {
     // Con el servidor de desarrollo recién arrancado, lo primero es la bienvenida
     // de la cuenta. Se retrata y se elige «En este ordenador», que es lo que
     // recorre el resto.
-    const bienvenida = await laBienvenida(page);
-    if (bienvenida) {
-      await foto("00-bienvenida");
-      await bienvenida.click();
-    }
+    await pasarLaBienvenida(page, () => foto("00-bienvenida"));
 
     // El rótulo de «Modo desarrollo» es cierto aquí y mentira en la portada del
     // repositorio, que es donde acaban estas capturas.
@@ -218,7 +247,7 @@ test.describe("Capturas", () => {
     await page.setViewportSize({ width: 980, height: 680 });
     await page.goto(raiz());
 
-    await (await laBienvenida(page))?.click();
+    await pasarLaBienvenida(page);
 
     await page.locator(".lateral").getByRole("button", { name: "Bóveda", exact: true }).click();
     // **Se espera a que haya algo antes de preguntar cuál hay.** `isVisible` no
@@ -377,7 +406,7 @@ test.describe("Capturas", () => {
     const boton = (n: string) => dentro.getByRole("button", { name: n, exact: true });
     await page.setViewportSize({ width: 980, height: 680 });
     await page.goto(raiz());
-    await (await laBienvenida(page))?.click();
+    await pasarLaBienvenida(page);
     await page.locator(".lateral").getByRole("button", { name: "Bóveda", exact: true }).click();
     await abrirLaBoveda(page);
     // Las pestañas, que es donde el glifo nuevo tiene que distinguirse del de la
@@ -572,7 +601,7 @@ test.describe("Capturas", () => {
 
     await page.setViewportSize({ width: 980, height: 680 });
     await page.goto(raiz());
-    await (await laBienvenida(page))?.click();
+    await pasarLaBienvenida(page);
     if (process.env.CAPTURAS_SIN_DEV) {
       await page.addStyleTag({ content: ".herramientas .aparte{visibility:hidden}" });
     }
@@ -625,7 +654,7 @@ test.describe("Capturas", () => {
 
     await page.setViewportSize({ width: 980, height: 680 });
     await page.goto(raiz());
-    await (await laBienvenida(page))?.click();
+    await pasarLaBienvenida(page);
     await abrirLaBoveda(page);
 
     // **El título lleva el tema dentro.** El Go es uno y las entradas se quedan entre

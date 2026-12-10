@@ -146,6 +146,16 @@ capturas-macos:
 	cd $(FRONT) && CAPTURAS=1 CAPTURAS_SISTEMA=darwin CAPTURAS_VIDRIO=si $(PNPM) exec playwright test capturas
 	@echo "En $(FRONT)/capturas/darwin y darwin-vidrio"
 
+## galeria-macos: monta la galeria de la ventana con lo que haya en capturas/darwin
+##
+## No dispara nada: lee los PNG y escribe un index.html. La lista de pantallas sale
+## del mismo catalogo que usa el recorrido, y **para si falta alguna** de las que el
+## catalogo da por retratadas: una galeria a la que le falta media ventana y no lo
+## dice es peor que no tenerla.
+.PHONY: galeria-macos
+galeria-macos:
+	cd $(FRONT) && node --experimental-strip-types herramientas/galeria.mjs
+
 ## capturas-gnome: retrata la interfaz con el aspecto de GNOME, en los dos temas
 ##
 ## Lo único con lo que se puede mirar GNOME desde aquí (ADR 0067). **Sin variante
