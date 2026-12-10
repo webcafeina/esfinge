@@ -156,6 +156,19 @@ capturas-macos:
 galeria-macos:
 	cd $(FRONT) && node --experimental-strip-types herramientas/galeria.mjs
 
+## candidatas-macos: retrata las candidatas del rediseno y monta su galeria
+##
+## Cada candidata vive en frontend/herramientas/variantes-macos, una por fichero:
+## la hoja se inyecta despues de cargar y el guion corre sobre el DOM ya pintado,
+## asi que **nada experimental entra en sistema-macos.css** hasta que se elija. El
+## recorrido afirma que cada una cambia el DOM: una que no enganche daria una
+## captura identica a la de hoy, y se estaria decidiendo sobre algo que no esta.
+.PHONY: candidatas-macos
+candidatas-macos:
+	@rm -rf $(FRONT)/capturas/variantes-darwin
+	cd $(FRONT) && VARIANTES=1 CAPTURAS_SISTEMA=darwin $(PNPM) exec playwright test variantes
+	cd $(FRONT) && node --experimental-strip-types herramientas/galeria-variantes.mjs
+
 ## capturas-gnome: retrata la interfaz con el aspecto de GNOME, en los dos temas
 ##
 ## Lo único con lo que se puede mirar GNOME desde aquí (ADR 0067). **Sin variante

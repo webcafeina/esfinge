@@ -45,7 +45,7 @@ const TEMAS = ["claro", "oscuro"];
 
 const TANDAS = {
   A: ["El marco, la escala y la herencia", "Sale en el 100 % de las capturas, así que ninguna otra pantalla se puede juzgar hasta que esto esté quieto."],
-  B: ["La bóveda", "Donde se vive. 2.909 líneas de componente y **ni una clase redeclarada** en la hoja de macOS: todo lo que se ve aquí lo decide la hoja base."],
+  B: ["La bóveda", "Donde se vive. 2.909 líneas de componente y **una sola clase redeclarada** en la hoja de macOS —la lista—: la ficha, las filas, los datos, el secreto, el código, los monogramas y la barra de clases los decide la hoja base."],
   C: ["Cifrar, Descifrar y Generar", "Por donde abre la aplicación. Son la misma pantalla parametrizada, así que una decisión vale para las tres."],
   D: ["Ajustes", "Aquí vive la mitad de los textos del producto y es donde peor se ven los espaciados entre rótulo y control."],
   E: ["Proyectos y compartir", "Lo que se usa con un cliente delante."],

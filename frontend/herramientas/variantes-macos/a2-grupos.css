@@ -1,0 +1,11 @@
+/* El rótulo de un grupo de barra lateral en macOS: gris, pequeño, con su aire
+   encima y pegado a la fila de debajo. No lleva mayúsculas forzadas —macOS 27 las
+   dejó— ni filete: lo que separa los grupos es el espacio. */
+.lateral .grupo-lateral {
+  margin: 14px 0 2px;
+  padding: 0 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--apagado);
+}
+.lateral .grupo-lateral:first-child { margin-top: 0; }

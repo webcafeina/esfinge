@@ -1,148 +1,15 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-import { PESTANAS_DE_AJUSTES, estaDeclarada, idDePestana } from "./catalogo-de-pantallas";
+import {
+  CARPETA,
+  MAESTRA,
+  abrirLaBoveda,
+  pasarLaBienvenida,
+  raiz,
+  retrato,
+} from "./ayuda-capturas";
+import { PESTANAS_DE_AJUSTES, idDePestana } from "./catalogo-de-pantallas";
 
-/**
- * No comprueba nada: recorre la interfaz sacando capturas para poder mirarla
- * antes de compilar. Se ejecuta a propósito, con
- * «pnpm exec playwright test capturas --project=claro».
- *
- * Vive aquí y no en un script suelto para aprovechar que la configuración ya
- * levanta el Go de verdad y Vite: así las capturas salen de la aplicación
- * funcionando, no de una maqueta.
- *
- * # El aspecto de cada sistema (ADR 0064)
- *
- * Con `CAPTURAS_SISTEMA=windows` el recorrido entero se hace **con el aspecto de
- * ese sistema**, pidiéndoselo por la URL (ver `frontend/src/plataforma.ts`), y las
- * capturas van a su propia carpeta. Eso es lo único que permite mirar Windows,
- * GNOME y KDE desde un servidor sin pantalla, que es donde se escribe esto, y es
- * sobre lo que el cliente elige: en Apolo las decisiones de aspecto se tomaron
- * así, generando **las dos opciones** y mirándolas.
- *
- * Y los dos temas salen gratis: son los dos proyectos de Playwright.
- */
-const SISTEMA = process.env.CAPTURAS_SISTEMA ?? "";
-const ESCRITORIO = process.env.CAPTURAS_ESCRITORIO ?? "";
-const VIDRIO = process.env.CAPTURAS_VIDRIO === "si";
-
-/** La carpeta: `capturas/windows-vidrio`, `capturas/linux-kde`, `capturas`… */
-const CARPETA =
-  process.env.CAPTURAS_EN ??
-  (SISTEMA
-    ? `capturas/${SISTEMA}${ESCRITORIO ? `-${ESCRITORIO}` : ""}${VIDRIO ? "-vidrio" : ""}`
-    : "capturas");
-
-/** La raíz con lo que se le pide a la interfaz, para que `goto` sea siempre igual. */
-function raiz(extra = ""): string {
-  const q = new URLSearchParams(extra);
-  if (SISTEMA) q.set("sistema", SISTEMA);
-  if (ESCRITORIO) q.set("escritorio", ESCRITORIO);
-  if (VIDRIO) q.set("vidrio", "si");
-  const cola = q.toString();
-  return cola ? `/?${cola}` : "/";
-}
-/**
- * Saca una captura, **y sólo si está declarada** en `catalogo-de-pantallas.ts`.
- *
- * Vive aquí y no dentro de cada prueba porque eran tres copias de la misma línea
- * —la cuarta se habría escrito igual—, y porque la comprobación tiene que valer
- * para las tres: una captura que nadie ha declarado es una pantalla que la
- * galería va a enseñar sin que exista en ninguna lista, y eso es exactamente lo
- * que no se podía ver antes de que hubiera catálogo.
- */
-function retrato(donde: string, tema: string, page: Page) {
-  return (n: string) => {
-    if (!estaDeclarada(n)) {
-      throw new Error(
-        `La captura «${n}» no está declarada en catalogo-de-pantallas.ts, o está marcada como ` +
-          `todavía sin retratar. Declárala ahí primero: el catálogo es la lista de lo que la ` +
-          `galería puede enseñar.`,
-      );
-    }
-    return page.screenshot({ path: `${donde}/${n}-${tema}.png` });
-  };
-}
-
-/**
- * Pasa la bienvenida de la cuenta (ADR 0039), que tapa la ventana entera mientras no
- * haya bóveda ni modo elegido.
- *
- * **La alternativa del `or(...)` tiene que ser algo que no pueda convivir con la
- * bienvenida**, y ahí estaba el fallo: se esperaba al botón **o al campo de Cifrar**,
- * y ese campo ya está pintado por debajo —las secciones se esconden, no se desmontan
- * (2.9.0)—, así que el `or` se cumplía al instante, se preguntaba por el número
- * cuando la bienvenida todavía no existía, se contestaba cero y **no se pulsaba
- * nada**. El recorrido seguía, el campo estaba tapado, y el fallo salía treinta
- * segundos después señalando a otra línea.
- *
- * La barra lateral sí sirve de alternativa: durante la bienvenida no hay ninguna.
- */
-async function pasarLaBienvenida(page: Page, antesDePulsar?: () => Promise<void>) {
-  const boton = page.getByRole("button", { name: "Usar en este ordenador" });
-  // **Se espera a la bienvenida con plazo, no a «lo que llegue antes».** Que salga
-  // depende de que Go conteste si hay modo elegido, y la barra lateral se pinta
-  // antes de eso: esperando «el botón o la barra» se cumple con la barra, se
-  // pregunta por el botón cuando todavía no existe, no se pulsa, y la bienvenida
-  // aparece **encima** un instante después. Entonces lo que falla es el `fill` de
-  // la línea siguiente, contra un campo que está ahí y tapado. Son ocho segundos
-  // sólo cuando no hay bienvenida, que es el caso del servidor reutilizado.
-  const haySaludo = await boton
-    .waitFor({ state: "visible", timeout: 8_000 })
-    .then(() => true)
-    .catch(() => false);
-  if (haySaludo) {
-    if (antesDePulsar) await antesDePulsar();
-    await boton.click();
-  }
-  // **Y se afirma que se ha pasado de verdad.** Pulsar y seguir deja el fallo
-  // saliendo en la línea de después —un `fill` que espera noventa segundos por un
-  // campo que está tapado—, y eso manda a mirar el campo en vez de la bienvenida.
-  // Pasó dos veces el 2026-12-10, las dos con el mismo síntoma engañoso.
-  await expect(
-    page.locator(".lateral"),
-    "no se ha pasado de la bienvenida: no se pulsó o pulsar no hizo nada",
-  ).toBeVisible({ timeout: 20_000 });
-}
-
-/** La contraseña maestra de las capturas. No es un secreto de nadie: la bóveda la
- *  crea el recorrido en la carpeta aislada del servidor de desarrollo. */
-const MAESTRA = "caballo grapa batería correcto";
-
-/**
- * Deja la bóveda abierta y la lista delante, creándola si hace falta.
- *
- * **Se espera a que haya algo antes de preguntar cuál hay.** `isVisible` no espera:
- * con la pantalla aún pintándose contesta que no a las dos, no se crea ni se abre
- * nada, y lo que falla es la línea de después. Es la misma trampa que la bienvenida.
- *
- * Y vale para las tres escenas que entran en la bóveda porque **el Go es uno y la
- * bóveda sobrevive entre pruebas y entre temas**: la primera la crea y las demás se
- * la encuentran hecha, así que el baile tiene que saber hacer las dos cosas. Escrito
- * tres veces se desalinea solo, que es lo que aquí ya ha costado ocho veces.
- */
-async function abrirLaBoveda(page: Page) {
-  const dentro = page.locator(".contenido");
-  const boton = (n: string) => dentro.getByRole("button", { name: n, exact: true });
-  const maestra = MAESTRA;
-  await page.locator(".lateral").getByRole("button", { name: "Bóveda", exact: true }).click();
-  await boton("Crear la bóveda")
-    .or(boton("Abrir la bóveda"))
-    .or(page.locator("#boveda-buscar"))
-    .first()
-    .waitFor({ timeout: 20_000 });
-  if (await boton("Crear la bóveda").isVisible().catch(() => false)) {
-    await page.locator("#boveda-maestra").fill(maestra);
-    await page.locator("#boveda-maestra-2").fill(maestra);
-    await boton("Crear la bóveda").click();
-    await page.getByText("La he apuntado en un sitio seguro").click();
-    await boton("Continuar").click();
-  } else if (await boton("Abrir la bóveda").isVisible().catch(() => false)) {
-    await page.locator("#boveda-llave").fill(maestra);
-    await boton("Abrir la bóveda").click();
-  }
-  await page.locator("#boveda-buscar").waitFor({ timeout: 20_000 });
-}
 
 test.describe("Capturas", () => {
   test.skip(!process.env.CAPTURAS, "Solo cuando se piden con CAPTURAS=1");

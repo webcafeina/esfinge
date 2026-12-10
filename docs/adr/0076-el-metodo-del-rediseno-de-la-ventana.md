@@ -10,12 +10,13 @@ interfaz de la ventana empezando por macOS**, revisándola pantalla por pantalla
 Impeccable por encima y buenas prácticas, «sin prisas».
 
 Auditarla antes de tocar nada dejó un dato que reencuadra el encargo: **macOS es Golden Gate en el
-cromo y 2025 en el contenido.** `sistema-macos.css` redeclara **39 clases de las ~160** de la hoja
-base. Lo que viste es la ventana, la barra lateral, la de herramientas, los controles y las filas de
+cromo y 2025 en el contenido.** `sistema-macos.css` redeclara **32 de las 131 clases** que viste la hoja
+base, y hereda **99**. Lo que viste es la ventana, la barra lateral, la de herramientas, los controles y las filas de
 ajuste; lo que **hereda** —o sea, lo que se sigue viendo con la anatomía de macOS 26, controles de 28
 y radio 9— es **toda la bóveda**, **toda la cuenta y el onboarding**, el historial, los estados y el
-desbloqueo con huella. Es medible: GNOME tiene un **35 % más de hoja propia** (1.395 líneas) que
-macOS, pese a que la base se escribió imitando a macOS.
+desbloqueo con huella. Es medible, y la comparación duele: **GNOME redeclara 39 y macOS 32**,
+con un 35 % más de hoja propia —1.395 líneas contra 1.034—, pese a que la base se escribió imitando
+a macOS.
 
 Y hay arquitectura que está **mal**, no sólo fea: la barra lateral y los atajos salen de **cuatro
 listas distintas**, así que ⌘5 lleva a Historial teniendo Proyectos en el quinto sitio.
@@ -29,7 +30,7 @@ que van a medir. Por eso la primera tanda confirma la escala y **cierra la heren
 desde la segunda todo lo que se mira es una decisión de verdad.
 
 De ahí sale la guarda que vale más de todo esto: **cuántas clases quedan exentas es el avance del
-rediseño, medido.** Empieza en 121 y cada tanda lo baja.
+rediseño, medido.** Empieza en 99 y cada tanda lo baja.
 
 Lo demás, decidido con el cliente el 2026-12-10:
 
@@ -105,4 +106,10 @@ desde Linux** con `?sistema=darwin`, que es lo único que hay aquí. El vidrio d
 de la barra lateral y cualquier cosa del Objective-C de `vidrio_darwin.go` **siguen sin poderse
 comprobar**, y por eso el vidrio va en su propia entrega, al final y envuelto: ese fichero ya dejó la
 aplicación sin arrancar una vez (la 2.9.1, revertida). Y **no se ha medido cuánto baja de verdad el
-número de clases exentas en una tanda**: hoy es 121 y lo demás es plan.
+número de clases exentas en una tanda**: hoy son 99 y lo demás es plan.
+
+**Y dos números de esta ficha nacieron mal, lo que es su propia lección.** La auditoría decía «39 de
+~160», y 39 es lo que redeclara **GNOME**. Contados sobre los **selectores** —y no sobre el fichero
+entero, donde el `w3.org` de un comentario cuenta como dos clases—, macOS redeclara **32 de 131**.
+Se corrigió el mismo día, con un guion en vez de con la memoria: un número que mide el avance no
+puede venir de lo que alguien recordaba.
