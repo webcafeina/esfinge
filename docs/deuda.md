@@ -548,6 +548,11 @@ macOS 26 por compatibilidad con el panel de la extensión —que importa esos to
 a propósito**: mover medidas en la base mueve los cuatro sistemas y 188 pruebas de interfaz a la vez,
 y la fase de macOS se puede cerrar sin eso.
 
+**Y ya tiene sitio en el calendario** (2026-12-10): es el trabajo que queda **después** de que
+macOS esté vestido entero. El cliente eligió ese orden teniendo delante la alternativa —volver la
+base neutra ya y vestir los cuatro sistemas a la vez—, que mueve los cuatro aspectos y el panel de
+la extensión, aprobado seis días antes.
+
 ### ~~La prueba de la banda de actualización descarga de GitHub de verdad~~
 
 **Severidad:** media · **Apuntada:** 2026-11-19 · **Saldada:** 2026-11-20
@@ -856,3 +861,51 @@ de forma dejarán de funcionar y nadie se enterará hasta que alguien vuelva a n
 Se quedan a propósito —medirlas otra vez cuesta una tarde— y **lo que de verdad hay que conservar ya
 no está ahí**: la tabla de medidas vive en la propia ADR 0075. Si el arnés se pone a dar error, la
 decisión barata es borrarlo, no arreglarlo.
+
+### ⌘5 lleva a Historial, y la quinta fila de la barra lateral es Proyectos
+
+**Severidad: media.** Apuntado el 2026-12-10.
+
+Qué pantallas tiene Esfinge se contesta en **cuatro sitios distintos**, y no coinciden: `type Tarea`
+y `TITULOS` en `App.tsx` llevan las ocho, las ocho llamadas a `fila(...)` de `componentes.tsx`
+pintan esas ocho en su orden, y **`SECCIONES` —la lista de la que salen los atajos ⌘1 a ⌘6— tiene
+seis y en otro orden**: `proyectos` y `mcp` no están, así que desde la cuarta fila el número del
+atajo y la posición de la fila dejan de corresponder. ⌘5 lleva a Historial teniendo Proyectos en el
+quinto sitio.
+
+En macOS no se nota tanto porque allí los atajos los lleva **el menú del sistema** y la interfaz no
+los registra (`App.tsx:332`, `if (!laPlataforma().menuDelSistema)`) — o sea que el que está mal es
+el camino de Windows y Linux, donde sí se registran en el documento.
+
+Es la familia de «una regla en dos listas», que en este proyecto ya ha costado ocho veces, y aquí
+son cuatro. **Se arregla en la primera tanda del rediseño de macOS**, que es la que decide cuántas
+secciones hay y en qué orden, con la guarda que compara las cuatro listas entre sí; apuntarlo aquí
+es para que no se pierda si esa tanda se corta.
+
+### Tres comentarios de la interfaz dicen lo que ya no es
+
+**Severidad: baja.** Apuntado el 2026-12-10.
+
+Salieron de auditar la ventana para el rediseño de macOS, y los tres mandan a mirar donde no hay
+nada — que es el defecto que esta casa trata como parte del fallo y no como una errata:
+
+- **`sistema-macos.css:36` documenta `?sistema=macos`** como la forma de simular ese aspecto desde el
+  navegador, y ese valor **no existe**: `plataforma.ts:182` sólo acepta `darwin`, `windows`, `linux`
+  y `base`, y lo que no reconoce **lo ignora en silencio**, así que quien siga el comentario se queda
+  mirando el aspecto de esta máquina creyendo que mira macOS.
+- **La cabecera de ese mismo fichero dice que «la fila activa de la barra lateral sigue rellena de
+  oro» y que «va a la galería con las dos opciones»**, y eso **se decidió el 2026-11-20**: en macOS
+  la fila es gris y el oro se fue a los iconos (ADR 0068, con su tabla de contraste). El comentario
+  envejeció con la mitad que nadie volvió a mirar, igual que el de la guarda de Touch ID.
+- **El comentario de `BarraLateral` dice «son siete» botones** (`componentes.tsx:66`) y son ocho
+  desde que existe la fila de MCP, el 2026-10-08.
+
+### `Firma` se quedó exportada después de que la ADR 0065 la quitara del pie
+
+**Severidad: baja.** Apuntado el 2026-12-10.
+
+La ADR 0065 sacó el lockup y la firma `▍ webcafeína` de la barra lateral de los cuatro sistemas
+—los vio en la galería de Windows y los llamó feos— y dejó al pie **sólo el número de versión**. El
+componente `Firma` sigue exportado en `componentes.tsx` e importado en `App.tsx:41`, y su CSS vive
+en dos sitios de `estilos.css`. O lo usa alguien o sobra; mientras siga ahí, el día que alguien lo
+lea creerá que la firma se pinta.
