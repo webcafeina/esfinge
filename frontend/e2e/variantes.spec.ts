@@ -60,11 +60,15 @@ test.describe("Variantes", () => {
       const aplicar = async () => {
         if (variante === "hoy") return;
         const antes = await firma();
-        const css = join(DONDE, `${variante}.css`);
-        try {
-          await page.addStyleTag({ content: readFileSync(css, "utf8") });
-        } catch {
-          /* no todas traen hoja, y es correcto: hay candidatas que son sólo marcado */
+        // La hoja común —las medidas de la cabecera de grupo— y, si la trae, la
+        // suya. No todas traen hoja propia, y es correcto: hay candidatas que son
+        // sólo marcado.
+        for (const hoja of ["comun.css", `${variante}.css`]) {
+          try {
+            await page.addStyleTag({ content: readFileSync(join(DONDE, hoja), "utf8") });
+          } catch {
+            /* esta candidata no trae esa hoja */
+          }
         }
         // **Envueltos, porque esto se inyecta tres veces.** Un guion suelto declara
         // sus `const` en el ámbito global, así que la segunda inyección del mismo
@@ -87,6 +91,15 @@ test.describe("Variantes", () => {
       await foto("marco");
 
       // 2. La lista, con una entrada dentro.
+      //
+      // **Se recarga antes de navegar, y eso no es una comodidad.** Una candidata
+      // puede renombrar la fila por la que se navega —«Bóveda» pasa a «Personal» en
+      // una de ellas— y entonces el recorrido se queda sin encontrarla. La recarga
+      // se lleva lo inyectado, así que se navega por la aplicación de verdad y se
+      // vuelve a aplicar con la pantalla ya puesta. Que esto haga falta **es la
+      // pega de esa candidata**, dicha en el catálogo: ese rótulo es el nombre
+      // accesible del botón en una pila de pruebas.
+      await page.reload();
       await abrirLaBoveda(page);
       const titulo = `Brevo ${tema}`;
       if (!(await page.getByText(titulo).count())) {

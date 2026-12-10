@@ -16,14 +16,34 @@ import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { VARIANTES } from "./variantes-macos/catalogo.mjs";
+import { VARIANTES as TODAS } from "./variantes-macos/catalogo.mjs";
+
+// **Una ronda por galería.** Enseñar las nueve juntas sería pedirle a alguien que
+// decida otra vez lo que ya decidió: la ronda 1 eligió la anatomía y la 2 sólo
+// discute cómo se llama una cabecera. La ronda 0 es el «hoy», que sale siempre.
+const RONDA = Number(process.env.GALERIA_RONDA ?? 1);
+const VARIANTES = TODAS.filter((v) => v.ronda === 0 || v.ronda === RONDA);
 
 const aqui = dirname(fileURLToPath(import.meta.url));
 const raiz = join(aqui, "..");
 const sistema = process.env.GALERIA_SISTEMA ?? "darwin";
 const desde = join(raiz, "capturas", `variantes-${sistema}`);
-const salida = join(raiz, "capturas", `galeria-variantes-${sistema}`);
+const salida = join(raiz, "capturas", `galeria-variantes-${sistema}${RONDA === 1 ? "" : `-${RONDA}`}`);
 const TEMAS = ["claro", "oscuro"];
+const TITULO =
+  RONDA === 2
+    ? "Tanda A · cómo se llama el primer grupo"
+    : "Tanda A · el marco: las candidatas";
+const ENTRADILLA =
+  RONDA === 2
+    ? "La anatomía ya está elegida —la barra lateral con cabeceras de grupo—, así que aquí sólo se " +
+      "decide <strong>cómo se llama el primero</strong>. Y de paso va corregido un error de la " +
+      "primera maqueta que se vio en su captura: <strong>Historial estaba en el grupo que no era</strong>. " +
+      "Esa pantalla registra lo que hacen Cifrar y Descifrar, y la bóveda no escribe en ella nunca, " +
+      "así que va con las herramientas. El grupo de arriba se queda con las dos bóvedas: la tuya y " +
+      "las de proyecto."
+    : "El «hoy» —marcado en oro— contra las propuestas, en tres pantallas y los dos temas. " +
+      "<strong>Cada una contesta una pregunta distinta</strong>, no son variaciones del mismo gesto.";
 const PANTALLAS = [
   ["marco", "El marco", "La pantalla con la que abre la aplicación. Aquí se ve la barra lateral entera y el título."],
   ["lista", "La bóveda", "Con una entrada dentro, que es la pantalla de todos los días."],
@@ -96,7 +116,7 @@ const pagina = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Esfinge · Tanda A, el marco: las candidatas</title>
+<title>${TITULO}</title>
 <meta name="claude:search" content="Galería comparativa del rediseño de la ventana de Esfinge: enfrenta el marco actual con cuatro propuestas de barra lateral y título, en tres pantallas y dos temas, con la pregunta que contesta cada una. Las capturas salen de la aplicación real, no de maquetas.">
 <style>
   :root{
@@ -132,13 +152,12 @@ const pagina = `<!DOCTYPE html>
 <body>
 <div class="ancho">
   <header class="cabeza">
-    <h1>Tanda A · el marco: las candidatas</h1>
+    <h1>${TITULO}</h1>
+    <p class="entradilla">${ENTRADILLA}</p>
     <p class="entradilla">
-      El «hoy» —marcado en oro— contra ${VARIANTES.length - 1} propuestas, en tres pantallas y los dos temas.
-      <strong>Cada una contesta una pregunta distinta</strong>, no son variaciones del mismo gesto.
       Las capturas salen de la aplicación de verdad, con su Go detrás: la hoja se inyecta después de
       cargar y el guion corre sobre el DOM ya pintado, así que <strong>nada de esto está todavía en
-      <code>sistema-macos.css</code></strong>.
+      <code>sistema-macos.css</code></strong>. El «hoy» va marcado en oro.
     </p>
     <table>
       <thead><tr><th scope="col">Candidata</th><th scope="col">Qué pregunta</th><th scope="col">Por qué, y qué tiene de malo</th></tr></thead>

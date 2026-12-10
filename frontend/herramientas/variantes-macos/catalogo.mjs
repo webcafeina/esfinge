@@ -14,6 +14,7 @@
 export const VARIANTES = [
   {
     id: "hoy",
+    ronda: 0,
     titulo: "Hoy",
     pregunta: "El punto de partida.",
     porque:
@@ -22,6 +23,7 @@ export const VARIANTES = [
   },
   {
     id: "a1-boveda-primero",
+    ronda: 1,
     titulo: "La bóveda primero",
     pregunta: "¿Qué va arriba, lo que más se usa o lo que da nombre al programa?",
     porque:
@@ -35,6 +37,7 @@ export const VARIANTES = [
   },
   {
     id: "a2-grupos",
+    ronda: 1,
     titulo: "Con cabeceras",
     pregunta: "¿Ocho filas seguidas, o dos grupos con su nombre?",
     porque:
@@ -47,6 +50,7 @@ export const VARIANTES = [
   },
   {
     id: "a3-cifrar-unido",
+    ronda: 1,
     titulo: "Cifrar y descifrar, una fila",
     pregunta: "¿Dos secciones para lo que es el mismo gesto al revés?",
     porque:
@@ -56,6 +60,7 @@ export const VARIANTES = [
   },
   {
     id: "a4-titulo-de-la-ficha",
+    ronda: 1,
     titulo: "El título dice qué miras",
     pregunta: "¿La barra de herramientas dice la sección o lo que tienes delante?",
     porque:
@@ -67,5 +72,52 @@ export const VARIANTES = [
       "El antetítulo sale **debajo** del nombre y en los proyectos sale encima, así que hoy habría " +
       "dos tratamientos para la misma pieza. Y la clase —«Credencial»— se queda huérfana en el " +
       "cuerpo, debajo de la fila de acciones.",
+  },
+  {
+    id: "b1-bovedas",
+    ronda: 2,
+    titulo: "Bóvedas",
+    pregunta: "¿Y si el grupo se llama en plural y la fila dice cuál es?",
+    porque:
+      "Es la única que quita la repetición del todo: el grupo son **las bóvedas** y dentro están la " +
+      "tuya y las de proyecto, que es exactamente como funciona el producto desde la ADR 0050.",
+    pega:
+      "Renombra la fila a «Personal», y el nombre accesible de ese botón es **«Bóveda»** en una " +
+      "pila de pruebas de interfaz y en la regla escrita de la barra lateral. Son un rato de " +
+      "cambios mecánicos, pero hay que decidirlo sabiéndolo.",
+  },
+  {
+    id: "b2-tus-bovedas",
+    ronda: 2,
+    titulo: "Tus bóvedas",
+    pregunta: "¿Basta con el plural y el posesivo para que no se lea repetido?",
+    porque:
+      "No toca ninguna fila: el cambio es de una palabra. En plural y con posesivo, el grupo y la " +
+      "fila se leen como cosas distintas.",
+    pega: "La palabra sigue saliendo dos veces, una encima de la otra.",
+  },
+  {
+    id: "b3-lo-guardado",
+    ronda: 2,
+    titulo: "Lo guardado",
+    pregunta: "¿Y si el grupo no nombra la bóveda en absoluto?",
+    porque:
+      "Es la familia del rótulo que ya elegiste para el registro —«Lo que ha salido de la bóveda»—: " +
+      "describe sin nombrar, y por eso sigue valiendo el día que cuelgue de ahí algo que no sea una " +
+      "bóveda.",
+    pega: "Es el más vago de los cuatro: «lo guardado» no dice que esté cifrado ni de quién es.",
+  },
+  {
+    id: "b4-tus-datos",
+    ronda: 2,
+    titulo: "Tus datos",
+    pregunta: "¿El nombre llano, sin vocabulario del producto?",
+    porque:
+      "Es exacto desde la ADR 0047: ahí dentro hay contraseñas, pero también el nombre, el teléfono " +
+      "y la dirección de una persona. **«Tus secretos» no está entre las candidatas** por eso " +
+      "mismo: era la que mejor sonaba y dejó de ser verdad el 2026-09-29.",
+    pega:
+      "«Datos» es la palabra más gastada que hay, y no distingue esto de cualquier otra pantalla " +
+      "del programa.",
   },
 ];
