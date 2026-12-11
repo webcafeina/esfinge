@@ -143,9 +143,6 @@ export default function App() {
   // servidor: **un contador y no un booleano**, porque lo que llega es un gesto y
   // pulsarlo dos veces tiene que volver a llevar allí.
   const [verLaCuenta, setVerLaCuenta] = useState(0);
-  // Y lo mismo para llevar a traer de otro gestor (ADR 0079), que desde hoy vive
-  // en Ajustes → Bóveda: contador por la misma razón, que es un gesto.
-  const [verLaBoveda, setVerLaBoveda] = useState(0);
   usaSincroAlVolver(cuenta?.modo === "cuenta");
 
   // Lo que pide un agente de IA, **a este nivel y no dentro de Ajustes** (ADR 0054).
@@ -636,10 +633,6 @@ export default function App() {
             <Boveda
               key={selloBoveda}
               activo={tarea === "boveda"}
-              alTraerDeOtroGestor={() => {
-                setVerLaBoveda((n) => n + 1);
-                setTarea("ajustes");
-              }}
               alVolverAEntrar={(correo) => abrirAsistente({ que: "entrar", correo, deNuevo: true })}
               alEntrarConLaNueva={(correo) => abrirAsistente({ que: "entrar", correo })}
               alRecuperar={(correo) => abrirAsistente({ que: "recuperar", correo })}
@@ -676,8 +669,6 @@ export default function App() {
             <Ajustes
               porElBloqueMCP={tarea === "mcp"}
               verLaCuenta={verLaCuenta}
-              verLaBoveda={verLaBoveda}
-              alLlegarATraer={() => setVerLaBoveda(0)}
               alIrAProyectos={() => setTarea("proyectos")}
               enQueBoveda={nombreDelProyecto}
               elAgente={elAgente}
@@ -1884,8 +1875,6 @@ function Ajustes({
   leerNavegador,
   porElBloqueMCP = false,
   verLaCuenta = 0,
-  verLaBoveda = 0,
-  alLlegarATraer = () => {},
   alIrAProyectos,
   enQueBoveda = "",
 }: {
@@ -1923,16 +1912,6 @@ function Ajustes({
    * mismo que `verAcceso`: lo que llega es un gesto.
    */
   verLaCuenta?: number;
-  /** Se ha pulsado «Traer de otro gestor…» en la bóveda vacía (ADR 0079). */
-  verLaBoveda?: number;
-  /**
-   * Y que ya se ha llegado, para que el contador vuelva a cero.
-   *
-   * Sin esto, volver a esta pestaña a mano más tarde se iría al fondo solo: el
-   * componente se desmonta al cambiar de pestaña, así que lo que recuerde él no
-   * sobrevive y el contador seguiría diciendo «llévame».
-   */
-  alLlegarATraer?: () => void;
   /** Lleva a la lista de proyectos, que es lo que toca después de comparar la huella. */
   alIrAProyectos: () => void;
   /**
@@ -2100,9 +2079,6 @@ function Ajustes({
   useEffect(() => {
     if (verLaCuenta > 0) setSeccion("cuenta");
   }, [verLaCuenta]);
-  useEffect(() => {
-    if (verLaBoveda > 0) setSeccion("boveda");
-  }, [verLaBoveda]);
 
 
   return (
@@ -2443,7 +2419,7 @@ function Ajustes({
           {/* **Traer de otro gestor y exportar, que vivían debajo de la lista**
               (ADR 0079). Van al final del bloque y no entre los ajustes porque no
               son configuración: son dos acciones que se hacen una vez. */}
-          <Traer llevarme={verLaBoveda} alLlegar={alLlegarATraer} />
+          <Traer />
         </section>
       )}
 

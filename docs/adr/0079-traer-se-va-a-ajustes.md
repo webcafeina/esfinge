@@ -39,12 +39,20 @@ sola vez.
 resultante: al irse el bloque se fueron con él las dos frases que decían «o importa lo que ya
 tengas» y «o impórtala», y quedaba una bóveda recién creada que manda a añadir a mano **sin
 mencionar que se pueda traer un gestor entero** — que es exactamente lo que hace quien llega el
-primer día. Así que el estado vacío lleva una frase y **un botón**, «Traer de otro gestor…», que
-lleva a Ajustes → Bóveda.
+primer día. Así que el estado vacío lleva una frase y **el módulo entero**, el mismo que
+el de Ajustes.
+
+**El módulo y no un botón que lleve allí**, que fue la primera versión y la descartó el cliente
+nada más verla: quien acaba de crear su bóveda no tiene **nada más** que hacer en esa pantalla, así
+que mandarle a otra para lo único que puede hacer era ponerle un paso por delante. Con un botón,
+además, había que resolver que el bloque queda 261 px por debajo del borde en Ajustes y bajar hasta
+él — todo eso desaparece.
 
 No contradice lo anterior, y conviene ver por qué: **aquello se leía en cada visita y esto
-desaparece en cuanto hay una entrada**. Y es un botón y no una frase porque decir dónde está algo
-sin llevar allí es mandar a buscar.
+desaparece en cuanto hay una entrada**.
+
+Y es **el mismo componente**, no una copia: duplicarlo significa que el día que cambie uno de los
+dos el otro se queda como estaba, que es la familia de fallos que más veces ha costado aquí.
 
 **Y el código de un solo uso se queda como está**, con sus cifras grandes, su barra y sus
 segundos. No se tapa tras un «Ver» y no se aprieta en una fila.
@@ -107,19 +115,18 @@ Se lee el número y no cuánto le queda.
   aviso se pone roja, repuesta vuelve a verde. Comprueba **antes** de importar que nadie había
   mandado ya ese evento — si crear la bóveda lo mandara, la prueba pasaría en verde con la línea
   quitada y no mediría nada.
-- **La guarda de la mudanza, `traer de otro gestor está en Ajustes y no en la bóveda`**, que mira
-  **los dos lados** —si el bloque volviera debajo de la lista, la pantalla donde se vive recupera
-  los 216 px y nadie se entera—. **Mutada**: devuelto el bloque a la bóveda, roja en los dos temas.
-- **Las capturas de las tres pantallas, miradas**: la bóveda vacía con su ofrecimiento, la bóveda
-  sin el bloque y Ajustes → Bóveda con él, en los dos temas.
-- **Y el aterrizaje, medido** y no mirado a ojo: tras pulsar el botón, el rótulo del grupo queda en
-  476 y el último botón en 604, con una ventana de 680 — o sea el bloque entero dentro. Antes del
-  arreglo el rótulo caía en 692.
-- **Lo que no prueba nadie, y es a propósito**: el ofrecimiento de la bóveda vacía y el salto hasta
-  el bloque. Esa escena necesita una bóveda **sin ninguna entrada**, y aquí la bóveda sobrevive
-  entre pruebas **y entre temas**, así que una prueba así pasaría en claro y caería en oscuro —la
-  trampa que ya tiró una publicación—. Se comprobaron **a mano, midiendo**, con los números de
-  arriba. Está en `deuda.md`.
+- **La guarda de la mudanza, `con entradas dentro, traer de otro gestor sólo está en Ajustes`**,
+  que mira **los dos lados** —si el bloque volviera a salir siempre debajo de la lista, la pantalla
+  donde se vive recupera los 216 px y nadie se entera—. **Se fabrica su propio estado**: crea una
+  entrada en vez de dar por hecho que la bóveda tiene algo, porque aquí sobrevive entre pruebas y
+  entre temas y el caso que importa es justo ése. **Mutada**: puesto el módulo a salir siempre,
+  roja en los dos temas.
+- **Las capturas de las tres pantallas, miradas**: la bóveda vacía con el módulo, la bóveda con
+  entradas sin él y Ajustes → Bóveda, en los dos temas.
+- **Lo que no prueba nadie, y es a propósito**: el otro extremo, la bóveda **vacía** enseñando el
+  módulo entero. Esa escena necesita una bóveda con **cero** entradas, y aquí no hay forma de
+  dejarla así sin pisar lo que usan las demás — ni de suponerlo, porque sobrevive entre pruebas y
+  entre temas. Se comprobó **a mano, en captura**. Está en `deuda.md`.
 - **Lo que tampoco se ha comprobado**: que importar de verdad desde Ajustes refresque la lista **en
   la ventana ensamblada**. Aquí lo prueba Go —que el evento sale— y la lista ya tenía escuchado ese
   evento desde el canal del navegador, pero el camino entero, de pulsar en Ajustes a ver las

@@ -52,11 +52,13 @@ La ronda 6 llevó **seis candidatas, dos pantallas y dos temas**, publicadas com
   **una vez**.
 - **El código de un solo uso se queda como está**: ni tapado tras un «Ver» (`f1`) ni apretado en una
   fila (`f2`). «De momento lo dejaremos como está.»
-- **Y con la bóveda vacía sí se ofrece traer**, decidido después y mirando la pantalla resultante:
-  al irse el bloque se fueron con él las dos frases que decían «o importa lo que ya tengas», y
-  quedaba una bóveda recién creada que manda a añadir a mano **sin mencionar que se pueda traer un
-  gestor entero**. Así que el estado vacío lleva una frase y **un botón**. No contradice lo
-  anterior: aquella nota se leía en cada visita y esto desaparece en cuanto hay una entrada.
+- **Y con la bóveda vacía sale el módulo entero**, decidido después y mirando la pantalla
+  resultante: al irse el bloque se fueron con él las dos frases que decían «o importa lo que ya
+  tengas», y quedaba una bóveda recién creada que manda a añadir a mano **sin mencionar que se
+  pueda traer un gestor entero**. La primera versión era un botón que llevaba a Ajustes y **la
+  descartó él**: quien acaba de crear su bóveda no tiene nada más que hacer en esa pantalla, así
+  que mandarle a otra era ponerle un paso por delante. No contradice la decisión de no dejar nota:
+  aquélla se leía en cada visita y esto desaparece en cuanto hay una entrada.
 
 Todo en la [ADR 0079](adr/0079-traer-se-va-a-ajustes.md), con las cinco descartadas y su porqué.
 
@@ -72,11 +74,9 @@ Todo en la [ADR 0079](adr/0079-traer-se-va-a-ajustes.md), con las cinco descarta
   antes. Lo vigila `TestImportarAvisaALaVentana`, **mutada el mismo día**.
 - **Y el comentario de ese evento deja de decir «alguien de fuera»**: lo que decide si hay que
   avisar no es de dónde viene la escritura, es **si la lista estaba delante**.
-- **Llevar a una pantalla no es llevar a una cosa.** El bloque queda **261 px por debajo del
-  borde**, así que el botón aterrizaba en «Cerrar la bóveda sola». Se baja hasta él, y **ese salto
-  vive dentro del propio componente**: escrito en quien abre la pestaña no movía nada, porque
-  entonces el bloque todavía es una línea esperando a que Go conteste y no tiene caja. Lo dijo
-  **medirlo** —el mismo `scrollIntoView` un instante después sí movía el contenedor—.
+- **Y el módulo sale en dos sitios, siendo el mismo componente.** Duplicarlo sería que el día que
+  cambie uno el otro se quede como estaba. Lo que lo hace posible es que **no reciba nada de quien
+  lo pinta**: en la bóveda tiene al lado la lista y en Ajustes no hay ninguna.
 - **Y una prueba vecina se quedó mintiendo**: «las clases de la bóveda van sin rótulo, y los
   gestores con él» comparaba los dos controles segmentados **en la misma pantalla**. Ahora va a
   buscar cada uno donde vive y mide en su pantalla —con la otra escondida, la caja de un elemento

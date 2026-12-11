@@ -44,19 +44,9 @@ export function Boveda({
   alVolverAEntrar,
   alEntrarConLaNueva,
   alRecuperar,
-  alTraerDeOtroGestor,
 }: {
   activo: boolean;
   alVolverAEntrar: (correo: string) => void;
-  /**
-   * Lleva a Ajustes → Bóveda, que es donde vive traer de otro gestor (ADR 0079).
-   *
-   * **Sólo se ofrece con la bóveda vacía**, y eso es lo que lo separa de la nota
-   * que el cliente descartó: aquello se leía cada vez, esto desaparece en cuanto
-   * hay una entrada. Y es un botón y no una frase, porque decir dónde está algo sin
-   * llevar allí es mandar a buscar.
-   */
-  alTraerDeOtroGestor: () => void;
   /** Con cuenta y la bóveda cerrada: la contraseña se cambió en otro equipo. */
   alEntrarConLaNueva: (correo: string) => void;
   alRecuperar: (correo: string) => void;
@@ -144,7 +134,6 @@ export function Boveda({
       estado={estado}
       activarDesbloqueo={activarDesbloqueo}
       alVolverAEntrar={alVolverAEntrar}
-      alTraerDeOtroGestor={alTraerDeOtroGestor}
       alCambiar={refrescar}
       alRotar={(clave) => setCeremonia({ clave, nueva: false })}
     />
@@ -877,10 +866,8 @@ function Dentro({
   alCambiar,
   alRotar,
   alVolverAEntrar,
-  alTraerDeOtroGestor,
 }: {
   estado: EstadoBoveda;
-  alTraerDeOtroGestor: () => void;
   /** Se marcó la casilla al abrir: la tarjeta lo activa nada más montarse. */
   activarDesbloqueo: boolean;
   alCambiar: () => void;
@@ -1381,23 +1368,27 @@ function Dentro({
           se está mirando: dejaría la pantalla sin ella y sin forma de recuperarla. */}
       {laFicha ??
         (visibles.length === 0 ? (
-          /* **Con la bóveda vacía se ofrece traer, y sólo entonces** (ADR 0079,
-             decidido el 2026-12-11 después de mirar esta pantalla). El bloque de
-             importar se fue a Ajustes y con él se fueron las dos frases que decían
-             «o importa lo que ya tengas»: quedaba una bóveda vacía que manda a
-             añadir a mano y **no menciona que se pueda traer un gestor entero**,
-             que es justo lo que hace quien llega el primer día.
-             No es la nota que se descartó —aquélla se leía en cada visita—: esto
-             desaparece en cuanto hay una entrada. Y va con botón, porque decir
-             dónde está algo sin llevar allí es mandar a buscar. */
+          /* **Con la bóveda vacía sale el módulo de traer entero, y sólo entonces**
+             (ADR 0079, decidido el 2026-12-11 mirando esta pantalla). El bloque se
+             fue a Ajustes y con él se fueron las dos frases que decían «o importa lo
+             que ya tengas»: quedaba una bóveda recién creada que manda a añadir a
+             mano **sin mencionar que se pueda traer un gestor entero**, que es justo
+             lo que hace quien llega el primer día.
+
+             **Y es el módulo completo y no un enlace a Ajustes**, que fue la primera
+             versión: quien acaba de crear su bóveda no tiene nada que hacer en esta
+             pantalla, así que mandarle a otra para lo único que puede hacer era
+             ponerle un paso por delante. Con una entrada dentro desaparece, que es lo
+             que lo separa de la nota permanente que el cliente descartó.
+
+             Es **el mismo componente** que el de Ajustes, no una copia: si se
+             duplicara, el día que cambie una de las dos la otra se queda como estaba. */
           !q && lista.length === 0 ? (
             <>
               <p className="nota">
                 La bóveda está vacía. Añádele algo con «Nueva» o trae lo que ya tengas.
               </p>
-              <div className="botones">
-                <button onClick={alTraerDeOtroGestor}>Traer de otro gestor…</button>
-              </div>
+              <Traer />
             </>
           ) : (
             <p className="nota">{nadaQueEnsenar(q, tipo)}</p>
@@ -2549,16 +2540,8 @@ const GESTORES: { nombre: string; icono: string }[] = [
  * lista se entera de lo que entra por `EventoBovedaCambiada`, que Go manda desde
  * `ImportarEnBoveda`.
  */
-export function Traer({
-  llevarme = 0,
-  alLlegar = () => {},
-}: {
-  /** Contador: alguien ha pulsado «Traer de otro gestor…» en la bóveda vacía. */
-  llevarme?: number;
-  alLlegar?: () => void;
-} = {}) {
+export function Traer() {
   const [estado, setEstado] = useState<EstadoBoveda | null>(null);
-  const caja = useRef<HTMLDivElement>(null);
 
   const mirar = useCallback(async () => {
     try {
@@ -2575,29 +2558,6 @@ export function Traer({
   useEffect(() => alCambiarElEstadoDeLaBoveda(() => void mirar()), [mirar]);
   useEffect(() => alCambiarLaBoveda(() => void mirar()), [mirar]);
 
-  /**
-   * **Se baja hasta aquí cuando se ha venido a buscarlo** (ADR 0079).
-   *
-   * Este bloque es lo último de Ajustes → Bóveda y queda **261 px por debajo del
-   * borde**, así que pulsar «Traer de otro gestor…» aterrizaba en «Cerrar la bóveda
-   * sola»: llevar a una pantalla no es llevar a una cosa.
-   *
-   * **Y el salto vive aquí y no en quien abre la pestaña**, que es donde se escribió
-   * primero y no funcionaba: cuando aquel efecto corría, esto todavía era una línea
-   * esperando a que Go dijera si la bóveda está abierta, así que se desplazaba hacia
-   * algo que aún no tenía caja y no se movía nada. **Lo dijo medirlo** —el mismo
-   * `scrollIntoView` llamado después sí movía el contenedor—. Quien sabe cuándo se
-   * ha pintado una cosa es la cosa.
-   */
-  useEffect(() => {
-    // `estado` puesto es la señal de que ya se ha pintado lo de verdad. Con la
-    // bóveda cerrada no hay caja —ahí sale una nota— y entonces esto sólo pone el
-    // contador a cero, que es lo correcto: no hay nada a donde llevar a nadie.
-    if (llevarme > 0 && estado) {
-      caja.current?.scrollIntoView({ block: "end" });
-      alLlegar();
-    }
-  }, [llevarme, estado, alLlegar]);
 
   if (!estado?.abierta) {
     // **Se dice antes, no al final**, que es la lección de `ExportarLlaves`: nada
@@ -2609,11 +2569,7 @@ export function Traer({
       </p>
     );
   }
-  return (
-    <div ref={caja}>
-      <ElTraer llaves={estado.llaves} />
-    </div>
-  );
+  return <ElTraer llaves={estado.llaves} />;
 }
 
 function ElTraer({ llaves }: { llaves: number }) {

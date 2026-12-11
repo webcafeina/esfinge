@@ -4503,34 +4503,44 @@ test("la ventana se pinta aunque las preferencias no contesten", async ({ page }
 });
 
 /**
- * **Traer de otro gestor vive en Ajustes → Bóveda, y ya no en la bóveda** (ADR 0079).
+ * **Con entradas dentro, traer de otro gestor no está en la bóveda; en Ajustes sí**
+ * (ADR 0079).
  *
- * Mira los dos lados, que es lo que convierte esto en una guarda y no en una
- * comprobación de que algo existe: si volviera a aparecer debajo de la lista, la
- * pantalla donde se vive recupera los 216 px que se le quitaron y nadie se entera.
+ * Son los dos lados de la misma regla, y hacen falta los dos: si el bloque volviera
+ * a salir siempre debajo de la lista, la pantalla donde se vive recupera los 216 px
+ * que se le quitaron y nadie se entera.
  *
- * **No comprueba el ofrecimiento con la bóveda vacía ni el salto hasta el bloque**,
- * y no es un olvido: esa escena necesita una bóveda **sin ninguna entrada**, y aquí
- * la bóveda sobrevive entre pruebas **y entre temas**, así que pasaría en claro y
- * caería en oscuro. Es la trampa que ya tiró una publicación. Está en `deuda.md`
- * con lo que se midió a mano.
+ * **Se crea una entrada aquí mismo** en vez de dar por hecho el estado: la bóveda de
+ * las pruebas sobrevive entre pruebas **y entre temas**, así que «tiene entradas» no
+ * se puede suponer — y el caso que importa es justo ése. Es la trampa que ya tiró una
+ * publicación.
+ *
+ * **Lo que no prueba es el otro extremo**, la bóveda vacía enseñando el módulo
+ * entero: para eso haría falta una bóveda con **cero** entradas, y aquí no hay forma
+ * de dejarla así sin pisar lo que usan las demás. Está en `deuda.md`, con lo que se
+ * comprobó a mano.
  */
-test("traer de otro gestor está en Ajustes y no en la bóveda", async ({ page }) => {
+test("con entradas dentro, traer de otro gestor sólo está en Ajustes", async ({ page }) => {
   const errores = vigilarConsola(page);
   await page.goto("/");
   await conLaBovedaAbierta(page);
 
-  // En la bóveda no queda **nada**: ni el bloque ni una nota diciendo dónde está,
-  // que es la mitad que eligió el cliente.
+  // El estado no se da por hecho: se fabrica. Título distinto en cada pasada, que
+  // la bóveda sobrevive a la prueba.
+  const titulo = `Traer ${Date.now()}`;
+  await accion(page, "Nueva").click();
+  await page.locator("#boveda-titulo").fill(titulo);
+  await page.locator("#boveda-usuario").fill("yo@ejemplo.com");
+  await page.locator("#boveda-secreto").fill("s3cr3t0");
+  await accion(page, "Guardar").click();
+  await expect(page.locator(".lista-boveda").getByRole("button", { name: titulo }))
+    .toBeVisible({ timeout: 20_000 });
+
   // **`:visible` y no `:not([hidden])`**: el `hidden` lo lleva el envoltorio de la
   // sección, no el `.panel` de dentro, así que con el atributo se cazaba el de
   // Ajustes —escondido por su antepasado— y la prueba decía que el bloque seguía en
-  // la bóveda. Es la regla que este fichero ya tiene escrita.
+  // la bóveda.
   const panelBoveda = page.locator(".contenido .panel:visible");
-  // Lo que no puede estar es **el bloque**: el segmentado de los cinco gestores y
-  // sus botones. «Traer de otro gestor…» a secas sí sale con la bóveda vacía, que es
-  // el ofrecimiento que se decidió, así que buscar esa cadena no distingue las dos
-  // cosas — y por eso se busca el rótulo del grupo y el botón que importa.
   await expect(panelBoveda.locator("label", { hasText: "Traer de otro gestor" })).toHaveCount(0);
   await expect(
     panelBoveda.getByRole("button", { name: /Elegir la exportación de/ }),
@@ -4547,5 +4557,5 @@ test("traer de otro gestor está en Ajustes y no en la bóveda", async ({ page }
   ).toBeVisible();
   await expect(bloque.getByRole("button", { name: "Exportar la bóveda…" })).toBeVisible();
 
-  expect(errores).toEqual([]);
+  expect(errores, errores.join(" | ")).toEqual([]);
 });
