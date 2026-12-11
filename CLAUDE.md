@@ -2763,7 +2763,9 @@ Quien no sepa quitar la cuarentena a mano se queda fuera. Lo descubrió el clien
 mini, con **Apolo al lado abriéndose bien en la misma máquina**: Apolo no firma el paquete en
 absoluto, así que cae en el caso bueno. Se firma ahora en `armar-dmg.sh`, que es lo último que toca el
 paquete y lo comparten el flujo y `make dmg`, **de dentro afuera** —`--deep` al firmar está
-desaconsejado por Apple— y con `--verify` al lado, que es lo que lo separa de un adorno.
+desaconsejado por Apple— y con `--verify` al lado, que es lo que lo separa de un adorno. **Comprobado
+en su Mac mini con la 2.88.0**: con el sello bueno, desde el DMG sale el aviso de siempre —el que se
+acepta en Ajustes del Sistema— en vez de «dañada».
 
 Tres cosas de método, y las tres ya tienen nombre en este fichero. **Se dieron por buenas tres causas
 antes de medir ninguna** —que si los otros Mac eran Intel, que si el macOS nuevo era más estricto, que
