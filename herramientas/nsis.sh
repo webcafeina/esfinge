@@ -45,7 +45,9 @@ else
     echo "::error::El zip de NSIS no es el que se esperaba"
     exit 1
   }
-  unzip -q nsis.zip -d /c/nsis
+  # Lo saca Go y no `unzip`: esa máquina no lo trae, y ahí murió la 2.88.0 con la
+  # suma ya comprobada. Ver la cabecera de `herramientas/desempaquetar`.
+  go run ./herramientas/desempaquetar nsis.zip /c/nsis
   nsis="/c/nsis/nsis-$version"
   # NSISDIR le dice al compilador dónde están sus cabeceras y sus plantillas. Con el
   # zip no hay instalador que lo apunte en el registro, así que se dice a mano.

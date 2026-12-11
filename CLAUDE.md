@@ -739,6 +739,19 @@ sin el bit puesto **se instala y no arranca**; lo ponía `zip` por costumbre y n
 se pone a mano y hay aserción. **La regla general, que ya es la tercera vez: una herramienta de línea de
 órdenes que está en los tres sistemas de desarrollo puede no estar en los tres de la publicación.**
 
+**Y van cuatro, con `unzip` y el mismo día que se escribió la regla de arriba.** (2026-12-11.) El
+camino que **baja** NSIS murió en la máquina Windows con `unzip: command not found`, **con la suma
+ya comprobada**, y tiró la 2.88.0 con todo lo demás en verde. Lo saca ahora
+`herramientas/desempaquetar`, en Go como el `.mcpb`. Tres cosas que esto añade. **El `tar` de esa
+máquina es una trampa**: el de Windows es bsdtar y sabe leer un zip, pero el que encuentra `bash`
+ahí es el de Git for Windows, que es GNU tar y no sabe — habría fallado por un motivo que no se
+parece a la causa. **La asimetría entre las dos patas es lo que lo escondió**: `windows-latest` ya
+no trae NSIS y la imagen de ARM sí, así que ese camino **lo estrenó una publicación** después de
+existir meses — es «la imagen del corredor se mueve» otra vez, y de paso significa que los dos
+instaladores de Windows se arman hoy con NSIS distintos (está en `deuda.md`). Y **la primera
+mutación de la guarda nueva no compiló** —dejaba un import sin usar—, así que su rojo no decía nada:
+hubo que mutarla de forma que siguiera compilando.
+
 **Y un tampón para no escribir tanto puede ser un agujero de auditoría.** Se apuntó como deuda que cada
 apunte del registro guarda la bóveda entera, y **se descartó midiendo, no escribiéndolo**: veinte apuntes con
 dos mil entradas son 838 ms **en total** —42 ms cada uno— y `EsperaTrasGuardar` ya agrupa las subidas tres
