@@ -2740,6 +2740,27 @@ Tres cosas que deja, y ninguna es de NSIS:
   que casa con «2.86.0-inspector» —el último `[0-9]*` se come «0-inspector»— y habría tumbado la
   compilación entera, porque los pasos de Actions corren con `set -e`.
 
+**Un sello roto no es lo mismo que no tener firma, y en macOS el roto es el caso peor.** (2026-12-11.)
+Wails firma el `.app` al acabar —firma local, que es todo lo que hay sin los 99 $/año— y **el flujo le
+metía dos binarios dentro después**: el puente del navegador y el servidor MCP, que viven en
+`Contents/MacOS` para seguir ahí al arrastrar la aplicación a Aplicaciones. Resultado: el paquete
+publicado llegaba con el sello roto, y entonces macOS **no dice «no se puede verificar al
+desarrollador» —con su «Abrir de todos modos» en Ajustes— sino «está dañada», y no ofrece nada**.
+Quien no sepa quitar la cuarentena a mano se queda fuera. Lo descubrió el cliente montando un Mac
+mini, con **Apolo al lado abriéndose bien en la misma máquina**: Apolo no firma el paquete en
+absoluto, así que cae en el caso bueno. Se firma ahora en `armar-dmg.sh`, que es lo último que toca el
+paquete y lo comparten el flujo y `make dmg`, **de dentro afuera** —`--deep` al firmar está
+desaconsejado por Apple— y con `--verify` al lado, que es lo que lo separa de un adorno.
+
+Tres cosas de método, y las tres ya tienen nombre en este fichero. **Se dieron por buenas tres causas
+antes de medir ninguna** —que si los otros Mac eran Intel, que si el macOS nuevo era más estricto, que
+si no firmábamos nada— y **las tres eran falsas**; lo resolvió una orden que el cliente tecleó en su
+Mac y que **nombró los dos ficheros**. **La verificación de aquel 19 de noviembre no cubría esto**: se
+instaló con el cask de Homebrew, que quita la cuarentena él, así que Gatekeeper no llegó a opinar —un
+camino que se da por probado por el camino de al lado—. Y **el comentario de Wails miente**: dice
+«self-sign the .app bundle» y lo que firma es `options.CompiledBinary`, que después de empaquetar es
+el ejecutable de dentro.
+
 **Un plazo de `go test` agotado con la prueba que corre a un segundo no es un bloqueo: es la
 máquina.** (2026-12-09.) `make comprobar` murió dos veces en `internal/app` con `panic: test timed out`
 —a los 10 minutos por omisión y, al repetirlo con `-timeout 25m`, **también a los 25**—, y eso parecía

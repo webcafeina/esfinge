@@ -91,8 +91,8 @@ Versión **2.87.1**. Las anteriores, en [publicaciones](https://github.com/webca
 > **La primera vez, el sistema avisará de que Esfinge no está firmada.** Es cierto: firmar cuesta
 > 99 $ al año y se decidió no hacerlo ([por qué](docs/adr/0012-sin-firmar.md)). En macOS, si el
 > aviso no te deja abrirla, ve a **Ajustes del Sistema → Privacidad y seguridad** y pulsa «Abrir de
-> todos modos». **Y si dice que está dañada** —pasa en las versiones recientes de macOS, donde ese
-> botón ya no aparece—, quita la cuarentena desde el Terminal:
+> todos modos». **Y si dice que está dañada** —en las versiones hasta la 2.87.1, donde ese botón
+> no aparece—, quita la cuarentena desde el Terminal:
 >
 > ```sh
 > xattr -dr com.apple.quarantine /Applications/Esfinge.app

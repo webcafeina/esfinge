@@ -33,6 +33,38 @@ fi
 #
 # El .icns se arma aquí porque «iconutil» solo existe en macOS; los PNG vienen
 # hechos del repositorio, que se rasterizan con «make icono».
+# **El paquete se vuelve a firmar aquí, y aquí es a propósito: es lo último que lo
+# toca.**
+#
+# Wails firma el `.app` al acabar de compilar —`codesign --force --deep --sign -`,
+# con firma local, que es todo lo que se puede hacer sin los 99 $/año (ADR 0012)—, y
+# **después el flujo le mete dos binarios dentro**: el puente del navegador y el
+# servidor MCP, que tienen que vivir en `Contents/MacOS` para seguir ahí al arrastrar
+# la aplicación a Aplicaciones. Eso **rompe el sello**, y un sello roto no es lo mismo
+# que no tener firma:
+#
+#   - Sin firma, macOS dice «no se puede verificar al desarrollador» y deja abrirla
+#     desde Ajustes del Sistema → Privacidad y seguridad. Es lo que le pasa a Apolo.
+#   - Con el sello roto dice **«está dañada»** y **no ofrece nada**. Hay que quitar la
+#     cuarentena a mano, y quien no sepa hacerlo se queda fuera.
+#
+# Lo vio el cliente el 2026-12-11 montando un Mac mini, y lo dijo `codesign --verify`
+# nombrando los dos ficheros: «file added: …/esfinge-puente». Tres causas se dieron
+# por buenas antes de medir —que si Intel, que si el macOS nuevo, que si no firmábamos
+# nada— y las tres eran falsas.
+#
+# Se firma **de dentro afuera** —primero lo que se añadió, luego el paquete— porque
+# `--deep` al firmar está desaconsejado por Apple desde hace versiones. Y se
+# **comprueba**, que es lo que separa esto de un adorno: `--verify` sale distinto de
+# cero y para la publicación, en vez de dejar pasar un DMG que no abre.
+echo "Firmando el paquete (firma local, sin notarizar)…"
+for suelto in "$app"/Contents/MacOS/*; do
+  [ "$(basename "$suelto")" = "Esfinge" ] && continue
+  codesign --force --sign - "$suelto"
+done
+codesign --force --sign - "$app"
+codesign --verify --deep --strict --verbose=2 "$app"
+
 volicon="$app/Contents/Resources/iconfile.icns"
 if command -v iconutil >/dev/null && [ -d "build/darwin/disco.iconset" ]; then
   if iconutil -c icns "build/darwin/disco.iconset" -o "build/darwin/disco.icns"; then
