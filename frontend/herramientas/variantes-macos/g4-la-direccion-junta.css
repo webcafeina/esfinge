@@ -1,0 +1,21 @@
+/* **La dirección es un dato, no ocho.** Calle, edificio, piso, puerta, código
+   postal, ciudad, provincia y país son los nueve trozos del quinto fichero de
+   Dashlane (ADR 0047), y en la pantalla se leen como ocho cosas sueltas entre la
+   fecha de nacimiento y el teléfono.
+
+   Aquí van en su propio grupo, con su cabecera, separado de los demás campos — que
+   es lo que hace cualquier formulario de dirección de macOS. La maqueta lo arma con
+   `.js` porque **el marcado no tiene dónde colgar un grupo dentro del grupo**. */
+.contenido .sub-grupo {
+  border: 1px solid var(--filete);
+  border-radius: 10px;
+  padding: 4px 12px;
+  margin: 8px 0;
+}
+.contenido .sub-grupo > h3 {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--apagado);
+  margin: 8px 0 4px;
+}

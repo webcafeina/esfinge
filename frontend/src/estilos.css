@@ -446,6 +446,52 @@ body {
   gap: var(--espacio-4);
 }
 
+/* **Un grupo de campos dentro del grupo** (ADR 0080): hoy sólo la dirección del
+   dato personal, que son ocho trozos de una cosa (ADR 0047) y sueltos se leían como
+   ocho cosas. Es un `fieldset`, así que lo primero es desmontarle lo que el navegador
+   le pone de fábrica —borde de relieve, márgenes propios y un `min-inline-size` de
+   `min-content` que revienta cualquier rejilla que lo contenga—.
+
+   **Va en la hoja base y no en la de macOS**, al revés que casi todo lo de esta fase:
+   el marcado es el mismo en los cuatro sistemas (ADR 0064), así que sin esto los
+   otros tres enseñarían un `fieldset` con el aspecto del navegador. Son clases
+   nuevas, de modo que esto **no mueve nada de lo que ya estaba pintado**. */
+.sub-grupo {
+  min-width: 0;
+  border: 0.5px solid var(--filete);
+  border-radius: var(--radio-grande);
+  padding: var(--espacio-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+}
+.sub-grupo > h3 {
+  margin: 0;
+  font-size: var(--texto-chico);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--apagado);
+}
+
+/* **Los campos cortos comparten fila.** Columnas iguales a propósito: lo que se
+   pidió es que quede armónico, y tres anchos distintos en una fila se leen como
+   tres cosas de tamaños sin razón.
+
+   `auto-fit` con un mínimo, y no tres columnas escritas, porque la columna de
+   contenido está topada en 560 pero **se estrecha con la ventana** y en
+   `data-panel="compacto"` cabe menos: pasado el mínimo, la fila se parte sola en vez
+   de encoger «Código postal» hasta que no quepa su rótulo. */
+.fila-campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--espacio-4);
+  align-items: start;
+}
+.fila-campos > * {
+  min-width: 0;
+}
+
 /* ------------------------------------------------------------- bloques
  *
  * **Un bloque es un grupo con cabecera**, y existe porque Ajustes se había

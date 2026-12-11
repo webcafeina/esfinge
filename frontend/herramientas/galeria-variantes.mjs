@@ -114,11 +114,40 @@ const RONDAS = {
       ["ficha", "Una entrada", "Donde se ven las dos últimas: el bloque del código, con su semilla sembrada."],
     ],
   },
+  7: {
+    titulo: "Tanda B · la pintura del formulario de una entrada",
+    entradilla:
+      "Es lo único de la bóveda que sigue con la anatomía de la base, y se ve con el <strong>dato " +
+      "personal y sus catorce campos</strong> (ADR 0047): rótulo encima y campo debajo catorce " +
+      "veces, con <strong>el mismo hueco entre un control y el rótulo siguiente que entre un rótulo " +
+      "y su control</strong>, nada que separe un dato del otro, todos los campos midiendo 690 px " +
+      "—también «Piso», «Puerta» y el código postal— y <strong>la dirección leyéndose como ocho " +
+      "cosas sueltas</strong> cuando es un dato en nueve trozos. El kit de macOS 27 contesta otra " +
+      "cosa: rótulo a la izquierda, control a la derecha, fila de 42. " +
+      "<strong>Estas cinco no son excluyentes</strong>, al revés que las de las rondas anteriores: " +
+      "se pueden tomar dos, o las cuatro, y por eso la quinta es la combinación.",
+    pantallas: [
+      ["formulario", "El dato personal", "Los catorce campos, rellenos. Es la pantalla de esta ronda y donde se ve todo."],
+      ["editor", "Y una credencial", "Cinco campos: donde el problema casi no existe. Sirve para ver que la solución no estorba en el caso fácil."],
+    ],
+  },
 };
 
 const TITULO = RONDAS[RONDA]?.titulo ?? RESERVA.titulo;
 const ENTRADILLA = RONDAS[RONDA]?.entradilla ?? RESERVA.entradilla;
-const PANTALLAS = RONDAS[RONDA]?.pantallas ?? RESERVA.pantallas;
+// **Una ronda sin declarar no se cae a las pantallas de la Tanda A en silencio.**
+// Pasó con la 7: la galería se montó con marco, lista y ficha —las tres donde esa
+// ronda no cambia nada— y salió en verde diciendo «6 candidatas × 3 pantallas»,
+// enseñando justo lo que no era. Un recuento que cuadra no dice que sean las buenas.
+if (!RONDAS[RONDA]?.pantallas) {
+  console.error(
+    `La ronda ${RONDA} no declara sus pantallas en RONDAS.\n` +
+      "Decláralas: con la reserva se montaría la galería con las de la Tanda A y las capturas " +
+      "serían de pantallas que esta ronda no toca.",
+  );
+  process.exit(1);
+}
+const PANTALLAS = RONDAS[RONDA].pantallas;
 
 if (!existsSync(desde)) {
   console.error(`No hay capturas de candidatas en ${desde}.\nSácalas primero: VARIANTES=1 CAPTURAS_SISTEMA=${sistema} pnpm exec playwright test variantes`);

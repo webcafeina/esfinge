@@ -2344,29 +2344,56 @@ function Editor({
               alCambiar={(v) => pon({ destinatario: v })}
               pista="Si el envío no va a tu nombre"
             />
-            <Campo id="boveda-calle" etiqueta="Calle" valor={e.calle} alCambiar={(v) => pon({ calle: v })} />
-            <Campo
-              id="boveda-edificio"
-              etiqueta="Edificio o portal"
-              valor={e.edificio}
-              alCambiar={(v) => pon({ edificio: v })}
-            />
-            <Campo id="boveda-piso" etiqueta="Piso" valor={e.piso} alCambiar={(v) => pon({ piso: v })} />
-            <Campo id="boveda-puerta" etiqueta="Puerta" valor={e.puerta} alCambiar={(v) => pon({ puerta: v })} />
-            <Campo
-              id="boveda-codigo-postal"
-              etiqueta="Código postal"
-              valor={e.codigoPostal}
-              alCambiar={(v) => pon({ codigoPostal: v })}
-            />
-            <Campo id="boveda-ciudad" etiqueta="Ciudad" valor={e.ciudad} alCambiar={(v) => pon({ ciudad: v })} />
-            <Campo
-              id="boveda-provincia"
-              etiqueta="Provincia"
-              valor={e.provincia}
-              alCambiar={(v) => pon({ provincia: v })}
-            />
-            <Campo id="boveda-pais" etiqueta="País" valor={e.pais} alCambiar={(v) => pon({ pais: v })} />
+            {/* **La dirección es un dato, no ocho** (ADR 0080, elegido por el cliente
+                el 2026-12-11 sobre la galería de la ronda 7). Son los nueve trozos
+                del quinto fichero de Dashlane (ADR 0047) y sueltos se leían como ocho
+                cosas sin relación entre la fecha de nacimiento y el teléfono.
+
+                **Es un `div` con `role="group"` y no un `fieldset`**, y se probaron
+                los dos: el `fieldset` da la misma agrupación a un lector de pantalla
+                —«Dirección, Piso» en vez de «Piso» a secas— y **su `legend` se dibuja
+                encima del borde**, que es el aspecto de un formulario web y no el de
+                macOS, donde el rótulo de un grupo va dentro y arriba. Sacarlo de ahí
+                pide un `float` que en un contenedor flexible no se aplica. Con
+                `role="group"` y `aria-labelledby` el nombre accesible es el mismo y
+                el rótulo es un elemento cualquiera.
+
+                **Y los cortos comparten fila**: piso, puerta y código postal caben
+                de sobra en una, y lo mismo ciudad, provincia y país. Las columnas
+                son iguales a propósito —no proporcionales al dato— porque lo que se
+                pidió es que quede armónico, y tres anchos distintos en una fila se
+                leen como tres cosas de tamaños sin razón. Calle y «Edificio o
+                portal» se quedan enteras: son las dos que de verdad usan el ancho. */}
+            <div className="sub-grupo" role="group" aria-labelledby="boveda-direccion">
+              <h3 id="boveda-direccion">Dirección</h3>
+              <Campo id="boveda-calle" etiqueta="Calle" valor={e.calle} alCambiar={(v) => pon({ calle: v })} />
+              <Campo
+                id="boveda-edificio"
+                etiqueta="Edificio o portal"
+                valor={e.edificio}
+                alCambiar={(v) => pon({ edificio: v })}
+              />
+              <div className="fila-campos">
+                <Campo id="boveda-piso" etiqueta="Piso" valor={e.piso} alCambiar={(v) => pon({ piso: v })} />
+                <Campo id="boveda-puerta" etiqueta="Puerta" valor={e.puerta} alCambiar={(v) => pon({ puerta: v })} />
+                <Campo
+                  id="boveda-codigo-postal"
+                  etiqueta="Código postal"
+                  valor={e.codigoPostal}
+                  alCambiar={(v) => pon({ codigoPostal: v })}
+                />
+              </div>
+              <div className="fila-campos">
+                <Campo id="boveda-ciudad" etiqueta="Ciudad" valor={e.ciudad} alCambiar={(v) => pon({ ciudad: v })} />
+                <Campo
+                  id="boveda-provincia"
+                  etiqueta="Provincia"
+                  valor={e.provincia}
+                  alCambiar={(v) => pon({ provincia: v })}
+                />
+                <Campo id="boveda-pais" etiqueta="País" valor={e.pais} alCambiar={(v) => pon({ pais: v })} />
+              </div>
+            </div>
           </>
         )}
 

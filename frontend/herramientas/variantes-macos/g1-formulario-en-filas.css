@@ -1,0 +1,46 @@
+/* **Rótulo a la izquierda y control a la derecha**, que es la fila de Ajustes del
+   Sistema y la anatomía que el kit de macOS 27 da a un formulario (ADR 0068: 42 de
+   alto, rótulo a la izquierda con su nota debajo en 11, control a la derecha).
+
+   Hoy son catorce rótulos y catorce campos apilados, con **el mismo hueco entre un
+   control y el rótulo siguiente que entre un rótulo y su control**: nada agrupa el
+   dato con su nombre, que es lo que el cliente ya señaló en Windows.
+
+   El marcado lo permite tal cual: `Campo` envuelve rótulo, control y pista en un
+   `div` dentro de `.grupo`. Lo que no se puede sin tocarlo es decidir qué campo es
+   corto, y eso va aparte (g3). */
+.contenido .grupo div:has(> label) {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  column-gap: 12px;
+  row-gap: 2px;
+  align-items: center;
+  min-height: 42px;
+}
+.contenido .grupo div:has(> label) > label {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+  color: var(--apagado);
+}
+.contenido .grupo div:has(> label) > input,
+.contenido .grupo div:has(> label) > textarea,
+.contenido .grupo div:has(> label) > select,
+.contenido .grupo div:has(> label) > .campo-con-ojo {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+}
+/* **La pista va debajo del rótulo, no debajo del control.** Es el rótulo lo que
+   aclara; puesta abajo queda más cerca del campo siguiente que del suyo. */
+.contenido .grupo div:has(> label) > .nota {
+  grid-column: 1;
+  grid-row: 2;
+  margin: 0;
+  font-size: 11px;
+}
+
+/* **Descendiente y no hijo directo**, a propósito: la candidata de la dirección
+   mete ocho campos en un subgrupo, y con `>` esos ocho perderían la fila justo en
+   la combinación. Una regla escrita para la maqueta suelta que se rompe al juntarla
+   con la de al lado haría decidir sobre algo que no es. */

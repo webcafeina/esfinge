@@ -1,0 +1,26 @@
+/* **Las filas del formulario se separan con un filete sangrado**, como cualquier
+   lista de Ajustes del Sistema. El grupo ya existe —`.grupo`, radio 10 y superficie
+   gris— y dentro no hay nada que diga dónde acaba un dato y empieza el siguiente:
+   catorce cajas blancas seguidas sobre el mismo gris.
+
+   Y el campo pierde su propia caja: la fila ya lo encuadra, y con las dos cosas se
+   ven dos rectángulos, que es poner una tarjeta dentro de otra. Al enfocar vuelve,
+   porque lo que marca el foco tiene que quedar libre. */
+.contenido .grupo div:has(> label) + div:has(> label) {
+  border-top: 1px solid var(--filete);
+}
+.contenido .grupo div:has(> label) {
+  padding: 8px 0;
+}
+.contenido .grupo div:has(> label) > input,
+.contenido .grupo div:has(> label) > textarea {
+  background: transparent;
+  border-color: transparent;
+  padding-left: 0;
+}
+.contenido .grupo div:has(> label) > input:focus,
+.contenido .grupo div:has(> label) > textarea:focus {
+  background: var(--fondo);
+  border-color: var(--acento);
+  padding-left: 8px;
+}

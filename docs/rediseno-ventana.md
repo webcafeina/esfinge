@@ -104,6 +104,40 @@ debajo, «Vale 16 s más». **A decidir:** cuál de las dos se queda.
 **La pestaña de clase activa no enseña su rótulo**, que sí es un fallo y está en
 [deuda.md](deuda.md) con lo medido.
 
+### La auditoría de pintura, mirando las pantallas (2026-12-11)
+
+**El formulario de una entrada es lo único de la bóveda que sigue con la anatomía de la base**, y
+se ve con el dato personal, que tiene catorce campos (ADR 0047). Cuatro cosas, en una captura:
+
+- **Rótulo encima y campo debajo, catorce veces**, con **el mismo hueco** entre un control y el
+  rótulo siguiente que entre un rótulo y su control: nada agrupa el dato con su nombre. Es
+  literalmente lo que el cliente señaló en Windows —«los espaciados entre líneas de textos y
+  elementos como inputs»— y el kit de macOS 27 contesta otra cosa (ADR 0068): rótulo a la
+  izquierda, control a la derecha, fila de 42.
+- **Nada separa un campo del siguiente.** El grupo existe —radio 10 y superficie gris— y dentro hay
+  catorce cajas blancas seguidas.
+- **Todos los campos miden lo mismo**: «Piso», «Puerta» y «Código postal» tienen 690 px para meter
+  «3», «B» y cinco cifras. En macOS el ancho de un control es parte de lo que dice.
+- **La dirección se lee como ocho cosas sueltas** entre la fecha de nacimiento y el teléfono,
+  cuando es **un dato en nueve trozos**.
+
+**Y la pista va debajo del campo**, así que queda más cerca del campo siguiente que del rótulo que
+aclara. En el kit va debajo del rótulo, en 11.
+
+**Y un defecto que salió al retratar la escena nueva**: en el editor, la pestaña **«Dato
+personal» parte en dos líneas y se sale de la cápsula** del segmentado — la elegida mide más que
+el carril y el texto desborda por abajo. Son seis clases en una fila de 470 px. Es el mismo
+problema que en Windows costó la SelectorBar, y aquí no se ha mirado nunca. **A decidir** con la
+ronda de pintura: si la fila se parte, si el rótulo se acorta o si ese control cambia de anatomía.
+
+**Lo que está bien y no se toca**: la ficha. Es una tarjeta con filas y filetes, con las acciones
+ya resueltas en la ADR 0078 de esta misma semana —`peligro` y el `order` de macOS—, así que
+proponer ahí sería volver a discutir lo decidido.
+
+**Lo que queda apuntado sin decidir**: en la lista, el usuario sale truncado («alvaro@w…») en la
+columna estrecha de la ADR 0078. Puede ser correcto —es una lista maestra— o puede pedir dos
+líneas. **A decidir** con la galería de la ronda 7 delante.
+
 ## Tanda C · Cifrar, Descifrar y Generar
 
 **El medidor de fuerza sale también al descifrar**, felicitando a la clave equivocada. Es un fallo y

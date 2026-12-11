@@ -29,6 +29,33 @@ corrección en la [ADR 0066](adr/0066-el-marco-en-windows.md).
 **Y confirmado: la 2.86.0 abre en su Windows** (2026-12-04, con sus palabras: «Perfecto. Se
 abre.»). Con eso no queda ningún sistema sin ver.
 
+## Lo último: la ronda 7 elegida, y el formulario de una entrada (2026-12-11)
+
+**La siguiente acción concreta**: enseñarle la captura del formulario ya escrito y **decidir si la
+Tanda B se cierra ahí**. Queda una pregunta suya sin contestar —el filete entre campo y campo, la
+otra mitad de la candidata del borde— y una deuda apuntada: la fila de campos cortos **no se ha
+retratado a 760 px**.
+
+**Lo que eligió sobre la galería de la ronda 7** (ADR 0080), que no se vuelve a discutir:
+
+- **El rótulo se queda encima del campo.** La fila de Ajustes del Sistema —rótulo a la izquierda,
+  control a la derecha, que es lo que dice el kit (ADR 0068)— se enseñó y se descartó.
+- **El campo conserva su caja.** Con ello se evitó algo que sólo se vio con datos dentro: sin caja,
+  **el editor se leía casi igual que la ficha**.
+- **La dirección va en un bloque con su nombre**, con el rótulo dentro y arriba en versalitas.
+- **Y los campos cortos comparten fila**: piso, puerta y código postal en una; ciudad, provincia y
+  país en otra. **Ocho campos pasan a ser cuatro filas.**
+
+**Lo que costó escribirlo**: el `fieldset` dibuja su `legend` **encima del borde**, que es aspecto
+de formulario web y no de macOS. Se vio **en la captura**, no leyendo el CSS, y se cambió por un
+`div` con `role="group"`, que tiene el mismo nombre accesible.
+
+**Y tres agujeros del arnés de galerías, los tres en verde hasta hoy** (están en la ADR):
+enumeraba las candidatas **por su `.js`**, así que una de sólo CSS no existía; la guarda de «ha
+cambiado algo» **sólo miraba el DOM**, y una hoja no lo cambia; y la galería **se caía a las
+pantallas de la Tanda A** en silencio cuando una ronda no declaraba las suyas — la primera versión
+de ésta enseñó justo las tres donde no cambia nada, diciendo «6 candidatas × 3 pantallas».
+
 ## Lo último: la ronda 6 elegida, y traer se va a Ajustes (2026-12-11)
 
 **La siguiente acción concreta**: pasar la Tanda B **a la ronda de pintura**, que es lo que queda de

@@ -1,0 +1,107 @@
+/* **Rótulo a la izquierda y control a la derecha**, que es la fila de Ajustes del
+   Sistema y la anatomía que el kit de macOS 27 da a un formulario (ADR 0068: 42 de
+   alto, rótulo a la izquierda con su nota debajo en 11, control a la derecha).
+
+   Hoy son catorce rótulos y catorce campos apilados, con **el mismo hueco entre un
+   control y el rótulo siguiente que entre un rótulo y su control**: nada agrupa el
+   dato con su nombre, que es lo que el cliente ya señaló en Windows.
+
+   El marcado lo permite tal cual: `Campo` envuelve rótulo, control y pista en un
+   `div` dentro de `.grupo`. Lo que no se puede sin tocarlo es decidir qué campo es
+   corto, y eso va aparte (g3). */
+.contenido .grupo div:has(> label) {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  column-gap: 12px;
+  row-gap: 2px;
+  align-items: center;
+  min-height: 42px;
+}
+.contenido .grupo div:has(> label) > label {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+  color: var(--apagado);
+}
+.contenido .grupo div:has(> label) > input,
+.contenido .grupo div:has(> label) > textarea,
+.contenido .grupo div:has(> label) > select,
+.contenido .grupo div:has(> label) > .campo-con-ojo {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+}
+/* **La pista va debajo del rótulo, no debajo del control.** Es el rótulo lo que
+   aclara; puesta abajo queda más cerca del campo siguiente que del suyo. */
+.contenido .grupo div:has(> label) > .nota {
+  grid-column: 1;
+  grid-row: 2;
+  margin: 0;
+  font-size: 11px;
+}
+
+/* **Descendiente y no hijo directo**, a propósito: la candidata de la dirección
+   mete ocho campos en un subgrupo, y con `>` esos ocho perderían la fila justo en
+   la combinación. Una regla escrita para la maqueta suelta que se rompe al juntarla
+   con la de al lado haría decidir sobre algo que no es. */
+/* **Las filas del formulario se separan con un filete sangrado**, como cualquier
+   lista de Ajustes del Sistema. El grupo ya existe —`.grupo`, radio 10 y superficie
+   gris— y dentro no hay nada que diga dónde acaba un dato y empieza el siguiente:
+   catorce cajas blancas seguidas sobre el mismo gris.
+
+   Y el campo pierde su propia caja: la fila ya lo encuadra, y con las dos cosas se
+   ven dos rectángulos, que es poner una tarjeta dentro de otra. Al enfocar vuelve,
+   porque lo que marca el foco tiene que quedar libre. */
+.contenido .grupo div:has(> label) + div:has(> label) {
+  border-top: 1px solid var(--filete);
+}
+.contenido .grupo div:has(> label) {
+  padding: 8px 0;
+}
+.contenido .grupo div:has(> label) > input,
+.contenido .grupo div:has(> label) > textarea {
+  background: transparent;
+  border-color: transparent;
+  padding-left: 0;
+}
+.contenido .grupo div:has(> label) > input:focus,
+.contenido .grupo div:has(> label) > textarea:focus {
+  background: var(--fondo);
+  border-color: var(--acento);
+  padding-left: 8px;
+}
+/* **El ancho del campo dice qué se espera dentro.** Hoy «Piso», «Puerta» y «Código
+   postal» tienen la misma caja de 690 px que «Calle», para meter «3», «B» y cinco
+   cifras. En macOS el tamaño de un control es parte de lo que comunica: un campo
+   largo pide una frase y uno corto pide un dato.
+
+   Esto va con su `.js` porque **cuál es corto no está en el marcado**: la maqueta lo
+   marca por el `id` del campo, que es lo que luego se escribiría como una propiedad
+   de `Campo` —`ancho="corto"`— en los cuatro sistemas. */
+.contenido [data-ancho="corto"] input {
+  max-width: 120px;
+}
+.contenido [data-ancho="medio"] input {
+  max-width: 260px;
+}
+/* **La dirección es un dato, no ocho.** Calle, edificio, piso, puerta, código
+   postal, ciudad, provincia y país son los nueve trozos del quinto fichero de
+   Dashlane (ADR 0047), y en la pantalla se leen como ocho cosas sueltas entre la
+   fecha de nacimiento y el teléfono.
+
+   Aquí van en su propio grupo, con su cabecera, separado de los demás campos — que
+   es lo que hace cualquier formulario de dirección de macOS. La maqueta lo arma con
+   `.js` porque **el marcado no tiene dónde colgar un grupo dentro del grupo**. */
+.contenido .sub-grupo {
+  border: 1px solid var(--filete);
+  border-radius: 10px;
+  padding: 4px 12px;
+  margin: 8px 0;
+}
+.contenido .sub-grupo > h3 {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--apagado);
+  margin: 8px 0 4px;
+}

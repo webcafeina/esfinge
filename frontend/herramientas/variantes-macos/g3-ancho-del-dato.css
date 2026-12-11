@@ -1,0 +1,14 @@
+/* **El ancho del campo dice qué se espera dentro.** Hoy «Piso», «Puerta» y «Código
+   postal» tienen la misma caja de 690 px que «Calle», para meter «3», «B» y cinco
+   cifras. En macOS el tamaño de un control es parte de lo que comunica: un campo
+   largo pide una frase y uno corto pide un dato.
+
+   Esto va con su `.js` porque **cuál es corto no está en el marcado**: la maqueta lo
+   marca por el `id` del campo, que es lo que luego se escribiría como una propiedad
+   de `Campo` —`ancho="corto"`— en los cuatro sistemas. */
+.contenido [data-ancho="corto"] input {
+  max-width: 120px;
+}
+.contenido [data-ancho="medio"] input {
+  max-width: 260px;
+}

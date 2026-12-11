@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -42,8 +42,13 @@ const candidatas = ["hoy", ...readdirSync(DONDE)
   // se nombraba `comun.js` a secas y la Tanda B estrenó un segundo fichero común:
   // con el filtro por nombre exacto, `comun-b.js` habría salido en la galería como
   // una candidata vacía, con su captura idéntica a hoy y su guarda en rojo.
-  .filter((f) => f.endsWith(".js") && !f.startsWith("comun"))
-  .map((f) => f.replace(/\.js$/, ""))
+  // **Por `.js` o por `.css`**: hasta la sexta ronda toda candidata traía guion,
+  // porque las de arquitectura maquetan marcado; una de pintura es una hoja y nada
+  // más, y con el filtro por `.js` **no existía para el arnés** — ni corría, ni
+  // salía en la galería, ni se ponía nada rojo. La ronda 7 estrenó dos así.
+  .filter((f) => (f.endsWith(".js") || f.endsWith(".css")) && !f.startsWith("comun"))
+  .map((f) => f.replace(/\.(js|css)$/, ""))
+  .filter((id, i, todos) => todos.indexOf(id) === i)
   .filter((id) => CATALOGO.find((v) => v.id === id)?.ronda === RONDA)
   .sort()];
 
@@ -94,6 +99,12 @@ test.describe("Variantes", () => {
                 e.getAttribute("placeholder") && "@buscar",
                 e.getAttribute("aria-current") && "@actual",
                 e.getAttribute("aria-label") && `@${e.getAttribute("aria-label")}`,
+                // **`data-ancho` entra porque una candidata lo usa** (ronda 7): la
+                // del ancho del dato no añade ni quita nada, sólo marca qué campo
+                // espera poco, así que sin esto su firma es la de hoy y la guarda la
+                // daba por no aplicada. Es el contrato de dos líneas más arriba —los
+                // atributos que estas candidatas usan—, no una excepción.
+                e.getAttribute("data-ancho") && `@ancho-${e.getAttribute("data-ancho")}`,
               ]
                 .filter(Boolean)
                 .join("");
@@ -117,6 +128,29 @@ test.describe("Variantes", () => {
           return "";
         }
       };
+      // **Lo que cambia una hoja no se ve en el DOM**, así que hace falta una segunda
+      // firma: la de los estilos calculados. Sin ella, una candidata de sólo CSS no
+      // puede demostrar que enganchó, y «CSS que no engancha» es exactamente el
+      // riesgo que esta guarda existe para cubrir. Se miran las propiedades que estas
+      // candidatas tocan, no todas: una firma de todo cambia sola con el tictac.
+      const firmaEstilo = () =>
+        page.evaluate(() => {
+          const piezas: string[] = [];
+          for (const e of Array.from(document.querySelectorAll(".contenido *"))) {
+            const c = getComputedStyle(e);
+            piezas.push(
+              [
+                c.display,
+                c.gridTemplateColumns,
+                c.borderTopWidth,
+                c.paddingTop,
+                c.maxWidth,
+                c.backgroundColor,
+              ].join("|"),
+            );
+          }
+          return piezas.join("\n");
+        });
       let hanCambiado = false;
       // **La foto de «antes» se toma con la pantalla quieta.** React sigue pintando
       // un rato después de que el recorrido llegue —la lista carga, el estado de la
@@ -138,6 +172,7 @@ test.describe("Variantes", () => {
       const aplicar = async () => {
         if (variante === "hoy") return;
         const antes = await quieta();
+        const antesEstilo = await firmaEstilo();
         // La hoja común —las medidas de la cabecera de grupo— y, si la trae, la
         // suya. No todas traen hoja propia, y es correcto: hay candidatas que son
         // sólo marcado.
@@ -155,11 +190,17 @@ test.describe("Variantes", () => {
         // habían hecho su trabajo; la del título sólo actúa en la ficha, que es la
         // tercera, así que era la única que salía idéntica a hoy.
         const envuelto = (f: string) => `(() => {\n${readFileSync(join(DONDE, f), "utf8")}\n})();`;
-        for (const ayuda of ["comun.js", "comun-b.js"]) {
-          await page.addScriptTag({ content: envuelto(ayuda) });
+        // **Si lo trae**: una candidata de pintura es una hoja y nada más, y
+        // `readFileSync` de un fichero que no existe tumbaría la pasada entera.
+        if (existsSync(join(DONDE, `${variante}.js`))) {
+          for (const ayuda of ["comun.js", "comun-b.js"]) {
+            await page.addScriptTag({ content: envuelto(ayuda) });
+          }
+          await page.addScriptTag({ content: envuelto(`${variante}.js`) });
         }
-        await page.addScriptTag({ content: envuelto(`${variante}.js`) });
-        if ((await firma()) !== antes) hanCambiado = true;
+        if ((await firma()) !== antes || (await firmaEstilo()) !== antesEstilo) {
+          hanCambiado = true;
+        }
 
         // **Y lo que la candidata pinta tiene que verse.** «Ha cambiado el DOM» es
         // necesario y no suficiente: la primera versión de «la lista y la ficha al
@@ -306,12 +347,63 @@ test.describe("Variantes", () => {
       }
       await foto("editor");
 
+      // 5. **Y el formulario largo**, que es el dato personal con sus catorce campos
+      // (ADR 0047). Entra en la ronda de pintura porque el editor de una credencial
+      // tiene cinco y ahí no se ve el problema: lo que se juzga —cómo se reparten
+      // rótulo y control, y si catorce campos seguidos se agrupan o se apilan— sólo
+      // existe cuando la lista es larga. Es la pantalla que el cliente nombró.
+      //
+      // **Se vuelve a la lista antes**, porque desde el editor no se puede crear. Y
+      // la fila va por la barra lateral: `boton` mira dentro de `.contenido`.
+      //
+      // **Y se sale por el botón del editor, no por la barra lateral**: las secciones
+      // se esconden y no se desmontan, así que irse a Cifrar y volver deja el editor
+      // abierto igual, con su estado dentro. «Nueva» no existe mientras se está
+      // dentro de una entrada, y la escena se quedaba esperándola los dos minutos.
+      const dejarlo = dentro.getByRole("button", { name: "← Dejarlo", exact: true });
+      if (await dejarlo.count()) await dejarlo.first().click();
+      const volver = dentro.getByRole("button", { name: "← Volver", exact: true });
+      if (await volver.count()) await volver.first().click();
+      await boton("Nueva").click();
+      const personal = dentro.getByRole("tab", { name: "Dato personal", exact: true });
+      if (await personal.count()) {
+        await personal.first().click();
+        await page.locator("#boveda-titulo").waitFor({ timeout: 20_000 });
+
+        // **Y se rellena.** Con los catorce campos vacíos no se puede juzgar nada de
+        // lo que esta ronda pregunta: ni si el ancho dice el dato —todos vacíos miden
+        // igual—, ni si la dirección se lee junta, ni si un campo sin borde sigue
+        // pareciendo un campo. La pantalla vacía es además el mejor caso de la
+        // anatomía de hoy, así que retratarla así premiaría a lo que hay.
+        for (const [campo, valor] of [
+          ["titulo", "Álvaro Cabezas"],
+          ["nombre", "Álvaro Cabezas"],
+          ["correo", "alvaro@webcafeina.com"],
+          ["telefono", "+34 600 00 00 00"],
+          ["nacimiento", "1980-01-01"],
+          ["titular", "Álvaro Cabezas"],
+          ["calle", "Calle Mayor 1"],
+          ["edificio", "Portal B"],
+          ["piso", "3"],
+          ["puerta", "B"],
+          ["codigo-postal", "28001"],
+          ["ciudad", "Madrid"],
+          ["provincia", "Madrid"],
+          ["pais", "España"],
+        ]) {
+          const el = page.locator(`#boveda-${campo}`);
+          if (await el.count()) await el.first().fill(valor);
+        }
+        await aplicar();
+      }
+      await foto("formulario");
+
       // **Se afirma que la candidata ha hecho algo**, comparando el DOM antes y
       // después de aplicarla. Una hoja que no engancha o un guion que revienta dan
       // una captura idéntica a la de hoy, y entonces se estaría decidiendo sobre
       // algo que no está; es «el buscador no se ve (alto 0)» de la otra galería.
       //
-      // **Basta con que cambie en una de las tres pantallas**: hay candidatas que
+      // **Basta con que cambie en una de las cinco pantallas**: hay candidatas que
       // sólo tocan la ficha, y exigirlo en el marco las daría por rotas. La primera
       // versión de esta guarda contaba filas y buscaba cabeceras, y así un
       // reordenado —que no cambia ni el número ni los rótulos— salía por «no ha
@@ -319,7 +411,7 @@ test.describe("Variantes", () => {
       if (variante !== "hoy") {
         expect(
           hanCambiado,
-          `${variante}: el DOM no cambia en ninguna de las cuatro pantallas, así que sus capturas son las de hoy`,
+          `${variante}: ni el DOM ni los estilos calculados cambian en ninguna de las cinco pantallas, así que sus capturas son las de hoy`,
         ).toBe(true);
       }
     });

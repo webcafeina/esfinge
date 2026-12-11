@@ -374,4 +374,96 @@ export const VARIANTES = [
       "obliga a leer. Y los segundos en texto **no se mueven solos** en una captura: hay que mirarlo " +
       "en la ventana para saber si se lee bien contando.",
   },
+  // ---------------------------------------------------------------- ronda 7
+  //
+  // **La pintura de la bóveda**, y las cinco van a la misma pantalla: el formulario
+  // de una entrada, con el dato personal y sus catorce campos (ADR 0047). Es donde
+  // el cliente dijo que se ve peor —«los espaciados entre líneas de textos y
+  // elementos como inputs»— y lo único de la Tanda B que sigue con la anatomía de
+  // la base: rótulo encima, campo debajo, catorce veces y sin nada que agrupe.
+  //
+  // **No son excluyentes**, al revés que las de las rondas anteriores: g1 y g2 se
+  // pueden tomar juntas, y g5 es exactamente eso con g3 y g4 encima. Por eso la
+  // combinación va como candidata y no como suma mental.
+  {
+    id: "g1-formulario-en-filas",
+    mirar: {
+      formulario: "El rótulo **al lado** del campo y no encima, como una fila de Ajustes del Sistema. La pista sube debajo del rótulo.",
+      editor: "Lo mismo con cinco campos, que es donde no se nota el problema.",
+    },
+    ronda: 7,
+    titulo: "Rótulo al lado",
+    pregunta: "¿El rótulo va encima del campo o a su izquierda?",
+    porque:
+      "Es la anatomía que el kit de macOS 27 da a un formulario y la que ya usan las filas de " +
+      "Ajustes: 42 de alto, rótulo a la izquierda con su nota debajo en 11, control a la derecha. " +
+      "Hoy el hueco entre un control y el rótulo siguiente es el mismo que entre un rótulo y su " +
+      "control, así que nada agrupa el dato con su nombre — que es lo que él ya señaló en Windows.",
+    pega:
+      "Gasta 150 px de ancho en rótulos. Con la columna topada en 560 el campo se queda en 400, " +
+      "que es de sobra para un código postal y justo para una nota larga.",
+  },
+  {
+    id: "g2-filas-separadas",
+    mirar: {
+      formulario: "Un filete entre campo y campo, y el campo **pierde su caja**: la fila ya lo encuadra. Al enfocar vuelve.",
+    },
+    ronda: 7,
+    titulo: "Filas separadas",
+    pregunta: "¿Catorce cajas blancas, o catorce filas de una lista?",
+    porque:
+      "El grupo ya existe —radio 10 y superficie gris— y dentro no hay nada que diga dónde acaba " +
+      "un dato y empieza el siguiente. Con el filete sangrado se lee como cualquier lista de " +
+      "Ajustes del Sistema; y quitarle la caja al campo evita la tarjeta dentro de la tarjeta.",
+    pega:
+      "Un campo sin borde se parece a un texto que no se puede tocar. Lo que lo sostiene es que " +
+      "el borde vuelve al enfocar, y eso en una captura no se ve.",
+  },
+  {
+    id: "g3-ancho-del-dato",
+    mirar: {
+      formulario: "«Piso», «Puerta» y «Código postal» dejan de medir 690 px para meter un carácter.",
+    },
+    ronda: 7,
+    titulo: "El ancho dice el dato",
+    pregunta: "¿Todos los campos miden lo mismo aunque no quepa lo mismo?",
+    porque:
+      "En macOS el tamaño de un control es parte de lo que comunica: un campo largo pide una frase " +
+      "y uno corto pide un dato. Hoy «3» y «B» tienen la misma caja que «Calle Mayor 1».",
+    pega:
+      "**Cuál es corto no está en el marcado**: la maqueta lo pone por el `id` y de verdad sería " +
+      "una propiedad de `Campo`, que entra en los cuatro sistemas. No es CSS solo.",
+  },
+  {
+    id: "g4-la-direccion-junta",
+    mirar: {
+      formulario: "Los ocho campos de la dirección, en su propio grupo con su nombre, separados de la fecha y el teléfono.",
+    },
+    ronda: 7,
+    titulo: "La dirección, un dato",
+    pregunta: "¿La dirección son ocho campos sueltos o uno con ocho partes?",
+    porque:
+      "Son los trozos del quinto fichero de Dashlane (ADR 0047) y en la pantalla se leen como ocho " +
+      "cosas sin relación entre la fecha de nacimiento y el teléfono. Agrupada, el formulario pasa " +
+      "a tener tres bloques en vez de catorce filas.",
+    pega:
+      "También necesita marcado: hoy no hay dónde colgar un grupo dentro del grupo. Y hay que " +
+      "decidir si la cabecera se traduce (ADR 0069), que es una cadena más.",
+  },
+  {
+    id: "g5-el-formulario-entero",
+    mirar: {
+      formulario: "Las cuatro juntas, que es lo que de verdad se decide: filas con el rótulo al lado, separadas, con su ancho y la dirección agrupada.",
+    },
+    ronda: 7,
+    titulo: "Las cuatro juntas",
+    pregunta: "¿Cómo queda el formulario si se toman todas?",
+    porque:
+      "Las cuatro anteriores no son excluyentes y mirarlas de una en una no dice cómo quedan " +
+      "juntas. Ésta es la pantalla entera con el lenguaje de macOS 27 aplicado.",
+    pega:
+      "Es la más cara: dos de las cuatro piden marcado nuevo en los cuatro sistemas. Y es la que " +
+      "más se aleja de lo que hay hoy, así que conviene mirarla con el dato personal **y** con una " +
+      "credencial de cinco campos, donde el problema no existía.",
+  },
 ];

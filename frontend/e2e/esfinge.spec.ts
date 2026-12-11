@@ -4559,3 +4559,59 @@ test("con entradas dentro, traer de otro gestor sólo está en Ajustes", async (
 
   expect(errores, errores.join(" | ")).toEqual([]);
 });
+
+/**
+ * **La dirección va en un grupo con su nombre, y los tres cortos comparten fila**
+ * (ADR 0080).
+ *
+ * Mide **la relación entre las cajas y no coordenadas**: que los tres empiecen a la
+ * misma altura y en sitios distintos es lo que significa «van en una fila», y eso
+ * sigue siendo verdad si mañana el formulario se mueve entero. Una aserción con
+ * píxeles hasta un canto se cae sola en cuanto algo al lado cambia, que en este
+ * proyecto ya ha pasado tres veces.
+ *
+ * **Y se compara contra «Calle»**, que es la que sí usa el ancho: sin eso, tres
+ * campos en una fila y tres campos apilados a ancho completo pasarían igual de
+ * verdes mientras empezaran a la misma altura — que no pueden, pero la aserción no
+ * lo diría.
+ */
+test("la dirección va junta y los campos cortos comparten fila", async ({ page }) => {
+  const errores = vigilarConsola(page);
+  await page.goto("/");
+  await conLaBovedaAbierta(page);
+
+  await accion(page, "Nueva").click();
+  await page
+    .locator(".contenido")
+    .getByRole("tab", { name: "Dato personal", exact: true })
+    .click();
+
+  const grupo = page.getByRole("group", { name: "Dirección" });
+  await expect(grupo).toBeVisible();
+  // Los ocho trozos están dentro, no sueltos entre el teléfono y la fecha.
+  for (const campo of ["calle", "edificio", "piso", "puerta", "codigo-postal", "ciudad", "provincia", "pais"]) {
+    await expect(grupo.locator(`#boveda-${campo}`)).toBeVisible();
+  }
+
+  const caja = (id: string) =>
+    page.locator(`#boveda-${id}`).evaluate((e) => {
+      const r = e.getBoundingClientRect();
+      return { arriba: Math.round(r.top), izquierda: Math.round(r.left), ancho: Math.round(r.width) };
+    });
+
+  const [piso, puerta, cp, calle] = await Promise.all([
+    caja("piso"),
+    caja("puerta"),
+    caja("codigo-postal"),
+    caja("calle"),
+  ]);
+
+  expect(puerta.arriba, "«Puerta» no está a la altura de «Piso»").toBe(piso.arriba);
+  expect(cp.arriba, "«Código postal» no está a la altura de «Piso»").toBe(piso.arriba);
+  expect(piso.izquierda).toBeLessThan(puerta.izquierda);
+  expect(puerta.izquierda).toBeLessThan(cp.izquierda);
+  // Y no ocupan el ancho entero, que es la mitad de lo que se pidió.
+  expect(piso.ancho, "«Piso» sigue midiendo lo que «Calle»").toBeLessThan(calle.ancho / 2);
+
+  expect(errores, errores.join(" | ")).toEqual([]);
+});
