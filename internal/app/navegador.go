@@ -34,10 +34,16 @@ import (
 // EventoNavegadorPide avisa a la ventana de que un navegador quiere conectarse.
 const EventoNavegadorPide = "navegador-pide"
 
-// EventoBovedaCambiada avisa a la ventana de que **alguien de fuera ha escrito en
-// la bóveda**: el navegador ha guardado o actualizado una cuenta, o ha apuntado un
-// sitio en el que no ofrecer. Sin esto, la lista de la ventana se quedaba con lo
-// de antes hasta que se buscara algo.
+// EventoBovedaCambiada avisa a la ventana de que **alguien que no es la lista ha
+// escrito en la bóveda**: el navegador ha guardado o actualizado una cuenta, un
+// agente ha creado una entrada, o ha apuntado un sitio en el que no ofrecer. Sin
+// esto, la lista de la ventana se quedaba con lo de antes hasta que se buscara algo.
+//
+// **Y «de fuera» incluye a la propia ventana desde el 2026-12-11** (ADR 0079).
+// Decía «alguien de fuera» de cuando lo único que escribía sin pasar por la lista
+// era el navegador; al llevarse «Traer de otro gestor» a Ajustes, quien importa es
+// la ventana y la lista sigue sin enterarse igual. Lo que decide si hay que avisar
+// no es de dónde viene la escritura, es **si la lista estaba delante**.
 const EventoBovedaCambiada = "boveda-cambiada"
 
 // rutaNavegadores es donde se apunta a quién se le ha dado permiso.

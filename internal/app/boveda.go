@@ -487,6 +487,12 @@ func (a *App) ImportarEnBoveda(deDonde string) (ResumenImportacion, error) {
 	}
 	a.Actividad()
 	a.buscarIconosSiProcede(a.ctx)
+	// **Y se avisa, porque desde la ADR 0079 esto se pide desde Ajustes** y la lista
+	// de la bóveda está en otro panel, montada y escondida. Antes no hacía falta:
+	// «Traer de otro gestor» vivía dentro de la propia lista y la refrescaba con una
+	// retrollamada suya. Sin esta línea, importar sesenta entradas dejaba la lista
+	// enseñando las de antes hasta que alguien buscara algo.
+	a.sistema.Avisar(EventoBovedaCambiada, nil)
 	// **Nada de esto pasa por el historial**, y es una regla absoluta: ahí van
 	// nombres de fichero (ADR 0010), y «credenciales-dashlane.csv» sería una
 	// señal de tráfico apuntando a lo que alguien acaba de exportar en claro.

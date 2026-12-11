@@ -342,3 +342,40 @@ func TestSinLlavesNoSePreguntaDondeGuardar(t *testing.T) {
 		t.Errorf("no ha escrito el fichero: %v", err)
 	}
 }
+
+// **Importar avisa a la ventana** (ADR 0079).
+//
+// Desde que «Traer de otro gestor» vive en Ajustes, la lista de la bóveda está en
+// otro panel —montada y escondida, que es como funcionan las secciones aquí—, así
+// que la retrollamada que la refrescaba ya no existe: lo único que la despierta es
+// `EventoBovedaCambiada`. Sin esta línea, traer sesenta entradas deja la lista
+// enseñando las de antes hasta que alguien busque algo, que es exactamente el
+// fallo que el cliente vio con la 2.56.0 por el otro lado.
+//
+// Comprueba **antes** que nadie lo había mandado ya: si crear la bóveda lo
+// mandara, esta prueba pasaría en verde con la línea quitada.
+func TestImportarAvisaALaVentana(t *testing.T) {
+	a, s, _ := conReloj(t)
+	if _, err := a.CrearBoveda("una contraseña maestra larga"); err != nil {
+		t.Fatal(err)
+	}
+	if s.hanAvisadoDe(EventoBovedaCambiada) {
+		t.Fatal("alguien lo ha mandado antes de importar; esta prueba no mediría nada")
+	}
+
+	csv := filepath.Join(t.TempDir(), "credenciales-dashlane.csv")
+	if err := os.WriteFile(csv, []byte("username,title,password,url,note\n"+
+		"yo@ejemplo.com,Banco,s3cr3t0,https://banco.es,\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	s.mu.Lock()
+	s.ficheros = []string{csv}
+	s.mu.Unlock()
+
+	if _, err := a.ImportarEnBoveda("Dashlane"); err != nil {
+		t.Fatal(err)
+	}
+	if !s.hanAvisadoDe(EventoBovedaCambiada) {
+		t.Error("la lista de la bóveda no se entera de lo que acaba de entrar")
+	}
+}

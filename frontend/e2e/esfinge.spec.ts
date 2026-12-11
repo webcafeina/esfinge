@@ -1870,26 +1870,38 @@ test("las clases de la bóveda van sin rótulo, y los gestores con él", async (
   // **Y no es lo mismo, aunque los dos controles lleven glifo.** Una llave o una
   // tarjeta se adivinan; cinco marcas ajenas sin su nombre al lado no las
   // reconoce nadie. Por eso solo las clases se encogen.
+  //
+  // **Desde la ADR 0079 los dos controles ya no están en la misma pantalla**: el de
+  // los gestores se fue con el bloque de traer a Ajustes → Bóveda. Se sigue
+  // comparando igual —mismo ancho de ventana y la misma columna topada en 560—, con
+  // la diferencia de que hay que ir a buscar cada uno donde vive, y medirlo **en su
+  // pantalla**: con la otra escondida, lo que devuelve la caja de un elemento es
+  // cero.
   await page.setViewportSize({ width: 700, height: 620 });
 
   const clase = page.getByRole("tab", { name: "Tarjetas", exact: true });
   const gestor = page.getByRole("tab", { name: "Bitwarden", exact: true });
+  const anchoDe = (l: typeof clase) => l.evaluate((el) => el.getBoundingClientRect().width);
 
   // El rótulo sigue estando para quien lee la pantalla en voz alta —y para estos
   // localizadores— aunque no se vea.
   await expect(clase).toBeVisible();
-  await expect(gestor).toBeVisible();
-
-  const anchoDe = (l: typeof clase) => l.evaluate((el) => el.getBoundingClientRect().width);
   const claseEstrecha = await anchoDe(clase);
+
+  // **Se ensancha antes de navegar, no después.** A 700 la barra lateral va plegada:
+  // sus botones existen —y los localizadores los encuentran— pero el contenido se
+  // pone por delante y el clic no llega, con un «intercepts pointer events» que no
+  // se parece a la causa. Y el ancho no cambia lo que se mide: la columna está
+  // topada en 560 en las dos pantallas, que es justo lo que esta prueba afirma.
+  await page.setViewportSize({ width: 1400, height: 620 });
+
+  await seccion(page, "Ajustes").click();
+  await page.getByRole("tab", { name: "Bóveda" }).click();
+  await expect(gestor).toBeVisible();
   expect(claseEstrecha).toBeLessThan(await anchoDe(gestor));
 
-  // **Y al ensanchar no vuelven, que es lo contrario de lo que esta prueba decía
-  // hasta la ADR 0047.** La columna de contenido está topada en 560 px y no crece
-  // con la ventana, así que lo que quepa no lo decide el ancho de la ventana. Con
-  // cinco clases los rótulos medían 527 y entraban por doce píxeles; la sexta pide
-  // 160 más. La regla que los devolvía miraba la ventana y acertaba de milagro.
-  await page.setViewportSize({ width: 1400, height: 620 });
+  await seccion(page, "Personal").click();
+  await expect(clase).toBeVisible();
   await expect.poll(() => anchoDe(clase)).toBe(claseEstrecha);
 
   expect(errores, errores.join(" | ")).toEqual([]);
@@ -4488,4 +4500,52 @@ test("la ventana se pinta aunque las preferencias no contesten", async ({ page }
 
   // Y sin tema forzado, que es lo correcto: nadie ha podido decir cuál quería.
   await expect(page.locator("html")).not.toHaveAttribute("data-tema", /.*/);
+});
+
+/**
+ * **Traer de otro gestor vive en Ajustes → Bóveda, y ya no en la bóveda** (ADR 0079).
+ *
+ * Mira los dos lados, que es lo que convierte esto en una guarda y no en una
+ * comprobación de que algo existe: si volviera a aparecer debajo de la lista, la
+ * pantalla donde se vive recupera los 216 px que se le quitaron y nadie se entera.
+ *
+ * **No comprueba el ofrecimiento con la bóveda vacía ni el salto hasta el bloque**,
+ * y no es un olvido: esa escena necesita una bóveda **sin ninguna entrada**, y aquí
+ * la bóveda sobrevive entre pruebas **y entre temas**, así que pasaría en claro y
+ * caería en oscuro. Es la trampa que ya tiró una publicación. Está en `deuda.md`
+ * con lo que se midió a mano.
+ */
+test("traer de otro gestor está en Ajustes y no en la bóveda", async ({ page }) => {
+  const errores = vigilarConsola(page);
+  await page.goto("/");
+  await conLaBovedaAbierta(page);
+
+  // En la bóveda no queda **nada**: ni el bloque ni una nota diciendo dónde está,
+  // que es la mitad que eligió el cliente.
+  // **`:visible` y no `:not([hidden])`**: el `hidden` lo lleva el envoltorio de la
+  // sección, no el `.panel` de dentro, así que con el atributo se cazaba el de
+  // Ajustes —escondido por su antepasado— y la prueba decía que el bloque seguía en
+  // la bóveda. Es la regla que este fichero ya tiene escrita.
+  const panelBoveda = page.locator(".contenido .panel:visible");
+  // Lo que no puede estar es **el bloque**: el segmentado de los cinco gestores y
+  // sus botones. «Traer de otro gestor…» a secas sí sale con la bóveda vacía, que es
+  // el ofrecimiento que se decidió, así que buscar esa cadena no distingue las dos
+  // cosas — y por eso se busca el rótulo del grupo y el botón que importa.
+  await expect(panelBoveda.locator("label", { hasText: "Traer de otro gestor" })).toHaveCount(0);
+  await expect(
+    panelBoveda.getByRole("button", { name: /Elegir la exportación de/ }),
+  ).toHaveCount(0);
+  await expect(panelBoveda.getByRole("button", { name: "Exportar la bóveda…" })).toHaveCount(0);
+
+  await seccion(page, "Ajustes").click();
+  await page.getByRole("tab", { name: "Bóveda" }).click();
+
+  const bloque = page.locator(".contenido .panel:visible");
+  await expect(bloque.locator("label", { hasText: "Traer de otro gestor" })).toHaveCount(1);
+  await expect(
+    bloque.getByRole("button", { name: /Elegir la exportación de/ }),
+  ).toBeVisible();
+  await expect(bloque.getByRole("button", { name: "Exportar la bóveda…" })).toBeVisible();
+
+  expect(errores).toEqual([]);
 });

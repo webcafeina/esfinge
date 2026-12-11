@@ -44,9 +44,19 @@ export function Boveda({
   alVolverAEntrar,
   alEntrarConLaNueva,
   alRecuperar,
+  alTraerDeOtroGestor,
 }: {
   activo: boolean;
   alVolverAEntrar: (correo: string) => void;
+  /**
+   * Lleva a Ajustes → Bóveda, que es donde vive traer de otro gestor (ADR 0079).
+   *
+   * **Sólo se ofrece con la bóveda vacía**, y eso es lo que lo separa de la nota
+   * que el cliente descartó: aquello se leía cada vez, esto desaparece en cuanto
+   * hay una entrada. Y es un botón y no una frase, porque decir dónde está algo sin
+   * llevar allí es mandar a buscar.
+   */
+  alTraerDeOtroGestor: () => void;
   /** Con cuenta y la bóveda cerrada: la contraseña se cambió en otro equipo. */
   alEntrarConLaNueva: (correo: string) => void;
   alRecuperar: (correo: string) => void;
@@ -134,6 +144,7 @@ export function Boveda({
       estado={estado}
       activarDesbloqueo={activarDesbloqueo}
       alVolverAEntrar={alVolverAEntrar}
+      alTraerDeOtroGestor={alTraerDeOtroGestor}
       alCambiar={refrescar}
       alRotar={(clave) => setCeremonia({ clave, nueva: false })}
     />
@@ -866,8 +877,10 @@ function Dentro({
   alCambiar,
   alRotar,
   alVolverAEntrar,
+  alTraerDeOtroGestor,
 }: {
   estado: EstadoBoveda;
+  alTraerDeOtroGestor: () => void;
   /** Se marcó la casilla al abrir: la tarjeta lo activa nada más montarse. */
   activarDesbloqueo: boolean;
   alCambiar: () => void;
@@ -1368,7 +1381,27 @@ function Dentro({
           se está mirando: dejaría la pantalla sin ella y sin forma de recuperarla. */}
       {laFicha ??
         (visibles.length === 0 ? (
-          <p className="nota">{nadaQueEnsenar(q, tipo, lista.length)}</p>
+          /* **Con la bóveda vacía se ofrece traer, y sólo entonces** (ADR 0079,
+             decidido el 2026-12-11 después de mirar esta pantalla). El bloque de
+             importar se fue a Ajustes y con él se fueron las dos frases que decían
+             «o importa lo que ya tengas»: quedaba una bóveda vacía que manda a
+             añadir a mano y **no menciona que se pueda traer un gestor entero**,
+             que es justo lo que hace quien llega el primer día.
+             No es la nota que se descartó —aquélla se leía en cada visita—: esto
+             desaparece en cuanto hay una entrada. Y va con botón, porque decir
+             dónde está algo sin llevar allí es mandar a buscar. */
+          !q && lista.length === 0 ? (
+            <>
+              <p className="nota">
+                La bóveda está vacía. Añádele algo con «Nueva» o trae lo que ya tengas.
+              </p>
+              <div className="botones">
+                <button onClick={alTraerDeOtroGestor}>Traer de otro gestor…</button>
+              </div>
+            </>
+          ) : (
+            <p className="nota">{nadaQueEnsenar(q, tipo)}</p>
+          )
         ) : (
           <ul className="lista-boveda">{filas}</ul>
         ))}
@@ -1380,14 +1413,12 @@ function Dentro({
           ` · se cierra sola tras ${estado.minutosParaBloquear} minutos sin tocar nada`}
       </p>
 
-      <Traer
-        llaves={estado.llaves}
-        alTraer={async () => {
-          await buscar(q);
-          alCambiar();
-        }}
-      />
-
+      {/* **Aquí estuvo «Traer de otro gestor» hasta el 2026-12-11** (ADR 0079), y
+          lo que queda es esta ausencia: se fue entero a Ajustes → Bóveda, **sin
+          dejar nota**. Se decidió sobre la galería de la ronda 6, y la segunda
+          mitad la dijo el cliente: una nota diciendo dónde está sería una pieza
+          más que leer en la pantalla donde se vive, para algo que se hace el
+          primer día. */}
       <Seguridad alRotar={alRotar} alBorrarse={alCambiar} />
     </div>
   );
@@ -1629,17 +1660,28 @@ function cuantasDe(cuantas: number, tipo: Filtro): string {
 }
 
 /**
- * nadaQueEnsenar dice **por qué** no hay nada, que no es lo mismo en los tres
- * casos: la bóveda está vacía, la búsqueda no encaja con nada, o no hay ninguna
- * de esa clase. Un «no hay nada» a secas deja pensando si se ha roto algo.
+ * nadaQueEnsenar dice **por qué** no hay nada, que no es lo mismo en cada caso:
+ * la búsqueda no encaja con nada, o no hay ninguna de esa clase. Un «no hay nada»
+ * a secas deja pensando si se ha roto algo.
+ *
+ * **La bóveda vacía del todo no está aquí** desde la ADR 0079: ésa se ofrece a
+ * traer de otro gestor, con un botón, y por eso vive en el marcado.
  */
-function nadaQueEnsenar(q: string, tipo: Filtro, cuantasEnTotal: number): string {
+function nadaQueEnsenar(q: string, tipo: Filtro): string {
   if (q) return "Nada encaja con esa búsqueda.";
-  if (cuantasEnTotal === 0) {
-    return "La bóveda está vacía. Añade algo o importa lo que ya tengas.";
-  }
+  // **La bóveda vacía ya no se contesta aquí** (ADR 0079): lleva un botón para
+  // traer de otro gestor, así que es marcado y no una frase, y vive en el sitio
+  // donde se pinta. Aquí quedaría un caso que no puede ocurrir —sin búsqueda y con
+  // cero entradas no se llega a esta función—, y una rama que nadie puede alcanzar
+  // es una rama que nadie prueba. Por eso esta función ya no recibe el total: un
+  // parámetro que nadie mira es la siguiente condición escrita al revés.
   if (tipo === "todo") return "No hay nada que enseñar.";
-  return `Todavía no hay ninguna ${PLURAL[tipo][0]}. Añádela con «Nueva» o impórtala.`;
+  // **Y éste tampoco nombra ya importar.** Decía «Añádela con «Nueva» o impórtala»
+  // de cuando el bloque de traer estaba justo debajo; desde que se fue a Ajustes,
+  // eso es mandar a hacer algo sin decir por dónde. Y aquí no se ofrece, porque
+  // esto sale **filtrando** una bóveda que tiene cosas dentro: traer un gestor
+  // entero no es lo que se está buscando.
+  return `Todavía no hay ninguna ${PLURAL[tipo][0]}. Añádela con «Nueva».`;
 }
 
 // -------------------------------------------------------------------- papelera
@@ -2491,7 +2533,90 @@ const GESTORES: { nombre: string; icono: string }[] = [
   { nombre: "Chrome", icono: "chrome" },
 ];
 
-function Traer({ llaves, alTraer }: { llaves: number; alTraer: () => Promise<void> }) {
+/**
+ * Traer de otro gestor y exportar. **Vive en Ajustes → Bóveda** (ADR 0079).
+ *
+ * Estuvo debajo de la lista hasta el 2026-12-11, ocupando 216 px fijos —más que
+ * las propias entradas en una bóveda recién creada— para algo que se hace **una
+ * vez en la vida**, al llegar desde Dashlane. Lo eligió el cliente sobre la
+ * galería de la ronda 6 frente a plegarlo en una línea discreta, y con la segunda
+ * mitad dicha por él: **en la bóveda no queda nota** diciendo dónde está. Una
+ * nota es una pieza más que leer en la pantalla donde se vive, y quien traiga su
+ * gestor lo hace el primer día y mirando Ajustes.
+ *
+ * **Y no recibe nada de la lista**, que es lo que hace posible la mudanza: se
+ * pregunta a Go cuántas llaves de acceso hay y si la bóveda está abierta. La
+ * lista se entera de lo que entra por `EventoBovedaCambiada`, que Go manda desde
+ * `ImportarEnBoveda`.
+ */
+export function Traer({
+  llevarme = 0,
+  alLlegar = () => {},
+}: {
+  /** Contador: alguien ha pulsado «Traer de otro gestor…» en la bóveda vacía. */
+  llevarme?: number;
+  alLlegar?: () => void;
+} = {}) {
+  const [estado, setEstado] = useState<EstadoBoveda | null>(null);
+  const caja = useRef<HTMLDivElement>(null);
+
+  const mirar = useCallback(async () => {
+    try {
+      setEstado(await esfinge.estadoBoveda());
+    } catch {
+      setEstado(null);
+    }
+  }, []);
+
+  useEffect(() => void mirar(), [mirar]);
+  // Abrir, cerrar y conmutar de bóveda cambian las dos cosas que se miran aquí:
+  // si está abierta y cuántas llaves tiene. Y lo que entra por el navegador o por
+  // un agente cambia la segunda.
+  useEffect(() => alCambiarElEstadoDeLaBoveda(() => void mirar()), [mirar]);
+  useEffect(() => alCambiarLaBoveda(() => void mirar()), [mirar]);
+
+  /**
+   * **Se baja hasta aquí cuando se ha venido a buscarlo** (ADR 0079).
+   *
+   * Este bloque es lo último de Ajustes → Bóveda y queda **261 px por debajo del
+   * borde**, así que pulsar «Traer de otro gestor…» aterrizaba en «Cerrar la bóveda
+   * sola»: llevar a una pantalla no es llevar a una cosa.
+   *
+   * **Y el salto vive aquí y no en quien abre la pestaña**, que es donde se escribió
+   * primero y no funcionaba: cuando aquel efecto corría, esto todavía era una línea
+   * esperando a que Go dijera si la bóveda está abierta, así que se desplazaba hacia
+   * algo que aún no tenía caja y no se movía nada. **Lo dijo medirlo** —el mismo
+   * `scrollIntoView` llamado después sí movía el contenedor—. Quien sabe cuándo se
+   * ha pintado una cosa es la cosa.
+   */
+  useEffect(() => {
+    // `estado` puesto es la señal de que ya se ha pintado lo de verdad. Con la
+    // bóveda cerrada no hay caja —ahí sale una nota— y entonces esto sólo pone el
+    // contador a cero, que es lo correcto: no hay nada a donde llevar a nadie.
+    if (llevarme > 0 && estado) {
+      caja.current?.scrollIntoView({ block: "end" });
+      alLlegar();
+    }
+  }, [llevarme, estado, alLlegar]);
+
+  if (!estado?.abierta) {
+    // **Se dice antes, no al final**, que es la lección de `ExportarLlaves`: nada
+    // de esto se puede hacer con la bóveda cerrada, y ofrecer un botón que no
+    // puede funcionar es peor que no ofrecerlo.
+    return (
+      <p className="nota">
+        Abre la bóveda para traer entradas de otro gestor o para exportarlas.
+      </p>
+    );
+  }
+  return (
+    <div ref={caja}>
+      <ElTraer llaves={estado.llaves} />
+    </div>
+  );
+}
+
+function ElTraer({ llaves }: { llaves: number }) {
   const [deDonde, setDeDonde] = useState(GESTORES[0].nombre);
   const [resumen, setResumen] = useState<ResumenImportacion | null>(null);
   const [borrado, setBorrado] = useState(false);
@@ -2511,7 +2636,8 @@ function Traer({ llaves, alTraer }: { llaves: number; alTraer: () => Promise<voi
       const r = await esfinge.importarEnBoveda(deDonde);
       if (!r.fichero) return; // lo ha cancelado, que no es un error
       setResumen(r);
-      await alTraer();
+      // La lista no se refresca desde aquí: está en otro panel. Lo hace Go
+      // mandando `EventoBovedaCambiada`, que es quien la tiene escuchando.
     } catch (e) {
       setError(mensaje(e));
     } finally {

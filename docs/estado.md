@@ -29,43 +29,71 @@ corrección en la [ADR 0066](adr/0066-el-marco-en-windows.md).
 **Y confirmado: la 2.86.0 abre en su Windows** (2026-12-04, con sus palabras: «Perfecto. Se
 abre.»). Con eso no queda ningún sistema sin ver.
 
-## Lo último: la 2.88.0 publicada, y la ronda 6 a medio retratar (2026-12-11)
+## Lo último: la ronda 6 elegida, y traer se va a Ajustes (2026-12-11)
 
-**La siguiente acción concreta, y es de una sola orden**: terminar el retrato de la ronda 6 y montar
-su galería.
+**La siguiente acción concreta**: pasar la Tanda B **a la ronda de pintura**, que es lo que queda de
+esa tanda. Lo de arquitectura está cerrado con la ADR 0079.
 
-```sh
-cd frontend && GALERIA_RONDA=6 VARIANTES=1 CAPTURAS_SISTEMA=darwin pnpm exec playwright test variantes
-cd frontend && GALERIA_RONDA=6 node --experimental-strip-types herramientas/galeria-variantes.mjs
-```
+**Las tres puertas están en verde** sobre todo esto: `make comprobar`, `cd navegador && pnpm run
+comprobar` y `make e2e` con 324 pruebas pasadas. Lo que falta es **enseñarle las capturas** —la
+bóveda vacía con su ofrecimiento, la bóveda sin el bloque y Ajustes → Bóveda con él—, que de esto
+sólo ha visto la galería de candidatas.
 
-Y **antes de nada, `make comprobar`**, que las puertas no han corrido sobre lo que hay escrito del
-arnés —se cierra escribiendo y se comprueba al volver—. Después: mirar las capturas una a una con la
-lista de preguntas delante, publicar la galería como artefacto y enseñársela. **Nada de la ronda 6 se
-le ha enseñado todavía.**
+### Lo que eligió, y la mitad que no estaba en la galería
 
-### Lo que está escrito y sin retratar
+La ronda 6 llevó **seis candidatas, dos pantallas y dos temas**, publicadas como galería
+([artefacto](https://claude.ai/artifact/SwduKt9M39XUMRjuKMAqYt)). Eligió:
 
-Las cinco candidatas viven en `frontend/herramientas/variantes-macos/`, con su ficha en
-`catalogo.mjs`. **Son dos preguntas independientes** y se puede elegir una de cada, o ninguna:
+- **«Traer de otro gestor» y exportar se van enteros a Ajustes → Bóveda** (`e3`), con los 216 px
+  que se llevaban en la pantalla donde se vive.
+- **Y en la bóveda no queda nota**, que es la mitad que la galería no enseñaba: la candidata `e3`
+  sí dejaba una —«están en Ajustes → Bóveda»— y él la quitó, con estas palabras: *«sin decir en la
+  bóveda que está en ajustes, no hace falta»*. Una nota se lee **cada vez** para algo que se busca
+  **una vez**.
+- **El código de un solo uso se queda como está**: ni tapado tras un «Ver» (`f1`) ni apretado en una
+  fila (`f2`). «De momento lo dejaremos como está.»
+- **Y con la bóveda vacía sí se ofrece traer**, decidido después y mirando la pantalla resultante:
+  al irse el bloque se fueron con él las dos frases que decían «o importa lo que ya tengas», y
+  quedaba una bóveda recién creada que manda a añadir a mano **sin mencionar que se pueda traer un
+  gestor entero**. Así que el estado vacío lleva una frase y **un botón**. No contradice lo
+  anterior: aquella nota se leía en cada visita y esto desaparece en cuanto hay una entrada.
 
-- **Qué hace la bóveda con los 216 px que no son la bóveda.** Medido con una sonda: con una entrada
-  dentro la pantalla mide **644 px** y el bloque de traer/exportar se lleva **216** —cinco filas y
-  media de lista—, siempre desplegado. Al lado, «Seguridad» hace lo mismo en **24**, porque es una
-  fila que abre lo suyo. Candidatas: `e1` plegado como Seguridad, `e2` al pie del recuento, `e3` a
-  Ajustes → Bóveda (**ésta no es CSS** y lo dice su pega).
-- **La asimetría de la ficha**: la contraseña va tapada y el código de un solo uso sale a la vista,
-  con el tiempo dicho **tres veces** —barra, frase y las cifras cambiando—. Candidatas: `f1` tapado
-  con «Ver» —que **entra con un argumento escrito en contra**, en el fuente de ese componente: se
-  enseña destapado porque caduca en treinta segundos y hay que poder teclearlo mirando— y `f2` en una
-  fila, de cuatro líneas a una.
+Todo en la [ADR 0079](adr/0079-traer-se-va-a-ajustes.md), con las cinco descartadas y su porqué.
+
+### Lo que arrastró la mudanza, que es lo que no se ve en la captura
+
+- **El componente ya no recibe nada de la lista.** Recibía cuántas llaves de acceso hay y una
+  retrollamada para refrescarse; ahora le pregunta a Go las dos cosas.
+- **Y en Ajustes se llega con la bóveda cerrada**, cosa que dentro de la bóveda no podía pasar. Así
+  que lo dice —«Abre la bóveda para traer entradas de otro gestor o para exportarlas»— en vez de
+  ofrecer botones que no pueden funcionar. Es la lección de `ExportarLlaves`.
+- **`ImportarEnBoveda` avisa ahora a la ventana** con `EventoBovedaCambiada`, porque la lista está
+  en otro panel, montada y escondida: sin eso, traer sesenta entradas la dejaría enseñando las de
+  antes. Lo vigila `TestImportarAvisaALaVentana`, **mutada el mismo día**.
+- **Y el comentario de ese evento deja de decir «alguien de fuera»**: lo que decide si hay que
+  avisar no es de dónde viene la escritura, es **si la lista estaba delante**.
+- **Llevar a una pantalla no es llevar a una cosa.** El bloque queda **261 px por debajo del
+  borde**, así que el botón aterrizaba en «Cerrar la bóveda sola». Se baja hasta él, y **ese salto
+  vive dentro del propio componente**: escrito en quien abre la pestaña no movía nada, porque
+  entonces el bloque todavía es una línea esperando a que Go conteste y no tiene caja. Lo dijo
+  **medirlo** —el mismo `scrollIntoView` un instante después sí movía el contenedor—.
+- **Y una prueba vecina se quedó mintiendo**: «las clases de la bóveda van sin rótulo, y los
+  gestores con él» comparaba los dos controles segmentados **en la misma pantalla**. Ahora va a
+  buscar cada uno donde vive y mide en su pantalla —con la otra escondida, la caja de un elemento
+  es cero—, y **ensancha antes de navegar**: a 700 px la barra lateral va plegada y el contenido se
+  pone por delante del clic, con un «intercepts pointer events» que no se parece a la causa.
+
+### La deuda que deja, apuntada
+
+**Importar y exportar no los prueba ninguna prueba de interfaz**, ni antes ni ahora — y el camino
+ahora cruza dos paneles, así que es más largo que el que no se probaba. Está en
+[`deuda.md`](deuda.md).
 
 ### Tres cosas del arnés que se arreglaron hoy, y por qué
 
 - **Se siembra una semilla de segundo factor** en la primera entrada. Sin ella la ficha no enseña
-  ningún código, así que `f1` y `f2` se retratarían **idénticas a hoy** y la guarda diría «no ha hecho
-  nada» estando bien. Es la lección de la segunda entrada, otra vez: una escena sin el dato no puede
-  juzgar la decisión.
+  ningún código, así que `f1` y `f2` se habrían retratado **idénticas a hoy** y la guarda habría
+  dicho «no ha hecho nada» estando bien.
 - **La tarjeta de Touch ID se contesta con «Ahora no» antes de retratar.** Mide 180 de los 644 px,
   sale una sola vez en la vida de una bóveda y llevaba **seis rondas** empujando por debajo del borde
   justo lo que se compara: en la ficha dejaba el código **cortado por la mitad**. No lo dijo leer el
@@ -74,16 +102,21 @@ Las cinco candidatas viven en `frontend/herramientas/variantes-macos/`, con su f
   Antes disparaba las veinticuatro candidatas en cada pasada —diez minutos para enseñar cinco— y,
   desde que lo de las rondas 3 y 5 está implementado, **tres salían en rojo**: proponen lo que la
   aplicación ya hace, así que su DOM no cambia. La guarda tenía razón; lo que estaba mal era
-  preguntarle. Las viejas se quedan en el disco como registro de lo descartado.
-
-**Y una advertencia para quien retome**: ese filtro **se escribió y no se ha llegado a ejecutar**.
-La última pasada completa fue la de antes del filtro, con esos tres rojos dentro.
+  preguntarle. Las viejas se quedan en el disco como registro de lo descartado, y **las de la ronda 6
+  se quedan igual** ahora que está decidida.
 
 ### Y el generador de galerías, con un sitio por ronda
 
 Tenía **tres ternarios paralelos** —título, entradilla y pantallas— que había que ampliar a la vez en
 cada ronda. Ahora hay un objeto `RONDAS` y una `RESERVA`. Es la novena vez que una regla en varias
 listas cuesta algo aquí.
+
+### Las tiendas, al abrir la sesión del 2026-12-11
+
+winget tiene **tres PRs abiertos** —2.87.0, 2.87.1 y 2.88.0—, validados y **sin `Needs-CLA`**,
+esperando a un moderador voluntario. Chocolatey sirve la **2.86.0** y tiene las tres siguientes
+subidas y en su cola. **El tap de Homebrew sigue en la 2.87.1**, que se dejó a propósito para la
+versión siguiente.
 
 ## Lo último: la Tanda A del rediseño de la ventana, cerrada (2026-12-10)
 
