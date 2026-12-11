@@ -1140,6 +1140,22 @@ function Dentro({
   // veces se desalinearían solas, que es la regla de la casa que ya ha costado ocho
   // veces; y el `aria-current` es lo único que dice cuál se está mirando cuando las
   // dos cosas se ven a la vez.
+  // **El campo de buscar se arma una vez y se pinta en dos sitios**: en la barra de
+  // la lista ancha y, con una entrada abierta, encima de la columna estrecha
+  // (ADR 0078). Escrito dos veces se desalinearía solo, que es la lección de la casa;
+  // y lleva el mismo `id` porque **las dos ramas nunca están a la vez**: o se ve la
+  // lista ancha o se ve la ficha.
+  const buscador = (
+    <input
+      id="boveda-buscar"
+      type="text"
+      value={q}
+      placeholder="Buscar"
+      aria-label="Buscar en la bóveda"
+      onChange={(e) => setQ(e.target.value)}
+    />
+  );
+
   const filas = visibles.map((e) => (
     <li key={e.id}>
       <button
@@ -1165,8 +1181,20 @@ function Dentro({
     </li>
   ));
 
-  if (mirando) {
-    return (
+  // **Y la ficha no sustituye a la pantalla, sólo a la lista** (2026-12-11).
+  //
+  // La primera versión devolvía aquí mismo, así que con una entrada abierta
+  // desaparecían **la barra entera y todo lo de debajo**: «Nueva», las ocho pestañas
+  // de clase, el orden, «Cerrar la bóveda», traer de otro gestor y exportar. Y como
+  // en macOS «← Volver» va escondido, **no quedaba ninguna salida**: tampoco pulsando
+  // la bóveda en la barra lateral. Medido con una sonda, no leído: con la ficha
+  // abierta los únicos botones vivos eran los suyos.
+  //
+  // Lo cazó recorrer el camino a mano —«¿y desde aquí cómo creo otra?»—, que es lo
+  // que en esta casa ha encontrado tres métodos del puente que no llamaba nadie. **No
+  // lo vio ninguna de las 316 pruebas**, ni la maqueta de la galería: una maqueta
+  // enseña una pantalla y lo que faltaba era una salida.
+  const laFicha = mirando ? (
       /* **La lista no se va al abrir una entrada** (ADR 0078): se queda a la
          izquierda, estrecha, con la abierta marcada. Lo eligió el cliente sobre
          capturas, y es lo que hacen Contraseñas, Mail y Contactos de macOS.
@@ -1203,8 +1231,8 @@ function Dentro({
           }}
         />
       </div>
-    );
-  }
+  ) : null;
+
 
   if (enLaPapelera) {
     return (
@@ -1224,14 +1252,7 @@ function Dentro({
           bóveda, y solo la primera vez. */}
       <SugerirDesbloqueo activarYa={activarDesbloqueo} />
       <div className="boveda-barra">
-        <input
-          id="boveda-buscar"
-          type="text"
-          value={q}
-          placeholder="Buscar"
-          aria-label="Buscar en la bóveda"
-          onChange={(e) => setQ(e.target.value)}
-        />
+        {buscador}
         {/* **El orden vive aquí y no con las pestañas** (2026-11-20). Estaba a la
             derecha de las clases, y ahí los dos controles no caben: la barra de
             pestañas mide entre 344 y 434 px según el rótulo de la clase activa, de
@@ -1340,11 +1361,17 @@ function Dentro({
       {error && <p className="error">{error}</p>}
       {dicho && <p className="exito">{dicho}</p>}
 
-      {visibles.length === 0 ? (
-        <p className="nota">{nadaQueEnsenar(q, tipo, lista.length)}</p>
-      ) : (
-        <ul className="lista-boveda">{filas}</ul>
-      )}
+      {/* **La ficha ocupa el sitio de la lista y no el de la pantalla**: así siguen
+          a la vista la barra de arriba —buscar, ordenar, «Nueva», las clases,
+          «Cerrar la bóveda»— y todo lo de abajo. Y va **antes** que el caso vacío,
+          porque buscar algo que no está no puede llevarse por delante la entrada que
+          se está mirando: dejaría la pantalla sin ella y sin forma de recuperarla. */}
+      {laFicha ??
+        (visibles.length === 0 ? (
+          <p className="nota">{nadaQueEnsenar(q, tipo, lista.length)}</p>
+        ) : (
+          <ul className="lista-boveda">{filas}</ul>
+        ))}
 
       <p className="nota">
         {tipo !== "todo" && `${cuantasDe(visibles.length, tipo)} · `}
@@ -1779,7 +1806,15 @@ function Detalle({
         <button className="volver" onClick={alVolver}>← Volver</button>
         <span className="crece" />
         {/* **«Llevar» va antes que «Compartir» y las dos antes que «Editar»**, de
-            menos a más destructivo de izquierda a derecha, y «Borrar» al final. */}
+            menos a más destructivo de izquierda a derecha.
+
+            **Y «Borrar» deja de ser la cuarta de una fila de cuatro** (ADR 0078,
+            2026-12-11): lleva `peligro`, que es el botón destructivo que las hojas de
+            macOS, GNOME y KDE **ya tenían escrito y no usaba ningún botón** —se
+            inventariaron contra la de Apolo y se quedaron sin estrenar—. En macOS
+            además se va al otro extremo de la fila, y eso **lo hace su hoja con
+            `order`**: moverlo en el marcado lo movería en los cuatro sistemas.
+            Armado se queda como estaba: confirmar no es lo mismo que borrar. */}
         {alLlevar && <button onClick={alLlevar}>Llevar a otra bóveda</button>}
         {alCompartir && <button onClick={alCompartir}>Compartir</button>}
         <button onClick={alEditar}>Editar</button>
@@ -1787,7 +1822,7 @@ function Detalle({
             único momento en que alguien que duda se entera de que esto se puede
             deshacer. «Sí, borrar» hacía pensar lo contrario. */}
         <button
-          className={seguro ? "principal" : undefined}
+          className={seguro ? "principal" : "peligro"}
           onClick={() => (seguro ? alBorrar() : setSeguro(true))}
         >
           {seguro ? "Sí, a la papelera" : "Borrar"}

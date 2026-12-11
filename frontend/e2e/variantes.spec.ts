@@ -55,16 +55,44 @@ test.describe("Variantes", () => {
       // barra lateral **en su orden**, lo que dice la barra de herramientas y
       // cuántas filas hay. El texto en orden es lo que hace que un reordenado
       // cuente como cambio, que es justo lo que la primera versión de esto no veía.
+      // La firma de lo que una candidata puede tocar. **Es estructural, no de
+      // texto**, y las dos mitades de eso costaron una tanda entera.
+      //
+      // Comparando `innerText` pasaban dos cosas a la vez. Una candidata que **añade
+      // un campo** no cambiaba nada —un `placeholder` no es texto—, así que las dos
+      // de buscar salían por «no ha hecho nada» con el trabajo hecho. Y al revés:
+      // dentro de una ficha hay un **código de un solo uso con su cuenta atrás**, que
+      // cambia sola cada segundo, así que cualquier candidata podía pasar **por el
+      // tictac** y no por lo suyo. Un verde que depende de si el reloj corrió entre
+      // dos líneas no dice nada.
+      //
+      // Ahora se mira **qué elementos hay, con qué clases y con los atributos que
+      // estas candidatas usan**. Nada de lo que cambia solo entra aquí.
       const firma = () =>
         page.evaluate(() => {
-          const t = (s: string) => (document.querySelector(s) as HTMLElement | null)?.innerText ?? "";
-          // **Y el contenido, desde la Tanda B.** Con la firma mirando sólo el marco,
-          // una candidata que rehaga la ficha entera —que es de lo que va esta tanda—
-          // sale por «no ha hecho nada» con el trabajo hecho: las acciones de una
-          // entrada viven en `.contenido`, no en la barra de herramientas. Es la misma
-          // familia que la primera versión de esta guarda, que contaba filas y no veía
-          // un reordenado.
-          return `${t(".lateral")}|${t(".herramientas")}|${t(".contenido")}|${document.querySelectorAll(".lateral nav button").length}`;
+          const piezas: string[] = [];
+          for (const zona of [".lateral", ".herramientas", ".contenido"]) {
+            for (const e of Array.from(document.querySelectorAll(`${zona}, ${zona} *`))) {
+              const clase = (e.className || "").toString().trim().replace(/\s+/g, ".");
+              const marca = [
+                e.tagName.toLowerCase(),
+                clase && `.${clase}`,
+                e.id && `#${e.id}`,
+                e.getAttribute("placeholder") && "@buscar",
+                e.getAttribute("aria-current") && "@actual",
+                e.getAttribute("aria-label") && `@${e.getAttribute("aria-label")}`,
+              ]
+                .filter(Boolean)
+                .join("");
+              piezas.push(marca);
+            }
+          }
+          // Y los rótulos de los botones, que es lo que distingue mover «Borrar» de
+          // quitarlo: los dos dejan la misma estructura.
+          for (const b of Array.from(document.querySelectorAll(".contenido button, .herramientas button"))) {
+            piezas.push(`»${(b.textContent ?? "").trim()}`);
+          }
+          return piezas.join("|");
         });
       // La hoja de la candidata, si la trae. Se lee una vez: la guarda de abajo
       // pregunta por las clases que estrena, y un fichero que no existe es una
@@ -77,9 +105,26 @@ test.describe("Variantes", () => {
         }
       };
       let hanCambiado = false;
+      // **La foto de «antes» se toma con la pantalla quieta.** React sigue pintando
+      // un rato después de que el recorrido llegue —la lista carga, el estado de la
+      // bóveda llega, la cuenta atrás arranca—, así que comparando sin más la firma
+      // cambia **por su cuenta** y el «algo ha cambiado» sale verde con una candidata
+      // vacía. Lo dijo mutar una a no hacer nada: pasó. Se espera a que dos lecturas
+      // seguidas digan lo mismo, y recién entonces se compara.
+      const quieta = async () => {
+        let antes = await firma();
+        for (let i = 0; i < 12; i++) {
+          await page.waitForTimeout(250);
+          const ahora = await firma();
+          if (ahora === antes) return ahora;
+          antes = ahora;
+        }
+        return antes;
+      };
+
       const aplicar = async () => {
         if (variante === "hoy") return;
-        const antes = await firma();
+        const antes = await quieta();
         // La hoja común —las medidas de la cabecera de grupo— y, si la trae, la
         // suya. No todas traen hoja propia, y es correcto: hay candidatas que son
         // sólo marcado.

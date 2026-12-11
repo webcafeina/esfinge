@@ -1000,3 +1000,17 @@ honesto, porque el campo deja de suponer para qué se le usa; lo segundo es una 
 tanda de Cifrar, Descifrar y Generar, que son la misma pantalla parametrizada.
 
 **Y vale para los cuatro sistemas**: esto no es de la hoja de macOS, es del componente.
+
+### Las capturas no se sacan con la ventana de cada sistema
+
+**Severidad: baja.** Desde la [ADR 0078](adr/0078-la-lista-junto-a-la-entrada.md) el tamaño de
+arranque es por sistema —`app.VentanaDe`, macOS 1180 y los otros tres 980— y el arnés de capturas
+lleva el ancho **escrito a mano** en `capturas.spec.ts` y en `variantes.spec.ts`. Así que lo que se
+retrata de macOS es una ventana que nadie tiene: la ficha sale en 444 px y de verdad mide 644.
+
+El impacto no es la captura en sí, es **sobre qué se decide**: una galería que enseña una ventana más
+estrecha que la real hace elegir con el espacio equivocado, y esta tanda ya ha enseñado dos veces que
+lo que no se mide en su sitio se decide mal. Lo que cierra la familia es que el recorrido **pregunte**
+el tamaño en vez de escribirlo, que además es una lista menos de las que se desalinean solas.
+
+Visto el 2026-12-11, al subir el ancho de la ventana de macOS.

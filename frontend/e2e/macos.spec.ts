@@ -209,6 +209,14 @@ test("los ajustes son filas agrupadas, no tarjetas sueltas", async ({ page }) =>
 
 test("el control segmentado es la cápsula de macOS, con carril", async ({ page }) => {
   await enMacos(page);
+  // **Abre la bóveda ella misma** (2026-12-11): el segmentado que mide son las
+  // pestañas de clase, y hasta hoy esta prueba daba por hecho que otro fichero
+  // había dejado la bóveda abierta —el Go es uno y el estado sobrevive entre
+  // ficheros—. Corriendo sola se encontraba la pantalla de la contraseña maestra y
+  // no había ningún segmentado que medir, así que su rojo no decía nada. Es la
+  // misma línea que «una prueba que depende de otra no es una prueba, es media».
+  await pasarLaBienvenida(page);
+  await abrirLaBoveda(page);
 
   // **El carril es lo que lo hace de macOS.** En Windows esto es la SelectorBar de
   // Fluent, que no lo lleva: si alguien iguala los dos «por consistencia», esto
@@ -487,4 +495,123 @@ test("y en los otros tres sistemas la entrada sigue ocupando la ventana", async 
   await expect(dentro.locator(".columna-lista")).toHaveCount(1);
   await expect(dentro.locator(".columna-lista")).toBeHidden();
   await expect(dentro.locator(".con-ficha .volver")).toBeVisible();
+});
+
+/**
+ * Con una entrada abierta no se pierde nada de la bóveda (2026-12-11).
+ *
+ * **Esta guarda existe por un fallo que escribí y que no vio ninguna prueba.** La
+ * primera versión de las dos columnas devolvía una pantalla distinta, así que al
+ * abrir una entrada desaparecían «Nueva», las ocho clases, el orden, «Cerrar la
+ * bóveda», traer de otro gestor y exportar — y como en macOS «← Volver» va
+ * escondido, **no quedaba ninguna salida**, tampoco pulsando la bóveda en la barra
+ * lateral. Las 316 pruebas en verde y la maqueta de la galería también: una maqueta
+ * enseña una pantalla, y lo que faltaba era poder salir de ella.
+ *
+ * Por eso esto no mide aspecto: **pregunta si desde aquí se puede seguir
+ * trabajando**, que es lo que ninguna aserción de geometría contesta.
+ */
+test("con una entrada abierta se sigue pudiendo crear, filtrar, buscar y cerrar", async ({
+  page,
+}) => {
+  await enMacos(page);
+  await pasarLaBienvenida(page);
+  await abrirLaBoveda(page);
+  const dentro = await conUnaEntrada(page, "Brevo macOS");
+
+  await expect(dentro.locator(".con-ficha"), "no se ha abierto la ficha").toBeVisible();
+  for (const quien of ["Nueva", "Cerrar la bóveda"]) {
+    await expect(
+      dentro.getByRole("button", { name: quien, exact: true }),
+      `«${quien}» desaparece al abrir una entrada, y entonces no hay forma de llegar`,
+    ).toBeVisible();
+  }
+  await expect(
+    dentro.getByRole("tab", { name: "Credenciales" }),
+    "las pestañas de clase desaparecen al abrir una entrada",
+  ).toBeVisible();
+  await expect(
+    dentro.locator("#boveda-buscar"),
+    "con una entrada abierta no hay dónde buscar",
+  ).toBeVisible();
+});
+
+/**
+ * Buscar queda encima de la columna, y filtra (ADR 0078, segunda ronda).
+ *
+ * **Teclea y comprueba que la lista cambia**, no sólo que el campo esté: un campo
+ * desconectado del estado se ve igual en una captura y no sirve de nada. Y comprueba
+ * que mide lo que la columna, que es lo que lo hace su cabecera y no un control
+ * suelto: elástico medía 490 contra 232 y se leían como dos cosas distintas.
+ */
+test("buscar mide lo que la columna de la lista y filtra lo que hay en ella", async ({
+  page,
+}) => {
+  await enMacos(page);
+  await pasarLaBienvenida(page);
+  await abrirLaBoveda(page);
+  const dentro = await conUnaEntrada(page, "Brevo macOS");
+
+  const campo = dentro.locator("#boveda-buscar");
+  const columna = dentro.locator(".columna-lista");
+  const cajaCampo = await campo.boundingBox();
+  const cajaColumna = await columna.boundingBox();
+  expect(cajaCampo, "el campo de buscar no tiene caja").not.toBeNull();
+  expect(cajaColumna, "la columna no tiene caja").not.toBeNull();
+  // Se comparan las dos cajas entre sí y no contra un número: el ancho de la columna
+  // sale de `--columna-lista` y puede cambiar sin que esto deje de ser cierto.
+  expect(
+    Math.abs(cajaCampo!.width - cajaColumna!.width),
+    "buscar tiene que medir lo que la columna, para leerse como su cabecera",
+  ).toBeLessThanOrEqual(2);
+
+  const filas = dentro.locator(".columna-lista .lista-boveda li");
+  const cuantas = await filas.count();
+  await campo.fill("zzzz-no-existe");
+  await expect(
+    filas,
+    "el campo está puesto pero no filtra la lista: es un adorno",
+  ).toHaveCount(0);
+  await campo.fill("");
+  await expect(filas).toHaveCount(cuantas);
+});
+
+/**
+ * «Borrar» deja de ser la cuarta de una fila de cuatro (ADR 0078, segunda ronda).
+ *
+ * Lo decide `order` en la hoja de macOS y **no el marcado**, porque moverlo allí lo
+ * movería en los cuatro sistemas. Así que son dos aserciones y la segunda es la que
+ * protege: en Windows sigue donde estaba.
+ *
+ * Se comparan dos cajas entre sí —«Borrar» contra «Editar»— y no una coordenada: una
+ * aserción que mide píxeles hasta un canto se cae sola en cuanto algo al lado se
+ * mueve, que en este fichero ya ha pasado tres veces.
+ */
+test("en macOS «Borrar» va al otro extremo de la fila, y en Windows sigue al final", async ({
+  page,
+}) => {
+  const donde = async (sistema: string) => {
+    await page.goto(`/?sistema=${sistema}`);
+    await pasarLaBienvenida(page);
+    await abrirLaBoveda(page);
+    const dentro = await conUnaEntrada(page, "Brevo macOS");
+    const caja = async (nombre: string) => {
+      const c = await dentro.getByRole("button", { name: nombre, exact: true }).boundingBox();
+      expect(c, `${sistema}: «${nombre}» no tiene caja`).not.toBeNull();
+      return c!;
+    };
+    return { borrar: await caja("Borrar"), editar: await caja("Editar") };
+  };
+
+  const mac = await donde("darwin");
+  expect(
+    mac.borrar.x + mac.borrar.width,
+    "en macOS «Borrar» tiene que quedar a la izquierda de «Editar», separada de las que se usan a diario",
+  ).toBeLessThan(mac.editar.x);
+
+  const win = await donde("windows");
+  expect(
+    win.borrar.x,
+    "en Windows «Borrar» tiene que seguir al final de la fila: ese sistema tiene su propia fase",
+  ).toBeGreaterThan(win.editar.x);
 });

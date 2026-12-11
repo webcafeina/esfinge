@@ -54,6 +54,12 @@
   /* La fila de la barra lateral en el tamaño «large» del kit. */
   --alto-fila: 36px;
   --barra-lateral: 240px;
+
+  /* El ancho de la columna de la lista cuando hay una entrada abierta (ADR 0078).
+   * **Vive aquí porque lo preguntan tres sitios**: la rejilla de las dos columnas,
+   * el campo de buscar —que se pone de su ancho para leerse como su cabecera— y la
+   * prueba de Go que comprueba que la ventana da para las dos. */
+  --columna-lista: 232px;
   /* La barra de herramientas unificada, que es también el hueco que los
      semáforos piden arriba de la barra lateral. */
   --hueco-semaforos: 52px;
@@ -769,8 +775,14 @@
   background: var(--boton-encima);
 }
 
-/* La zona donde se sueltan ficheros, con el radio del grupo. */
-:root[data-sistema="darwin"] .zona-soltar {
+/* La zona donde se sueltan ficheros, con el radio del grupo.
+ *
+ * **Se llamaba `.zona-soltar` y esa clase no existe** (visto el 2026-12-11): la del
+ * marcado es `.soltar`. Estaba así en las tres hojas desde que se inventariaron
+ * contra la de Apolo —donde sí se llama así—, o sea que la zona de soltar llevaba
+ * meses sin su radio en macOS, GNOME y KDE y no lo decía nada. Lo vigila ahora
+ * `TestLasHojasNoVistenClasesQueNadieEscribe`. */
+:root[data-sistema="darwin"] .soltar {
   border-radius: var(--radio-grande);
 }
 
@@ -1053,7 +1065,7 @@
  */
 :root[data-sistema="darwin"] .con-ficha {
   display: grid;
-  grid-template-columns: 232px minmax(0, 1fr);
+  grid-template-columns: var(--columna-lista) minmax(0, 1fr);
   gap: 16px;
   align-items: start;
 }
@@ -1131,4 +1143,46 @@
 
 :root[data-sistema="darwin"] .ventana[data-panel="compacto"] .con-ficha .volver {
   display: inline-flex;
+}
+
+/* ------------------------------------------------- buscar, y dónde va «Borrar»
+ *
+ * La segunda ronda de la Tanda B (ADR 0078, 2026-12-11), elegida sobre capturas de
+ * la aplicación de verdad. */
+
+/* **Y «Borrar» se va al otro extremo de la fila.**
+ *
+ * Con relleno y pegado a «Editar» era la cuarta de una fila de cuatro y pesaba
+ * igual que las otras tres; separada, deja de leerse como «la siguiente opción».
+ * Lo hace `order` y no el marcado: moverlo allí lo movería en los cuatro sistemas,
+ * y los otros tres tienen su fase.
+ *
+ * `order` sólo cambia dónde se pinta —el foco sigue el orden del documento—, que
+ * aquí además es lo que se quiere: tabulando, lo destructivo sigue siendo lo
+ * último. */
+:root[data-sistema="darwin"] .boveda-barra button.peligro {
+  order: -1;
+}
+
+/* **Y el panel deja de topar cuando lleva las dos columnas.**
+ *
+ * `.panel` topa en 720 px, que es la columna de trabajo de toda la vida y está bien
+ * para una pantalla de una sola cosa. Con la lista al lado, esos 720 se reparten
+ * —232 de columna, 16 de hueco— y a la ficha le quedan **472**, medido: menos que
+ * los 560 que este proyecto da por mínimo, y ahí dentro va el formulario de catorce
+ * campos de un dato personal.
+ *
+ * Ensanchar la ventana no arreglaba nada por su cuenta: el tope manda sobre ella, y
+ * eso costó una medición que decía 644 cuando lo de verdad eran 472. Así que el tope
+ * se levanta **sólo aquí**, en el panel que lleva la ficha, y no en todos. */
+:root[data-sistema="darwin"] .panel:has(> .con-ficha) {
+  max-width: none;
+}
+
+/* **Y buscar se pone del ancho de la columna**, que es lo que lo convierte en su
+ * cabecera y no en un campo suelto de la barra. Elástico medía 490 y la columna
+ * 232: se leían como dos cosas sin relación. Lo demás de la barra —ordenar,
+ * «Nueva», «Cerrar la bóveda»— se queda a la derecha, que es donde ya estaba. */
+:root[data-sistema="darwin"] .panel:has(> .con-ficha) #boveda-buscar {
+  flex: 0 0 var(--columna-lista);
 }

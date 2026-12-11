@@ -1,0 +1,9 @@
+/* En la barra, pegado a la derecha y **sin crecer**: la barra es flexible, así que
+   un campo sin `flex` se estira hasta comerse el título —salía «Pers…»— y entonces
+   la galería estaría enseñando un error de maqueta y no la candidata. En macOS ese
+   campo mide poco y no cede: lo que cede es lo demás. */
+.buscar-barra {
+  margin-left: auto;
+  flex: 0 0 180px;
+  width: 180px;
+}

@@ -468,6 +468,42 @@ func MarcoDe(sistema, escritorio string) Marco {
 	return marcos[sistema]
 }
 
+// Ventana es con qué tamaño abre Esfinge en este sistema.
+type Ventana struct {
+	Ancho int
+	Alto  int
+}
+
+// VentanaDe es **el único sitio** donde se decide ese tamaño, y es por sistema
+// porque lo que pide ancho es la anatomía de cada aspecto y no el producto.
+//
+// Lo lee `main.go`, que es quien crea la ventana.
+//
+// **macOS abre más ancho desde el 2026-12-11** (ADR 0078). Al quedarse la lista
+// al lado de la entrada, la ficha trabaja con lo que sobra: a 980 le quedaban
+// **444 px** —medido—, y ahí dentro va el formulario de catorce campos de un dato
+// personal. A 1180 son 644, que es casi lo que tenía cuando ocupaba la ventana
+// entera (692). Lo autorizó el cliente con estas palabras: «si hay que hacer el
+// ancho de la ventana más ancho para que todo quepa se hace, el ancho no está
+// escrito en piedra».
+//
+// **Y no se sube en los otros tres**, que siguen enseñando una pantalla cada vez:
+// allí el panel topa en 720 y lo que sobra sería hueco. Cuando les toque su fase,
+// cada uno sube el suyo.
+//
+// El mínimo no se mueve: a 760 macOS vuelve a una sola columna, así que sigue
+// siendo un tamaño en el que se puede trabajar.
+func VentanaDe(sistema string) Ventana {
+	if v, hay := ventanas[sistema]; hay {
+		return v
+	}
+	return Ventana{Ancho: 980, Alto: 720}
+}
+
+var ventanas = map[string]Ventana{
+	"darwin": {Ancho: 1180, Alto: 720},
+}
+
 // MenuDelSistema es **el único sitio** donde se decide si este sistema lleva una
 // barra de menús de aplicación.
 //

@@ -943,3 +943,16 @@
  *
  * Lo que queda vigilándolo es la prueba de las pestañas, que exige que ninguna fila
  * quede coja; si algún día vuelven a no caber, dirá el reparto con esas palabras. */
+
+/* **Aquí una entrada sigue ocupando la pantalla entera** (ADR 0078).
+ *
+ * Desde el 2026-12-11 la ficha vive **dentro** de la pantalla de la bóveda y no en
+ * lugar de ella, para que en macOS —donde la lista se queda al lado— no
+ * desaparezcan «Nueva», las clases y «Cerrar la bóveda»: sin ellas no había salida.
+ * Aquí no hace falta, porque «← Volver» sigue a la vista, y este sistema tiene su
+ * propia fase: hasta entonces se ve exactamente lo de antes.
+ *
+ * Se esconde lo que acompaña a la lista, no la ficha. */
+:root[data-sistema="windows"] .panel:has(> .con-ficha) > *:not(.con-ficha) {
+  display: none;
+}

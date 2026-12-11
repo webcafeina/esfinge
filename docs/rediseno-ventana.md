@@ -47,18 +47,30 @@ entrada, con «Bóveda» de antetítulo, que es lo que hace macOS 27.
 marcada, como Contraseñas de macOS. Lo eligió sobre capturas, con su pega delante —a 760 px no caben
 las dos—. Escrito y en la aplicación.
 
-**Y eso deja dos cosas abiertas que no se deciden solas:**
+**Y la segunda ronda, del 2026-12-11**, decidida también sobre capturas: **el buscador encima de la
+columna** y **«Borrar» a la vista pero aparte**, con el trato destructivo que las hojas ya tenían
+escrito. Las dos en la aplicación.
 
-**Las acciones de una entrada siguen en la cabecera de la ficha.** La maqueta que eligió las subía a
-la barra de la ventana, y eso **no es CSS**: esa barra la dibuja `App.tsx`, así que subirlas exige un
-portal o levantar el estado y **las movería en los cuatro sistemas a la vez**. **A decidir:** si se
-suben en los cuatro, si se queda así hasta que a cada sistema le toque su fase, o si lo que se
-arregla es sólo que «Borrar» deje de pesar lo mismo que «Editar».
+**De ahí salió un fallo de la primera ronda que no vio ninguna prueba**: la ficha sustituía a la
+pantalla entera, así que con una entrada abierta no quedaban «Nueva», ni las clases, ni «Cerrar la
+bóveda», ni traer, ni exportar — **y ninguna salida**, porque en macOS «← Volver» va escondido.
+Arreglado: la ficha ocupa el sitio de la lista y no el de la pantalla. Está contado en la ADR 0078,
+con lo que deja: lo encontró **recorrer el camino a mano**, no las 316 pruebas.
 
-**El buscador y las pestañas de clase desaparecen mientras hay una entrada abierta**, porque la
-columna lleva sólo la lista —que es lo que enseñaba la maqueta elegida—. En Contraseñas de macOS el
-buscador vive encima de esa columna y no se va nunca. **A decidir:** si sube a la columna.
+**Lo que sigue abierto de la Tanda B:**
 
+**Las acciones de una entrada siguen en la cabecera de la ficha.** La maqueta de la primera ronda las
+subía a la barra de la ventana, y eso **no es CSS**: esa barra la dibuja `App.tsx`, así que subirlas
+exige un portal o levantar el estado y **las movería en los cuatro sistemas a la vez**. **A
+decidir:** si se suben en los cuatro o si se queda así hasta que a cada sistema le toque su fase. La
+mitad que corría prisa —que «Borrar» dejara de pesar lo mismo que «Editar»— ya está hecha.
+
+**Las capturas se siguen sacando a 980 px y macOS abre a 1180.** (2026-12-11.) Desde la ADR 0078 el
+tamaño de arranque es por sistema (`app.VentanaDe`) y el arnés de capturas tiene el ancho escrito a
+mano en tres sitios, así que lo que se retrata **ya no es la ventana con la que ese sistema abre**:
+la ficha sale en 444 px cuando de verdad mide 644. **A decidir:** si el recorrido pregunta el tamaño
+en vez de escribirlo. Mientras tanto, cualquier galería de macOS enseña una ventana más estrecha que
+la de verdad.
 
 **«Traer de otro gestor» ocupa más pantalla que la bóveda.** (2026-12-10.) Con una entrada dentro,
 la lista mide una fila de 40 px y debajo hay **doscientos** dedicados a una tarjeta de importación

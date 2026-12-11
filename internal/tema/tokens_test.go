@@ -672,3 +672,73 @@ func TestLasMedidasDeMacOSSalenDeLaTabla(t *testing.T) {
 		t.Errorf("sólo se han comprobado %d de %d medidas", vistos, len(medidasDeMacOS))
 	}
 }
+
+// Una hoja de sistema no puede vestir una clase que no escriba nadie.
+//
+// **Esto se escribió el día que se encontraron dos, por casualidad** (2026-12-11).
+// `button.peligro` estaba en tres hojas y no lo llevaba ningún botón —se descubrió
+// al ir a usarlo—, y `.zona-soltar` también: la clase del marcado es `.soltar`, así
+// que la zona de soltar llevaba meses sin el radio de su sistema en macOS, GNOME y
+// KDE. Las dos venían del inventario contra la hoja de Apolo, donde sí existen.
+//
+// El fallo es mudo por los dos lados: **CSS que no casa con nada no da error**, y
+// en una captura no se ve lo que falta, sólo lo que hay. Es la familia de «una
+// regla en dos listas» con la lista de clases en vez de la de campos.
+//
+// Lo que **no** dice: que la clase se use donde debería. Dice que exista.
+func TestLasHojasNoVistenClasesQueNadieEscribe(t *testing.T) {
+	raiz := filepath.Join("..", "..", "frontend", "src")
+	hojas, err := filepath.Glob(filepath.Join(raiz, "sistema-*.css"))
+	if err != nil || len(hojas) == 0 {
+		t.Fatalf("no se encontraron las hojas de sistema: %v", err)
+	}
+
+	fuentes, err := filepath.Glob(filepath.Join(raiz, "*.ts*"))
+	if err != nil || len(fuentes) == 0 {
+		t.Fatalf("no se encontró el marcado: %v", err)
+	}
+	var marcado strings.Builder
+	for _, f := range fuentes {
+		b, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatalf("no se pudo leer %s: %v", f, err)
+		}
+		marcado.Write(b)
+	}
+	// La hoja base también escribe clases —las compone el CSS de la casa—, así que
+	// una que ella declare cuenta como escrita.
+	base, err := os.ReadFile(filepath.Join(raiz, "estilos.css"))
+	if err != nil {
+		t.Fatalf("no se pudo leer la hoja base: %v", err)
+	}
+	todo := marcado.String() + string(base)
+
+	comentario := regexp.MustCompile(`(?s)/\*.*?\*/`)
+	enlace := regexp.MustCompile(`url\([^)]*\)`)
+	clase := regexp.MustCompile(`\.([a-zA-Z][\w-]*)`)
+
+	for _, hoja := range hojas {
+		fuente, err := os.ReadFile(hoja)
+		if err != nil {
+			t.Fatalf("no se pudo leer %s: %v", hoja, err)
+		}
+		// Fuera los comentarios —que nombran clases al explicarlas— y las `url()`,
+		// donde `www.w3.org` se lee como una clase `.w3`.
+		limpio := enlace.ReplaceAllString(comentario.ReplaceAllString(string(fuente), " "), " ")
+
+		vistas := map[string]bool{}
+		for _, m := range clase.FindAllStringSubmatch(limpio, -1) {
+			nombre := m[1]
+			if vistas[nombre] {
+				continue
+			}
+			vistas[nombre] = true
+			if !strings.Contains(todo, nombre) {
+				t.Errorf("%s viste «.%s» y **nadie escribe esa clase**: ni el marcado ni la hoja base.\n"+
+					"Casi siempre es un nombre que viene de otro proyecto y aquí se llama de otra forma, "+
+					"y entonces esa regla no la aplica nunca nadie y no hay error que lo diga.",
+					filepath.Base(hoja), nombre)
+			}
+		}
+	}
+}

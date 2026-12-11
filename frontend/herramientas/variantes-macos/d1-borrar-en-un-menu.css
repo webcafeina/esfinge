@@ -1,0 +1,11 @@
+/* Un menú no es un botón con relleno: es un tirador. Con marco pesaría otra vez lo
+   mismo que «Editar», que es justo lo que esta candidata viene a quitar. */
+:root button.mas-acciones {
+  background: transparent;
+  border: 0;
+  padding: 0 8px;
+  color: var(--cuerpo);
+}
+:root button.mas-acciones:hover {
+  background: var(--boton);
+}

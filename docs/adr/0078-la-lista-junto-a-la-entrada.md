@@ -39,6 +39,71 @@ Lo que eso arrastra, y conviene no volver a discutir:
   de macOS—, así que Windows, GNOME y KDE siguen viéndose exactamente igual que antes hasta que les
   toque su fase. Lo vigila `TestElAspectoNoSeDecideEnElMarcado`.
 
+## La segunda ronda, del 2026-12-11
+
+De la primera salieron dos preguntas y las dos se decidieron sobre capturas de la aplicación ya
+cambiada. **Y al implementarlas se destapó un fallo de la primera**, que es lo que más vale la pena
+de esta ficha.
+
+### El fallo: la ficha sustituía a la pantalla, no a la lista
+
+Con una entrada abierta desaparecían **la barra entera y todo lo de debajo**: «Nueva», las ocho
+pestañas de clase, el orden, «Cerrar la bóveda», traer de otro gestor y exportar. Y como en macOS
+«← Volver» va escondido, **no quedaba ninguna salida**: tampoco pulsando la bóveda en la barra
+lateral. Una vez abierta una entrada, la bóveda se quedaba ahí.
+
+Tres cosas que deja:
+
+- **No lo vio ninguna de las 316 pruebas, ni la galería.** Una maqueta enseña una pantalla, y lo que
+  faltaba era poder salir de ella. Lo cazó **recorrer el camino a mano** —«¿y desde aquí cómo creo la
+  segunda entrada para la prueba?»—, que es lo que en esta casa ya ha encontrado tres métodos del
+  puente que no llamaba nadie.
+- **La guarda que queda no mide aspecto**: pregunta si desde ahí se puede seguir trabajando. Las
+  aserciones de geometría no contestan eso.
+- **Y la ficha pasa a vivir dentro de la pantalla de la bóveda**, no en lugar de ella. Eso es marcado
+  compartido, así que en los otros tres sistemas **lo esconde su hoja** —`.panel:has(> .con-ficha) >
+  *:not(.con-ficha)`— y allí se sigue viendo exactamente lo de antes, con su «← Volver».
+
+### Buscar, encima de la columna
+
+Elegido entre eso y llevarlo a la barra de la ventana —que habría aparecido en los cuatro sistemas a
+la vez, porque esa barra la dibuja `App.tsx`—. **Mide lo que la columna** (`--columna-lista`), que es
+lo que lo hace su cabecera y no un control suelto: elástico medía 490 contra 232 y se leían como dos
+cosas sin relación. Lo que **no** cabe ahí son las pestañas de clase ni el orden: piden 342 px,
+medido, así que se quedan en la barra de arriba, que sigue a la vista.
+
+### «Borrar», a la vista pero aparte
+
+Al otro extremo de la fila y con el trato destructivo **que las hojas de macOS, GNOME y KDE ya tenían
+escrito y no usaba ningún botón** —relleno gris y la palabra en rojo—. El sitio lo decide `order` en
+la hoja de macOS y **no el marcado**, para no moverlo en los cuatro. Al estrenar la clase, en GNOME y
+KDE ese botón pasa también a verse destructivo, porque lo dicen sus propias hojas; en Windows no
+cambia nada.
+
+Se descartó meterlo en un menú «···»: aquí **borrar sí se deshace** —papelera, treinta días
+(ADR 0026)—, así que esconderlo protegería de algo que no es tan grave, y un menú es la puerta por la
+que luego entran otras tres cosas.
+
+### El ancho de la ventana, y el tope que mandaba sobre ella
+
+Lo autorizó el cliente —«el ancho no está escrito en piedra»— y hacía falta, pero no por donde
+parecía. **macOS abre ahora a 1180** y los otros tres siguen en 980 (`app.VentanaDe`). Y sobre todo:
+**`.panel` topa en 720 px**, así que con la lista al lado la ficha medía **472 midiera lo que midiera
+la ventana** — ensancharla sola no arreglaba nada. Levantado el tope sólo donde hay dos columnas, la
+ficha pasa de **444 a 644**, que es casi lo que tenía ocupando la pantalla entera (692).
+
+Los tres números —ventana, columna y relleno— viven en ficheros distintos, así que los compara una
+prueba de Go: `TestLaVentanaDeMacOSDaSitioALaFicha`.
+
+### Y dos clases que no vestían a nadie
+
+Al ir a usar `button.peligro` se vio que estaba en tres hojas **sin que ningún botón la llevara**, y
+buscando si había más apareció `.zona-soltar`, que tampoco existe: la del marcado es `.soltar`, así
+que la zona de soltar ficheros llevaba meses sin el radio de su sistema en macOS, GNOME y KDE. Las
+dos venían del inventario contra la hoja de Apolo, donde sí se llaman así. **CSS que no casa con nada
+no da error**, y en una captura no se ve lo que falta: lo vigila ahora
+`TestLasHojasNoVistenClasesQueNadieEscribe`.
+
 ## Alternativas descartadas
 
 **La ficha se edita en el sitio** —sin segunda pantalla, los valores son campos y se guarda al salir
@@ -59,9 +124,10 @@ mismo que «Editar», los dos con marco y en la misma fila.
 - **La fila de acciones se queda en la cabecera de la ficha**, no sube a la barra de la ventana. La
   barra la dibuja `App.tsx`, así que subirla exige un portal o levantar el estado, y eso **las
   movería en los cuatro sistemas a la vez** —no es CSS—. Se deja dicho y se decide con el cliente.
-- **El buscador y las clases desaparecen mientras hay una entrada abierta**, porque la columna lleva
-  sólo la lista. Es lo que enseñaba la maqueta que se eligió, y está **sin decidir** si el buscador
-  sube a la columna, como en Contraseñas.
+- ~~**El buscador y las clases desaparecen mientras hay una entrada abierta.**~~ **Resuelto el
+  2026-12-11**, y resultó ser más grave de lo que decía esta línea: no desaparecían sólo esos dos,
+  desaparecía **todo** y no quedaba salida. Ver «La segunda ronda», arriba. Las clases y el orden
+  siguen en la barra de arriba, que no se va; el buscador está encima de la columna.
 - Las filas de la lista se arman **una vez** y se pintan en dos sitios. Escritas dos veces se
   desalinearían solas, que es la regla que aquí ya ha costado ocho veces.
 - `aria-current` entra en la fila abierta: es lo único que dice cuál se mira cuando se ven las dos
@@ -81,6 +147,16 @@ había cambiado. Ahora el recorrido exige que **lo que una candidata pinta mida 
 clases de su propia hoja; mutado con ese fallo exacto, rojo. El segundo: el recorrido preguntaba «¿ya
 existe esta entrada?» **contando**, y `count()` no espera, así que creaba una copia de lo que ya
 había y la lista salía con cuatro filas, dos de cada.
+
+**Y la segunda ronda** (2026-12-11). Las cinco guardas nuevas, mutadas una a una y rojas por su
+motivo: la ficha devuelta a pantalla completa —««Nueva» desaparece al abrir una entrada»—, el campo
+de buscar elástico, el campo sin `onChange`, «Borrar» sin su `order`, y la clase que no viste a
+nadie. La de la ventana, dos veces: la columna ensanchada sin subir la ventana, y la ventana devuelta
+a 980 —que imprimió **444**, exactamente lo que había medido Playwright por su cuenta—.
+
+El agujero de la salida **lo encontró recorrer el camino a mano**, no una prueba; y el de las clases
+huérfanas salió de ir a usar una que llevaba meses muerta. De las 316 pruebas no se cayó ninguna por
+ninguno de los dos.
 
 **Lo que no.** Nada de esto se ha visto en un Mac: lo que hay aquí es el aspecto simulado con
 `?sistema=darwin`. Y **no se ha probado con una bóveda grande**: la columna lleva la lista entera sin

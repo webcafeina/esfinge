@@ -115,6 +115,7 @@ func main() {
 	// dependen cosas que se deciden al arrancar, y `XDG_CURRENT_DESKTOP` es de la
 	// sesión que lanzó el proceso, así que no cambia en vida.
 	escritorioDeAqui := entorno.DeAqui()
+	laVentana := app.VentanaDe(runtime.GOOS)
 	// **Los números, siempre con punto.** Wails compone el color de fondo de la
 	// ventana con `printf("%1.1f")` en C, y para que no le salga con coma cambia
 	// antes el idioma a `en_US.UTF-8` (`window.c`). Eso **falla sin decir nada si
@@ -172,8 +173,12 @@ func main() {
 		// Con barra lateral la ventana ya no puede encogerse tanto: 225 px se los
 		// lleva la navegación, y al contenido hay que dejarle sitio para el panel
 		// de 560 sin que se estruje.
-		Width:     980,
-		Height:    720,
+		//
+		// **El tamaño de arranque lo decide `app.VentanaDe` y sólo ahí**, porque
+		// desde la ADR 0078 no es el mismo en los cuatro: macOS abre más ancho
+		// para que la lista quepa al lado de la entrada.
+		Width:     laVentana.Ancho,
+		Height:    laVentana.Alto,
 		MinWidth:  760,
 		MinHeight: 520,
 

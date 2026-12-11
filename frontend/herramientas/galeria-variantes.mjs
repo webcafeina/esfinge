@@ -31,7 +31,9 @@ const desde = join(raiz, "capturas", `variantes-${sistema}`);
 const salida = join(raiz, "capturas", `galeria-variantes-${sistema}${RONDA === 1 ? "" : `-${RONDA}`}`);
 const TEMAS = ["claro", "oscuro"];
 const TITULO =
-  RONDA === 4
+  RONDA === 5
+    ? "Tanda B · buscar, y qué hacer con «Borrar»"
+    : RONDA === 4
     ? "Tanda B · dónde vive una entrada"
     : RONDA === 2
     ? "Tanda A · cómo se llama el primer grupo"
@@ -39,7 +41,13 @@ const TITULO =
       ? "Tanda A · qué dice el título de la ventana"
       : "Tanda A · el marco: las candidatas";
 const ENTRADILLA =
-  RONDA === 4
+  RONDA === 5
+    ? "La lista ya se queda al lado al abrir una entrada (<strong>ADR 0078</strong>, escrito y en la " +
+      "aplicación), y eso dejó dos cosas abiertas. <strong>Son dos preguntas independientes</strong>: " +
+      "las dos primeras candidatas discuten dónde se busca y las dos últimas qué se hace con «Borrar», " +
+      "así que se puede elegir una de cada, o ninguna. El «hoy» de esta ronda <strong>ya lleva las dos " +
+      "columnas</strong>: lo que se compara es sobre lo que hay ahora."
+    : RONDA === 4
     ? "La bóveda es la pantalla donde se vive, y hoy <strong>ver una entrada y cambiarla son dos " +
       "pantallas con el mismo contenido</strong>: cambiar una letra son cuatro pasos. En la cabecera " +
       "de la ficha, <strong>«Borrar» pesa lo mismo que «Editar»</strong>, los dos con marco y en la " +
@@ -63,7 +71,9 @@ const ENTRADILLA =
         "pequeño encima, nombre en el título. Lo que se elige es hasta dónde llega."
       : "El «hoy» —marcado en oro— contra las propuestas, en tres pantallas y los dos temas. " +
         "<strong>Cada una contesta una pregunta distinta</strong>, no son variaciones del mismo gesto.";
-const PANTALLAS = (RONDA === 4
+const PANTALLAS = (RONDA === 5
+  ? [["ficha", "Una entrada abierta", "Las cuatro se ven aquí: es la única pantalla que tocan."]]
+  : RONDA === 4
   ? [
       ["ficha", "Una entrada", "Lo que se ve al abrir una credencial. Es la pantalla de esta ronda."],
       ["editor", "Y al editarla", "La segunda pantalla de una entrada. Donde una candidata la quita, aquí sale la ficha otra vez: eso es que no hay editor."],

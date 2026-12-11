@@ -707,7 +707,7 @@
 
 /* La zona de soltar, con el radio y el trazo de Breeze: GNOME la deja en 12 y
  * 2 px, que al lado de un campo de radio 5 se lee como otra cosa. */
-:root[data-sistema="linux"][data-escritorio="kde"] .zona-soltar {
+:root[data-sistema="linux"][data-escritorio="kde"] .soltar {
   border-radius: var(--radio);
   border-width: var(--linea);
 }

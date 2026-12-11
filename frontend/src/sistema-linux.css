@@ -1201,7 +1201,7 @@
   letter-spacing: 0;
 }
 
-:root[data-sistema="linux"] .zona-soltar {
+:root[data-sistema="linux"] .soltar {
   border-radius: var(--radio-grande);
   border-width: 2px;
 }
@@ -1392,4 +1392,17 @@
   /* Lo mismo que hace libadwaita con `.maximized`: ni radio, ni sombra, ni
    * contorno. */
   border-radius: 0;
+}
+
+/* **Aquí una entrada sigue ocupando la pantalla entera** (ADR 0078).
+ *
+ * Desde el 2026-12-11 la ficha vive **dentro** de la pantalla de la bóveda y no en
+ * lugar de ella, para que en macOS —donde la lista se queda al lado— no
+ * desaparezcan «Nueva», las clases y «Cerrar la bóveda»: sin ellas no había salida.
+ * Aquí no hace falta, porque «← Volver» sigue a la vista, y este sistema tiene su
+ * propia fase: hasta entonces se ve exactamente lo de antes.
+ *
+ * Se esconde lo que acompaña a la lista, no la ficha. */
+:root[data-sistema="linux"] .panel:has(> .con-ficha) > *:not(.con-ficha) {
+  display: none;
 }

@@ -2433,7 +2433,13 @@ test("la ficha de una llave dice si se ha usado y si el sitio la reconoce", asyn
     await expect(filas, `la entrada «${titulo}» no está en la lista`).toHaveCount(1);
     await filas.first().locator("button").click();
     // Y que la ficha abierta es la suya, no la que hubiera antes.
-    await expect(page.locator(".panel:visible").getByText(titulo, { exact: false }).first()).toBeVisible();
+    //
+    // **Se pregunta por su título y no por un texto cualquiera** (2026-12-11): desde
+    // la ADR 0078 la ficha vive dentro de la pantalla de la bóveda, así que el
+    // marcado lleva también las filas de la lista —escondidas donde no se usan— y
+    // un `getByText(...).first()` se quedaba con el nombre de la fila, que no se ve.
+    // El título de la ficha es su `h2`, y eso no es ambiguo.
+    await expect(page.getByRole("heading", { level: 2, name: titulo })).toBeVisible();
   };
 
   const sitio = `reconocida-${Date.now()}.prueba`;
@@ -3003,7 +3009,7 @@ test("una entrada se lleva a la bóveda de un proyecto, con su contraseña", asy
   await destino.getByRole("button", { name: "Mover", exact: true }).click();
 
   // Ya no está aquí viva, **y lo que se dice es adónde ha ido y qué queda**.
-  await expect(page.locator(".panel:visible")).toContainText("papelera", { timeout: 20_000 });
+  await expect(page.locator(".contenido")).toContainText("papelera", { timeout: 20_000 });
   await page.locator("#boveda-buscar").fill(titulo);
   await expect(page.locator(".lista-boveda").getByRole("button", { name: titulo })).toHaveCount(0);
 
@@ -3019,7 +3025,7 @@ test("una entrada se lleva a la bóveda de un proyecto, con su contraseña", asy
   await expect(llegada).toBeVisible({ timeout: 20_000 });
   await llegada.click();
   await accion(page, "Ver").first().click();
-  await expect(page.locator(".panel:visible")).toContainText("la-del-servidor", { timeout: 20_000 });
+  await expect(page.locator(".contenido")).toContainText("la-del-servidor", { timeout: 20_000 });
 
   await volverALaPersonal(page);
   expect(errores, errores.join(" | ")).toEqual([]);

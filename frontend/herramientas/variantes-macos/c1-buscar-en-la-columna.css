@@ -1,0 +1,6 @@
+/* Encima de la lista y con su mismo ancho: es la cabecera de esa columna, no un
+   control suelto flotando sobre ella. */
+.buscar-columna {
+  width: 100%;
+  margin-bottom: 8px;
+}

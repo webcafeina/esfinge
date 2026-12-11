@@ -216,4 +216,69 @@ export const VARIANTES = [
       "contenido— y mete un menú, que es un sitio donde esconder cosas y la puerta por la que luego " +
       "entran otras tres.",
   },
+  {
+    id: "c1-buscar-en-la-columna",
+    ronda: 5,
+    titulo: "Buscar, encima de la lista",
+    pregunta: "¿Dónde se busca mientras hay una entrada abierta?",
+    mirar: {
+      ficha: "El campo de buscar, **encima de la columna**, con su mismo ancho. Hoy ahí no hay nada: el buscador se fue con la lista ancha.",
+    },
+    porque:
+      "Es donde vive en Contraseñas de macOS, y no se va nunca. Desde que la lista se queda al lado, " +
+      "buscar es lo único que sigue obligando a cerrar lo que estás mirando: hoy el campo y las ocho " +
+      "pestañas de clase desaparecen al abrir una entrada.",
+    pega:
+      "Esa columna mide 232 px, así que el campo es estrecho y **las pestañas de clase no caben ahí**: " +
+      "o se quedan fuera mientras hay algo abierto, o hay que decidir qué pasa con ellas.",
+  },
+  {
+    id: "c2-buscar-en-la-barra",
+    ronda: 5,
+    titulo: "Buscar, en la barra de la ventana",
+    pregunta: "¿Y si buscar no es cosa de la lista, sino de la ventana?",
+    mirar: {
+      ficha: "El campo arriba del todo, **en la barra de herramientas**, a la derecha del título.",
+    },
+    porque:
+      "El otro sitio donde macOS lo pone en una ventana unificada. Buscar deja de depender de qué " +
+      "columna se esté mirando y está siempre en el mismo sitio, abierta una entrada o no.",
+    pega:
+      "**No es CSS.** Esa barra la dibuja `App.tsx`, así que llevarlo ahí exige un portal o levantar el " +
+      "estado, y entonces aparece **en los cuatro sistemas a la vez** — Windows, GNOME y KDE estrenarían " +
+      "un buscador en su barra sin haberlo visto. Es la misma cuenta que dejó las acciones donde están.",
+  },
+  {
+    id: "d1-borrar-en-un-menu",
+    ronda: 5,
+    titulo: "Borrar, en un menú «···»",
+    pregunta: "¿Cómo deja «Borrar» de pesar lo mismo que «Editar»?",
+    mirar: {
+      ficha: "La fila se queda con **«Llevar» y «Editar»**, y aparece un tirador «···» al final. «Borrar» ya no está a la vista.",
+    },
+    porque:
+      "Lo que hace macOS cuando una acción no se puede deshacer de un clic: sale de la fila y se mete " +
+      "donde hay que ir a buscarla. Las dos que quedan son las que se hacen a diario.",
+    pega:
+      "Un menú es **un sitio donde esconder cosas**, y la puerta por la que luego entran otras tres. Y " +
+      "aquí borrar sí se deshace —va a la papelera treinta días (ADR 0026)—, así que esconderlo puede " +
+      "estar protegiendo de algo que no es tan grave como parece.",
+  },
+  {
+    id: "d2-borrar-aparte",
+    ronda: 5,
+    titulo: "Borrar, a la vista pero aparte",
+    pregunta: "¿Y si lo que sobra no es el botón, sino que esté en el mismo grupo?",
+    mirar: {
+      ficha: "«Borrar» se va **al otro extremo de la fila**, sin marco y en rojo; «Llevar» y «Editar» se quedan juntas a la derecha.",
+    },
+    porque:
+      "Sigue donde se encuentra —no hay que descubrir ningún menú— y deja de leerse como la tercera " +
+      "opción de una lista de tres. **No estrena ningún estilo**: usa el botón destructivo que la hoja " +
+      "de macOS ya tiene —relleno gris y la palabra en rojo, que es el peligro en macOS— y que en la " +
+      "ficha de una entrada no usaba nadie.",
+    pega:
+      "Deja **una fila con dos centros**: uno a cada extremo. Y «Borrar» sigue siendo un botón con " +
+      "relleno, así que pesa menos que hoy pero no poco.",
+  },
 ];
