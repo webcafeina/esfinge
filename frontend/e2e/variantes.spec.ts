@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 import { expect, test } from "@playwright/test";
 
-import { MAESTRA, abrirLaBoveda, pasarLaBienvenida, raiz } from "./ayuda-capturas";
+import { MAESTRA, abrirLaBoveda, laVentana, pasarLaBienvenida, raiz } from "./ayuda-capturas";
 
 /**
  * Retrata cada candidata del rediseño sobre la aplicación **de verdad**.
@@ -170,7 +170,7 @@ test.describe("Variantes", () => {
         }
       };
 
-      await page.setViewportSize({ width: 980, height: 680 });
+      await page.setViewportSize(laVentana());
       await page.goto(raiz());
       await pasarLaBienvenida(page);
 

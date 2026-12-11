@@ -120,7 +120,11 @@ sudo dnf install esfinge</code></pre>
           <p class="aviso">
             <strong>La primera vez, el sistema avisará de que Esfinge no está firmada.</strong> En
             macOS, si no te deja abrirla, ve a Ajustes del Sistema → Privacidad y seguridad y pulsa
-            «Abrir de todos modos». En Windows, «Más información» → «Ejecutar de todas formas».
+            «Abrir de todos modos». <strong>Y si dice que está dañada</strong> —pasa en las versiones
+            recientes de macOS, y ahí ese botón no aparece—, quita la cuarentena desde el Terminal:
+            <code>xattr -dr com.apple.quarantine /Applications/Esfinge.app</code>. Instalando con
+            Homebrew no hace falta nada de esto. En Windows, «Más información» → «Ejecutar de todas
+            formas».
           </p>
         </div>
       </section>

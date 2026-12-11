@@ -7,6 +7,7 @@ import {
   abrirLaBoveda,
   pasarLaBienvenida,
   raiz,
+  laVentana,
   retrato,
 } from "./ayuda-capturas";
 import { PESTANAS_DE_AJUSTES, idDePestana } from "./catalogo-de-pantallas";
@@ -34,7 +35,7 @@ test.describe("Capturas", () => {
 
     const foto = retrato(donde, tema, page);
 
-    await page.setViewportSize({ width: 980, height: 680 });
+    await page.setViewportSize(laVentana());
     await page.goto(raiz());
 
     // Con el servidor de desarrollo recién arrancado, lo primero es la bienvenida
@@ -113,7 +114,7 @@ test.describe("Capturas", () => {
     const dentro = page.locator(".contenido");
     const boton = (n: string) => dentro.getByRole("button", { name: n, exact: true });
 
-    await page.setViewportSize({ width: 980, height: 680 });
+    await page.setViewportSize(laVentana());
     await page.goto(raiz());
 
     await pasarLaBienvenida(page);
@@ -273,7 +274,7 @@ test.describe("Capturas", () => {
     const maestra = "caballo grapa batería correcto";
     const dentro = page.locator(".contenido");
     const boton = (n: string) => dentro.getByRole("button", { name: n, exact: true });
-    await page.setViewportSize({ width: 980, height: 680 });
+    await page.setViewportSize(laVentana());
     await page.goto(raiz());
     await pasarLaBienvenida(page);
     await page.locator(".lateral").getByRole("button", { name: "Personal", exact: true }).click();
@@ -468,7 +469,7 @@ test.describe("Capturas", () => {
     const clave = () => page.locator("input[type=password]:visible");
     const dentro = page.locator(".contenido");
 
-    await page.setViewportSize({ width: 980, height: 680 });
+    await page.setViewportSize(laVentana());
     await page.goto(raiz());
     await pasarLaBienvenida(page);
     await aCifrar(page);
@@ -522,7 +523,7 @@ test.describe("Capturas", () => {
     const dentro = page.locator(".contenido");
     const boton = (n: string) => dentro.getByRole("button", { name: n, exact: true });
 
-    await page.setViewportSize({ width: 980, height: 680 });
+    await page.setViewportSize(laVentana());
     await page.goto(raiz());
     await pasarLaBienvenida(page);
     await abrirLaBoveda(page);

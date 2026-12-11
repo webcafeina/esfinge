@@ -34,6 +34,35 @@ const SISTEMA = process.env.CAPTURAS_SISTEMA ?? "";
 const ESCRITORIO = process.env.CAPTURAS_ESCRITORIO ?? "";
 const VIDRIO = process.env.CAPTURAS_VIDRIO === "si";
 
+/**
+ * **El tamaño con el que abre cada sistema**, que es con el que hay que retratarlo.
+ *
+ * Desde la ADR 0078 no es el mismo en los cuatro: macOS abre más ancho para que la
+ * lista quepa al lado de la entrada. El recorrido lo tenía **escrito a mano en seis
+ * sitios**, así que las capturas de macOS salían a 980 cuando la ventana de verdad
+ * mide 1180: la ficha se retrataba en 444 px y de verdad mide 644. Eso no es un
+ * detalle de la foto, es **sobre qué se decide** — una galería que enseña una
+ * ventana más estrecha hace elegir con el espacio equivocado.
+ *
+ * El ancho manda y **sale de `app.VentanaDe`**, que es el único sitio donde se
+ * decide. Como Go y TypeScript no pueden compartir la lista, hay una prueba que las
+ * compara entre sí: `TestElArnesRetrataLaVentanaDeCadaSistema`.
+ *
+ * El alto **no** se ata: ahí el sistema se queda con lo suyo —la barra de título que
+ * dibuja Wails, el menú— y cuánto es eso no se sabe desde aquí. 680 es lo que el
+ * recorrido ha usado siempre y lo que cabe en la página de la galería.
+ */
+export const VENTANAS: Record<string, number> = {
+  darwin: 1180,
+  windows: 980,
+  linux: 980,
+};
+
+/** El tamaño con el que retratar este sistema. */
+export function laVentana(): { width: number; height: number } {
+  return { width: VENTANAS[SISTEMA] ?? 980, height: 680 };
+}
+
 /** La carpeta: `capturas/windows-vidrio`, `capturas/linux-kde`, `capturas`… */
 export const CARPETA =
   process.env.CAPTURAS_EN ??

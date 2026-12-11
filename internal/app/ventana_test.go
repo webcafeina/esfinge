@@ -74,3 +74,51 @@ func px(t *testing.T, texto, patron, que string) int {
 	}
 	return n
 }
+
+// El arnés de capturas retrata cada sistema con la ventana que de verdad abre.
+//
+// **Go y TypeScript no pueden compartir esta lista**, así que se comparan entre sí,
+// que es lo que esta casa hace cuando no se pueden juntar. Sin esto, el recorrido
+// tenía el ancho escrito a mano en seis sitios y las capturas de macOS salían a 980
+// px cuando la ventana mide 1180: la ficha se retrataba en 444 y de verdad mide 644.
+//
+// Lo que eso rompe no es la foto, es **sobre qué se decide**: una galería que enseña
+// una ventana más estrecha hace elegir con el espacio equivocado, y esta tanda ya ha
+// enseñado dos veces que lo que no se mide en su sitio se decide mal.
+//
+// **Sólo el ancho.** El alto de la ventana no es el alto de lo que se retrata: ahí
+// el sistema se queda con su barra de título y su menú, y cuánto es eso no se sabe
+// desde aquí.
+func TestElArnesRetrataLaVentanaDeCadaSistema(t *testing.T) {
+	fuente := leer(t, filepath.Join("..", "..", "frontend", "e2e", "ayuda-capturas.ts"))
+
+	bloque := regexp.MustCompile(`(?s)export const VENTANAS[^{]*\{(.*?)\}`).FindStringSubmatch(fuente)
+	if bloque == nil {
+		t.Fatal("no se encuentra VENTANAS en ayuda-capturas.ts: si ha cambiado de nombre, hay que cambiar este patrón, no quitar la prueba")
+	}
+
+	pares := regexp.MustCompile(`(\w+):\s*(\d+)`).FindAllStringSubmatch(bloque[1], -1)
+	if len(pares) == 0 {
+		t.Fatal("VENTANAS está vacío: entonces el recorrido no retrata la ventana de nadie")
+	}
+
+	vistos := map[string]bool{}
+	for _, par := range pares {
+		sistema, ancho := par[1], par[2]
+		vistos[sistema] = true
+		quiere := strconv.Itoa(VentanaDe(sistema).Ancho)
+		if ancho != quiere {
+			t.Errorf("el arnés retrata %s a %s px y la ventana abre a %s (app.VentanaDe).\n"+
+				"Las capturas enseñarían una ventana que nadie tiene, y sobre eso se elige.",
+				sistema, ancho, quiere)
+		}
+	}
+
+	// Y al revés: un sistema que Go conozca y el arnés no retrataría con el ancho
+	// de otro sin decirlo.
+	for sistema := range ventanas {
+		if !vistos[sistema] {
+			t.Errorf("app.VentanaDe sabe de %q y VENTANAS no lo nombra: el recorrido lo retrataría con el ancho de los demás", sistema)
+		}
+	}
+}
