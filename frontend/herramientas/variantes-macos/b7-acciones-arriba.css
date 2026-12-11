@@ -1,0 +1,24 @@
+.acciones-arriba {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+/* El chevron no es un botón con relleno: es el gesto de volver de macOS, y con
+   marco competiría con el título que tiene al lado. */
+.chevron-atras,
+.mas-acciones {
+  background: transparent;
+  border: 0;
+  padding: 0 6px;
+  font-size: 17px;
+  line-height: 1;
+  color: var(--acento);
+}
+.chevron-atras:hover,
+.mas-acciones:hover {
+  background: var(--boton);
+}
+.mas-acciones {
+  font-size: 13px;
+  color: var(--cuerpo);
+}

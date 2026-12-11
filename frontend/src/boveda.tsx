@@ -1135,9 +1135,52 @@ function Dentro({
     );
   }
 
+  // **Las filas se arman una vez y se pintan en dos sitios**: la lista de siempre y
+  // la columna estrecha que acompaña a una entrada abierta (ADR 0078). Escritas dos
+  // veces se desalinearían solas, que es la regla de la casa que ya ha costado ocho
+  // veces; y el `aria-current` es lo único que dice cuál se está mirando cuando las
+  // dos cosas se ven a la vez.
+  const filas = visibles.map((e) => (
+    <li key={e.id}>
+      <button
+        onClick={() => ver(e.id)}
+        aria-current={mirando?.id === e.id ? "true" : undefined}
+      >
+        <Monograma
+          sitio={e.sitios?.[0]}
+          titulo={e.titulo || "Sin título"}
+          icono={iconoDe(e, iconos)}
+        />
+        <span className="nombre">{e.titulo || "Sin título"}</span>
+        <span className="nota">{deQuien(e)}</span>
+        {/* La clase solo en «Todo»: dentro de «Tarjetas» todas son
+            tarjetas y repetirlo no dice nada. Decorativo, que el nombre
+            de la fila ya está en su sitio. */}
+        {tipo === "todo" && (
+          <span className="clase" title={NOMBRE_TIPO[e.tipo]}>
+            <Icono nombre={e.tipo} />
+          </span>
+        )}
+      </button>
+    </li>
+  ));
+
   if (mirando) {
     return (
-      <Detalle
+      /* **La lista no se va al abrir una entrada** (ADR 0078): se queda a la
+         izquierda, estrecha, con la abierta marcada. Lo eligió el cliente sobre
+         capturas, y es lo que hacen Contraseñas, Mail y Contactos de macOS.
+
+         **El marcado es el mismo en los cuatro sistemas** y la columna la enciende
+         cada hoja: hoy sólo la de macOS, así que en Windows, GNOME y KDE esto sigue
+         viéndose exactamente igual que antes —una pantalla que sustituye a la otra—
+         hasta que les toque su fase. Por eso «← Volver» **sigue en el marcado**: es
+         la única salida donde no hay columna. */
+      <div className="con-ficha">
+        <div className="columna-lista" aria-label="Entradas">
+          <ul className="lista-boveda">{filas}</ul>
+        </div>
+        <Detalle
         entrada={mirando}
         alVolver={() => setMirando(null)}
         alEditar={() => setEditando(mirando)}
@@ -1155,10 +1198,11 @@ function Dentro({
           await esfinge.borrarDeBoveda(mirando.id);
           setMirando(null);
           setDicho(`«${era}» está en la papelera. Se borra sola en 30 días.`);
-          await buscar(q);
-          alCambiar();
-        }}
-      />
+            await buscar(q);
+            alCambiar();
+          }}
+        />
+      </div>
     );
   }
 
@@ -1299,29 +1343,7 @@ function Dentro({
       {visibles.length === 0 ? (
         <p className="nota">{nadaQueEnsenar(q, tipo, lista.length)}</p>
       ) : (
-        <ul className="lista-boveda">
-          {visibles.map((e) => (
-            <li key={e.id}>
-              <button onClick={() => ver(e.id)}>
-                <Monograma
-                  sitio={e.sitios?.[0]}
-                  titulo={e.titulo || "Sin título"}
-                  icono={iconoDe(e, iconos)}
-                />
-                <span className="nombre">{e.titulo || "Sin título"}</span>
-                <span className="nota">{deQuien(e)}</span>
-                {/* La clase solo en «Todo»: dentro de «Tarjetas» todas son
-                    tarjetas y repetirlo no dice nada. Decorativo, que el nombre
-                    de la fila ya está en su sitio. */}
-                {tipo === "todo" && (
-                  <span className="clase" title={NOMBRE_TIPO[e.tipo]}>
-                    <Icono nombre={e.tipo} />
-                  </span>
-                )}
-              </button>
-            </li>
-          ))}
-        </ul>
+        <ul className="lista-boveda">{filas}</ul>
       )}
 
       <p className="nota">
@@ -1750,7 +1772,11 @@ function Detalle({
   return (
     <div className="panel">
       <div className="boveda-barra">
-        <button onClick={alVolver}>← Volver</button>
+        {/* **Se queda en el marcado aunque macOS lo esconda** (ADR 0078): con la lista
+            al lado no hace falta, pero en los otros tres sistemas la ficha sigue
+            sustituyendo a la lista y entonces ésta es la única salida. Lo decide la
+            hoja de cada sistema, no un condicional aquí. */}
+        <button className="volver" onClick={alVolver}>← Volver</button>
         <span className="crece" />
         {/* **«Llevar» va antes que «Compartir» y las dos antes que «Editar»**, de
             menos a más destructivo de izquierda a derecha, y «Borrar» al final. */}

@@ -42,6 +42,24 @@ entrada, con «Bóveda» de antetítulo, que es lo que hace macOS 27.
 
 ## Tanda B · La bóveda
 
+**Decidido el 2026-12-11: la lista no se va al abrir una entrada** ([ADR
+0078](adr/0078-la-lista-junto-a-la-entrada.md)). Se queda estrecha a la izquierda con la abierta
+marcada, como Contraseñas de macOS. Lo eligió sobre capturas, con su pega delante —a 760 px no caben
+las dos—. Escrito y en la aplicación.
+
+**Y eso deja dos cosas abiertas que no se deciden solas:**
+
+**Las acciones de una entrada siguen en la cabecera de la ficha.** La maqueta que eligió las subía a
+la barra de la ventana, y eso **no es CSS**: esa barra la dibuja `App.tsx`, así que subirlas exige un
+portal o levantar el estado y **las movería en los cuatro sistemas a la vez**. **A decidir:** si se
+suben en los cuatro, si se queda así hasta que a cada sistema le toque su fase, o si lo que se
+arregla es sólo que «Borrar» deje de pesar lo mismo que «Editar».
+
+**El buscador y las pestañas de clase desaparecen mientras hay una entrada abierta**, porque la
+columna lleva sólo la lista —que es lo que enseñaba la maqueta elegida—. En Contraseñas de macOS el
+buscador vive encima de esa columna y no se va nunca. **A decidir:** si sube a la columna.
+
+
 **«Traer de otro gestor» ocupa más pantalla que la bóveda.** (2026-12-10.) Con una entrada dentro,
 la lista mide una fila de 40 px y debajo hay **doscientos** dedicados a una tarjeta de importación
 —seis gestores, dos botones y tres párrafos— que se usa **una vez en la vida**. Es la pantalla
@@ -62,7 +80,8 @@ personal sale sólo en los campos ocultos, así que el correo y el teléfono **n
 Copiar el usuario es un gesto diario en un gestor de contraseñas. **A decidir:** si copiar es de
 todos los campos o sólo de los secretos.
 
-**Las tres acciones de la ficha pesan lo mismo, y una es borrar.** (2026-12-10.) «Llevar a otra
+**Las tres acciones de la ficha pesan lo mismo, y una es borrar.** (2026-12-10; sigue abierto tras
+la 0078, que sólo se llevó «Volver».) «Llevar a otra
 bóveda», «Editar» y «Borrar» van en fila, con el mismo marco y el mismo tamaño, y «Volver» es otro
 botón con marco al otro lado. En macOS 27 esto vive en la barra de herramientas, la destructiva se
 separa o se mete en un menú, y volver es un chevron. **A decidir:** la anatomía entera de esa fila.

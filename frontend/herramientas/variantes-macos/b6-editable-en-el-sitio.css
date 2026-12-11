@@ -1,0 +1,25 @@
+/* **Pesa más que la regla de los campos de macOS**, que es (0,1,2): con la clase a
+   secas, (0,1,0), perdía y salían con su marco — y entonces la ficha se leía como un
+   formulario, que es exactamente lo que esta candidata propone no hacer. La galería
+   habría enseñado la candidata contraria a la que dice su texto.
+
+   Un campo que se edita en el sitio no parece un campo hasta que se toca: en macOS
+   es texto con su caja apareciendo al enfocarlo. Sin eso, una ficha de catorce
+   campos se lee como un formulario y se pierde lo que esta candidata propone. */
+:root input.campo-en-el-sitio {
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 1px 4px;
+  margin-left: -5px;
+  font: inherit;
+  color: var(--tinta);
+}
+:root input.campo-en-el-sitio:hover {
+  border-color: var(--filete);
+}
+:root input.campo-en-el-sitio:focus {
+  border-color: var(--acento);
+  background: var(--campo);
+  outline: none;
+}

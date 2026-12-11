@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { abrirLaBoveda, pasarLaBienvenida } from "./ayuda-capturas";
 
 /**
  * El aspecto de macOS 27 Golden Gate (ADR 0068), medido.
@@ -384,4 +385,106 @@ test("con vidrio, un tema distinto del equipo le devuelve el fondo a la barra la
     await fondo(),
     "con un tema distinto del equipo la barra lateral se queda enseñando el material",
   ).not.toBe("rgba(0, 0, 0, 0)");
+});
+
+/**
+ * Deja una credencial en la bóveda y devuelve su título, abriéndola si hace falta.
+ *
+ * **Vive aquí y no dentro de una prueba porque dos la necesitan**, y la primera
+ * versión de esto la creaba en una y la daba por puesta en la otra: corriendo la
+ * segunda sola —que es lo que se hace al mutar— se quedaba esperando veinte segundos
+ * una entrada que nadie había creado, y entonces el rojo **no dice si la mutación se
+ * ha cazado**. Una prueba que depende de otra no es una prueba, es media.
+ */
+async function conUnaEntrada(page: Page, titulo: string) {
+  const dentro = page.locator(".contenido");
+  // **Se espera a que la bóveda conteste antes de preguntar nada**: su recuento se
+  // pinta con las entradas ya cargadas, el buscador antes. Y «¿está ya?» se pregunta
+  // esperando y no contando, que `count()` es una foto instantánea y contesta cero
+  // con las entradas en camino — así se crean copias de lo que ya estaba.
+  await dentro.getByText(/en total/).first().waitFor({ timeout: 20_000 });
+  const yaEsta = await page
+    .getByText(titulo)
+    .first()
+    .waitFor({ state: "visible", timeout: 4_000 })
+    .then(() => true)
+    .catch(() => false);
+  if (!yaEsta) {
+    await dentro.getByRole("button", { name: "Nueva", exact: true }).click();
+    await dentro.getByRole("tab", { name: "Credencial", exact: true }).click();
+    await page.locator("#boveda-titulo").fill(titulo);
+    await page.locator("#boveda-usuario").fill("alvaro@webcafeina.com");
+    await page.locator("#boveda-secreto").fill("una-contraseña-de-ejemplo");
+    await dentro.getByRole("button", { name: "Guardar", exact: true }).click();
+  }
+  await dentro.getByText(titulo).first().waitFor({ timeout: 20_000 });
+  await page.getByText(titulo).first().click();
+  await dentro.getByRole("button", { name: "Editar", exact: true }).waitFor({ timeout: 20_000 });
+  return dentro;
+}
+
+/**
+ * La lista no se va al abrir una entrada (ADR 0078).
+ *
+ * **Esta guarda nació porque no se cayó ninguna.** Al escribir las dos columnas, las
+ * 312 pruebas de interfaz pasaron en verde — y eso no era que el cambio fuera
+ * inofensivo: era que **la bóveda no tenía ni una aserción de aspecto**, que es
+ * exactamente lo que la auditoría de la tanda decía de ella. Un verde que no se
+ * mueve al cambiar una pantalla entera dice que nadie la estaba mirando.
+ *
+ * Y la mitad que más protege es la segunda: **que en los otros tres sistemas esto no
+ * pase**. El marcado es el mismo en los cuatro y la columna la enciende cada hoja, así
+ * que un selector escrito sin su sistema —la trampa que ya costó catorce reglas en la
+ * hoja de Windows— les estrenaría una anatomía que su cliente no ha visto.
+ */
+test("al abrir una entrada, la lista se queda al lado y la abierta va marcada", async ({
+  page,
+}) => {
+  await enMacos(page);
+  await pasarLaBienvenida(page);
+  await abrirLaBoveda(page);
+
+  const titulo = "Brevo macOS";
+  const dentro = await conUnaEntrada(page, titulo);
+
+  // 1. La lista sigue ahí, y **a la izquierda de la ficha**: se compara una caja con
+  // otra y no una coordenada, que es lo que se aprendió con «el título va a la
+  // izquierda» —tres formulaciones, dos de ellas falsas—.
+  const columna = dentro.locator(".columna-lista");
+  await expect(columna).toBeVisible();
+  const cajaLista = await columna.boundingBox();
+  const cajaFicha = await dentro.locator(".con-ficha > .panel").boundingBox();
+  expect(cajaLista, "la columna de la lista no tiene caja").not.toBeNull();
+  expect(cajaFicha, "la ficha no tiene caja").not.toBeNull();
+  expect(
+    cajaLista!.x + cajaLista!.width,
+    "la lista tiene que acabar antes de donde empieza la ficha",
+  ).toBeLessThanOrEqual(cajaFicha!.x);
+
+  // 2. La abierta va marcada, y con el oro: es la misma pregunta que resuelve la fila
+  // elegida de la barra lateral, y contestarla de dos formas en la misma ventana se
+  // nota.
+  const marcada = columna.locator('button[aria-current="true"]');
+  await expect(marcada).toHaveCount(1);
+  await expect(marcada).toContainText(titulo);
+  const relleno = await marcada.evaluate((e) => getComputedStyle(e).backgroundColor);
+  expect(relleno, "la fila abierta no lleva relleno").not.toBe("rgba(0, 0, 0, 0)");
+
+  // 3. Y «Volver» sobra teniendo la lista: se esconde, no se quita del marcado.
+  await expect(dentro.locator(".con-ficha .volver")).toBeHidden();
+});
+
+test("y en los otros tres sistemas la entrada sigue ocupando la ventana", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/?sistema=windows");
+  await pasarLaBienvenida(page);
+  await abrirLaBoveda(page);
+
+  const dentro = await conUnaEntrada(page, "Brevo macOS");
+
+  // El marcado es el mismo —la columna **está** en el DOM— y lo que decide es la
+  // hoja. Por eso se pregunta por lo que se ve, no por lo que hay.
+  await expect(dentro.locator(".columna-lista")).toHaveCount(1);
+  await expect(dentro.locator(".columna-lista")).toBeHidden();
+  await expect(dentro.locator(".con-ficha .volver")).toBeVisible();
 });

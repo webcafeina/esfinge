@@ -1041,3 +1041,94 @@
 :root[data-sistema="darwin"][data-material="ajeno"] .lateral {
   background: var(--barra);
 }
+
+/* ── La lista junto a la entrada abierta ──────────────────────────────────────
+ *
+ * ADR 0078. Es lo que hacen Contraseñas, Mail y Contactos: la lista no se va al
+ * abrir una entrada, se queda estrecha a la izquierda con la abierta marcada. Lo
+ * eligió el cliente sobre capturas de la aplicación de verdad.
+ *
+ * La columna mide lo mismo que la barra lateral menos su sangría, para que las
+ * tres columnas de la ventana no midan tres cosas distintas.
+ */
+:root[data-sistema="darwin"] .con-ficha {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+:root[data-sistema="darwin"] .con-ficha > .columna-lista {
+  display: block;
+}
+
+:root[data-sistema="darwin"] .con-ficha > .columna-lista .lista-boveda {
+  margin: 0;
+}
+
+/* **En una columna estrecha la fila se apila.** De una línea, el nombre se corta en
+   «Bre…» y la fila deja de decir cuál es cuál, que es lo único que esa columna tiene
+   que hacer. Se vio en la captura de la maqueta, no leyendo el CSS. */
+:root[data-sistema="darwin"] .con-ficha .lista-boveda button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "marca nombre" "marca nota";
+  gap: 0 8px;
+  align-items: center;
+  height: auto;
+  padding: 7px 10px;
+  text-align: left;
+}
+
+:root[data-sistema="darwin"] .con-ficha .lista-boveda .monograma {
+  grid-area: marca;
+}
+
+:root[data-sistema="darwin"] .con-ficha .lista-boveda .nombre {
+  grid-area: nombre;
+}
+
+/* El usuario, debajo del nombre y alineado con él: en la fila ancha va a la derecha
+   del todo porque hay sitio, y apilado eso lo dejaba flotando en su propia columna. */
+:root[data-sistema="darwin"] .con-ficha .lista-boveda .nota {
+  grid-area: nota;
+  margin-left: 0;
+  text-align: left;
+}
+
+/* El glifo del tipo sobra aquí: lo que hay que leer es el nombre, y el monograma ya
+   distingue las filas de un vistazo. */
+:root[data-sistema="darwin"] .con-ficha .lista-boveda .clase {
+  display: none;
+}
+
+/* **La fila abierta, rellena del oro al 18 %**, el mismo tratamiento que la fila
+   elegida de la barra lateral: es la misma pregunta —«¿dónde estoy?»— en otra
+   columna, y resolverla de dos formas distintas en la misma ventana se nota. */
+:root[data-sistema="darwin"] .con-ficha .lista-boveda button[aria-current="true"] {
+  background: color-mix(in oklab, var(--relleno) 18%, transparent);
+}
+
+/* Y «Volver» sobra teniendo la lista al lado: salir es pulsar otra entrada, o la
+   misma. Se esconde, no se quita del marcado: en los otros tres sistemas es la
+   única salida. */
+:root[data-sistema="darwin"] .con-ficha .volver {
+  display: none;
+}
+
+/* **A 760 no caben las dos**, que es la pega que el cliente aceptó al elegir esto:
+   con la barra lateral plegada quedan 740 px y la ficha se quedaría en 490 con el
+   formulario de catorce campos de un dato personal dentro. Ahí se vuelve a lo de
+   siempre —la entrada ocupa la ventana— y «Volver» reaparece, que por eso sigue
+   estando. */
+:root[data-sistema="darwin"] .ventana[data-panel="compacto"] .con-ficha {
+  display: block;
+}
+
+:root[data-sistema="darwin"] .ventana[data-panel="compacto"] .con-ficha > .columna-lista {
+  display: none;
+}
+
+:root[data-sistema="darwin"] .ventana[data-panel="compacto"] .con-ficha .volver {
+  display: inline-flex;
+}

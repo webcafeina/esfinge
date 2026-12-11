@@ -31,13 +31,23 @@ const desde = join(raiz, "capturas", `variantes-${sistema}`);
 const salida = join(raiz, "capturas", `galeria-variantes-${sistema}${RONDA === 1 ? "" : `-${RONDA}`}`);
 const TEMAS = ["claro", "oscuro"];
 const TITULO =
-  RONDA === 2
+  RONDA === 4
+    ? "Tanda B · dónde vive una entrada"
+    : RONDA === 2
     ? "Tanda A · cómo se llama el primer grupo"
     : RONDA === 3
       ? "Tanda A · qué dice el título de la ventana"
       : "Tanda A · el marco: las candidatas";
 const ENTRADILLA =
-  RONDA === 2
+  RONDA === 4
+    ? "La bóveda es la pantalla donde se vive, y hoy <strong>ver una entrada y cambiarla son dos " +
+      "pantallas con el mismo contenido</strong>: cambiar una letra son cuatro pasos. En la cabecera " +
+      "de la ficha, <strong>«Borrar» pesa lo mismo que «Editar»</strong>, los dos con marco y en la " +
+      "misma fila. Las tres candidatas contestan a preguntas distintas y <strong>no se excluyen del " +
+      "todo</strong>: la de las acciones se puede quedar encima de cualquiera de las otras dos. La " +
+      "columna del editor enseña la segunda pantalla de hoy; donde una candidata la quita, sale la " +
+      "ficha otra vez, que es la respuesta."
+    : RONDA === 2
     ? "La anatomía ya está elegida —la barra lateral con cabeceras de grupo—, así que aquí sólo se " +
       "decide <strong>cómo se llama el primero</strong>. Y de paso va corregido un error de la " +
       "primera maqueta que se vio en su captura: <strong>Historial estaba en el grupo que no era</strong>. " +
@@ -53,14 +63,22 @@ const ENTRADILLA =
         "pequeño encima, nombre en el título. Lo que se elige es hasta dónde llega."
       : "El «hoy» —marcado en oro— contra las propuestas, en tres pantallas y los dos temas. " +
         "<strong>Cada una contesta una pregunta distinta</strong>, no son variaciones del mismo gesto.";
-const PANTALLAS = [
+const PANTALLAS = (RONDA === 4
+  ? [
+      ["ficha", "Una entrada", "Lo que se ve al abrir una credencial. Es la pantalla de esta ronda."],
+      ["editor", "Y al editarla", "La segunda pantalla de una entrada. Donde una candidata la quita, aquí sale la ficha otra vez: eso es que no hay editor."],
+    ]
+  : [
   // **La primera ya no es «Cifrar».** Desde el 2026-12-10 la aplicación abre en la
   // bóveda, así que esta captura enseña lo que de verdad se ve al arrancar: con bóveda
   // creada, la pantalla que pide la contraseña maestra.
   ["marco", "Al arrancar", "Lo primero que se ve al abrir Esfinge. Aquí se mira la barra lateral entera."],
   ["lista", "La bóveda", "Con una entrada dentro, que es la pantalla de todos los días."],
   ["ficha", "Una ficha", "Dentro de una credencial: es donde se mira qué dice el título de la ventana."],
-];
+  // **El editor sólo se enseña en la tanda de la bóveda.** En las del marco no
+  // aportaba nada —ninguna candidata lo tocaba— y una columna que repite la de al
+  // lado se deja de mirar.
+  ]);
 
 if (!existsSync(desde)) {
   console.error(`No hay capturas de candidatas en ${desde}.\nSácalas primero: VARIANTES=1 CAPTURAS_SISTEMA=${sistema} pnpm exec playwright test variantes`);
@@ -104,22 +122,50 @@ const preguntas = VARIANTES.filter((v) => v.id !== "hoy")
   )
   .join("\n      ");
 
-const carril = (pantalla, tema) => `
-      <div class="carril" role="group" aria-label="${esc(pantalla)} en tema ${tema}">
-        ${VARIANTES.map(
-          (v) => `<figure${v.id === "hoy" ? ' class="hoy"' : ""}>
-          <figcaption><strong>${esc(v.titulo)}</strong>${v.id === "hoy" ? " · el punto de partida" : ""}</figcaption>
-          <img loading="lazy" src="img/${v.id}-${pantalla}-${tema}.png" alt="${esc(v.titulo)} · ${esc(pantalla)} · tema ${tema}">
-        </figure>`,
-        ).join("\n        ")}
+// **En parejas, no en un carril.** La primera versión de esto ponía las cuatro
+// candidatas en una tira que se desplaza, así que para comparar dos había que
+// moverse y ninguna se veía al lado de otra: el cliente lo dijo con esas palabras
+// —«no distingo muy bien las diferentes opciones»—. Ahora cada candidata se enfrenta
+// **a la de hoy**, que es la comparación que se quiere hacer, y las dos caben juntas.
+//
+// Y **recortadas**: la ventana mide 680 de alto y en casi todas las pantallas la
+// mitad de abajo está vacía, así que enseñarla entera gasta la mitad del sitio en
+// nada. Se recorta por CSS —el PNG sigue completo y se abre pulsando—, que es lo
+// único que se puede hacer aquí sin meter una dependencia para tocar imágenes.
+const ALTO = { marco: 300, lista: 540, ficha: 400, editor: 540 };
+
+const pareja = (v, pantalla, tema) => {
+  const foto = (id, titulo) => `<figure>
+          <figcaption>${esc(titulo)}</figcaption>
+          <a class="recorte" style="--alto:${ALTO[pantalla] ?? 460}px" href="img/${id}-${pantalla}-${tema}.png" target="_blank" rel="noopener">
+            <img loading="lazy" src="img/${id}-${pantalla}-${tema}.png" alt="${esc(titulo)} · ${esc(pantalla)} · tema ${tema}">
+          </a>
+        </figure>`;
+  return `<div class="pareja">
+        <h4>${esc(v.titulo)}</h4>
+        ${v.mirar?.[pantalla] ? `<p class="mirar">${marcas(v.mirar[pantalla])}</p>` : ""}
+        <div class="dos">
+          ${foto("hoy", "Hoy")}
+          ${foto(v.id, v.titulo)}
+        </div>
       </div>`;
+};
+
+// **Sólo se enfrenta lo que cambia.** Una candidata que no toca una pantalla daba
+// una pareja de gemelas, y eso no es neutro: obliga a buscar una diferencia que no
+// existe y resta a las parejas que sí la tienen. Lo declara el propio catálogo,
+// diciendo qué mirar en cada pantalla; donde no dice nada, no hay nada que mirar.
+const carril = (pantalla, tema) =>
+  VARIANTES.filter((v) => v.id !== "hoy" && v.mirar?.[pantalla])
+    .map((v) => pareja(v, pantalla, tema))
+    .join("\n      ");
 
 const secciones = PANTALLAS.map(
   ([id, titulo, entradilla]) => `
     <section>
       <h2>${esc(titulo)}</h2>
       <p class="entradilla">${marcas(entradilla)}</p>
-      ${TEMAS.map((t) => `<h3>Tema ${t}</h3>${carril(id, t)}`).join("\n      ")}
+      ${TEMAS.map((t) => `<div class="tema tema-${t}">${carril(id, t)}</div>`).join("\n      ")}
     </section>`,
 ).join("\n");
 
@@ -149,6 +195,21 @@ const pagina = `<!DOCTYPE html>
   th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--filete)}
   th[scope=row]{width:16em;font-weight:600}
   td:last-child{color:var(--apagado)}
+  .pareja{margin:0 0 26px}
+  .pareja h4{font-size:17px;margin:0 0 4px}
+  .mirar{margin:0 0 10px;color:var(--apagado);font-size:15px;max-width:80ch}
+  .dos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .dos figure{margin:0;min-width:0}
+  .dos figcaption{font-size:13px;color:var(--apagado);margin:0 0 5px}
+  /* El recorte: la ventana entera se queda detrás y se abre pulsando. */
+  .recorte{display:block;height:var(--alto);overflow:hidden;border:1px solid var(--filete);border-radius:10px;background:var(--tarjeta)}
+  .recorte img{display:block;width:100%;height:auto}
+  .tema-oscuro{display:none}
+  body.ver-oscuro .tema-claro{display:none}
+  body.ver-oscuro .tema-oscuro{display:block}
+  .interruptor{position:sticky;top:0;z-index:2;background:var(--lienzo);border-bottom:1px solid var(--filete);padding:10px 0;margin-bottom:18px}
+  .interruptor button{font:inherit;font-size:14px;padding:5px 12px;border:1px solid var(--filete);background:var(--tarjeta);border-radius:7px;cursor:pointer}
+  .interruptor button[aria-pressed=true]{background:var(--oro);border-color:var(--oro);color:var(--piedra);font-weight:600}
   .carril{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
   .carril figure{margin:0;flex:0 0 min(620px,86vw);min-width:0;scroll-snap-align:start}
   .carril figure.hoy{outline:2px solid var(--oro);outline-offset:4px;border-radius:12px}
@@ -178,6 +239,10 @@ const pagina = `<!DOCTYPE html>
       </tbody>
     </table>
   </header>
+  <div class="interruptor">
+    <button type="button" data-tema="claro" aria-pressed="true">Tema claro</button>
+    <button type="button" data-tema="oscuro" aria-pressed="false">Tema oscuro</button>
+  </div>
 ${secciones}
   <footer>
     Generado por <code>frontend/herramientas/galeria-variantes.mjs</code>. Las candidatas viven en
@@ -185,6 +250,27 @@ ${secciones}
     cada una ha cambiado el DOM: una hoja que no engancha daría una captura idéntica a la de hoy.
   </footer>
 </div>
+<script>
+  // Los dos temas estaban apilados, así que la página medía el doble y la misma
+  // comparación salía dos veces seguidas. Ahora se conmuta, y el tema elegido se
+  // queda: volver a la galería tras mirar una captura no devuelve al claro.
+  const guardado = localStorage.getItem("tema-galeria");
+  if (guardado === "oscuro") document.body.classList.add("ver-oscuro");
+  for (const b of document.querySelectorAll(".interruptor button")) {
+    b.addEventListener("click", () => {
+      const oscuro = b.dataset.tema === "oscuro";
+      document.body.classList.toggle("ver-oscuro", oscuro);
+      localStorage.setItem("tema-galeria", b.dataset.tema);
+      for (const o of document.querySelectorAll(".interruptor button")) {
+        o.setAttribute("aria-pressed", String(o === b));
+      }
+    });
+  }
+  const puesto = document.body.classList.contains("ver-oscuro") ? "oscuro" : "claro";
+  for (const o of document.querySelectorAll(".interruptor button")) {
+    o.setAttribute("aria-pressed", String(o.dataset.tema === puesto));
+  }
+</script>
 </body>
 </html>
 `;

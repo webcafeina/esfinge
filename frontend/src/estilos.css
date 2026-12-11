@@ -2731,3 +2731,14 @@ select {
    * código deja sitio de sobra para redondear sin comerse ningún módulo. */
   border-radius: var(--radio-chico);
 }
+
+/* La columna de la lista que acompaña a una entrada abierta (ADR 0078).
+ *
+ * **Aquí va apagada a propósito.** El marcado es el mismo en los cuatro sistemas
+ * —lo vigila `TestElAspectoNoSeDecideEnElMarcado`— y quien la enciende es la hoja de
+ * cada uno; hoy sólo la de macOS, que es la fase en la que estamos. Sin esta regla,
+ * Windows, GNOME y KDE estrenarían de golpe una anatomía que su cliente no ha visto.
+ */
+.con-ficha > .columna-lista {
+  display: none;
+}

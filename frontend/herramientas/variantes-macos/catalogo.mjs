@@ -158,4 +158,62 @@ export const VARIANTES = [
       "Se pierde de vista en qué bóveda estás justo cuando estás mirando un secreto, que es el " +
       "momento en que más importa. La barra lateral lo sigue diciendo.",
   },
+  {
+    id: "b5-al-lado",
+    mirar: {
+      ficha: "La lista **sigue a la vista** a la izquierda, con la entrada abierta marcada. Ya no hay «Volver»: las acciones se han ido arriba, a la barra.",
+      editor: "Lo mismo al editar: la lista no se va, así que nunca se pierde de vista dónde estás.",
+    },
+    ronda: 4,
+    titulo: "La lista y la ficha, al lado",
+    pregunta: "¿Una entrada es una pantalla, o es un panel junto a la lista?",
+    porque:
+      "Es lo que hace Contraseñas de macOS, y Mail, y Contactos: la lista se queda a la vista y la " +
+      "ficha ocupa el resto. Mirar una entrada deja de ser irse de la lista, así que pasar de una a " +
+      "otra es un clic en vez de tres, y desaparece el botón «Volver». Las acciones suben a la barra " +
+      "de herramientas, que es donde van cuando la ficha es un panel y no una pantalla.",
+    pega:
+      "La columna cuesta 232 px de los 740 que quedan tras la barra lateral, así que la ficha se " +
+      "queda en 500 y el formulario de catorce campos de un dato personal entra más apretado. Y a " +
+      "760 de ancho, donde ya se pliega la barra lateral, no caben las dos: hace falta decidir qué " +
+      "pasa ahí.",
+  },
+  {
+    id: "b6-editable-en-el-sitio",
+    mirar: {
+      ficha: "Los valores **son campos**, y «Editar» ha desaparecido de la fila de acciones.",
+      editor: "**Es la misma ficha**: esta candidata no tiene segunda pantalla. Compárala con la de al lado, que es el formulario de hoy.",
+    },
+    ronda: 4,
+    titulo: "La ficha se edita en el sitio",
+    pregunta: "¿Hacen falta dos pantallas para ver y para cambiar?",
+    porque:
+      "Hoy la ficha y el editor enseñan lo mismo con dos anatomías distintas, y cambiar una letra " +
+      "son cuatro pasos: Editar, cambiar, Guardar, Volver. Aquí los valores son campos desde el " +
+      "primer momento y lo escrito se guarda al salir del campo, como en Contactos. Se va una " +
+      "pantalla entera del producto y con ella «Editar».",
+    pega:
+      "**En un gestor de contraseñas tocar sin querer cambia un secreto**, y el historial de " +
+      "contraseñas anteriores existe justamente porque eso pasa. Y sin «Guardar» no hay un momento " +
+      "en el que se decida: lo que se escribe, está escrito.",
+  },
+  {
+    id: "b7-acciones-arriba",
+    mirar: {
+      ficha: "Arriba a la izquierda, **el chevron** pegado al título en vez del botón «Volver»; arriba a la derecha, las acciones, y **«Borrar» ya no está**: se ha ido al «···».",
+    },
+    ronda: 4,
+    titulo: "Las acciones, en la barra",
+    pregunta: "¿Y si lo que sobra no es la pantalla, sino su cabecera?",
+    porque:
+      "La conservadora: una entrada sigue siendo una pantalla y lo que cambia es dónde están sus " +
+      "acciones. Volver pasa a ser el chevron de macOS pegado al título, lo que no destruye nada se " +
+      "queda a la vista en la barra de herramientas, y **«Borrar» se va a un menú «···»** en vez de " +
+      "pesar lo mismo que «Editar». Sirve para separar las dos preguntas: si gana ésta, la ficha se " +
+      "queda donde está.",
+    pega:
+      "No arregla lo que de verdad cuesta —que ver y cambiar sigan siendo dos pantallas con el mismo " +
+      "contenido— y mete un menú, que es un sitio donde esconder cosas y la puerta por la que luego " +
+      "entran otras tres.",
+  },
 ];

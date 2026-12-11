@@ -1,0 +1,50 @@
+// Ayudas de la Tanda B. Se inyectan con `comun.js`, que es quien las usa.
+
+// **Todo lo que se busque aquí se acota a lo visible, y no es una precaución.** Las
+// secciones de Esfinge **se esconden, no se desmontan** (desde la 2.9.0), así que en
+// `.contenido` conviven los paneles de Cifrar, de Descifrar y de la bóveda a la vez:
+// un `querySelector(".contenido .panel")` devuelve **el primero del documento**, que
+// casi nunca es el que se está mirando. La primera versión de la candidata de las dos
+// columnas montó la lista dentro de un contenedor con `display: none` — y la captura
+// salió enseñando la ficha de hoy, con las acciones movidas y sin lista, o sea una
+// candidata a medias que parecía una decisión. Lo dijo medir la caja del padre.
+globalThis.visible = (sel) =>
+  [...document.querySelectorAll(sel)].find((e) => e.getBoundingClientRect().height > 0) ?? null;
+
+// ¿Lo que hay delante es la ficha de una entrada? Un `h2` visible que no sea el
+// editor, que trae su propio campo de título.
+globalThis.esLaFicha = () => !!globalThis.visible(".contenido h2") && !globalThis.visible("#boveda-titulo");
+
+// El panel de la ficha, sacado **de su `h2`** y no buscado por su clase: así no hay
+// forma de coger el de otra pantalla.
+globalThis.panelDeLaFicha = () => globalThis.visible(".contenido h2")?.closest(".panel") ?? null;
+
+// **La lista hay que guardarla al pasar por ella.** Al abrir una entrada, la ficha
+// *sustituye* a la lista en `.contenido`: no está escondida, no está en el DOM. Así
+// que una candidata que quiera enseñar las dos a la vez tiene que haberse quedado con
+// ella antes, y el recorrido pasa por la lista justo antes de la ficha. Sobrevive
+// porque entre esos dos pasos no hay recarga; si alguien mete una, esto se queda a
+// cero y la candidata sale sin lista, que se ve a la primera.
+globalThis.guardarLaLista = () => {
+  const lista = globalThis.visible(".lista-boveda");
+  if (lista) globalThis.__listaGuardada = lista.outerHTML;
+};
+
+// Los botones de una ficha, por su rótulo. Devuelve lo que encuentre: una llave o un
+// dato personal no tienen los mismos.
+globalThis.accionesDeLaFicha = () => {
+  const barra = globalThis.visible(".contenido .boveda-barra");
+  if (!barra) return null;
+  const de = (t) => [...barra.querySelectorAll("button")].find((b) => b.textContent.trim() === t);
+  return { barra, volver: de("← Volver"), editar: de("Editar"), borrar: de("Borrar") };
+};
+
+// Un campo de la ficha: su rótulo y su valor. `Dato` y `Secreto` pintan lo mismo por
+// fuera, así que se leen igual.
+globalThis.camposDeLaFicha = () =>
+  [...(globalThis.panelDeLaFicha()?.querySelectorAll(".grupo > *") ?? [])]
+    .map((fila) => {
+      const rotulo = fila.querySelector("label, .etiqueta, dt, strong, p");
+      return { fila, rotulo };
+    })
+    .filter((c) => c.rotulo);

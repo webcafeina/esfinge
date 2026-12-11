@@ -1,0 +1,60 @@
+/* Dos columnas dentro del contenido: la lista estrecha y fija, la ficha ocupando el
+   resto. El ancho de la lista sale del de la barra lateral menos su sangría, para que
+   las tres columnas de la ventana no midan tres cosas distintas. */
+.dos-columnas {
+  display: grid;
+  grid-template-columns: 232px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+.columna-lista .lista-boveda {
+  margin: 0;
+}
+/* **En una columna estrecha la fila se apila**, que es lo que hace cualquier lista
+   maestra de macOS: el monograma a la izquierda y el nombre encima del usuario. Sin
+   esto la fila sigue siendo de una línea con cuatro cosas dentro y el nombre sale
+   cortado en «Bre…» — y entonces la galería no estaría enseñando esta candidata,
+   estaría enseñando una maqueta mala de ella. */
+.columna-lista .lista-boveda button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: "marca nombre" "marca nota";
+  gap: 0 8px;
+  align-items: center;
+  height: auto;
+  padding: 7px 10px;
+  text-align: left;
+}
+.columna-lista .lista-boveda .monograma {
+  grid-area: marca;
+}
+.columna-lista .lista-boveda .nombre {
+  grid-area: nombre;
+}
+.columna-lista .lista-boveda .nota {
+  grid-area: nota;
+}
+/* El glifo del tipo sobra en una columna estrecha: lo que hay que leer ahí es el
+   nombre, y el monograma ya distingue las filas de un vistazo. */
+.columna-lista .lista-boveda .clase {
+  display: none;
+}
+.columna-lista li[data-elegida="si"] {
+  background: color-mix(in oklab, var(--relleno) 18%, transparent);
+  border-radius: var(--radio);
+}
+.columna-ficha .panel {
+  margin: 0;
+}
+/* Las acciones, ya en la barra de herramientas, no son botones de formulario. */
+.acciones-arriba {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+/* El usuario, debajo del nombre y alineado con él: en la fila ancha va a la derecha
+   del todo porque hay sitio, y apilado eso lo deja flotando en su propia columna. */
+.columna-lista .lista-boveda .nota {
+  margin-left: 0;
+  text-align: left;
+}
