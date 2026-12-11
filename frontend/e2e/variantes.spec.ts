@@ -52,6 +52,23 @@ const candidatas = ["hoy", ...readdirSync(DONDE)
   .filter((id) => CATALOGO.find((v) => v.id === id)?.ronda === RONDA)
   .sort()];
 
+/**
+ * **Las capturas van a densidad 2, que es la de cualquier Mac** (2026-12-11, pedido
+ * por el cliente).
+ *
+ * Este servidor pinta a densidad 1, y ahí el navegador **redondea a un píxel entero
+ * el filete de medio píxel** con el que macOS dibuja un campo (ADR 0068). O sea que
+ * todas las capturas de esta fase le han estado enseñando cada línea **más gruesa de
+ * lo que es**, y sobre eso se decide el aspecto. Se vio midiendo el campo del
+ * formulario: 24 de alto, radio 6 y letra de 13 —el kit clavado— con el filete
+ * saliendo a 1 px.
+ *
+ * No cambia ni una medida: `deviceScaleFactor` es cuántos píxeles de pantalla se
+ * pintan por cada píxel de CSS, así que la disposición y las aserciones de geometría
+ * son las mismas. Lo único que cuesta son capturas de cuatro veces el peso.
+ */
+test.use({ deviceScaleFactor: 2 });
+
 test.describe("Variantes", () => {
   test.skip(!process.env.VARIANTES, "Solo cuando se piden con VARIANTES=1");
   test.describe.configure({ timeout: 120_000 });

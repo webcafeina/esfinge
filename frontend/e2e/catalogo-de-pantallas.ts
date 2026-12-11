@@ -57,8 +57,10 @@ export type Pantalla = {
   /** Para las que faltan: por qué importa y qué hay que preparar. */
   nota?: string;
   /**
-   * Un **primer plano de un elemento**, a escala real (`scale: "css"`), en vez de
-   * la ventana entera. Son las que juzgan el trazo y la densidad de una pieza: a
+   * Un **primer plano de un elemento**, a la densidad de la pantalla
+   * (`scale: "device"`), en vez de la ventana entera. **Era `"css"`** hasta que las
+   * capturas pasaron a densidad 2: con `"css"` el recorte se vuelve a bajar a 1x,
+   * o sea que el primer plano perdía el detalle justo donde se mira el detalle. Son las que juzgan el trazo y la densidad de una pieza: a
    * tamaño de ventana no se puede decidir si un glifo se distingue a 16 px.
    */
   detalle?: true;

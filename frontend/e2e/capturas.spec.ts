@@ -13,6 +13,23 @@ import {
 import { PESTANAS_DE_AJUSTES, idDePestana } from "./catalogo-de-pantallas";
 
 
+/**
+ * **Las capturas van a densidad 2, que es la de cualquier Mac** (2026-12-11, pedido
+ * por el cliente).
+ *
+ * Este servidor pinta a densidad 1, y ahí el navegador **redondea a un píxel entero
+ * el filete de medio píxel** con el que macOS dibuja un campo (ADR 0068). O sea que
+ * todas las capturas de esta fase le han estado enseñando cada línea **más gruesa de
+ * lo que es**, y sobre eso se decide el aspecto. Se vio midiendo el campo del
+ * formulario: 24 de alto, radio 6 y letra de 13 —el kit clavado— con el filete
+ * saliendo a 1 px.
+ *
+ * No cambia ni una medida: `deviceScaleFactor` es cuántos píxeles de pantalla se
+ * pintan por cada píxel de CSS, así que la disposición y las aserciones de geometría
+ * son las mismas. Lo único que cuesta son capturas de cuatro veces el peso.
+ */
+test.use({ deviceScaleFactor: 2 });
+
 test.describe("Capturas", () => {
   test.skip(!process.env.CAPTURAS, "Solo cuando se piden con CAPTURAS=1");
 
@@ -177,8 +194,8 @@ test.describe("Capturas", () => {
     await page.locator("#sugerencia-activar").waitFor({ state: "visible", timeout: 20_000 });
     await page.waitForTimeout(400);
     await foto("6a-sugerencia");
-    await page.locator("#sugerencia-activar").screenshot({ path: `${donde}/6b-sugerencia-cerca-${tema}.png`, scale: "css" });
-    await page.locator(".sugerencia").screenshot({ path: `${donde}/6c-sugerencia-tarjeta-${tema}.png`, scale: "css" });
+    await page.locator("#sugerencia-activar").screenshot({ path: `${donde}/6b-sugerencia-cerca-${tema}.png`, scale: "device" });
+    await page.locator(".sugerencia").screenshot({ path: `${donde}/6c-sugerencia-tarjeta-${tema}.png`, scale: "device" });
 
     // **La casilla de desbloquear va PRIMERO, y el orden no es un gusto: es el
     // único que el producto permite.**
@@ -229,7 +246,7 @@ test.describe("Capturas", () => {
     // Y de cerca, que es donde se juzga el trazo: a tamaño de pantalla completa
     // esto son setenta píxeles y no se ve si se lee como una huella o como un
     // arcoíris. La primera versión era lo segundo.
-    await page.locator("#boveda-con-el-sistema").screenshot({ path: `${donde}/7b-huella-cerca-${tema}.png`, scale: "css" });
+    await page.locator("#boveda-con-el-sistema").screenshot({ path: `${donde}/7b-huella-cerca-${tema}.png`, scale: "device" });
 
     // **Esperando**: con el diálogo del sistema delante. Aquí no hay diálogo, así
     // que se congela la clase a mano para poder ver el latido a medio camino.
@@ -283,11 +300,11 @@ test.describe("Capturas", () => {
     // identidad. De cerca y con la escala de CSS, que a tamaño de pantalla no se
     // ve lo que se ve en un Mac.
     // La segunda `.boveda-barra`: la primera es la de «Nueva» y «Cerrar la bóveda».
-    await page.locator(".boveda-barra").nth(1).screenshot({ path: `${donde}/8a-clases-${tema}.png`, scale: "css" });
+    await page.locator(".boveda-barra").nth(1).screenshot({ path: `${donde}/8a-clases-${tema}.png`, scale: "device" });
     // Y con la de llaves activa, que es el glifo nuevo y el que convive con el de
     // credencial: los dos son una llave y lo que los separa es la orientación.
     await page.getByRole("tab", { name: "Llaves de acceso", exact: true }).click();
-    await page.locator(".boveda-barra").nth(1).screenshot({ path: `${donde}/8d-clases-llave-${tema}.png`, scale: "css" });
+    await page.locator(".boveda-barra").nth(1).screenshot({ path: `${donde}/8d-clases-llave-${tema}.png`, scale: "device" });
     await page.getByRole("tab", { name: "Todo", exact: true }).click();
 
     // **Y la lista entera, que es la pantalla principal del producto y no se estaba
@@ -357,7 +374,7 @@ test.describe("Capturas", () => {
     // Y la tira de clases con la de Wi-Fi activa, que es el glifo nuevo.
     await aLaLista();
     await page.getByRole("tab", { name: "Wi-Fi", exact: true }).click();
-    await page.locator(".boveda-barra").nth(1).screenshot({ path: `${donde}/8g-clases-wifi-${tema}.png`, scale: "css" });
+    await page.locator(".boveda-barra").nth(1).screenshot({ path: `${donde}/8g-clases-wifi-${tema}.png`, scale: "device" });
 
     // El apartado de proyectos (ADR 0050): vacío, creando y con uno dentro.
     await page.locator(".lateral").getByRole("button", { name: "Proyectos", exact: true }).click();
@@ -412,19 +429,19 @@ test.describe("Capturas", () => {
     await page.waitForTimeout(300);
     await page
       .locator(".panel:visible .proyectos")
-      .screenshot({ path: `${donde}/9j-lista-con-abierto-${tema}.png`, scale: "css" });
+      .screenshot({ path: `${donde}/9j-lista-con-abierto-${tema}.png`, scale: "device" });
     // La barra de cerca, con la escala del CSS: el antetítulo son once píxeles y a
     // tamaño de pantalla no se ve si se lee o si pelea con el nombre.
-    await page.locator(".herramientas").screenshot({ path: `${donde}/9h-barra-proyecto-${tema}.png`, scale: "css" });
+    await page.locator(".herramientas").screenshot({ path: `${donde}/9h-barra-proyecto-${tema}.png`, scale: "device" });
     // La barra lateral tiene **dos** `nav` —las secciones y Ajustes abajo—, así que
     // sin nombrar cuál Playwright falla por modo estricto.
     await page
       .locator('.lateral nav[aria-label="Secciones"]')
-      .screenshot({ path: `${donde}/9i-lateral-proyecto-${tema}.png`, scale: "css" });
+      .screenshot({ path: `${donde}/9i-lateral-proyecto-${tema}.png`, scale: "device" });
     // Y el segundo clic, que es el que dice lo que va a pasar.
     await page.locator(".herramientas .salir-proyecto").click();
     await page.waitForTimeout(200);
-    await page.locator(".herramientas").screenshot({ path: `${donde}/9j-barra-salir-${tema}.png`, scale: "css" });
+    await page.locator(".herramientas").screenshot({ path: `${donde}/9j-barra-salir-${tema}.png`, scale: "device" });
 
     // **Se sale antes de acabar.** Una captura que deje la ventana dentro de un proyecto
     // deja a las pruebas siguientes mirando otra bóveda, y eso ya tiró una publicación.
@@ -558,7 +575,7 @@ test.describe("Capturas", () => {
     await page
       .locator(".codigo-unico")
       .first()
-      .screenshot({ path: `${donde}/b-codigo-de-un-solo-uso-${tema}.png`, scale: "css" });
+      .screenshot({ path: `${donde}/b-codigo-de-un-solo-uso-${tema}.png`, scale: "device" });
 
     // Y con la contraseña destapada, que es lo que esa pantalla existe para enseñar.
     await dentro.getByRole("button", { name: "Ver", exact: true }).first().click();

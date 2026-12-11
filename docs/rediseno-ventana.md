@@ -104,6 +104,25 @@ debajo, «Vale 16 s más». **A decidir:** cuál de las dos se queda.
 **La pestaña de clase activa no enseña su rótulo**, que sí es un fallo y está en
 [deuda.md](deuda.md) con lo medido.
 
+### Las capturas van a densidad 2 (2026-12-11)
+
+**Este servidor pinta a densidad 1, y ahí se redondea a un píxel entero el filete de medio píxel**
+con el que macOS dibuja un campo (ADR 0068). O sea que todas las capturas de esta fase han enseñado
+cada línea **más gruesa de lo que es**, y sobre eso se estaba decidiendo el aspecto. Lo destapó una
+pregunta del cliente —«el input debe ser el nativo de mac golden gate»— que se contestó **midiendo**:
+24 de alto, radio 6 y letra de 13, el kit clavado, con el filete saliendo a 1 px.
+
+No cambia ni una medida: `deviceScaleFactor` es cuántos píxeles de pantalla se pintan por cada píxel
+de CSS, así que la disposición y las aserciones de geometría son las mismas. Lo que cuesta son
+capturas de cuatro veces el peso.
+
+**Y los primeros planos pasan de `scale: "css"` a `"device"`**: con `"css"` el recorte se vuelve a
+bajar a 1x, o sea que el primer plano perdía el detalle **justo donde se mira el detalle**.
+
+**Lo que sigue apartándose del kit, a propósito**: el color del filete. La paleta parte del gris de
+Apple (`#8c8c8c`) y lo oscurece hasta cumplir 3:1 sobre su fondo, que es el suelo de la casa para una
+línea; queda en `#777777`. **A decidir** si para esa línea se baja el umbral.
+
 ### La auditoría de pintura, mirando las pantallas (2026-12-11)
 
 **El formulario de una entrada es lo único de la bóveda que sigue con la anatomía de la base**, y
