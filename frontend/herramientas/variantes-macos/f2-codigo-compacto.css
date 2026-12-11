@@ -1,0 +1,20 @@
+/* Una fila: rótulo · cifras · segundos · Copiar. El hueco elástico va detrás del
+   rótulo, que es lo que empuja el dato a la derecha sin tocar el ancho de nada. */
+:root[data-sistema="darwin"] .codigo-en-fila .fila {
+  align-items: baseline;
+  gap: var(--espacio-2);
+}
+:root[data-sistema="darwin"] .codigo-en-fila .fila label {
+  margin-right: auto;
+}
+:root[data-sistema="darwin"] .codigo-en-fila .dato.codigo-unico {
+  margin: 0;
+}
+/* Los segundos son la única señal de tiempo que queda, así que van en la tinta
+   apagada y no en el oro: el oro rellena y la piedra escribe (ADR 0021), y aquí esto
+   es texto. */
+:root[data-sistema="darwin"] .codigo-reloj {
+  color: var(--apagado);
+  font-size: var(--texto-chico);
+  font-variant-numeric: tabular-nums;
+}

@@ -5,6 +5,9 @@ import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 
 import { MAESTRA, abrirLaBoveda, laVentana, pasarLaBienvenida, raiz } from "./ayuda-capturas";
+// El catálogo dice de qué ronda es cada candidata, y es el mismo que lee la galería:
+// dos listas de rondas se desalinearían solas, que aquí ya ha costado nueve veces.
+import { VARIANTES as CATALOGO } from "../herramientas/variantes-macos/catalogo.mjs";
 
 /**
  * Retrata cada candidata del rediseño sobre la aplicación **de verdad**.
@@ -25,6 +28,15 @@ const CARPETA = `capturas/variantes-${process.env.CAPTURAS_SISTEMA ?? "darwin"}`
 // que Playwright cuenta como «no hay pruebas», que no se parece a la causa.
 const DONDE = join(dirname(fileURLToPath(import.meta.url)), "..", "herramientas", "variantes-macos");
 
+// **Sólo se retrata la ronda que se va a enseñar, y la variable es la misma que lee
+// la galería.** Hasta la sexta esto disparaba las veinticuatro candidatas en cada
+// pasada: diez minutos para enseñar cinco, y —lo que de verdad importa— **con las de
+// las rondas cerradas en rojo**, porque lo que proponían ya está en la aplicación y
+// entonces su DOM no cambia. La guarda tenía razón; lo que estaba mal era preguntarle.
+// Se quedan en el disco a propósito: son el registro de lo que se descartó y por qué,
+// y volver a mirarlas es poner la ronda y repetir.
+const RONDA = Number(process.env.GALERIA_RONDA ?? 1);
+
 const candidatas = ["hoy", ...readdirSync(DONDE)
   // **Todo lo que empieza por `comun` es ayuda compartida, no una candidata.** Antes
   // se nombraba `comun.js` a secas y la Tanda B estrenó un segundo fichero común:
@@ -32,6 +44,7 @@ const candidatas = ["hoy", ...readdirSync(DONDE)
   // una candidata vacía, con su captura idéntica a hoy y su guarda en rojo.
   .filter((f) => f.endsWith(".js") && !f.startsWith("comun"))
   .map((f) => f.replace(/\.js$/, ""))
+  .filter((id) => CATALOGO.find((v) => v.id === id)?.ronda === RONDA)
   .sort()];
 
 test.describe("Variantes", () => {
@@ -202,6 +215,19 @@ test.describe("Variantes", () => {
       // que existe también cuando está vacía.
       await dentro.getByText(/en total/).first().waitFor({ timeout: 20_000 });
 
+      // **La tarjeta de Touch ID se contesta antes de retratar nada**, y no es
+      // cosmético. Mide 180 px —medido con una sonda: la pantalla entera son 644—,
+      // sale **una sola vez en la vida de una bóveda** y aquí aparecía en las
+      // dieciséis candidatas empujando por debajo del borde justo lo que se decide:
+      // en la ficha dejaba el código de un solo uso **cortado por la mitad**, que es
+      // el bloque de la ronda 6. Una galería que corta lo que se compara no se puede
+      // mirar, y eso no se vio leyendo: se vio abriendo la captura.
+      //
+      // Se contesta con «Ahora no», que es lo que hace cualquiera, y queda apuntado
+      // en las preferencias de esa bóveda, así que basta una vez por tanda.
+      const ahoraNo = dentro.getByRole("button", { name: "Ahora no", exact: true });
+      if (await ahoraNo.count()) await ahoraNo.first().click();
+
       // **«¿Está ya?» se pregunta esperando, no contando.** `count()` es una foto
       // instantánea: la bóveda contesta por HTTP y entre dos líneas seguidas la lista
       // pasa de cero filas a tenerlas todas —medido, imprimiendo las dos cosas—, así
@@ -227,6 +253,16 @@ test.describe("Variantes", () => {
         await page.locator("#boveda-usuario").fill("alvaro@webcafeina.com");
         await page.locator("#boveda-secreto").fill("una-contraseña-de-ejemplo");
         await page.locator("#boveda-sitios").fill("app.brevo.com");
+        // **Y una semilla de segundo factor, que es lo que hace aparecer el código de
+        // un solo uso en la ficha.** Sin ella ese bloque no existe, así que una
+        // candidata que proponga taparlo o darle otro sitio **se retrataría igual que
+        // hoy** y la galería diría «no ha hecho nada» estando bien. Es la misma lección
+        // que la segunda entrada: una escena sin el dato no puede juzgar la decisión.
+        //
+        // La semilla es el vector de ejemplo de todo el mundo —`JBSWY3DP…`—, y no una
+        // cadena inventada: cualquier ristra de letras es base32 válida, así que una mal
+        // puesta no da error, da un código que no es el que espera nadie.
+        await page.locator("#boveda-totp").fill("JBSWY3DPEHPK3PXP");
         await boton("Guardar").click();
       }
       // **Y una segunda entrada, distinta.** Con una sola, una candidata que propone

@@ -1,0 +1,7 @@
+/* El botón de texto al pie hereda el tamaño del recuento, que es la letra pequeña:
+   dentro de una nota, un botón con la letra de cuerpo se lee como otra cosa. */
+:root[data-sistema="darwin"] .nota button.discreto {
+  font-size: inherit;
+  height: auto;
+  padding: 0;
+}

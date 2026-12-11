@@ -281,4 +281,97 @@ export const VARIANTES = [
       "Deja **una fila con dos centros**: uno a cada extremo. Y «Borrar» sigue siendo un botón con " +
       "relleno, así que pesa menos que hoy pero no poco.",
   },
+  {
+    id: "e1-traer-como-seguridad",
+    ronda: 6,
+    titulo: "Traer y exportar, plegado",
+    pregunta: "¿Qué hace la pantalla de la bóveda con los 216 px que no son la bóveda?",
+    mirar: {
+      lista: "Debajo del recuento ya no hay formulario: **una sola fila** que dice «Traer de otro gestor, o exportar…».",
+    },
+    porque:
+      "Medido con una sonda: con una entrada dentro la pantalla mide 644 px y ese bloque se lleva " +
+      "**216**, el equivalente a cinco filas y media de lista, siempre desplegado. Y la respuesta ya " +
+      "está en la propia pantalla: «Seguridad» es igual de peligrosa y se usa igual de poco, y ocupa " +
+      "**24** porque es una fila que abre lo suyo. Esta candidata no estrena ningún patrón: usa el que " +
+      "aquí ya se usa dos veces.",
+    pega:
+      "Traer de otro gestor es **lo primero que hace quien estrena Esfinge**, y plegado hay que saber " +
+      "que está. La nota de que algunos gestores exportan varios ficheros —que se escribió porque " +
+      "alguien se dejó media bóveda fuera sin que nada se lo dijera— se va dentro del pliegue.",
+  },
+  {
+    id: "e2-traer-al-pie",
+    ronda: 6,
+    titulo: "Traer y exportar, al pie",
+    pregunta: "¿Y si eso no es una sección, sino el pie de la lista?",
+    mirar: {
+      lista: "El recuento de entradas termina en **«· Traer o exportar…»**, con la letra pequeña. Debajo, nada.",
+    },
+    porque:
+      "Se hace una vez, el primer día, y el día que se hace se va a buscar. Colgado del recuento —que " +
+      "es el pie natural de la lista— la pantalla se queda con la bóveda y nada más, y sigue habiendo " +
+      "una puerta a la vista. Es el trato que macOS da a lo de este rango en una ventana con lista.",
+    pega:
+      "Deja **dos cosas distintas en una línea**: cuántas entradas hay y una acción. Y con la letra " +
+      "pequeña es lo menos visible de la pantalla, que para lo primero que hace alguien nuevo puede " +
+      "ser demasiado poco.",
+  },
+  {
+    id: "e3-traer-a-ajustes",
+    ronda: 6,
+    titulo: "Traer y exportar, a Ajustes",
+    pregunta: "¿Esto es parte de la bóveda, o administración que está aquí por costumbre?",
+    mirar: {
+      lista: "Debajo del recuento, **una línea que dice dónde está**: «están en Ajustes → Bóveda». Ni formulario ni botón.",
+    },
+    porque:
+      "Lo que vive en esta pantalla se usa a diario; traer de otro gestor se hace una vez en la vida " +
+      "del programa. Y hay precedente dentro de la casa: la contraseña maestra, la clave de " +
+      "recuperación, el borrado de la bóveda y el permiso de los agentes **ya están en Ajustes** y " +
+      "nadie los echa de menos aquí. Deja el rastro a propósito: quitarlo callando sería «la pantalla " +
+      "existe y está donde no se mira».",
+    pega:
+      "**No es CSS.** Mover eso de verdad es sacar `Traer` de `boveda.tsx` y montarlo en la pestaña " +
+      "Bóveda de Ajustes, con su estado y su aviso, en los cuatro sistemas. Y manda a alguien nuevo " +
+      "a Ajustes el primer día, que es justo donde no sabe que tiene que entrar.",
+  },
+  {
+    id: "f1-codigo-tapado",
+    ronda: 6,
+    titulo: "El código, tapado como el resto",
+    pregunta: "¿Por qué el segundo factor se ve y la contraseña no?",
+    mirar: {
+      ficha: "Donde estaban las cifras hay **puntos**, y en la fila del rótulo aparece **«Ver»** delante de «Copiar».",
+    },
+    porque:
+      "En esta ficha la contraseña, el número de una tarjeta y el de un documento van bajo puntos " +
+      "suspensivos, y el segundo factor sale a la vista **sin que nadie lo pida**: quien pase por " +
+      "detrás lo lee. Taparlo deja una sola regla en la pantalla —aquí nada se enseña hasta que se " +
+      "pide— en vez de dos parecidas.",
+    pega:
+      "**Entra con un argumento escrito en contra, y está en el fuente de ese componente**: se enseña " +
+      "destapado a propósito porque caduca en treinta segundos y hay que poder teclearlo mirando la " +
+      "pantalla, que es lo que hace cualquier autenticador. Tapado, cada uso son dos gestos y el " +
+      "plazo corre mientras se pulsa. Y lo que de verdad es el segundo factor —la semilla— no está " +
+      "aquí: vive en el editor y no se enseña nunca.",
+  },
+  {
+    id: "f2-codigo-compacto",
+    ronda: 6,
+    titulo: "El código, en una fila",
+    pregunta: "¿Cuántas veces hace falta decir el tiempo que queda?",
+    mirar: {
+      ficha: "El bloque pasa de **cuatro líneas a una**: rótulo, las cifras grandes, «23 s» y «Copiar». Se van la barra de progreso y la frase «Vale 23 s más».",
+    },
+    porque:
+      "Hoy ese bloque dice el tiempo **tres veces** —la barra, la frase y las cifras cambiando— para " +
+      "un dato que se teclea en dos segundos, en una ficha donde cada dato ocupa dos líneas. No " +
+      "cambia nada de lo decidido sobre enseñarlo destapado: cambia cuánto sitio ocupa decirlo.",
+    pega:
+      "La barra es lo único que se ve **de un vistazo y sin leer**, que es justo lo que hace falta " +
+      "para decidir si da tiempo a teclearlo o conviene esperar al siguiente. Cambiarla por un número " +
+      "obliga a leer. Y los segundos en texto **no se mueven solos** en una captura: hay que mirarlo " +
+      "en la ventana para saber si se lee bien contando.",
+  },
 ];

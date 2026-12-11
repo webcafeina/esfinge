@@ -1,6 +1,6 @@
 # Estado
 
-Última actualización: **2026-12-10**
+Última actualización: **2026-12-11**
 
 **La 2.85.2 está publicada** (2026-12-04), con el VPS actualizado y comprobado leyendo la
 bóveda de Tempero, y **Firefox y Chrome subieron**. No había fallado por nuestra culpa: el
@@ -28,6 +28,62 @@ corrección en la [ADR 0066](adr/0066-el-marco-en-windows.md).
 
 **Y confirmado: la 2.86.0 abre en su Windows** (2026-12-04, con sus palabras: «Perfecto. Se
 abre.»). Con eso no queda ningún sistema sin ver.
+
+## Lo último: la 2.88.0 publicada, y la ronda 6 a medio retratar (2026-12-11)
+
+**La siguiente acción concreta, y es de una sola orden**: terminar el retrato de la ronda 6 y montar
+su galería.
+
+```sh
+cd frontend && GALERIA_RONDA=6 VARIANTES=1 CAPTURAS_SISTEMA=darwin pnpm exec playwright test variantes
+cd frontend && GALERIA_RONDA=6 node --experimental-strip-types herramientas/galeria-variantes.mjs
+```
+
+Y **antes de nada, `make comprobar`**, que las puertas no han corrido sobre lo que hay escrito del
+arnés —se cierra escribiendo y se comprueba al volver—. Después: mirar las capturas una a una con la
+lista de preguntas delante, publicar la galería como artefacto y enseñársela. **Nada de la ronda 6 se
+le ha enseñado todavía.**
+
+### Lo que está escrito y sin retratar
+
+Las cinco candidatas viven en `frontend/herramientas/variantes-macos/`, con su ficha en
+`catalogo.mjs`. **Son dos preguntas independientes** y se puede elegir una de cada, o ninguna:
+
+- **Qué hace la bóveda con los 216 px que no son la bóveda.** Medido con una sonda: con una entrada
+  dentro la pantalla mide **644 px** y el bloque de traer/exportar se lleva **216** —cinco filas y
+  media de lista—, siempre desplegado. Al lado, «Seguridad» hace lo mismo en **24**, porque es una
+  fila que abre lo suyo. Candidatas: `e1` plegado como Seguridad, `e2` al pie del recuento, `e3` a
+  Ajustes → Bóveda (**ésta no es CSS** y lo dice su pega).
+- **La asimetría de la ficha**: la contraseña va tapada y el código de un solo uso sale a la vista,
+  con el tiempo dicho **tres veces** —barra, frase y las cifras cambiando—. Candidatas: `f1` tapado
+  con «Ver» —que **entra con un argumento escrito en contra**, en el fuente de ese componente: se
+  enseña destapado porque caduca en treinta segundos y hay que poder teclearlo mirando— y `f2` en una
+  fila, de cuatro líneas a una.
+
+### Tres cosas del arnés que se arreglaron hoy, y por qué
+
+- **Se siembra una semilla de segundo factor** en la primera entrada. Sin ella la ficha no enseña
+  ningún código, así que `f1` y `f2` se retratarían **idénticas a hoy** y la guarda diría «no ha hecho
+  nada» estando bien. Es la lección de la segunda entrada, otra vez: una escena sin el dato no puede
+  juzgar la decisión.
+- **La tarjeta de Touch ID se contesta con «Ahora no» antes de retratar.** Mide 180 de los 644 px,
+  sale una sola vez en la vida de una bóveda y llevaba **seis rondas** empujando por debajo del borde
+  justo lo que se compara: en la ficha dejaba el código **cortado por la mitad**. No lo dijo leer el
+  código: lo dijo abrir la captura.
+- **El retrato se filtra por ronda**, con la misma variable que lee la galería (`GALERIA_RONDA`).
+  Antes disparaba las veinticuatro candidatas en cada pasada —diez minutos para enseñar cinco— y,
+  desde que lo de las rondas 3 y 5 está implementado, **tres salían en rojo**: proponen lo que la
+  aplicación ya hace, así que su DOM no cambia. La guarda tenía razón; lo que estaba mal era
+  preguntarle. Las viejas se quedan en el disco como registro de lo descartado.
+
+**Y una advertencia para quien retome**: ese filtro **se escribió y no se ha llegado a ejecutar**.
+La última pasada completa fue la de antes del filtro, con esos tres rojos dentro.
+
+### Y el generador de galerías, con un sitio por ronda
+
+Tenía **tres ternarios paralelos** —título, entradilla y pantallas— que había que ampliar a la vez en
+cada ronda. Ahora hay un objeto `RONDAS` y una `RESERVA`. Es la novena vez que una regla en varias
+listas cuesta algo aquí.
 
 ## Lo último: la Tanda A del rediseño de la ventana, cerrada (2026-12-10)
 

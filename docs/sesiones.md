@@ -5,6 +5,44 @@ dejó aunque se pierda la conversación.
 
 Plantilla al final.
 
+## 2026-12-11 · El DMG que decía «dañada», la 2.88.0, y la ronda 6 a medio retratar
+
+- **El Mac mini nuevo no abría el DMG: «Esfinge está dañada».** La causa era nuestra y la nombró
+  `codesign --verify` en su máquina: Wails firma el `.app` al compilar y **el flujo le metía dos
+  binarios dentro después** —el puente del navegador y el servidor MCP—, rompiendo el sello. Un
+  sello roto **no es lo mismo que no tener firma**: sin firma macOS deja abrir desde Ajustes, como
+  hace con Apolo; con el sello roto dice «dañada» y no ofrece nada. Se firma ahora en
+  `armar-dmg.sh`, de dentro afuera y con `--verify` al lado.
+- **Y antes de eso di tres causas por buenas sin medir ninguna** —que si los otros Mac eran Intel,
+  que si el macOS del mini era más estricto, que si no firmábamos nada—, **y las tres eran falsas**.
+  Lo resolvió una orden que tecleó él. Apuntado en `CLAUDE.md`.
+- **La verificación del 19 de noviembre no cubría esto**: se instaló con el cask de Homebrew, que
+  quita la cuarentena, así que Gatekeeper no llegó a opinar. El camino de bajar el DMG con el
+  navegador **no lo había recorrido nadie**.
+- **Publicada la 2.88.0**, en dos intentos. El primero murió en «Windows · instalador · amd64» con
+  `unzip: command not found` **y la suma ya comprobada**: `windows-latest` ya no trae NSIS y la
+  imagen de ARM sí, así que el camino que lo baja **lo estrenó una publicación** después de existir
+  meses. Lo saca ahora `herramientas/desempaquetar`, en Go como el `.mcpb`. Van **cuatro** veces con
+  esa regla. La etiqueta se reusó —nada había publicado con ese número— con el visto bueno de él.
+- **Verificado**: el DMG en su Mac mini M1 —sale el aviso de siempre, se acepta en Ajustes del
+  Sistema y abre—, el VPS a la 2.88.0 leyendo la bóveda de Tempero, y a mano los canales que la
+  puerta cancelada no llegó a comprobar: el PKGBUILD de la web, APT y RPM sirven la 2.88.0.
+- **El tap de Homebrew se queda en la 2.87.1**: su puerta se canceló **dos veces** por no haber
+  corredor de macOS —ni un paso ejecutado, quince minutos y un segundo—. **Lo dejó él para la
+  versión siguiente**, y puede: el cask lleva `auto_updates`, así que sólo afecta a una instalación
+  nueva; la pega real es la fórmula de la línea de comandos, que no se actualiza sola.
+- **Montada la ronda 6 de la Tanda B** —traer/exportar y el código de un solo uso—, con las cinco
+  candidatas escritas, el arnés sembrando una semilla de segundo factor, la tarjeta de Touch ID
+  contestada antes de retratar y el retrato filtrado por ronda. **Nada de esto se le ha enseñado:**
+  el último retrato completo es el de antes del filtro.
+- **Dos verdes que no lo eran, los dos míos**: `${PIPESTATUS[0]}` es de bash y el shell de aquí es
+  zsh, así que `COMPROBAR=` salía vacío; y leí la cola del retrato en vez de su resultado, con seis
+  pruebas en rojo dentro.
+- **Queda abierto**: terminar el retrato de la ronda 6 y enseñarle la galería; el tap de Homebrew en
+  la siguiente versión; que los dos instaladores de Windows se armen con **NSIS distintos**
+  (`deuda.md`); y lo de siempre por detrás —el menú de Snap, maximizar en KDE, el intermitente de la
+  banda y el inglés—.
+
 ## 2026-12-10 · La Tanda A del rediseño de la ventana, cerrada
 
 - **Lo decidido por el cliente, sobre galerías de capturas de la aplicación de verdad** (ADR 0077):

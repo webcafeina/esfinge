@@ -48,3 +48,52 @@ globalThis.camposDeLaFicha = () =>
       return { fila, rotulo };
     })
     .filter((c) => c.rotulo);
+
+// --- Ronda 6 -----------------------------------------------------------------
+
+// El bloque de traer y exportar, por **su rótulo** y no por su posición: debajo de la
+// lista hay dos `.grupo` y media galería consiste en moverlos.
+globalThis.grupoDeTraer = () =>
+  [...document.querySelectorAll(".contenido .grupo")].find(
+    (g) =>
+      g.getBoundingClientRect().height > 0 &&
+      (g.querySelector("label")?.textContent ?? "").trim() === "Traer de otro gestor",
+  ) ?? null;
+
+// La nota del total de entradas, que es el pie de la lista y el sitio donde dos
+// candidatas quieren colgar algo.
+globalThis.notaDelTotal = () =>
+  [...document.querySelectorAll(".contenido .nota")].find(
+    (n) => n.getBoundingClientRect().height > 0 && /en total/.test(n.textContent),
+  ) ?? null;
+
+// El bloque del código de un solo uso dentro de una ficha, con sus piezas sueltas:
+// la fila del rótulo, las cifras, la barra de progreso y la nota de los segundos.
+// **Tres de ellas dicen el tiempo**, que es justo lo que esta ronda pregunta.
+globalThis.bloqueDelCodigo = () => {
+  const cifras = globalThis.visible(".contenido .dato.codigo-unico");
+  if (!cifras) return null;
+  const caja = cifras.closest(".dato-fila");
+  return {
+    caja,
+    cifras,
+    fila: caja.querySelector(".fila"),
+    rotulo: caja.querySelector("label"),
+    barra: caja.querySelector(".barra-progreso"),
+    nota: [...caja.querySelectorAll(".nota")].find((n) => /\bs más/.test(n.textContent)) ?? null,
+    copiar: [...caja.querySelectorAll("button")].find((b) => b.textContent.trim() === "Copiar"),
+  };
+};
+
+// Un botón discreto que despliega, como el de «Exportar las llaves de acceso…» y el
+// de «Seguridad»: **el idioma que la pantalla ya tiene** para algo que ocupa sitio y
+// se usa una vez al año. Se monta a mano porque una maqueta no puede llamar a React.
+globalThis.tiradorDiscreto = (texto) => {
+  const caja = document.createElement("div");
+  caja.className = "botones";
+  const b = document.createElement("button");
+  b.className = "discreto";
+  b.textContent = texto;
+  caja.appendChild(b);
+  return caja;
+};
