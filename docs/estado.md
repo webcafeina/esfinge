@@ -49,6 +49,9 @@ abre.»). Con eso no queda ningún sistema sin ver.
 
 No hay versión publicada con esto: está en `main` y sin etiqueta.
 
+**Las capturas de macOS quedaron a medias** al cortar: `frontend/capturas/darwin` está entera y es
+del árbol final, y `darwin-vidrio` se paró a mitad. `make capturas-macos` rehace las dos.
+
 **Lo que eligió sobre la galería de la ronda 8** ([ADR 0081](adr/0081-cifrar-o-descifrar.md)), que
 no se vuelve a discutir. Eligió **las cuatro candidatas** y corrigió un nombre:
 
