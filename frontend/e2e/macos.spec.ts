@@ -38,6 +38,28 @@ function seccion(page: Page, nombre: string) {
 }
 
 /**
+ * **La sección que cifra y descifra** (Tanda C, 2026-12-14).
+ *
+ * Eran dos filas y son una con un conmutador dentro, así que el nombre de la fila
+ * va en una constante: las pruebas que sólo quieren llegar ahí no tienen por qué
+ * saber cómo se llama hoy, y las que hablan de **modo** piden el conmutador, que es
+ * otra cosa y tiene su propio ayudante.
+ */
+const LA_SECCION = "Cifrar o descifrar";
+
+/** El conmutador de dentro de la tarjeta, que es lo que elige qué se hace. */
+function conmutador(page: Page, cual: "Cifrar" | "Descifrar") {
+  return page.locator(".contenido .panel:visible").getByRole("tab", { name: cual, exact: true });
+}
+
+/** Lleva a la mitad de descifrar: la sección, y dentro el conmutador. */
+async function aDescifrar(page: Page) {
+  await seccion(page, LA_SECCION).click();
+  await conmutador(page, "Descifrar").click();
+  await expect(page.getByLabel("El texto cifrado"), "no se ha llegado a descifrar").toBeVisible();
+}
+
+/**
  * Lleva a «Cifrar», que es donde trabaja esta prueba.
  *
  * **Desde el 2026-12-10 la aplicación abre en la bóveda** (ADR 0077), así que la
@@ -50,7 +72,7 @@ function seccion(page: Page, nombre: string) {
  * sería el mismo plazo agotado y el mismo desconcierto.
  */
 async function aCifrar(page: Page) {
-  await seccion(page, "Cifrar").click();
+  await seccion(page, LA_SECCION).click();
   await expect(page.getByLabel("Qué quieres cifrar"), "no se ha llegado a «Cifrar»").toBeVisible();
 }
 
@@ -89,8 +111,14 @@ test("los controles y los radios son los del kit", async ({ page }) => {
   expect(await alto(boton)).toBe(24);
   expect(await boton.evaluate((b) => getComputedStyle(b).borderRadius)).toBe("6px");
 
-  // El grupo redondea a 10, no a los 14 de la base ni a los 8 de Fluent.
-  const grupo = page.locator(".contenido .grupo:visible").first();
+  // La tarjeta redondea a 10, no a los 14 de la base ni a los 8 de Fluent.
+  //
+  // **Se pregunta por la tarjeta, no por `.grupo`** (Tanda C, 2026-12-14). En las
+  // pantallas de herramienta la tarjeta pasó a ser el panel —contiene la pantalla
+  // entera y no sólo los campos— y el grupo va aplanado dentro, así que medir el
+  // grupo aquí daba radio 0 y no decía nada de lo que esta prueba vigila. Lo que se
+  // nombra es la relación: lo que pinta la tarjeta en esta pantalla.
+  const grupo = page.locator(".contenido .panel.herramienta:visible").first();
   expect(await grupo.evaluate((g) => getComputedStyle(g).borderRadius)).toBe("10px");
   // Y **sin borde**: en macOS un grupo se separa por su superficie, no por una
   // línea. La base le pone medio píxel.
@@ -137,7 +165,10 @@ test("la fila elegida de la barra lateral no se resalta al pasar por encima", as
 
   // En macOS lo que marca el estado es la selección. Un gris al pasar por encima
   // compite con ella, y la base lo pone porque allí sí se hunde.
-  const otra = seccion(page, "Descifrar");
+  // **Una fila que no sea la activa**, que es lo único que esta prueba necesita de
+  // ella. Era «Descifrar» hasta que la Tanda C la juntó con «Cifrar»; el nombre no
+  // es lo que se vigila, así que vale cualquier otra.
+  const otra = seccion(page, "Generar");
   const antes = await otra.evaluate((e) => getComputedStyle(e).backgroundColor);
   await otra.hover();
   const despues = await otra.evaluate((e) => getComputedStyle(e).backgroundColor);
@@ -614,4 +645,145 @@ test("en macOS «Borrar» va al otro extremo de la fila, y en Windows sigue al f
     win.borrar.x,
     "en Windows «Borrar» tiene que seguir al final de la fila: ese sistema tiene su propia fase",
   ).toBeGreaterThan(win.editar.x);
+});
+
+// ------------------------------------------------------------------ la Tanda C
+//
+// Cifrar, descifrar y generar (ADR 0081, 2026-12-14). Lo que es marcado —una sola
+// sección, el error pegado al campo, sin medidor al descifrar— se vigila en
+// `esfinge.spec.ts`, porque vale en los cuatro sistemas. Aquí va lo que es de la
+// hoja de macOS.
+
+/** La caja de un elemento, para comparar una pieza contra otra. */
+function cajaDe(l: Locator) {
+  return l.evaluate((e) => {
+    const r = e.getBoundingClientRect();
+    return { x: r.left, ancho: r.width, derecha: r.right, arriba: r.top, abajo: r.bottom };
+  });
+}
+
+test("al cifrar, la tarjeta contiene la pantalla y cada control mide lo suyo", async ({ page }) => {
+  await enMacos(page);
+  await seccion(page, LA_SECCION).click();
+
+  const tarjeta = page.locator(".contenido .panel.herramienta:visible");
+  await expect(tarjeta).toHaveCount(1);
+  const area = page.getByLabel("Qué quieres cifrar");
+  await area.fill("un secreto cualquiera");
+  await page.locator("#clave-cifrar").fill("caballo grapa batería correcto");
+  await expect(tarjeta.locator(".medidor:visible")).toHaveCount(1);
+
+  // **La tarjeta la pinta el panel y el grupo de dentro va aplanado.** Antes la
+  // tarjeta eran sólo los campos, y fuera quedaban la entradilla, el aviso y el
+  // botón de la acción.
+  const fondo = (l: Locator) => l.evaluate((e) => getComputedStyle(e).backgroundColor);
+  expect(await fondo(tarjeta), "el panel no pinta la tarjeta").not.toBe("rgba(0, 0, 0, 0)");
+  expect(await fondo(tarjeta.locator(".grupo:visible").first()), "el grupo sigue pintando la suya").toBe(
+    "rgba(0, 0, 0, 0)",
+  );
+
+  // El botón de la acción es el pie del formulario: a la derecha, alineado con el
+  // canto del campo grande, que es lo que marca el ancho del contenido.
+  const t = await cajaDe(tarjeta);
+  const a = await cajaDe(area);
+  const boton = await cajaDe(tarjeta.getByRole("button", { name: "Cifrar", exact: true }));
+  expect(Math.abs(boton.derecha - a.derecha), "el botón no va al canto derecho").toBeLessThanOrEqual(1);
+  expect(boton.abajo).toBeLessThan(t.abajo);
+
+  // **Cada control mide lo que pide su contenido.** Medían todos los 692 px del
+  // grupo: una clave de veinte caracteres en un campo de setenta. El campo grande
+  // se queda entero a propósito, que ahí sí entra una línea ESF1.
+  const clave = await cajaDe(tarjeta.locator(".campo-con-ojo:visible"));
+  const medidor = await cajaDe(tarjeta.locator(".medidor:visible"));
+  const modo = await cajaDe(tarjeta.locator(".grupo .segmentado:visible").first());
+  expect(clave.ancho, "la clave vuelve a medir lo que el campo grande").toBeLessThanOrEqual(320);
+  expect(medidor.ancho, "el medidor no mide lo que su campo").toBeLessThanOrEqual(clave.ancho);
+  expect(modo.ancho, "«Texto | Ficheros» vuelve a estirarse").toBeLessThan(a.ancho / 2);
+  expect(a.ancho, "el campo grande se ha estrechado").toBeGreaterThan(clave.ancho * 2);
+
+  // Y el conmutador de arriba: centrado en la tarjeta y a la medida de sus rótulos.
+  const conmutadorDeArriba = await cajaDe(tarjeta.locator("> .segmentado"));
+  expect(
+    Math.abs(conmutadorDeArriba.x + conmutadorDeArriba.ancho / 2 - (t.x + t.ancho / 2)),
+    "el conmutador no va centrado en la tarjeta",
+  ).toBeLessThanOrEqual(1);
+  expect(conmutadorDeArriba.ancho).toBeLessThan(t.ancho / 2);
+});
+
+test("el conmutador de cifrar y descifrar es uno solo, y su selección se desliza", async ({ page }) => {
+  await enMacos(page);
+  await seccion(page, LA_SECCION).click();
+
+  const barra = page.locator(".contenido .panel.herramienta:visible > .segmentado");
+  await expect(barra).toHaveCount(1);
+  // Sin medir no hay fondo que deslizar, y entonces todo lo demás pasaría solo.
+  await expect(barra).toHaveAttribute("data-medido", "si");
+
+  const donde = () =>
+    barra.evaluate((s) => {
+      const b = s.querySelector<HTMLElement>('[aria-selected="true"]')!;
+      return {
+        fondo: getComputedStyle(s).getPropertyValue("--sel-x").trim(),
+        boton: `${b.offsetLeft}px`,
+        rotulo: (b.textContent || "").trim(),
+      };
+    });
+  const antes = await donde();
+  expect(antes.rotulo).toBe("Cifrar");
+  expect(antes.fondo).toBe(antes.boton);
+
+  // **Se marca el elemento antes de pulsar.** Lo que hace que la selección se
+  // deslice es que el conmutador sea **el mismo** antes y después: la primera
+  // versión pintaba uno dentro de cada mitad, y al pulsar se escondía ése y salía
+  // el otro ya puesto, que es un salto. Si esta marca se pierde, es que ha vuelto.
+  await barra.evaluate((s) => ((s as HTMLElement).dataset.elMismo = "si"));
+  await conmutador(page, "Descifrar").click();
+  await expect(page.getByLabel("El texto cifrado")).toBeVisible();
+  await expect(barra).toHaveAttribute("data-el-mismo", "si");
+
+  await expect.poll(async () => (await donde()).rotulo).toBe("Descifrar");
+  const despues = await donde();
+  expect(despues.fondo, "el fondo no ha seguido a la opción elegida").toBe(despues.boton);
+  expect(despues.fondo).not.toBe(antes.fondo);
+});
+
+test("al generar, ningún rótulo del alfabeto se parte en dos líneas", async ({ page }) => {
+  await enMacos(page);
+  await seccion(page, "Generar").click();
+
+  const pestanas = page.locator(".contenido .panel.herramienta:visible .segmentado [role='tab']");
+  await expect(pestanas).toHaveCount(3);
+
+  // **Se cuentan las líneas del texto, no el alto del botón**: «Letras y números»
+  // salía en dos líneas y **saliéndose de su píldora**, así que el botón medía lo
+  // mismo que sus vecinos y el alto no lo decía. Es el tercer sitio donde el
+  // segmentado rompía un rótulo.
+  const lineas = await pestanas.evaluateAll((botones) =>
+    botones.map((b) => {
+      const rango = document.createRange();
+      rango.selectNodeContents(b);
+      const tops = new Set([...rango.getClientRects()].map((r) => Math.round(r.top)));
+      const texto = rango.getBoundingClientRect();
+      const caja = b.getBoundingClientRect();
+      return {
+        rotulo: (b.textContent || "").trim(),
+        lineas: tops.size,
+        aireIzquierda: texto.left - caja.left,
+        aireDerecha: caja.right - texto.right,
+        ancho: caja.width,
+      };
+    }),
+  );
+  for (const p of lineas) {
+    expect(p.lineas, `«${p.rotulo}» se parte en ${p.lineas} líneas`).toBe(1);
+    // **Y cabe en su segmento, con aire a los dos lados.** Sin partirse, el rótulo
+    // más largo se salía cinco píxeles de su celda por la derecha: el carril se
+    // repartía a partes iguales y a él le tocaba menos de lo que mide. Contar
+    // líneas no lo dice; lo dice comparar el texto con la caja de su botón.
+    expect(p.aireIzquierda, `«${p.rotulo}» se sale por la izquierda`).toBeGreaterThanOrEqual(4);
+    expect(p.aireDerecha, `«${p.rotulo}» se sale por la derecha`).toBeGreaterThanOrEqual(4);
+  }
+  // Y los segmentos siguen siendo iguales, que es como los reparte macOS.
+  const anchos = lineas.map((p) => Math.round(p.ancho));
+  expect(Math.max(...anchos) - Math.min(...anchos), `segmentos desiguales: ${anchos}`).toBeLessThanOrEqual(1);
 });

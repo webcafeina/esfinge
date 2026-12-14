@@ -15,6 +15,28 @@ function seccion(page: Page, nombre: string) {
 }
 
 /**
+ * **La sección que cifra y descifra** (Tanda C, 2026-12-14).
+ *
+ * Eran dos filas y son una con un conmutador dentro, así que el nombre de la fila
+ * va en una constante: las pruebas que sólo quieren llegar ahí no tienen por qué
+ * saber cómo se llama hoy, y las que hablan de **modo** piden el conmutador, que es
+ * otra cosa y tiene su propio ayudante.
+ */
+const LA_SECCION = "Cifrar o descifrar";
+
+/** El conmutador de dentro de la tarjeta, que es lo que elige qué se hace. */
+function conmutador(page: Page, cual: "Cifrar" | "Descifrar") {
+  return page.locator(".contenido .panel:visible").getByRole("tab", { name: cual, exact: true });
+}
+
+/** Lleva a la mitad de descifrar: la sección, y dentro el conmutador. */
+async function aDescifrar(page: Page) {
+  await seccion(page, LA_SECCION).click();
+  await conmutador(page, "Descifrar").click();
+  await expect(page.getByLabel("El texto cifrado"), "no se ha llegado a descifrar").toBeVisible();
+}
+
+/**
  * Lleva a «Cifrar», que es donde trabaja esta prueba.
  *
  * **Desde el 2026-12-10 la aplicación abre en la bóveda** (ADR 0077), así que la
@@ -27,7 +49,7 @@ function seccion(page: Page, nombre: string) {
  * sería el mismo plazo agotado y el mismo desconcierto.
  */
 async function aCifrar(page: Page) {
-  await seccion(page, "Cifrar").click();
+  await seccion(page, LA_SECCION).click();
   await expect(page.getByLabel("Qué quieres cifrar"), "no se ha llegado a «Cifrar»").toBeVisible();
 }
 
@@ -141,7 +163,7 @@ test("cifra un texto y lo vuelve a abrir", async ({ page }) => {
   await expect(page.locator(".aviso:visible")).toHaveCount(1);
   await expect(page.locator(".aviso:visible")).toContainText("no lo abre nadie");
 
-  await seccion(page, "Descifrar").click();
+  await aDescifrar(page);
   await page.getByLabel("El texto cifrado").fill(cifrado);
   await clave(page).fill(CLAVE);
   await accion(page, "Descifrar").click();
@@ -153,13 +175,78 @@ test("cifra un texto y lo vuelve a abrir", async ({ page }) => {
 test("con la clave equivocada lo dice, y no revienta", async ({ page }) => {
   await page.goto("/");
 
-  await seccion(page, "Descifrar").click();
+  await aDescifrar(page);
   await page.getByLabel("El texto cifrado").fill("ESF1.esto-no-es-un-contenedor");
   await clave(page).fill("cualquiera");
   await accion(page, "Descifrar").click();
 
   await expect(page.locator(".error:visible")).toBeVisible({ timeout: 20_000 });
   await expect(page.locator(".error:visible")).toContainText("Esfinge");
+
+  // **El error sale pegado al campo de la clave, no debajo del botón** (Tanda C,
+  // 2026-12-14). Vivía a cinco filas del campo que falló, y es la pantalla donde un
+  // mensaje impreciso ya costó una tarde. Se nombran las dos relaciones —contra el
+  // campo y contra el botón— y no una coordenada, y vale en los cuatro sistemas
+  // porque es marcado y no una hoja.
+  const caja = (sel: string) =>
+    page.locator(sel).evaluate((e) => {
+      const r = e.getBoundingClientRect();
+      return { arriba: r.top, abajo: r.bottom };
+    });
+  const campo = await caja(".contenido .campo-con-ojo:visible");
+  const error = await caja(".contenido .error:visible");
+  const boton = await caja(".contenido .botones:visible button.principal");
+  expect(error.arriba, "el error no va justo debajo del campo").toBeGreaterThanOrEqual(campo.abajo);
+  expect(error.arriba - campo.abajo, "el error se ha despegado del campo").toBeLessThanOrEqual(12);
+  expect(error.abajo, "el error ha vuelto a caer debajo del botón").toBeLessThanOrEqual(boton.arriba);
+
+  // Y el campo lo lleva como descripción, que es lo que oye quien no lo ve.
+  const id = await page.locator(".contenido .error:visible").getAttribute("id");
+  expect(id, "el error no tiene con qué nombrarlo").toBeTruthy();
+  await expect(clave(page)).toHaveAttribute("aria-describedby", id!);
+
+  // **Y al descifrar no se mide la clave**: aquí no se elige, se recuerda, y el
+  // medidor decía «Excelente» justo encima del error que dice que no es ésa.
+  await expect(page.locator(".contenido .medidor:visible")).toHaveCount(0);
+  await expect(page.locator(".contenido .panel:visible")).not.toContainText("Excelente");
+});
+
+test("cifrar y descifrar comparten sección, y cada mitad guarda lo suyo", async ({ page }) => {
+  const errores = vigilarConsola(page);
+  await page.goto("/");
+  await aCifrar(page);
+
+  // La fila y el título dicen lo mismo (ADR 0077), y es el nombre que eligió el
+  // cliente: «Cifrar o descifrar».
+  await expect(page.locator(".contenido, .ventana").getByRole("heading", { level: 1 })).toHaveText(
+    LA_SECCION,
+  );
+
+  await page.getByLabel("Qué quieres cifrar").fill(SECRETO);
+  await clave(page).fill(CLAVE);
+
+  // **Lo escrito para cifrar no aparece en la otra mitad.** Es la razón de que
+  // sean dos mitades montadas y no un componente al que se le cambia la acción:
+  // con uno solo, React conserva el estado y el secreto en claro saldría dentro de
+  // «El texto cifrado», con su clave puesta.
+  await conmutador(page, "Descifrar").click();
+  await expect(page.getByLabel("El texto cifrado")).toBeVisible();
+  await expect(page.getByLabel("El texto cifrado")).toHaveValue("");
+  await expect(clave(page)).toHaveValue("");
+  await page.getByLabel("El texto cifrado").fill("ESF1.a-medias");
+
+  // Y al volver sigue todo donde estaba, en las dos.
+  await conmutador(page, "Cifrar").click();
+  await expect(page.getByLabel("Qué quieres cifrar")).toHaveValue(SECRETO);
+  await expect(clave(page)).toHaveValue(CLAVE);
+  await conmutador(page, "Descifrar").click();
+  await expect(page.getByLabel("El texto cifrado")).toHaveValue("ESF1.a-medias");
+
+  // **Un solo conmutador en el documento, no uno por mitad.** Con dos, la
+  // selección no puede deslizarse nunca: se pulsa uno y aparece el otro ya puesto.
+  await expect(page.locator('[role="tablist"][aria-label="Qué hacer"]')).toHaveCount(1);
+
+  expect(errores, errores.join(" | ")).toEqual([]);
 });
 
 test("el botón de cifrar no se puede pulsar sin lo que hace falta", async ({ page }) => {
@@ -546,9 +633,19 @@ test("el menú del sistema cambia de pantalla y edita el campo con el foco", asy
   await expect
     .poll(async () => {
       await ordenar(page, "ir:cifrar");
-      return seccion(page, "Cifrar").getAttribute("aria-current");
+      return seccion(page, LA_SECCION).getAttribute("aria-current");
     }, { timeout: 15_000 })
     .toBe("page");
+
+  // **Y «ir:descifrar» pone el conmutador** (Tanda C, 2026-12-14). Desde que las
+  // dos son una sección, esa orden ya no cambia de pantalla: lo único que hace es
+  // elegir la mitad. El menú del sistema la sigue mandando en su ⌘2, así que sin
+  // esto el camino entero de ese atajo se quedaba sin nadie que lo mirara.
+  await ordenar(page, "ir:descifrar");
+  await expect(conmutador(page, "Descifrar")).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByLabel("El texto cifrado")).toBeVisible();
+  await ordenar(page, "ir:cifrar");
+  await expect(conmutador(page, "Cifrar")).toHaveAttribute("aria-selected", "true");
 
   // Seleccionar todo tiene que actuar sobre el campo que tiene el foco, que es
   // lo que Go no puede saber y por eso la orden se resuelve en la interfaz.
@@ -587,9 +684,24 @@ test("un .esf de fichero abre descifrar en modo ficheros", async ({ page }) => {
           body: JSON.stringify(["/tmp/credenciales.env.esf"]),
         }),
       );
-      return seccion(page, "Descifrar").getAttribute("aria-current");
+      // **Se mira el conmutador y no la fila** (Tanda C): desde que cifrar y
+      // descifrar son una sola sección, que la fila esté activa no dice en cuál de
+      // las dos mitades se ha abierto el fichero, que es justo lo que esta prueba
+      // existe para comprobar. Es más estricta que antes, no menos.
+      //
+      // **Y se pregunta con `allTextContents`, que no espera.** El sondeo existe
+      // para volver a mandar el evento, porque el primero se pierde si sale antes
+      // de que la ventana escuche. Con `getAttribute` sobre el conmutador —que no
+      // existe hasta que el evento llega— la primera vuelta **se quedaba esperando
+      // dentro** y no había segunda: el bucle gastaba sus quince segundos en una
+      // sola pasada. Antes no se veía porque lo que miraba era la fila de la barra
+      // lateral, que está desde el principio y contesta `null` al instante.
+      const elegidos = await page
+        .locator('.contenido .panel:visible [role="tab"][aria-selected="true"]')
+        .allTextContents();
+      return elegidos.join(" ");
     }, { timeout: 15_000 })
-    .toBe("page");
+    .toContain("Descifrar");
 
   await expect(page.locator(".lista-ficheros li:visible")).toContainText("credenciales.env.esf");
 
@@ -722,7 +834,7 @@ test("la fila activa de la barra lateral no cambia al pasar el ratón", async ({
   // Esto tiene prueba porque la causa era un empate de especificidad con la
   // regla general de «button:hover», y esos empates vuelven solos en cuanto
   // alguien añade una regla más abajo en el fichero.
-  const activa = seccion(page, "Cifrar");
+  const activa = seccion(page, LA_SECCION);
 
   // **Se aparta el ratón y se espera antes de medir el reposo.** `aCifrar` llega aquí
   // pulsando esa misma fila, así que el puntero se queda encima y el fondo a medio
@@ -775,7 +887,7 @@ test("la contraseña generada se puede usar como clave, avisando de que no está
 
   await accion(page, "Usar como clave").click();
 
-  await expect(seccion(page, "Cifrar")).toHaveAttribute("aria-current", "page");
+  await expect(seccion(page, LA_SECCION)).toHaveAttribute("aria-current", "page");
   await expect(clave(page)).toHaveValue(generada);
 
   // Una clave recién generada no está en ningún sitio, y eso se dice con todas
@@ -810,7 +922,7 @@ test("se puede generar una clave desde la propia pantalla de cifrar", async ({ p
   await expect(page.locator(".aviso:visible")).toContainText("no está guardada");
 
   // En descifrar la clave no se elige, se recuerda: ahí el botón no pinta nada.
-  await seccion(page, "Descifrar").click();
+  await aDescifrar(page);
   await expect(
     page.locator(".contenido div:not([hidden])").getByRole("button", { name: "Generar una" }),
   ).toHaveCount(0);
@@ -831,14 +943,14 @@ test("cambiar de sección ya no borra lo escrito", async ({ page }) => {
 
   await seccion(page, "Generar").click();
   await seccion(page, "Historial").click();
-  await seccion(page, "Cifrar").click();
+  await seccion(page, LA_SECCION).click();
 
   await expect(page.getByLabel("Qué quieres cifrar")).toHaveValue(SECRETO);
   await expect(clave(page)).toHaveValue(CLAVE);
 
   // Y lo de cada pantalla se queda en la suya: el texto cifrado de descifrar no
   // aparece en cifrar ni al revés.
-  await seccion(page, "Descifrar").click();
+  await aDescifrar(page);
   await expect(page.getByLabel("El texto cifrado")).toHaveValue("");
 
   expect(errores, errores.join(' | ')).toEqual([]);
@@ -858,7 +970,7 @@ test("el historial se refresca al volver a entrar, no solo la primera vez", asyn
   // asegurar que hay algo—, luego se vacía, y solo entonces las cuentas son
   // exactas.
   const cifrarUnaVez = async () => {
-    await seccion(page, "Cifrar").click();
+    await seccion(page, LA_SECCION).click();
     await page.getByLabel("Qué quieres cifrar").fill(SECRETO);
     await clave(page).fill(CLAVE);
     await accion(page, "Cifrar").click();
@@ -901,12 +1013,13 @@ test("la barra lateral lleva la versión al pie y nada más", async ({ page }) =
   const version = page.locator(".lateral .version");
   await expect(version).toHaveText(/^\d+\.\d+\.\d+$/);
 
-  // **Y son ocho botones** —cinco hasta la bóveda, seis hasta las bóvedas de
-  // proyecto (ADR 0050), siete hasta «MCP» (ADR 0054)—. Todo el fichero de pruebas
+  // **Y son siete botones** —cinco hasta la bóveda, seis hasta las bóvedas de
+  // proyecto (ADR 0050), ocho hasta «MCP» (ADR 0054) y **siete desde la Tanda C**,
+  // que juntó cifrar y descifrar en una sola fila—. Todo el fichero de pruebas
   // localiza las secciones con «.lateral + getByRole("button")»: si la versión
   // fuera interactiva entraría en ese localizador y rompería de golpe media
   // suite. Por eso es texto, y por eso esto se cuenta.
-  await expect(page.locator(".lateral").getByRole("button")).toHaveCount(8);
+  await expect(page.locator(".lateral").getByRole("button")).toHaveCount(7);
 
   expect(errores, errores.join(" | ")).toEqual([]);
 });
@@ -2164,7 +2277,7 @@ test("la barra lateral dice si la bóveda está abierta o cerrada", async ({ pag
   // caía en el segundo tema sin relación aparente. Si vuelve a salir, lo que hay que
   // arreglar no es esta aserción.
   await expect(seccion(page, "Personal")).toHaveAttribute("title", "La bóveda está abierta");
-  await seccion(page, "Cifrar").click();
+  await seccion(page, LA_SECCION).click();
   await page.locator(".lateral").screenshot({ path: `test-results/candado-abierta-${test.info().project.name}.png` });
   await seccion(page, "Personal").click();
 
@@ -3479,7 +3592,7 @@ test("el permiso que no caduca se anuncia en cualquier pantalla y se puede quita
 
   // **En cualquier pantalla**, que es la condición con la que se dio. Antes esto
   // recorría las pestañas de Ajustes, o sea el sitio donde ya se sabía que salía.
-  for (const pantalla of ["Cifrar", "Historial", "Personal"]) {
+  for (const pantalla of [LA_SECCION, "Historial", "Personal"]) {
     await seccion(page, pantalla).click();
     await expect(aviso, `el aviso desaparece en «${pantalla}»`).toBeVisible();
   }
@@ -3936,7 +4049,7 @@ test("la tarjeta de un agente sale en cualquier pantalla, no solo en Ajustes", a
 
   // En las pantallas de trabajo, una por una. La bóveda va primera porque es donde se
   // está cuando se le pide algo a un agente, y es la que no salía.
-  for (const pantalla of ["Personal", "Cifrar", "Descifrar", "Historial"]) {
+  for (const pantalla of ["Personal", "Cifrar o descifrar", "Historial"]) {
     await seccion(page, pantalla).click();
     await expect(tarjeta, `no sale en «${pantalla}»`).toBeVisible();
     await expect(tarjeta).toContainText("Hacienda");
@@ -4011,7 +4124,7 @@ test("la tarjeta de un navegador sale en cualquier pantalla, no solo en Ajustes"
   // Y no dentro del panel de la pantalla, que es donde estaba.
   await expect(page.locator(".panel .grupo.peligro").filter({ hasText: "Firefox" })).toHaveCount(0);
 
-  for (const pantalla of ["Personal", "Cifrar", "Historial"]) {
+  for (const pantalla of ["Personal", LA_SECCION, "Historial"]) {
     await seccion(page, pantalla).click();
     await expect(tarjeta, `no sale en «${pantalla}»`).toBeVisible();
   }

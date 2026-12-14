@@ -63,9 +63,18 @@ import { Asistente, Bienvenida, GrupoCuenta, usaCuenta, usaSincroAlVolver, type 
 // ajustes, y partirlos en dos sitios obligaría a decidir cuál enseña el interruptor.
 // Lo que gana es que **se encuentre**: quien busca cómo conectar su agente no mira en
 // Ajustes, mira en la barra.
+/**
+ * Las secciones de la ventana.
+ *
+ * **«Cifrar» es las dos cosas desde la Tanda C** (2026-12-14): cifrar y descifrar
+ * eran dos filas y dos títulos para el mismo componente parametrizado —cambia el
+ * rótulo del campo y el del botón—, y el cliente las juntó en una con un conmutador
+ * dentro. Lo que **no** desaparece son las dos órdenes: `ir:cifrar` e `ir:descifrar`
+ * siguen existiendo porque las manda el menú del sistema, los atajos y el doble clic
+ * en un `.esf`, y ahora llevan a la misma sección **poniendo el conmutador**.
+ */
 type Tarea =
   | "cifrar"
-  | "descifrar"
   | "generar"
   | "boveda"
   | "proyectos"
@@ -114,6 +123,25 @@ export default function App() {
   // Lo que se ha visitado alguna vez. Una sección se monta la primera vez que se
   // entra en ella y a partir de ahí se queda, solo que escondida.
   const [visitadas, setVisitadas] = useState<Set<Tarea>>(() => new Set<Tarea>(["cifrar"]));
+
+  /**
+   * Cuál de las dos mitades de «Cifrar o descifrar» se está mirando (Tanda C).
+   *
+   * **Son dos paneles y no uno con la acción cambiada**, igual que las secciones:
+   * con un solo componente al que se le cambia el prop, React conserva su estado y
+   * el texto que se estaba cifrando aparecería dentro de «El texto cifrado». Cada
+   * mitad guarda lo suyo y se puede ir y volver, que es lo que hacían las dos
+   * secciones de antes.
+   */
+  const [accion, setAccion] = useState<"cifrar" | "descifrar">("cifrar");
+  const [accionesVistas, setAccionesVistas] = useState(
+    () => new Set<"cifrar" | "descifrar">(["cifrar"]),
+  );
+  const irAlCifrado = useCallback((cual: "cifrar" | "descifrar") => {
+    setTarea("cifrar");
+    setAccion(cual);
+    setAccionesVistas((antes) => (antes.has(cual) ? antes : new Set(antes).add(cual)));
+  }, []);
 
   useEffect(() => {
     setVisitadas((antes) => (antes.has(tarea) ? antes : new Set(antes).add(tarea)));
@@ -292,6 +320,11 @@ export default function App() {
   const obedecer = useCallback(
     (o: Orden) => {
       if (obedecerEdicion(o)) return;
+      if (o.que === "ir:cifrar" || o.que === "ir:descifrar") {
+        // Las dos llevan a la misma sección y lo que cambian es el conmutador.
+        irAlCifrado(o.que === "ir:cifrar" ? "cifrar" : "descifrar");
+        return;
+      }
       if (o.que.startsWith("ir:")) {
         setTarea(o.que.slice("ir:".length) as Tarea);
         return;
@@ -360,7 +393,7 @@ export default function App() {
       if (!a.modo) return;
       setAlArrancar(a);
       setTanda((n) => n + 1);
-      setTarea("descifrar");
+      irAlCifrado("descifrar");
     };
 
     const dejarDeAbrir = alAbrirFichero(abrir);
@@ -603,25 +636,54 @@ export default function App() {
               contraseña nada más montarse, y una herramienta que cifra no debería
               fabricar un secreto que nadie ha pedido solo por si acaso. */}
           <Panel activo={tarea === "cifrar"} visitado={visitadas.has("cifrar")}>
-            <Trabajo accion="cifrar" claveGenerada={claveGenerada} />
-          </Panel>
+            {/* **Una tarjeta para las dos mitades, y un solo conmutador** (Tanda C,
+                2026-12-14). La primera versión pintaba un conmutador dentro de cada
+                mitad, y entonces la selección **no se deslizaba nunca**: al pulsar
+                «Descifrar» se escondía el panel con el conmutador pulsado y salía
+                otro que ya lo traía puesto, que en macOS es un salto justo encima
+                del de texto y ficheros, que sí se desliza. Con una sola instancia
+                lo mueve `segmentados.ts` como a los demás.
 
-          <Panel activo={tarea === "descifrar"} visitado={visitadas.has("descifrar")}>
-            {/* La clave lleva el número de tanda: si el sistema manda otro fichero
-                con la pantalla ya abierta, se rehace con él en vez de quedarse con
-                el de antes. */}
-            <Trabajo
-              key={`descifrar-${tanda}`}
-              accion="descifrar"
-              alArrancar={alArrancar ?? undefined}
-            />
+                **`herramienta` acota la tanda**: la tarjeta que contiene la pantalla
+                entera es cosa de cifrar, descifrar y generar, y sin esa marca el CSS
+                alcanzaba a cualquier panel con un grupo dentro —la bóveda y Ajustes
+                incluidos—, que es un rediseño que nadie ha visto. */}
+            <div className="panel herramienta">
+              <Segmentado<"cifrar" | "descifrar">
+                nombre="Qué hacer"
+                valor={accion}
+                alCambiar={irAlCifrado}
+                opciones={[
+                  { valor: "cifrar", etiqueta: "Cifrar" },
+                  { valor: "descifrar", etiqueta: "Descifrar" },
+                ]}
+              />
+              {accionesVistas.has("cifrar") && (
+                <Trabajo
+                  accion="cifrar"
+                  oculto={accion !== "cifrar"}
+                  claveGenerada={claveGenerada}
+                />
+              )}
+              {/* La clave lleva el número de tanda: si el sistema manda otro fichero
+                  con la pantalla ya abierta, se rehace con él en vez de quedarse con
+                  el de antes. */}
+              {accionesVistas.has("descifrar") && (
+                <Trabajo
+                  key={`descifrar-${tanda}`}
+                  accion="descifrar"
+                  oculto={accion !== "descifrar"}
+                  alArrancar={alArrancar ?? undefined}
+                />
+              )}
+            </div>
           </Panel>
 
           <Panel activo={tarea === "generar"} visitado={visitadas.has("generar")}>
             <Generar
               alUsarComoClave={(valor) => {
                 setClaveGenerada((antes) => ({ valor, sello: (antes?.sello ?? 0) + 1 }));
-                setTarea("cifrar");
+                irAlCifrado("cifrar");
               }}
             />
           </Panel>
@@ -759,8 +821,9 @@ function SalirDelProyecto({ alSalir }: { alSalir: () => void }) {
 
 /** El nombre de cada sección, que es lo que pone la barra de herramientas. */
 const TITULOS: Record<Tarea, string> = {
-  cifrar: "Cifrar",
-  descifrar: "Descifrar",
+  // **«Cifrar o descifrar», las dos cosas** (Tanda C, 2026-12-14): la fila de la
+  // barra lateral y el título dicen lo mismo, que es la regla de la ADR 0077.
+  cifrar: "Cifrar o descifrar",
   generar: "Generar una contraseña",
   // **«Personal», con «Bóveda» de antetítulo** (2026-12-10, elegido por el cliente
   // entre tres candidatas). La barra lateral llama a esta fila «Personal» desde la
@@ -782,10 +845,16 @@ const TITULOS: Record<Tarea, string> = {
  */
 function Trabajo({
   accion,
+  oculto,
   alArrancar,
   claveGenerada,
 }: {
   accion: "cifrar" | "descifrar";
+  /**
+   * La otra mitad es la que se está mirando. **Se esconde, no se desmonta**, igual
+   * que las secciones: lo escrito en una sigue ahí al volver de la otra.
+   */
+  oculto: boolean;
   alArrancar?: Apertura;
   /** Lo que manda el generador. Ver el efecto de más abajo. */
   claveGenerada?: { valor: string; sello: number } | null;
@@ -910,7 +979,7 @@ function Trabajo({
   const verbo = cifrando ? "Cifrar" : "Descifrar";
 
   return (
-    <div className="panel">
+    <div className="mitad" hidden={oculto}>
       <p className="entradilla">
         {cifrando
           ? "Lo que salga solo se abre con la clave que pongas. Vale cualquier fichero."
@@ -978,6 +1047,16 @@ function Trabajo({
           alEnviar={() => listo && ejecutar()}
           alGenerar={cifrando ? generarClave : undefined}
           id={`clave-${accion}`}
+          /* **Al descifrar no se mide la clave** (Tanda C, 2026-12-14). Aquí la
+             clave no se elige, se recuerda: medirla no sirve para nada y encima
+             decía «Excelente» justo encima del error que dice que no es ésa. */
+          medir={cifrando}
+          /* **El error, pegado al campo que falló.** Vivía debajo del botón, a
+             cinco filas de la clave, así que para corregir había que subir la
+             vista; y es la pantalla donde un mensaje impreciso ya costó una tarde
+             entera (2.30.0). Se le da a la clave a propósito: lo que falla casi
+             siempre es ella. */
+          error={error || undefined}
         />
       </div>
 
@@ -999,7 +1078,6 @@ function Trabajo({
       </div>
 
       {trabajando && progreso && progreso.total > 1 && <Progreso {...progreso} />}
-      {error && <p className="error">{error}</p>}
 
       {resultado && (
         <PanelResultado
@@ -1105,7 +1183,7 @@ function Generar({ alUsarComoClave }: { alUsarComoClave: (clave: string) => void
     nivel >= 4 ? "Excelente" : nivel === 3 ? "Buena" : nivel === 2 ? "Aceptable" : "Corta";
 
   return (
-    <div className="panel">
+    <div className="panel herramienta">
       <p className="entradilla">Al azar, con la entropía del sistema.</p>
 
       <div className="grupo">

@@ -39,6 +39,16 @@ function seccion(page: Page, nombre: string) {
 }
 
 /**
+ * **La sección que cifra y descifra** (Tanda C, 2026-12-14).
+ *
+ * Eran dos filas y son una con un conmutador dentro, así que el nombre de la fila
+ * va en una constante: las pruebas que sólo quieren llegar ahí no tienen por qué
+ * saber cómo se llama hoy, y las que hablan de **modo** piden el conmutador, que es
+ * otra cosa y tiene su propio ayudante.
+ */
+const LA_SECCION = "Cifrar o descifrar";
+
+/**
  * Lleva a «Cifrar», que es donde trabaja esta prueba.
  *
  * **Desde el 2026-12-10 la aplicación abre en la bóveda** (ADR 0077), así que la
@@ -51,7 +61,7 @@ function seccion(page: Page, nombre: string) {
  * sería el mismo plazo agotado y el mismo desconcierto.
  */
 async function aCifrar(page: Page) {
-  await seccion(page, "Cifrar").click();
+  await seccion(page, LA_SECCION).click();
   await expect(page.getByLabel("Qué quieres cifrar"), "no se ha llegado a «Cifrar»").toBeVisible();
 }
 
@@ -413,7 +423,7 @@ test("el panel se pliega, se despliega, y con la ventana estrecha sale encima", 
   // Abierto: el NavigationView al lado del contenido, con los nombres.
   await expect(ventana).toHaveAttribute("data-panel", "abierto");
   expect(await ancho(panel)).toBe(240);
-  await expect(panel.getByRole("button", { name: "Cifrar", exact: true })).toContainText("Cifrar");
+  await expect(panel.getByRole("button", { name: LA_SECCION, exact: true })).toContainText("Cifrar");
 
   // Plegado: **48 de ancho y solo los iconos**. Que la fila siga midiendo 36 es
   // lo que dice que el icono no se ha movido al plegar: va en una caja de 40
@@ -426,9 +436,9 @@ test("el panel se pliega, se despliega, y con la ventana estrecha sale encima", 
 
   // Y el nombre no se pierde: pasa al `title`, que es lo único que queda para
   // saber adónde lleva un dibujo.
-  await expect(panel.getByRole("button", { name: "Cifrar", exact: true })).toHaveAttribute(
+  await expect(panel.getByRole("button", { name: LA_SECCION, exact: true })).toHaveAttribute(
     "title",
-    "Cifrar",
+    LA_SECCION,
   );
 
   // Estrecha: se queda compacto solo, porque abrirlo al lado dejaría al

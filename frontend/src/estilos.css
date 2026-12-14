@@ -430,9 +430,29 @@ body {
 
 /* El panel ya no lleva su propio título: lo pone la barra de herramientas. Lo
  * que queda aquí es la frase que explica la pantalla. */
-.panel > .entradilla {
+.panel > .entradilla,
+.mitad > .entradilla {
   color: var(--apagado);
   margin: 0;
+}
+
+/* **Cada mitad de «Cifrar o descifrar»** (Tanda C, 2026-12-14): cifrar y descifrar
+   comparten tarjeta y conmutador, y lo que cambia al conmutar es esto. Es la misma
+   columna que su panel, y **el hueco se hereda** en vez de escribirse: cada sistema
+   pone el suyo en `.panel` —20 en macOS, 24 en GNOME— y un número repetido aquí
+   sería la novena regla en dos listas. */
+.mitad {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+}
+
+/* **El error, pegado al campo que falló** (Tanda C, 2026-12-14). Va en la base y no
+   en una hoja de sistema porque el marcado es el mismo en los cuatro: lo que hace
+   esta regla es sólo quitarle el hueco del grupo por delante, que si no se lee a la
+   misma distancia del campo de arriba que del de abajo. */
+.error.pegado {
+  margin-top: 4px;
 }
 
 /* Bloque de contenido agrupado, como las tarjetas de los Ajustes del sistema. */

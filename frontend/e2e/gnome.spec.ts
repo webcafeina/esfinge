@@ -34,6 +34,16 @@ function seccion(page: Page, nombre: string) {
 }
 
 /**
+ * **La sección que cifra y descifra** (Tanda C, 2026-12-14).
+ *
+ * Eran dos filas y son una con un conmutador dentro, así que el nombre de la fila
+ * va en una constante: las pruebas que sólo quieren llegar ahí no tienen por qué
+ * saber cómo se llama hoy, y las que hablan de **modo** piden el conmutador, que es
+ * otra cosa y tiene su propio ayudante.
+ */
+const LA_SECCION = "Cifrar o descifrar";
+
+/**
  * Lleva a «Cifrar», que es donde trabaja esta prueba.
  *
  * **Desde el 2026-12-10 la aplicación abre en la bóveda** (ADR 0077), así que la
@@ -46,7 +56,7 @@ function seccion(page: Page, nombre: string) {
  * sería el mismo plazo agotado y el mismo desconcierto.
  */
 async function aCifrar(page: Page) {
-  await seccion(page, "Cifrar").click();
+  await seccion(page, LA_SECCION).click();
   await expect(page.getByLabel("Qué quieres cifrar"), "no se ha llegado a «Cifrar»").toBeVisible();
 }
 
@@ -645,13 +655,13 @@ test("los atajos de las secciones siguen funcionando sin barra de menús", async
   // Ctrl+1 … Ctrl+6 colgaban del menú «Ver». Al quitar la barra en GNOME se
   // habrían perdido sin que nada se pusiera rojo: la pantalla sigue ahí, sólo
   // que no se llega con el teclado. Van contra el mismo `obedecer` que el menú.
-  await expect(seccion(page, "Cifrar")).toHaveAttribute("aria-current", "page");
+  await expect(seccion(page, LA_SECCION)).toHaveAttribute("aria-current", "page");
 
   await page.keyboard.press("Control+3");
   await expect(seccion(page, "Generar")).toHaveAttribute("aria-current", "page");
 
   await page.keyboard.press("Control+1");
-  await expect(seccion(page, "Cifrar")).toHaveAttribute("aria-current", "page");
+  await expect(seccion(page, LA_SECCION)).toHaveAttribute("aria-current", "page");
 });
 
 test("la regla general de botón no pisa a los botones compuestos", async ({ page }) => {

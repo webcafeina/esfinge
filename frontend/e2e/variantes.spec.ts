@@ -438,7 +438,7 @@ test.describe("Variantes", () => {
         // secciones renombra esta fila a «Cifrar y descifrar», que es parte de lo
         // que propone, y con el nombre a fuego el recorrido se quedaba esperándola
         // los dos minutos. El recorrido cede ante la candidata, no al revés.
-        await lateral.getByRole("button", { name: /^Cifrar( y descifrar)?$/ }).click();
+        await lateral.getByRole("button", { name: /^Cifrar( [yo] descifrar)?$/ }).click();
         await page.getByLabel("Qué quieres cifrar").fill("postgres://usuario:secreto@host/basededatos");
         await clave().fill("caballo grapa batería correcto");
         await aplicar();
@@ -463,9 +463,19 @@ test.describe("Variantes", () => {
         // descifrar **se lleva la fila de Descifrar**, que es justo lo que propone.
         // Exigirla la daría por rota por hacer su trabajo, y la galería dice por qué
         // falta esa columna. Es la misma tolerancia que ya tiene el editor.
+        // Desde la Tanda C la fila de «Descifrar» no existe en producción: lo que
+        // hay es el conmutador. Esto se queda tolerante porque el arnés tiene que
+        // seguir retratando candidatas que muevan esa pieza.
         const filaDescifrar = lateral.getByRole("button", { name: "Descifrar", exact: true });
-        if (ESCENAS.has("descifrar-error") && (await filaDescifrar.count())) {
-          await filaDescifrar.click();
+        // Y el conmutador, que es por donde se llega en producción. Sin esto, la
+        // escena de descifrar se quedaría sin retratar en cualquier ronda futura
+        // **sin que nada avisara**: la tolerancia de arriba la daría por ausente.
+        const pestanaDescifrar = page
+          .locator(".contenido .panel:visible")
+          .getByRole("tab", { name: "Descifrar", exact: true });
+        const hayFila = (await filaDescifrar.count()) > 0;
+        if (ESCENAS.has("descifrar-error") && (hayFila || (await pestanaDescifrar.count()) > 0)) {
+          await (hayFila ? filaDescifrar : pestanaDescifrar).click();
           await page.getByLabel("El texto cifrado").fill(linea);
           await clave().fill("ésta no es la clave");
           await boton("Descifrar").click();

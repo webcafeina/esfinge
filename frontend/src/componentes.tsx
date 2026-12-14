@@ -172,8 +172,10 @@ export function BarraLateral<T extends string>({
         {fila("proyectos", "Proyectos")}
 
         <p className="grupo-lateral">Herramientas</p>
-        {fila("cifrar", "Cifrar")}
-        {fila("descifrar", "Descifrar")}
+        {/* **Una fila para las dos** (Tanda C, 2026-12-14): dentro hay un
+            conmutador. El rótulo y el título dicen lo mismo, que es la regla de
+            la ADR 0077. */}
+        {fila("cifrar", "Cifrar o descifrar")}
         {fila("generar", "Generar")}
         {fila("historial", "Historial")}
       </nav>
@@ -723,11 +725,18 @@ export function Segmentado<T extends string>({
   conIconos,
   compacto,
   envuelve,
+  nombre,
 }: {
   opciones: { valor: T; etiqueta: string; icono?: string }[];
   valor: T;
   alCambiar: (v: T) => void;
   conIconos?: boolean;
+  /**
+   * El nombre accesible del grupo de pestañas, para quien lo oye en vez de verlo.
+   * Hace falta cuando en la misma pantalla hay más de uno: en «Cifrar o descifrar»
+   * conviven el que elige qué hacer y el de texto o ficheros.
+   */
+  nombre?: string;
   /**
    * Deja que el rótulo se retire cuando la ventana se estrecha.
    *
@@ -751,7 +760,7 @@ export function Segmentado<T extends string>({
   if (compacto) clases.push("compacto");
   if (envuelve) clases.push("envuelve");
   return (
-    <div className={clases.join(" ")} role="tablist">
+    <div className={clases.join(" ")} role="tablist" aria-label={nombre}>
       {opciones.map((o) => (
         <button
           key={o.valor}
@@ -781,6 +790,7 @@ export function CampoClave({
   medir = true,
   alEnviar,
   alGenerar,
+  error,
   id = "clave",
 }: {
   valor: string;
@@ -788,6 +798,17 @@ export function CampoClave({
   etiqueta?: string;
   medir?: boolean;
   alEnviar?: () => void;
+  /**
+   * Lo que ha fallado, **pegado al campo** (Tanda C, 2026-12-14).
+   *
+   * Va aquí dentro y no como un párrafo suelto en el formulario por dos razones:
+   * el hueco lo pone el campo —el mismo de su nota— y no el del grupo, que lo
+   * dejaba a veinte píxeles; y así el campo **lleva el error como descripción**,
+   * que es lo que oye quien no lo ve al volver a él para corregir. No se marca
+   * `aria-invalid`: al cifrar, lo que falla nunca es la clave —vale cualquiera—, y
+   * decir que es inválida sería acusar al campo equivocado.
+   */
+  error?: string;
   /**
    * Si se pasa, aparece un botón para sacar una clave al azar sin salir de esta
    * pantalla.
@@ -854,6 +875,7 @@ export function CampoClave({
           autoCorrect="off"
           autoCapitalize="off"
           className={aLaVista ? "a-la-vista" : undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
           onChange={(e) => alCambiar(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && alEnviar?.()}
         />
@@ -884,6 +906,12 @@ export function CampoClave({
           <Ojo tachado={aLaVista} />
         </button>
       </div>
+
+      {error && (
+        <p className="error pegado" id={`${id}-error`}>
+          {error}
+        </p>
+      )}
 
       {fuerza && (
         <>

@@ -5,6 +5,49 @@ dejó aunque se pierda la conversación.
 
 Plantilla al final.
 
+## 2026-12-14 · La Tanda C: «Cifrar o descifrar», y una relectura que encontró dos cosas
+
+- **La galería de la ronda 8** (cifrar, descifrar y generar), con cuatro candidatas y cada una
+  contestando una pregunta. **Eligió las cuatro**, y corrigió el nombre de la sección: «Cifrar **o**
+  descifrar». Ficha: [ADR 0081](adr/0081-cifrar-o-descifrar.md).
+- **Escrito**: una sola fila con su conmutador; la tarjeta contiene la entradilla, el aviso, el
+  botón y el resultado; el error va dentro del campo de la clave y el campo lo lleva como
+  descripción; al descifrar no se mide la clave; la clave mide 320 y los segmentados lo que piden
+  sus rótulos. **El marcado es de los cuatro sistemas y la pintura sólo de macOS.**
+- **Renombrar la sección tiró 52 pruebas** de una vez: todas la buscaban por su nombre. Va ahora en
+  una constante y a la mitad de descifrar se llega con un ayudante.
+- **Una tanda entera de `make e2e` se perdió por un comentario de CSS sin abrir**, y tardé en verlo
+  por mirar el recuento de rojas en vez de las primeras líneas del registro, donde PostCSS lo decía
+  con fichero y palabra. **Cuando cae todo y no hay ni una verde, es una causa y está arriba.**
+- **Él subió el modelo a mitad de la tanda y pidió aprovecharlo.** Lo que salió de releer lo ya
+  escrito, con todas las pruebas en verde: **el conmutador era uno por mitad**, así que no se
+  deslizaba nunca —se escondía uno y aparecía el otro ya puesto—; y **el error estaba a veinte
+  píxeles del campo**, no pegado como en la candidata aprobada. Las dos se vieron comparando con lo
+  que él eligió, no leyendo el código.
+- **Y nada vigilaba las cuatro decisiones.** Ahora hay cinco pruebas, **mutadas nueve veces y las
+  nueve rojas**, con un guion que restaura con copias de fichero y comprueba al final que los
+  ficheros son idénticos.
+- **Las puertas sobre el árbol final**: `make comprobar` verde, la extensión verde (218), y
+  `make e2e` **333 verdes y 1 roja** — el intermitente de la banda de Linux, que no es de la tanda.
+  La pasada anterior tuvo 2 rojas por un literal «Cifrar» olvidado en `windows.spec.ts`.
+- **Y ese intermitente contestó por fin**, con la sonda que se le dejó puesta el 2026-12-01: la
+  banda en «Descargando… 0 %» **y la llamada que baja, contestada con un 200**. Leído el código, la
+  causa está a la vista y **sin probar todavía**: la banda sólo sabe que la descarga acabó por un
+  evento, y deja de escuchar en cuanto vuelve la llamada. Entero en `deuda.md`.
+- **Se cortó aquí**, con las capturas de macOS de la segunda pasada todavía corriendo. Lo siguiente
+  está en `estado.md`, en orden.
+- **Una captura corrigió a una prueba recién escrita y en verde.** «Letras y números» ya no se
+  partía, y la prueba contaba líneas; en la captura se salía cinco píxeles de su segmento, porque
+  el carril se repartía a partes iguales. Va en rejilla y la prueba compara el texto con su caja.
+- **Dos sitios que seguían buscando la fila vieja y ninguna puerta corre**: `medir-macos.spec.ts`,
+  que es un instrumento que se pide con `MEDIR=1`. Arreglado y pasado a mano.
+- **Lo que la galería no enseñó**: las cuatro candidatas juntas. Cada una se retrató sola, y dos de
+  los ajustes salieron de verlas combinadas. Apuntado para la Tanda D en `rediseno-ventana.md`.
+- **Decidido por mí y dicho**: el título de la pantalla repite el de la fila, el conmutador va
+  dentro de la tarjeta, y la pintura no se lleva a los otros tres sistemas.
+- **Pendiente**: que lo vea en su Mac; los cuatro botones del resultado, que nadie ha elegido; y la
+  Tanda D, Ajustes.
+
 ## 2026-12-11 · El DMG que decía «dañada», la 2.88.0, y la ronda 6 a medio retratar
 
 - **El Mac mini nuevo no abría el DMG: «Esfinge está dañada».** La causa era nuestra y la nombró

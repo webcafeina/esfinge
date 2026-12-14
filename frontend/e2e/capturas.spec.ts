@@ -507,7 +507,12 @@ test.describe("Capturas", () => {
     expect(linea, "no se ha podido recoger la línea ESF1 del resultado").not.toBe("");
 
     // 2. La pantalla de descifrar con esa línea pegada.
-    await page.locator(".lateral").getByRole("button", { name: "Descifrar", exact: true }).click();
+    // **La sección y luego el conmutador** (Tanda C): cifrar y descifrar son una
+    // sola fila desde el 2026-12-14.
+    await page
+      .locator(".contenido .panel:visible")
+      .getByRole("tab", { name: "Descifrar", exact: true })
+      .click();
     await page.getByLabel("El texto cifrado").fill(linea);
     await clave().fill("ésta no es la clave");
     await page.waitForTimeout(500);

@@ -196,6 +196,30 @@ problema que en Windows costó cambiar la píldora por la SelectorBar de Fluent.
 **Y los cuatro botones del resultado pesan lo mismo** salvo el primero: copiar, guardar, usar como
 clave y generar otra, los cuatro seguidos y del mismo tamaño.
 
+### La Tanda C, elegida y escrita (2026-12-14)
+
+**Eligió las cuatro candidatas de la ronda 8**, y corrigió el nombre: «Cifrar **o** descifrar».
+Está entero en la [ADR 0081](adr/0081-cifrar-o-descifrar.md). De lo que la auditoría de arriba dejó
+apuntado, **queda cerrado**: los anchos, lo que la tarjeta contiene, el sitio del error, el medidor
+al descifrar y el rótulo partido de Generar —este último **sólo en macOS**—.
+
+**Queda abierto, sin decidir:**
+
+- **Los cuatro botones del resultado pesan lo mismo.** Copiar, guardar, usar como clave y generar
+  otra, seguidos y del mismo tamaño. No entró en ninguna candidata y nadie lo ha elegido.
+- **El título de la pantalla.** Dice «Cifrar o descifrar» en las dos mitades, y el conmutador de
+  debajo dice cuál es. Se lee bien en las capturas; si en el Mac se echa de menos saber dónde se
+  está desde la barra, la alternativa es que el título diga la mitad activa.
+- **El conmutador dentro o encima de la tarjeta.** En la galería iba encima; escrito, va dentro y
+  arriba, porque la tarjeta pasó a contener la pantalla el mismo día.
+
+**Lo que enseñó la combinación, que la galería no podía enseñar.** Cada candidata se retrató sola,
+así que **las cuatro juntas no se habían visto nunca** hasta escribirlas. Dos cosas salieron de
+ahí y de ningún otro sitio: que con la tarjeta conteniéndolo todo el conmutador de encima se
+quedaba huérfano, y que el error «pegado» de una candidata hecha con CSS no es el mismo que el de
+un párrafo dentro de un grupo con hueco. **Para la Tanda D: cuando elija más de una candidata, se
+retrata la combinación antes de escribirla**, con sus `.css` y `.js` cargados a la vez.
+
 ## Tanda D · Ajustes
 
 **«Apariencia» es la pestaña más vacía de las seis.** (2026-12-10.) Una tarjeta entera, con su

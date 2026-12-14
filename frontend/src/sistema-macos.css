@@ -850,7 +850,8 @@
 }
 
 /* La entradilla de cada pantalla, pegada a su título y no al borde. */
-:root[data-sistema="darwin"] .panel > .entradilla {
+:root[data-sistema="darwin"] .panel > .entradilla,
+:root[data-sistema="darwin"] .mitad > .entradilla {
   font-size: var(--texto);
   line-height: 16px;
   max-width: 62ch;
@@ -1185,4 +1186,98 @@
  * «Nueva», «Cerrar la bóveda»— se queda a la derecha, que es donde ya estaba. */
 :root[data-sistema="darwin"] .panel:has(> .con-ficha) #boveda-buscar {
   flex: 0 0 var(--columna-lista);
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   Tanda C · cifrar, descifrar y generar (2026-12-14)
+
+   Cuatro decisiones del cliente sobre la galería de la ronda 8. Las tres que son
+   CSS viven aquí —la cuarta, juntar las dos secciones, es marcado y está en
+   `App.tsx`—, y viven aquí **y no en la base** porque este rediseño va sistema a
+   sistema y empieza por macOS: los otros tres se quedan como estaban.
+   ════════════════════════════════════════════════════════════════════════════ */
+
+/* **El conmutador de la sección no lleva regla propia.** Es un `Segmentado` hijo
+   directo del panel, y para eso ya está la regla de las pestañas de Ajustes: mide
+   lo que pide su contenido y va centrado. La primera versión de esta tanda le
+   escribió aquí un ancho y un centrado que repetían aquélla. */
+
+/* **La tarjeta contiene la pantalla**, no sólo los campos.
+   Hasta aquí la tarjeta llevaba los campos y fuera quedaban la entradilla, el aviso
+   de «si pierdes la clave…», **el botón de la acción**, el error y el resultado: lo
+   que agrupaba la vista no era lo que la pantalla hace. Se hace moviendo el aspecto
+   de tarjeta del grupo al panel —**nada de mover nodos**: el marcado es el mismo en
+   los cuatro sistemas, y en React un nodo movido a mano revienta el repintado
+   siguiente, que aquí se vio como que al pulsar «Cifrar» no salía el resultado—.
+
+   **Y va sobre `.panel.herramienta`, no sobre cualquier panel con un grupo
+   dentro.** Escrito así alcanzaba también a la bóveda y a Ajustes, que no son de
+   esta tanda y que el cliente no ha visto; la marca la pone `App.tsx` en las dos
+   pantallas que sí lo son.
+
+   **Sin borde**, que es lo que lo separa de la tarjeta de la base: en macOS un
+   grupo se separa por su superficie y no por una línea (ADR 0068, medido en el
+   kit). La primera versión copió el medio píxel de la base y lo cazó la puerta. */
+:root[data-sistema="darwin"] .contenido .panel.herramienta {
+  background: var(--tarjeta);
+  border: 0;
+  border-radius: var(--radio-grande);
+  padding: var(--espacio-4);
+}
+/* El grupo cuelga del panel en Generar y de su mitad en cifrar y descifrar. */
+:root[data-sistema="darwin"] .contenido .panel.herramienta > .grupo,
+:root[data-sistema="darwin"] .contenido .panel.herramienta > .mitad > .grupo {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+/* El botón de la acción es el pie del formulario, no una fila más: a la derecha y
+   con su filete, como el de un panel de macOS. */
+:root[data-sistema="darwin"] .contenido .panel.herramienta > .mitad > .botones {
+  justify-content: flex-end;
+  /* Medio punto, como el filete de la barra de herramientas y el de las filas de
+   * ajuste: en un Mac es un píxel de pantalla, y con uno entero el pie pesaba más
+   * que la barra que tiene encima. */
+  border-top: 0.5px solid var(--filete);
+  padding-top: var(--espacio-4);
+}
+
+/* **Cada control mide lo que pide su contenido.**
+   Medido antes de tocarlo: en cifrar y descifrar el segmentado, el `textarea`, la
+   clave y el medidor median **los 692 px enteros**; en la bóveda —la pantalla de
+   todos los días— el buscador mide 319 y su segmentado 342, o sea que la propia
+   aplicación ya sabía hacerlo. Una clave son veinte caracteres, no setenta. El
+   `textarea` se queda entero a propósito: ahí sí entra una línea `ESF1` de
+   doscientos caracteres, y estrecharlo sería desplazar para leer lo que se acaba
+   de pegar. */
+:root[data-sistema="darwin"] .contenido .panel.herramienta .segmentado {
+  width: max-content;
+}
+:root[data-sistema="darwin"] .contenido .panel.herramienta .campo-con-ojo,
+:root[data-sistema="darwin"] .contenido .panel.herramienta .medidor {
+  max-width: 320px;
+}
+
+/* **Y el rótulo de una pestaña no se parte.** `width: max-content` en el carril no
+   basta: los botones siguen rompiendo la línea, y «Letras y números» salía en dos
+   líneas **saliéndose de su píldora** — el tercer sitio donde pasa, después de las
+   clases de la bóveda y de las pestañas de Ajustes. Un segmentado de macOS mide lo
+   que piden sus rótulos enteros; si no caben, lo que cede es otra cosa. */
+:root[data-sistema="darwin"] .contenido .panel.herramienta .segmentado button {
+  white-space: nowrap;
+}
+
+/* **Y los segmentos son iguales y todos del ancho del rótulo más largo.** El reparto
+   general de la hoja (`flex: 1 1 0`) divide el carril a partes iguales, y en un
+   carril que mide lo que suman sus rótulos eso le da a cada uno **la media**: a
+   «Letras y números» le tocaba un tercio y medía más, así que ya no se partía pero
+   se salía cinco píxeles por la derecha de su celda — y elegido, de su píldora. Se
+   vio en la captura; la prueba de las líneas no lo decía. En rejilla, con columnas
+   de una fracción y el carril a `max-content`, cada columna mide lo que la más
+   ancha: iguales, como en macOS, y cabiendo todas. */
+:root[data-sistema="darwin"] .contenido .panel.herramienta .segmentado {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
 }

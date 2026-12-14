@@ -736,7 +736,32 @@ igual con el arreglo puesto. Queda escrito para que nadie lo lea como resuelto.
   fuera un fallo de verdad y esté arreglado: con él, Go habría vuelto con un
   error a los diez segundos.
 
-**Lo que queda puesto para la próxima**: la prueba apunta ahora si la llamada que
+**Y el 2026-12-14 la sonda contestó, y hay causa leída — sin probar todavía.** Cayó
+en una tanda completa con la máquina a carga 11, y el mensaje fue: banda
+«Descargando Esfinge 99.0.0 · 0 %», sin botones, y **la llamada que baja: `pedida →
+contestó 200`**. O sea que **Go no se colgó y la petición no se perdió**: contestó
+bien y la pantalla no se movió. Eso descarta las dos hipótesis que quedaban abajo.
+
+Con ese dato, el código lo dice solo (`descargar()` en `frontend/src/App.tsx` y
+`DescargarActualizacion` en `internal/app/actualizacion.go`): Go **vuelve cuando la
+descarga ha terminado**, pero la banda **sólo se entera de que terminó por un
+evento** —`hecho: true` llega por `alDescargar(setAvance)`— y en el `finally`
+**deja de escuchar en cuanto vuelve la llamada**. Son dos canales —el flujo de
+eventos y la respuesta HTTP— **sin orden garantizado entre sí**: si la respuesta
+llega antes que el último evento, ya no hay quien lo recoja y la banda se queda en
+«0 %» para siempre. Con la máquina cargada el evento se retrasa; suelta, no. Es la
+familia de «una respuesta que llega tarde», con el oyente quitado antes de tiempo.
+
+**Lo que hay que hacer, que no se hizo porque la sesión se cortó**: (1) que la
+vuelta de la llamada **dé la descarga por hecha** —la respuesta ya lo prueba—, sin
+depender del evento; (2) **una prueba que fuerce el orden malo**, cortando el flujo
+de eventos para que el `hecho` no llegue nunca, y mutarla para verla roja sin el
+arreglo — esperar a tener suerte con la carga es lo que ha dejado esto abierto dos
+semanas; (3) `make e2e` entera. **Y una pregunta sin contestar**: si en la ventana
+de verdad Wails entrega el evento y el resultado en orden. No se ha mirado en su
+fuente; el arreglo vale igual en los dos casos.
+
+**Lo que quedó puesto el 2026-12-01, que es lo que lo ha destapado**: la prueba apunta si la llamada que
 baja **se pidió**, si **contestó** y con qué, o si **ni se pidió**. Eso separa «Go
 se quedó colgado» de «la petición no llegó a salir» —entre el navegador y Go está
 el proxy de Vite—, que son dos arreglos distintos.
@@ -887,6 +912,11 @@ son cuatro. **Se arregla en la primera tanda del rediseño de macOS**, que es la
 secciones hay y en qué orden, con la guarda que compara las cuatro listas entre sí; apuntarlo aquí
 es para que no se pierda si esa tanda se corta.
 
+**Y desde el 2026-12-14 cambia de forma** ([ADR 0081](adr/0081-cifrar-o-descifrar.md)): «Cifrar» y
+«Descifrar» son una sola fila, así que **⌘1 y ⌘2 llevan a la misma**, cada uno con su mitad. Funciona
+—`ir:descifrar` sigue existiendo— y la lista de atajos y la barra lateral siguen sin salir del mismo
+sitio: ni `SECCIONES` ni `menu.go` se tocaron.
+
 ### Tres comentarios de la interfaz dicen lo que ya no es
 
 **Severidad: baja.** Apuntado el 2026-12-10.
@@ -981,7 +1011,32 @@ sólo los del rótulo.
 pintar sobre una anatomía que va a cambiar. Y lo que haya que hacer vale para los **cuatro**
 sistemas: la regla del rótulo vive en la hoja base.
 
-### El medidor de fuerza sale también al descifrar, y felicita a la clave equivocada
+### «Letras y números» se sigue partiendo fuera de macOS, y allí la tarjeta sigue sin contener la pantalla
+
+**Severidad: baja.** Apuntado el 2026-12-14, al cerrar la Tanda C.
+
+La [ADR 0081](adr/0081-cifrar-o-descifrar.md) repartió el trabajo en dos: **el marcado es de los
+cuatro sistemas** —una sola sección, el conmutador, el error pegado al campo, sin medidor al
+descifrar— y **la pintura va sólo en la hoja de macOS**. Así que en Windows, GNOME y KDE:
+
+- **El rótulo «Letras y números» de Generar se sigue partiendo en dos líneas**, que es el tercer
+  sitio donde el segmentado rompe un rótulo. El `white-space: nowrap` vive en `sistema-macos.css`.
+- **La tarjeta sigue conteniendo sólo los campos**: la entradilla, el aviso y el botón quedan fuera,
+  y el botón a la izquierda.
+- **La clave y el medidor miden el ancho entero del grupo.**
+
+No es un olvido: lo visual de cada sistema se toca en su fase, y eso lo decidió él. Se apunta para
+que al llegar a cada una **esto esté en la lista** y no haya que redescubrirlo en una captura.
+
+**Y una cosa que no es del producto y conviene no perseguir**: en las capturas de GNOME el título
+centrado «Cifrar o descifrar» se pisa con el rótulo «Modo desarrollo», que sólo se pinta fuera de
+Wails (`!enWails()`).
+
+### ~~El medidor de fuerza sale también al descifrar, y felicita a la clave equivocada~~
+
+**Cerrada el 2026-12-14** ([ADR 0081](adr/0081-cifrar-o-descifrar.md)): medir es ahora propiedad de
+quien usa el campo (`medir={cifrando}`), como `alGenerar`, y lo vigila la prueba de la clave
+equivocada, mutada. Lo que sigue es la ficha como se escribió.
 
 **Severidad: media.** Apuntado el 2026-12-10, la primera vez que Descifrar tuvo una captura.
 

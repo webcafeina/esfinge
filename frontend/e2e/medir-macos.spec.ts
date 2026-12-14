@@ -115,14 +115,20 @@ test("mide la ventana de macOS contra la tabla del kit", async ({ page }) => {
   await expect(dentro.getByRole("button", { name: "Editar" })).toBeVisible();
   todas.push(...(await medir("una ficha")));
   for (const [n, r] of [
-    ["cifrar", "Cifrar"],
-    ["descifrar", "Descifrar"],
+    ["cifrar", "Cifrar o descifrar"],
     ["generar", "Generar"],
     ["historial", "Historial"],
     ["proyectos", "Proyectos"],
     ["ajustes", "Ajustes"],
   ] as const) {
     await ir(n, r);
+    // Descifrar ya no es una fila (ADR 0081): es la otra mitad de la sección, y
+    // se llega por su conmutador.
+    if (n === "cifrar") {
+      await page.locator(".contenido .panel:visible").getByRole("tab", { name: "Descifrar", exact: true }).click();
+      await page.waitForTimeout(150);
+      todas.push(...(await medir("descifrar")));
+    }
   }
 
   // El informe: sólo lo que se sale de la tabla.
@@ -179,7 +185,7 @@ test("qué se dibuja igual que en la base", async ({ page }) => {
     await pasarLaBienvenida(page);
     await abrirLaBoveda(page).catch(() => {});
     const porPantalla: Record<string, Record<string, string>> = {};
-    for (const rotulo of ["Personal", "Cifrar", "Generar", "Ajustes"]) {
+    for (const rotulo of ["Personal", "Cifrar o descifrar", "Generar", "Ajustes"]) {
       await page.locator(".lateral").getByRole("button", { name: rotulo, exact: true }).click();
       await page.waitForTimeout(200);
       porPantalla[rotulo] = await page.evaluate(() => {

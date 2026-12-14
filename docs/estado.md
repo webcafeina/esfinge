@@ -1,6 +1,6 @@
 # Estado
 
-Última actualización: **2026-12-11**
+Última actualización: **2026-12-14**
 
 **La 2.85.2 está publicada** (2026-12-04), con el VPS actualizado y comprobado leyendo la
 bóveda de Tempero, y **Firefox y Chrome subieron**. No había fallado por nuestra culpa: el
@@ -29,7 +29,59 @@ corrección en la [ADR 0066](adr/0066-el-marco-en-windows.md).
 **Y confirmado: la 2.86.0 abre en su Windows** (2026-12-04, con sus palabras: «Perfecto. Se
 abre.»). Con eso no queda ningún sistema sin ver.
 
-## Lo último: la ronda 7 elegida, y el formulario de una entrada (2026-12-11)
+## Lo último: la Tanda C, escrita — «Cifrar o descifrar» (2026-12-14)
+
+**La sesión se cortó a media mañana y se sigue por aquí, en este orden:**
+
+1. **Arreglar la banda de actualización de Linux**, que es la única roja de `make e2e` y **ya tiene
+   causa leída** (ficha en [`deuda.md`](deuda.md), «La banda de actualización de Linux falla a
+   veces…»). Tres pasos: que la vuelta de `descargarActualizacion()` dé la descarga por terminada en
+   `descargar()` de `App.tsx`, sin depender del evento; **una prueba que fuerce el orden malo**
+   cortando el flujo de eventos, mutada para verla roja sin el arreglo; y `make e2e` entera.
+2. **La relectura de las Tandas A y B**, que él aprobó el 2026-12-14: retratar producción y
+   compararla con cada candidata que eligió —la barra por grupos, «Bóvedas», el título con el nombre
+   de la bóveda, la lista al lado de la entrada, buscar encima de la lista, «Borrar» aparte, traer a
+   Ajustes y la dirección junta con los campos cortos en fila—, y **mutar las pruebas de la Tanda
+   A**, cuya ficha (ADR 0077) no registra ninguna mutación. Lo que sea «no quedó como aprobó» se
+   arregla; **lo que sea opinión de diseño se le lleva como lista** y decide él.
+3. **Que vea en su Mac la Tanda C** —sobre todo **cómo se desliza el conmutador**, que aquí se mide
+   y no se ve— y, con su visto bueno, **la Tanda D, Ajustes**, empezando por su auditoría.
+
+No hay versión publicada con esto: está en `main` y sin etiqueta.
+
+**Lo que eligió sobre la galería de la ronda 8** ([ADR 0081](adr/0081-cifrar-o-descifrar.md)), que
+no se vuelve a discutir. Eligió **las cuatro candidatas** y corrigió un nombre:
+
+- **Una sola sección, y se llama «Cifrar o descifrar»** —no «y»—, con un conmutador dentro. La barra
+  lateral pasa de ocho filas a siete.
+- **La tarjeta contiene la pantalla**: entran la entradilla, el aviso, el botón y lo que sale. El
+  botón va al pie, a la derecha.
+- **El error, pegado al campo de la clave**, y **al descifrar no se mide la clave**.
+- **Cada control mide lo suyo**: la clave 320 y no 692, y «Letras y números» en una línea.
+
+**Tres cosas que decidí yo al escribirlo, y que puede cambiar**:
+
+- **El título de la pantalla dice también «Cifrar o descifrar»**, igual que la fila (regla de la
+  ADR 0077). La alternativa era que dijera la mitad activa.
+- **El conmutador va dentro de la tarjeta, arriba y centrado.** En la galería iba encima de ella.
+- **La pintura va sólo en la hoja de macOS.** Windows, GNOME y KDE reciben el marcado —la sección
+  única, el error pegado, sin medidor al descifrar— y nada más. Lo que eso deja allí está en
+  `deuda.md`.
+
+**Lo que salió de releerlo antes de cerrar**: el conmutador estaba escrito **uno por mitad**, así
+que funcionaba y **no se deslizaba nunca**; y el error quedaba a veinte píxeles del campo, no pegado
+como en la candidata que aprobó. Las dos cosas pasaban todas las pruebas. Ahora hay cinco pruebas
+que vigilan las cuatro decisiones, con **nueve mutaciones y las nueve rojas**. Y la captura de Generar
+corrigió a una de ellas estando en verde: el rótulo largo ya no se partía y **se salía de su
+segmento**.
+
+**Las puertas, y no están las tres en verde**: `make comprobar` verde, la extensión verde, y
+`make e2e` con **333 verdes y 1 roja**, que es el intermitente de la banda de actualización de Linux
+—no es de esta tanda—. Está comprometido y empujado así, dicho aquí y en la ficha.
+
+**Sin ver en un Mac**: toda la tanda. **Sin retratar**: la sección a 760 px.
+
+## La ronda 7 elegida, y el formulario de una entrada (2026-12-11)
 
 **La siguiente acción concreta**: enseñarle la captura del formulario ya escrito y **decidir si la
 Tanda B se cierra ahí**. Queda una pregunta suya sin contestar —el filete entre campo y campo, la

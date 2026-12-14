@@ -194,6 +194,6 @@ export async function abrirLaBoveda(page: Page) {
  * en esa tanda, así que el cambio pasó por una puerta verde y se cayó al retratar.
  */
 export async function aCifrar(page: Page) {
-  await page.locator(".lateral").getByRole("button", { name: "Cifrar", exact: true }).click();
+  await page.locator(".lateral").getByRole("button", { name: "Cifrar o descifrar", exact: true }).click();
   await expect(page.getByLabel("Qué quieres cifrar"), "no se ha llegado a «Cifrar»").toBeVisible();
 }
