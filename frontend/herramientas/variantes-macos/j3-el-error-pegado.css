@@ -1,0 +1,4 @@
+/* Pegado al campo quiere decir pegado: sin el hueco del grupo por delante. */
+.contenido .error.pegado {
+  margin-top: 4px;
+}

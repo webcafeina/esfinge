@@ -97,3 +97,14 @@ globalThis.tiradorDiscreto = (texto) => {
   caja.appendChild(b);
   return caja;
 };
+
+/**
+ * **El panel que se está mirando** (ronda 8).
+ *
+ * `.contenido .panel:not([hidden])` **no vale**: el `hidden` lo lleva el envoltorio
+ * de la sección, no el `.panel` de dentro, así que ese selector caza el primero del
+ * documento —que suele ser uno escondido— y la candidata hace su trabajo donde no se
+ * ve. Las cuatro candidatas de la Tanda C nacieron con ese fallo y lo cazaron las
+ * guardas del arnés: «pinta X y mide 0 de alto».
+ */
+globalThis.elPanel = () => globalThis.visible(".contenido .panel");

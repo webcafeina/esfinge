@@ -7,7 +7,7 @@ import { expect, test } from "@playwright/test";
 import { MAESTRA, abrirLaBoveda, laVentana, pasarLaBienvenida, raiz } from "./ayuda-capturas";
 // El catálogo dice de qué ronda es cada candidata, y es el mismo que lee la galería:
 // dos listas de rondas se desalinearían solas, que aquí ya ha costado nueve veces.
-import { VARIANTES as CATALOGO } from "../herramientas/variantes-macos/catalogo.mjs";
+import { RESERVA, RONDAS, VARIANTES as CATALOGO } from "../herramientas/variantes-macos/catalogo.mjs";
 
 /**
  * Retrata cada candidata del rediseño sobre la aplicación **de verdad**.
@@ -36,6 +36,16 @@ const DONDE = join(dirname(fileURLToPath(import.meta.url)), "..", "herramientas"
 // Se quedan en el disco a propósito: son el registro de lo que se descartó y por qué,
 // y volver a mirarlas es poner la ronda y repetir.
 const RONDA = Number(process.env.GALERIA_RONDA ?? 1);
+
+// **Las pantallas que retrata una ronda son las que la galería va a enseñar**, y
+// salen de la misma lista (`RONDAS` en `catalogo.mjs`). Hasta la ronda 8 esto eran
+// dos listas: el recorrido llevaba escritas sus cinco pantallas de la bóveda y las
+// retrataba **también en las rondas que no las tocan**, y una ronda de otra tanda no
+// tenía forma de pedir las suyas. Es la regla de la casa, la que aquí ya ha costado
+// ocho veces: un sitio del que los demás preguntan.
+const ESCENAS = new Set(
+  (RONDAS[RONDA]?.pantallas ?? RESERVA.pantallas).map(([id]: [string, string, string]) => id),
+);
 
 const candidatas = ["hoy", ...readdirSync(DONDE)
   // **Todo lo que empieza por `comun` es ayuda compartida, no una candidata.** Antes
@@ -247,7 +257,7 @@ test.describe("Variantes", () => {
 
       // 1. El marco, en la pantalla con la que abre la aplicación.
       await aplicar();
-      await foto("marco");
+      if (ESCENAS.has("marco")) await foto("marco");
 
       // 2. La lista, con una entrada dentro.
       //
@@ -341,13 +351,13 @@ test.describe("Variantes", () => {
       await dentro.getByText(titulo).first().waitFor({ timeout: 20_000 });
       await dentro.getByText(otra).first().waitFor({ timeout: 20_000 });
       await aplicar();
-      await foto("lista");
+      if (ESCENAS.has("lista")) await foto("lista");
 
       // 3. Y la ficha, que es donde se mira el título.
       await page.getByText(titulo).first().click();
       await dentro.getByRole("button", { name: "Editar", exact: true }).waitFor({ timeout: 20_000 });
       await aplicar();
-      await foto("ficha");
+      if (ESCENAS.has("ficha")) await foto("ficha");
 
       // 4. Y el editor, que es la segunda pantalla de una entrada.
       //
@@ -362,7 +372,7 @@ test.describe("Variantes", () => {
         await page.locator("#boveda-titulo").waitFor({ timeout: 20_000 });
         await aplicar();
       }
-      await foto("editor");
+      if (ESCENAS.has("editor")) await foto("editor");
 
       // 5. **Y el formulario largo**, que es el dato personal con sus catorce campos
       // (ADR 0047). Entra en la ronda de pintura porque el editor de una credencial
@@ -413,7 +423,64 @@ test.describe("Variantes", () => {
         }
         await aplicar();
       }
-      await foto("formulario");
+      if (ESCENAS.has("formulario")) await foto("formulario");
+
+      // ---------------------------------------------------------- la Tanda C
+      //
+      // Cifrar, descifrar y generar. **Sólo si la ronda las pide**: montarlas en una
+      // ronda de la bóveda serían tres navegaciones y un cifrado de verdad por cada
+      // candidata y cada tema, para columnas que nadie va a mirar.
+      if (ESCENAS.has("cifrar") || ESCENAS.has("descifrar-error") || ESCENAS.has("generar")) {
+        const lateral = page.locator(".lateral");
+        const clave = () => page.locator("input[type=password]:visible");
+
+        // **Por expresión y no por nombre exacto**: la candidata que junta las dos
+        // secciones renombra esta fila a «Cifrar y descifrar», que es parte de lo
+        // que propone, y con el nombre a fuego el recorrido se quedaba esperándola
+        // los dos minutos. El recorrido cede ante la candidata, no al revés.
+        await lateral.getByRole("button", { name: /^Cifrar( y descifrar)?$/ }).click();
+        await page.getByLabel("Qué quieres cifrar").fill("postgres://usuario:secreto@host/basededatos");
+        await clave().fill("caballo grapa batería correcto");
+        await aplicar();
+        if (ESCENAS.has("cifrar")) await foto("cifrar");
+
+        // **Se cifra de verdad para tener qué descifrar**, y se afirma que salió la
+        // línea: sin eso, un cambio en cómo se pinta el resultado dejaría la pantalla
+        // de descifrar vacía y las capturas saldrían en verde de una pantalla en
+        // blanco. Es la misma guarda que lleva el recorrido de las capturas.
+        let linea = "";
+        if (ESCENAS.has("descifrar-error") || ESCENAS.has("resultado")) {
+          await boton("Cifrar").click();
+          await page.waitForSelector(".resultado", { timeout: 20_000 });
+          await aplicar();
+          if (ESCENAS.has("resultado")) await foto("resultado");
+          const salida = (await page.locator(".resultado").first().innerText()) ?? "";
+          linea = /ESF1\.[A-Za-z0-9+/=._-]+/.exec(salida)?.[0] ?? "";
+          expect(linea, "no se ha podido recoger la línea ESF1 del resultado").not.toBe("");
+        }
+
+        // **Tolerante, y eso no es relajar nada**: la candidata que junta cifrar y
+        // descifrar **se lleva la fila de Descifrar**, que es justo lo que propone.
+        // Exigirla la daría por rota por hacer su trabajo, y la galería dice por qué
+        // falta esa columna. Es la misma tolerancia que ya tiene el editor.
+        const filaDescifrar = lateral.getByRole("button", { name: "Descifrar", exact: true });
+        if (ESCENAS.has("descifrar-error") && (await filaDescifrar.count())) {
+          await filaDescifrar.click();
+          await page.getByLabel("El texto cifrado").fill(linea);
+          await clave().fill("ésta no es la clave");
+          await boton("Descifrar").click();
+          await page.locator(".error").waitFor({ timeout: 20_000 });
+          await aplicar();
+          await foto("descifrar-error");
+        }
+
+        if (ESCENAS.has("generar")) {
+          await lateral.getByRole("button", { name: "Generar", exact: true }).click();
+          await page.waitForTimeout(300);
+          await aplicar();
+          await foto("generar");
+        }
+      }
 
       // **Se afirma que la candidata ha hecho algo**, comparando el DOM antes y
       // después de aplicarla. Una hoja que no engancha o un guion que revienta dan

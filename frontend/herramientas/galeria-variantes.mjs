@@ -16,7 +16,7 @@ import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { VARIANTES as TODAS } from "./variantes-macos/catalogo.mjs";
+import { RESERVA, RONDAS, VARIANTES as TODAS } from "./variantes-macos/catalogo.mjs";
 
 // **Una ronda por galería.** Enseñar las nueve juntas sería pedirle a alguien que
 // decida otra vez lo que ya decidió: la ronda 1 eligió la anatomía y la 2 sólo
@@ -35,104 +35,11 @@ const TEMAS = ["claro", "oscuro"];
 // la vez: la forma exacta en la que una regla escrita en tres listas se desalinea, que
 // en este proyecto ya ha costado nueve veces. Lo que no declare una ronda cae en
 // `RESERVA`, que es la ronda 1.
-const RESERVA = {
-  titulo: "Tanda A · el marco: las candidatas",
-  entradilla:
-    "El «hoy» —marcado en oro— contra las propuestas, en tres pantallas y los dos temas. " +
-    "<strong>Cada una contesta una pregunta distinta</strong>, no son variaciones del mismo gesto.",
-  pantallas: [
-    // **La primera ya no es «Cifrar».** Desde el 2026-12-10 la aplicación abre en la
-    // bóveda, así que esta captura enseña lo que de verdad se ve al arrancar: con
-    // bóveda creada, la pantalla que pide la contraseña maestra.
-    ["marco", "Al arrancar", "Lo primero que se ve al abrir Esfinge. Aquí se mira la barra lateral entera."],
-    ["lista", "La bóveda", "Con una entrada dentro, que es la pantalla de todos los días."],
-    ["ficha", "Una ficha", "Dentro de una credencial: es donde se mira qué dice el título de la ventana."],
-    // **El editor sólo se enseña en la tanda de la bóveda.** En las del marco no
-    // aportaba nada —ninguna candidata lo tocaba— y una columna que repite la de al
-    // lado se deja de mirar.
-  ],
-};
-
-const RONDAS = {
-  2: {
-    titulo: "Tanda A · cómo se llama el primer grupo",
-    entradilla:
-      "La anatomía ya está elegida —la barra lateral con cabeceras de grupo—, así que aquí sólo se " +
-      "decide <strong>cómo se llama el primero</strong>. Y de paso va corregido un error de la " +
-      "primera maqueta que se vio en su captura: <strong>Historial estaba en el grupo que no era</strong>. " +
-      "Esa pantalla registra lo que hacen Cifrar y Descifrar, y la bóveda no escribe en ella nunca, " +
-      "así que va con las herramientas. El grupo de arriba se queda con las dos bóvedas: la tuya y " +
-      "las de proyecto.",
-  },
-  3: {
-    titulo: "Tanda A · qué dice el título de la ventana",
-    entradilla:
-      "La barra lateral dice «Personal» y el título de la ventana sigue diciendo «Bóveda»: la " +
-      "izquierda y el centro llaman a la misma pantalla de dos formas. Y hay un hallazgo anterior " +
-      "del mismo asunto —<strong>el título dice en qué sección estás, nunca qué estás " +
-      "mirando</strong>—, así que las dos cosas se deciden aquí, juntas. Las tres candidatas usan " +
-      "<strong>la anatomía que ya está aprobada</strong> para un proyecto abierto: antetítulo " +
-      "pequeño encima, nombre en el título. Lo que se elige es hasta dónde llega.",
-  },
-  4: {
-    titulo: "Tanda B · dónde vive una entrada",
-    entradilla:
-      "La bóveda es la pantalla donde se vive, y hoy <strong>ver una entrada y cambiarla son dos " +
-      "pantallas con el mismo contenido</strong>: cambiar una letra son cuatro pasos. En la cabecera " +
-      "de la ficha, <strong>«Borrar» pesa lo mismo que «Editar»</strong>, los dos con marco y en la " +
-      "misma fila. Las tres candidatas contestan a preguntas distintas y <strong>no se excluyen del " +
-      "todo</strong>: la de las acciones se puede quedar encima de cualquiera de las otras dos. La " +
-      "columna del editor enseña la segunda pantalla de hoy; donde una candidata la quita, sale la " +
-      "ficha otra vez, que es la respuesta.",
-    pantallas: [
-      ["ficha", "Una entrada", "Lo que se ve al abrir una credencial. Es la pantalla de esta ronda."],
-      ["editor", "Y al editarla", "La segunda pantalla de una entrada. Donde una candidata la quita, aquí sale la ficha otra vez: eso es que no hay editor."],
-    ],
-  },
-  5: {
-    titulo: "Tanda B · buscar, y qué hacer con «Borrar»",
-    entradilla:
-      "La lista ya se queda al lado al abrir una entrada (<strong>ADR 0078</strong>, escrito y en la " +
-      "aplicación), y eso dejó dos cosas abiertas. <strong>Son dos preguntas independientes</strong>: " +
-      "las dos primeras candidatas discuten dónde se busca y las dos últimas qué se hace con «Borrar», " +
-      "así que se puede elegir una de cada, o ninguna. El «hoy» de esta ronda <strong>ya lleva las dos " +
-      "columnas</strong>: lo que se compara es sobre lo que hay ahora.",
-    pantallas: [["ficha", "Una entrada abierta", "Las cuatro se ven aquí: es la única pantalla que tocan."]],
-  },
-  6: {
-    titulo: "Tanda B · lo que no es la bóveda, y el código de un solo uso",
-    entradilla:
-      "<strong>Son dos preguntas independientes</strong> y se puede elegir una de cada, o ninguna. La " +
-      "primera sale de medir: con una entrada dentro, la pantalla de la bóveda mide 644 px y el bloque " +
-      "de <strong>traer de otro gestor y exportar se lleva 216</strong> —cinco filas y media de " +
-      "lista— siempre desplegado, en la pantalla donde se vive. Al lado, «Seguridad» hace lo mismo en " +
-      "24, porque es una fila que abre lo suyo. La segunda es la asimetría de la ficha: la contraseña " +
-      "va tapada y <strong>el código de un solo uso sale a la vista</strong>, con el tiempo dicho tres " +
-      "veces.",
-    pantallas: [
-      ["lista", "La bóveda", "Donde se ven las tres primeras: lo que hay debajo del recuento de entradas."],
-      ["ficha", "Una entrada", "Donde se ven las dos últimas: el bloque del código, con su semilla sembrada."],
-    ],
-  },
-  7: {
-    titulo: "Tanda B · la pintura del formulario de una entrada",
-    entradilla:
-      "Es lo único de la bóveda que sigue con la anatomía de la base, y se ve con el <strong>dato " +
-      "personal y sus catorce campos</strong> (ADR 0047): rótulo encima y campo debajo catorce " +
-      "veces, con <strong>el mismo hueco entre un control y el rótulo siguiente que entre un rótulo " +
-      "y su control</strong>, nada que separe un dato del otro, todos los campos midiendo 690 px " +
-      "—también «Piso», «Puerta» y el código postal— y <strong>la dirección leyéndose como ocho " +
-      "cosas sueltas</strong> cuando es un dato en nueve trozos. El kit de macOS 27 contesta otra " +
-      "cosa: rótulo a la izquierda, control a la derecha, fila de 42. " +
-      "<strong>Estas cinco no son excluyentes</strong>, al revés que las de las rondas anteriores: " +
-      "se pueden tomar dos, o las cuatro, y por eso la quinta es la combinación.",
-    pantallas: [
-      ["formulario", "El dato personal", "Los catorce campos, rellenos. Es la pantalla de esta ronda y donde se ve todo."],
-      ["editor", "Y una credencial", "Cinco campos: donde el problema casi no existe. Sirve para ver que la solución no estorba en el caso fácil."],
-    ],
-  },
-};
-
+// **Las rondas y sus pantallas viven en `catalogo.mjs`**, que es de donde ya
+// pregunta el recorrido: con la lista aquí, el recorrido retrataba sus cinco
+// pantallas de la bóveda **también en las rondas que no las tocan**, y una ronda de
+// otra tanda no tenía forma de pedir las suyas. Es la regla de la casa: un sitio del
+// que los demás preguntan.
 const TITULO = RONDAS[RONDA]?.titulo ?? RESERVA.titulo;
 const ENTRADILLA = RONDAS[RONDA]?.entradilla ?? RESERVA.entradilla;
 // **Una ronda sin declarar no se cae a las pantallas de la Tanda A en silencio.**
@@ -159,6 +66,7 @@ if (!existsSync(desde)) {
 // que nadie declaró se enseñaría sin su pregunta, que es lo único que la hace
 // decidible.
 const faltan = [];
+const sinPantalla = [];
 rmSync(salida, { recursive: true, force: true });
 mkdirSync(join(salida, "img"), { recursive: true });
 for (const v of VARIANTES) {
@@ -166,12 +74,27 @@ for (const v of VARIANTES) {
     for (const t of TEMAS) {
       const f = `${v.id}-${p}-${t}.png`;
       if (!existsSync(join(desde, f))) {
+        // **Una candidata puede no tener una pantalla, y eso es una respuesta.**
+        // La que junta cifrar y descifrar **quita la fila de Descifrar**, así que
+        // esa pantalla no existe con ella puesta: exigir la captura la daría por
+        // rota por hacer justo lo que propone. Se tolera **sólo si no la declara en
+        // `mirar`** — si dijo que ahí se ve algo y no hay foto, eso sigue siendo un
+        // fallo del recorrido y para.
+        if (v.id !== "hoy" && !(v.mirar ?? {})[p]) {
+          sinPantalla.push([v.id, p]);
+          continue;
+        }
         faltan.push(f);
         continue;
       }
       copyFileSync(join(desde, f), join(salida, "img", f));
     }
   }
+}
+if (sinPantalla.length) {
+  console.log(
+    `Sin esa pantalla (y es la respuesta): ${sinPantalla.map(([v, p]) => `${v}→${p}`).join(", ")}`,
+  );
 }
 if (faltan.length) {
   console.error(`Faltan ${faltan.length} capturas:\n  ${faltan.join("\n  ")}`);

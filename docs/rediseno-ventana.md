@@ -171,6 +171,31 @@ lo que hace macOS.
 se cifró» flota sobre la tarjeta, sin fondo, entre el título y el formulario. **A decidir:** si eso
 es antetítulo, pie de la tarjeta o no es nada.
 
+### La auditoría de la Tanda C, mirando las pantallas a densidad 2 (2026-12-11)
+
+**Todo mide 692 en Cifrar y en Descifrar**: el segmentado de dos opciones, el `textarea`, el campo de
+la clave y el medidor de fuerza. Medido —no es que la columna no se tope, que se topa en 720 en las
+cuatro pantallas—: es que **dentro de la tarjeta nada mide lo que pide su contenido**. Un campo de
+clave de 692 px para veinte caracteres, y una píldora de «Texto» de 340 px. Al lado, en la bóveda, el
+buscador mide 319 y su segmentado 342.
+
+**La tarjeta no contiene casi nada de lo que la pantalla hace.** Fuera de ella quedan: la frase de
+ayuda (arriba, flotando), el aviso de «si pierdes la clave…», **el botón de la acción** y, al
+descifrar, **el error**. Dentro sólo están los campos.
+
+**El error vive debajo del botón**, a cinco filas del campo que falló.
+
+**Y el medidor de fuerza sale al descifrar**, diciendo «Excelente» justo encima del error que dice
+que esa clave no es correcta. Ya estaba apuntado como fallo en `deuda.md`; verlo a densidad 2 lo
+empeora: **felicita a la clave equivocada**.
+
+**En Generar, «Letras y números» parte en dos líneas y se sale de su píldora.** Es el tercer sitio
+donde el control segmentado rompe el rótulo —ya pasó con las clases de la bóveda—, y es el mismo
+problema que en Windows costó cambiar la píldora por la SelectorBar de Fluent.
+
+**Y los cuatro botones del resultado pesan lo mismo** salvo el primero: copiar, guardar, usar como
+clave y generar otra, los cuatro seguidos y del mismo tamaño.
+
 ## Tanda D · Ajustes
 
 **«Apariencia» es la pestaña más vacía de las seis.** (2026-12-10.) Una tarjeta entera, con su

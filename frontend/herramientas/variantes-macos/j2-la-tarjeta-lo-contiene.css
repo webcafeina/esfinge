@@ -1,0 +1,35 @@
+/* **La tarjeta es la pantalla entera**: la entradilla, los campos, el aviso, el
+   botón, el error y —cuando lo hay— el resultado.
+
+   Hoy la tarjeta lleva sólo los campos, y fuera quedan la frase de ayuda, el aviso
+   de «si pierdes la clave…», el botón de la acción y el error. Lo que agrupa
+   visualmente no es lo que la pantalla hace.
+
+   **Es CSS y no marcado, a propósito.** La primera versión movía los nodos al grupo
+   con un guion, y eso **revienta el repintado de React**: al pulsar «Cifrar», la
+   pantalla no llegaba a enseñar el resultado. Lo cazó el recorrido esperando un
+   `.resultado` que no llegó nunca. Aquí no se mueve nada: la tarjeta pasa a ser el
+   panel y el grupo se aplana. */
+.contenido .panel:has(> .grupo) {
+  background: var(--tarjeta);
+  border: 0.5px solid var(--filete);
+  border-radius: var(--radio-grande);
+  padding: var(--espacio-4);
+}
+.contenido .panel:has(> .grupo) > .grupo {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+/* El botón de la acción, a la derecha y con su filete: es el pie de un formulario
+   de macOS, no una fila más de la tarjeta. */
+.contenido .panel:has(> .grupo) > .botones {
+  justify-content: flex-end;
+  border-top: 1px solid var(--filete);
+  padding-top: var(--espacio-4);
+}
+.contenido .panel:has(> .grupo) > .entradilla {
+  margin: 0;
+  color: var(--apagado);
+}

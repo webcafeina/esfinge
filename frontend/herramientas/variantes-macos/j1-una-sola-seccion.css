@@ -1,0 +1,6 @@
+/* El conmutador de dos no se estira: mide lo que piden sus dos rótulos, que es lo
+   que hace cualquier segmentado de macOS fuera de una barra de herramientas. */
+.conmutador-cifrado {
+  width: max-content;
+  margin-bottom: var(--espacio-4);
+}

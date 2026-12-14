@@ -466,4 +466,195 @@ export const VARIANTES = [
       "más se aleja de lo que hay hoy, así que conviene mirarla con el dato personal **y** con una " +
       "credencial de cinco campos, donde el problema no existía.",
   },
+  // ---------------------------------------------------------------- ronda 8
+  //
+  // **La Tanda C**: cifrar, descifrar y generar. Van juntas porque comparten tarjeta,
+  // botón y resultado, así que una decisión sobre la tarjeta vale para las tres.
+  // Las cinco son independientes: se puede tomar una, varias o ninguna.
+  {
+    id: "j1-una-sola-seccion",
+    // **No declara «descifrar-error» a propósito**: con esta candidata esa pantalla
+    // no existe, porque la fila se ha ido. La galería deja ese hueco y lo dice.
+    mirar: {
+      cifrar: "Una fila menos en la barra lateral y un conmutador de dos encima de la tarjeta.",
+    },
+    ronda: 8,
+    titulo: "Cifrar y descifrar, una sección",
+    pregunta: "¿Dos secciones para lo que es el mismo gesto al revés?",
+    porque:
+      "Son el mismo componente parametrizado y la misma pantalla: cambia el rótulo del campo y el " +
+      "del botón. Juntarlas deja una fila menos en la barra lateral y un conmutador arriba, como el " +
+      "de Texto/Ficheros que ya está dentro.",
+    pega:
+      "Se pierde el atajo directo a cada una y que cada una se nombre en el menú. Y hay un " +
+      "conmutador dentro de otro: «Cifrar/Descifrar» encima de «Texto/Ficheros».",
+  },
+  {
+    id: "j2-la-tarjeta-lo-contiene",
+    mirar: {
+      cifrar: "La entradilla, el aviso y el botón entran en la tarjeta; el botón se va a la derecha con su filete.",
+      "descifrar-error": "Y el error también, en vez de quedarse suelto debajo del botón.",
+      resultado: "Y lo que sale, que hoy es una caja aparte debajo.",
+    },
+    ronda: 8,
+    titulo: "La tarjeta contiene la pantalla",
+    pregunta: "¿Qué hace la tarjeta, si lo que la pantalla hace está fuera de ella?",
+    porque:
+      "Hoy la tarjeta lleva sólo los campos. Fuera quedan la frase de ayuda, el aviso de «si pierdes " +
+      "la clave…», **el botón de la acción** y, al descifrar, el error. Lo que agrupa visualmente no " +
+      "es lo que la pantalla hace.",
+    pega:
+      "La tarjeta crece bastante, y el aviso de perder la clave pierde el aire que hoy lo destaca. " +
+      "Con una tanda de ficheros, el resultado es largo y la tarjeta se hace muy alta.",
+  },
+  {
+    id: "j3-el-error-pegado",
+    mirar: {
+      "descifrar-error": "El error justo debajo del campo de la clave — y sin el medidor felicitando a la clave que acaba de fallar.",
+    },
+    ronda: 8,
+    titulo: "El error, pegado al campo",
+    pregunta: "¿Dónde se lee que la clave no era?",
+    porque:
+      "Hoy sale debajo del botón, a cinco filas del campo que falló: quien lo lee tiene que subir la " +
+      "vista para corregir. Y es la pantalla donde un mensaje impreciso ya costó una tarde (2.30.0).",
+    pega:
+      "**Lleva dentro un arreglo que no es de diseño**: quita el medidor de fuerza al descifrar, que " +
+      "hoy dice «Excelente» justo encima del error. Eso es un fallo ya apuntado en `deuda.md` y se " +
+      "arregla se elija esta candidata o no; va aquí para que la pantalla se vea sin él.",
+  },
+  {
+    id: "j4-cada-control-lo-suyo",
+    mirar: {
+      cifrar: "El segmentado de dos mide lo que piden sus rótulos y la clave, 320 en vez de 692.",
+      generar: "Lo mismo con el medidor.",
+    },
+    ronda: 8,
+    titulo: "Cada control, su ancho",
+    pregunta: "¿Todo mide los 692 de la tarjeta, o cada cosa lo que pide?",
+    porque:
+      "Medido: en Cifrar y Descifrar el segmentado, el `textarea`, la clave y el medidor miden los " +
+      "692 px del grupo. En la bóveda, la pantalla de todos los días, el buscador mide 319 y su " +
+      "segmentado 342 — o sea que la aplicación ya sabe hacerlo. Una clave son veinte caracteres, y " +
+      "una píldora de «Texto» de 340 px no existe en macOS fuera de una barra de herramientas.",
+    pega:
+      "El `textarea` se queda entero a propósito: ahí sí entra una línea `ESF1` de doscientos " +
+      "caracteres, y estrecharlo sería hacer scroll para leer lo que se acaba de pegar.",
+  },
+
 ];
+
+export const RESERVA = {
+  titulo: "Tanda A · el marco: las candidatas",
+  entradilla:
+    "El «hoy» —marcado en oro— contra las propuestas, en tres pantallas y los dos temas. " +
+    "<strong>Cada una contesta una pregunta distinta</strong>, no son variaciones del mismo gesto.",
+  pantallas: [
+    // **La primera ya no es «Cifrar».** Desde el 2026-12-10 la aplicación abre en la
+    // bóveda, así que esta captura enseña lo que de verdad se ve al arrancar: con
+    // bóveda creada, la pantalla que pide la contraseña maestra.
+    ["marco", "Al arrancar", "Lo primero que se ve al abrir Esfinge. Aquí se mira la barra lateral entera."],
+    ["lista", "La bóveda", "Con una entrada dentro, que es la pantalla de todos los días."],
+    ["ficha", "Una ficha", "Dentro de una credencial: es donde se mira qué dice el título de la ventana."],
+    // **El editor sólo se enseña en la tanda de la bóveda.** En las del marco no
+    // aportaba nada —ninguna candidata lo tocaba— y una columna que repite la de al
+    // lado se deja de mirar.
+  ],
+};
+
+export const RONDAS = {
+  2: {
+    titulo: "Tanda A · cómo se llama el primer grupo",
+    entradilla:
+      "La anatomía ya está elegida —la barra lateral con cabeceras de grupo—, así que aquí sólo se " +
+      "decide <strong>cómo se llama el primero</strong>. Y de paso va corregido un error de la " +
+      "primera maqueta que se vio en su captura: <strong>Historial estaba en el grupo que no era</strong>. " +
+      "Esa pantalla registra lo que hacen Cifrar y Descifrar, y la bóveda no escribe en ella nunca, " +
+      "así que va con las herramientas. El grupo de arriba se queda con las dos bóvedas: la tuya y " +
+      "las de proyecto.",
+  },
+  3: {
+    titulo: "Tanda A · qué dice el título de la ventana",
+    entradilla:
+      "La barra lateral dice «Personal» y el título de la ventana sigue diciendo «Bóveda»: la " +
+      "izquierda y el centro llaman a la misma pantalla de dos formas. Y hay un hallazgo anterior " +
+      "del mismo asunto —<strong>el título dice en qué sección estás, nunca qué estás " +
+      "mirando</strong>—, así que las dos cosas se deciden aquí, juntas. Las tres candidatas usan " +
+      "<strong>la anatomía que ya está aprobada</strong> para un proyecto abierto: antetítulo " +
+      "pequeño encima, nombre en el título. Lo que se elige es hasta dónde llega.",
+  },
+  4: {
+    titulo: "Tanda B · dónde vive una entrada",
+    entradilla:
+      "La bóveda es la pantalla donde se vive, y hoy <strong>ver una entrada y cambiarla son dos " +
+      "pantallas con el mismo contenido</strong>: cambiar una letra son cuatro pasos. En la cabecera " +
+      "de la ficha, <strong>«Borrar» pesa lo mismo que «Editar»</strong>, los dos con marco y en la " +
+      "misma fila. Las tres candidatas contestan a preguntas distintas y <strong>no se excluyen del " +
+      "todo</strong>: la de las acciones se puede quedar encima de cualquiera de las otras dos. La " +
+      "columna del editor enseña la segunda pantalla de hoy; donde una candidata la quita, sale la " +
+      "ficha otra vez, que es la respuesta.",
+    pantallas: [
+      ["ficha", "Una entrada", "Lo que se ve al abrir una credencial. Es la pantalla de esta ronda."],
+      ["editor", "Y al editarla", "La segunda pantalla de una entrada. Donde una candidata la quita, aquí sale la ficha otra vez: eso es que no hay editor."],
+    ],
+  },
+  5: {
+    titulo: "Tanda B · buscar, y qué hacer con «Borrar»",
+    entradilla:
+      "La lista ya se queda al lado al abrir una entrada (<strong>ADR 0078</strong>, escrito y en la " +
+      "aplicación), y eso dejó dos cosas abiertas. <strong>Son dos preguntas independientes</strong>: " +
+      "las dos primeras candidatas discuten dónde se busca y las dos últimas qué se hace con «Borrar», " +
+      "así que se puede elegir una de cada, o ninguna. El «hoy» de esta ronda <strong>ya lleva las dos " +
+      "columnas</strong>: lo que se compara es sobre lo que hay ahora.",
+    pantallas: [["ficha", "Una entrada abierta", "Las cuatro se ven aquí: es la única pantalla que tocan."]],
+  },
+  6: {
+    titulo: "Tanda B · lo que no es la bóveda, y el código de un solo uso",
+    entradilla:
+      "<strong>Son dos preguntas independientes</strong> y se puede elegir una de cada, o ninguna. La " +
+      "primera sale de medir: con una entrada dentro, la pantalla de la bóveda mide 644 px y el bloque " +
+      "de <strong>traer de otro gestor y exportar se lleva 216</strong> —cinco filas y media de " +
+      "lista— siempre desplegado, en la pantalla donde se vive. Al lado, «Seguridad» hace lo mismo en " +
+      "24, porque es una fila que abre lo suyo. La segunda es la asimetría de la ficha: la contraseña " +
+      "va tapada y <strong>el código de un solo uso sale a la vista</strong>, con el tiempo dicho tres " +
+      "veces.",
+    pantallas: [
+      ["lista", "La bóveda", "Donde se ven las tres primeras: lo que hay debajo del recuento de entradas."],
+      ["ficha", "Una entrada", "Donde se ven las dos últimas: el bloque del código, con su semilla sembrada."],
+    ],
+  },
+  7: {
+    titulo: "Tanda B · la pintura del formulario de una entrada",
+    entradilla:
+      "Es lo único de la bóveda que sigue con la anatomía de la base, y se ve con el <strong>dato " +
+      "personal y sus catorce campos</strong> (ADR 0047): rótulo encima y campo debajo catorce " +
+      "veces, con <strong>el mismo hueco entre un control y el rótulo siguiente que entre un rótulo " +
+      "y su control</strong>, nada que separe un dato del otro, todos los campos midiendo 690 px " +
+      "—también «Piso», «Puerta» y el código postal— y <strong>la dirección leyéndose como ocho " +
+      "cosas sueltas</strong> cuando es un dato en nueve trozos. El kit de macOS 27 contesta otra " +
+      "cosa: rótulo a la izquierda, control a la derecha, fila de 42. " +
+      "<strong>Estas cinco no son excluyentes</strong>, al revés que las de las rondas anteriores: " +
+      "se pueden tomar dos, o las cuatro, y por eso la quinta es la combinación.",
+    pantallas: [
+      ["formulario", "El dato personal", "Los catorce campos, rellenos. Es la pantalla de esta ronda y donde se ve todo."],
+      ["editor", "Y una credencial", "Cinco campos: donde el problema casi no existe. Sirve para ver que la solución no estorba en el caso fácil."],
+    ],
+  },
+  8: {
+    titulo: "Tanda C · cifrar, descifrar y generar",
+    entradilla:
+      "Van juntas porque <strong>comparten tarjeta, botón y resultado</strong>: una decisión sobre " +
+      "la tarjeta vale para las tres. De la auditoría, medido y no mirado: dentro de la tarjeta " +
+      "<strong>nada mide lo que pide su contenido</strong> —el segmentado de dos, la clave y el " +
+      "medidor ocupan los 692 px enteros, cuando en la bóveda el buscador mide 319—; <strong>la " +
+      "tarjeta no contiene casi nada de lo que la pantalla hace</strong> —fuera quedan la ayuda, el " +
+      "aviso, el botón y el error—; y el error vive <strong>debajo del botón</strong>, a cinco filas " +
+      "del campo que falló. <strong>Las cinco son independientes</strong>: una, varias o ninguna.",
+    pantallas: [
+      ["cifrar", "Cifrar un texto", "Con algo escrito y su clave. Es por donde se entra a las tres."],
+      ["descifrar-error", "Y con la clave mal", "El estado que más se ve y el que nadie ha mirado: aquí vive el error."],
+      ["resultado", "Lo que sale", "Después de cifrar, con sus cuatro botones."],
+      ["generar", "Generar una", "Donde «Letras y números» se sale de su píldora."],
+    ],
+  },
+};

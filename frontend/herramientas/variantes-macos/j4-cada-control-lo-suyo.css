@@ -1,0 +1,29 @@
+/* **Cada control mide lo que pide su contenido.**
+   Hoy en Cifrar y Descifrar todo mide los 692 px del grupo: el segmentado de dos
+   opciones, el `textarea`, el campo de la clave y el medidor. Medido al lado, en la
+   bóveda, el buscador mide 319 y su segmentado 342 — o sea que la propia aplicación
+   ya sabe hacerlo en la pantalla de todos los días.
+
+   Una clave son veinte caracteres, no setenta; y una píldora de «Texto» de 340 px no
+   existe en macOS fuera de una barra de herramientas. El `textarea` se queda entero,
+   que ahí sí entra una línea `ESF1` de doscientos caracteres. */
+.contenido .panel .segmentado {
+  width: max-content;
+}
+.contenido .panel input[type="password"],
+.contenido .panel .campo-con-ojo {
+  max-width: 320px;
+}
+.contenido .panel .medidor {
+  max-width: 320px;
+}
+
+/* **Y el rótulo de una pestaña no se parte.** `width: max-content` en el carril no
+   basta: los botones siguen rompiendo la línea, y «Letras y números» salía en dos
+   líneas **saliéndose de su píldora** — el tercer sitio donde pasa, después de las
+   clases de la bóveda y de las pestañas de Ajustes. Un segmentado de macOS mide lo
+   que piden sus rótulos enteros; si no caben, lo que cede es otra cosa, no el
+   rótulo. Lo dijo la captura: con el carril ya estrecho, el rótulo seguía partido. */
+.contenido .panel .segmentado button {
+  white-space: nowrap;
+}
