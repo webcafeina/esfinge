@@ -35,12 +35,12 @@ abre.»). Con eso no queda ningún sistema sin ver.
 
 1. ~~Que elija sobre la galería de la ronda 9.~~ **Elegido y escrito el mismo día**: 1b, 2, 3, 4 y 5,
    y además «Ver» y «Copiar» como iconos (ampliaciones de las ADR 0078, 0079 y 0080).
-2. **Publicar la 2.89.0 y actualizar el VPS**, con su sí delante. La 2.88.0 lleva tres fallos ya
-   arreglados en `main`: **«Borrar» a medio confirmar y la contraseña destapada pasaban a la entrada
-   siguiente**; con muchas entradas la ficha se abría fuera de la vista; y **con un proyecto abierto,
-   la maestra, la clave de recuperación y «Borrar la bóveda» no hacían lo que decían** —la última se
-   llevaba la bóveda personal—. Lleva también la Tanda C, que él no ha visto en su Mac.
-3. **Que vea en su Mac la Tanda C** —sobre todo cómo se desliza el conmutador— y, con su visto bueno,
+2. ~~Publicar la 2.89.0 y actualizar el VPS.~~ **Hecho el 2026-12-16**, con su sí: los veinte
+   trabajos en verde, el tap de Homebrew al día —estaba en la 2.87.1— y el VPS en la 2.89.0,
+   comprobado leyendo Tempero. Chrome, Chocolatey y winget (PR 508298, CLA firmado) esperan revisión.
+   Quien use la 2.88.0 debería actualizar: con un proyecto abierto, «Borrar la bóveda» se lleva la
+   personal.
+3. **Que vea en su Mac la ronda 9 —si los iconos de ver y copiar se distinguen— y la Tanda C** —sobre todo cómo se desliza el conmutador— y, con su visto bueno,
    **la Tanda D, Ajustes**, empezando por su auditoría.
 
 **Las tres puertas, en verde** sobre el árbol final: `make comprobar`, la extensión (218) y

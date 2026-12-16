@@ -33,6 +33,8 @@ Plantilla al final.
   a Ajustes hubo que preguntarse de qué bóveda es, y con un proyecto abierto cambiaba la del
   proyecto; «Borrar la bóveda» borraba la personal. Cada método se había probado sólo con la
   personal abierta.
+- **Publicada la 2.89.0**, entera y a la primera, con el VPS al día. Las tres puertas antes: 360 de
+  interfaz y 218 de la extensión.
 
 ## 2026-12-14 · La Tanda C: «Cifrar o descifrar», y una relectura que encontró dos cosas
 
