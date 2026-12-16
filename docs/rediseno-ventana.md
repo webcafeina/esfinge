@@ -220,6 +220,24 @@ quedaba huérfano, y que el error «pegado» de una candidata hecha con CSS no e
 un párrafo dentro de un grupo con hueco. **Para la Tanda D: cuando elija más de una candidata, se
 retrata la combinación antes de escribirla**, con sus `.css` y `.js` cargados a la vez.
 
+## La relectura de las Tandas A y B (2026-12-16) — opiniones, sin tocar
+
+Lo que no había quedado como se aprobó está arreglado (ADR 0078). Esto es lo otro: **gusto, y lo
+decide él**.
+
+1. **En la ficha, el rótulo y el dato pesan lo mismo.** «Usuario» y «alvaro@…» van en la misma letra
+   y el mismo color, uno encima del otro, y hay que leer para saber cuál es cuál. Contraseñas de
+   macOS pone el rótulo a la izquierda y el dato a la derecha, en una línea.
+2. **El nombre de la entrada y su clase van demasiado separados.** «Credencial» está a 20 px del
+   título, lo mismo que cualquier bloque de otro, y es su subtítulo.
+3. **En el formulario, las notas van pegadas al campo** («AAAA-MM-DD», «Si el envío no va a tu
+   nombre»), sin hueco.
+4. **«Contraseña maestra y clave de recuperación» va 8 px más adentro** que todo lo demás de la
+   pantalla, y es un enlace suelto al pie de donde se trabaja: como exportar y traer, podría ir a
+   Ajustes → Bóveda.
+5. **A 760 px, «Borrar» queda al lado de «← Volver».** Se apartó de «Editar» para que no hubiera
+   nada pegado, y en estrecho le toca otro vecino.
+
 ## Tanda D · Ajustes
 
 **«Apariencia» es la pestaña más vacía de las seis.** (2026-12-10.) Una tarjeta entera, con su

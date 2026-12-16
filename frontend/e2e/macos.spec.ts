@@ -787,3 +787,114 @@ test("al generar, ningún rótulo del alfabeto se parte en dos líneas", async (
   const anchos = lineas.map((p) => Math.round(p.ancho));
   expect(Math.max(...anchos) - Math.min(...anchos), `segmentos desiguales: ${anchos}`).toBeLessThanOrEqual(1);
 });
+
+/**
+ * Con una bóveda de las de verdad, abrir una entrada de abajo la enseña (ADR 0078).
+ *
+ * **La 2.88.0 salió sin esto**: la lista entera iba en la página, así que pulsando la
+ * sesenta la ficha se dibujaba miles de píxeles por encima y a la derecha no aparecía
+ * nada. Todas las pruebas de las dos columnas usaban una o dos entradas.
+ */
+test("con muchas entradas, la que se abre desde abajo queda a la vista", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1180, height: 680 });
+  await enMacos(page);
+  await pasarLaBienvenida(page);
+  await abrirLaBoveda(page);
+
+  const marca = `Muchas ${Date.now()}`;
+  const llamar = async (metodo: string, ...data: unknown[]) => {
+    const r = await page.request.post(`/api/${metodo}`, { data });
+    expect(r.ok(), `${metodo}: ${await r.text()}`).toBe(true);
+    return r;
+  };
+  for (let i = 10; i < 50; i++) {
+    await llamar("GuardarEnBoveda", {
+      tipo: "credencial",
+      titulo: `${marca} ${i}`,
+      usuario: "alvaro@webcafeina.com",
+      secreto: `una-clave-larga-${i}`,
+    });
+  }
+
+  try {
+    await page.reload();
+    await abrirLaBoveda(page);
+    const dentro = page.locator(".contenido");
+    const una = page.locator(".lista-boveda:visible button", { hasText: `${marca} 45` });
+    await una.click();
+    await dentro.getByRole("button", { name: "Editar", exact: true }).waitFor();
+
+    const medir = () =>
+      page.evaluate(() => {
+        const caja = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+        const hueco = caja(".contenido");
+        const ficha = caja(".con-ficha > .panel");
+        const columna = caja(".columna-lista");
+        const abierta = caja('.columna-lista [aria-current="true"]');
+        const nota = document.querySelector('.columna-lista [aria-current="true"] .nota')!;
+        return {
+          fichaDentro: ficha.top >= hueco.top && ficha.top < hueco.bottom - 100,
+          filaDentro: abierta.top >= columna.top - 1 && abierta.bottom <= columna.bottom + 1,
+          columnaDentro: columna.bottom <= hueco.bottom,
+          usuarioCortado: nota.scrollWidth > nota.clientWidth,
+        };
+      });
+    const bien = { fichaDentro: true, filaDentro: true, columnaDentro: true, usuarioCortado: false };
+    expect(await medir(), "la entrada abierta no se ve").toEqual(bien);
+
+    // Y con el menú plegado a mano la lista sigue ahí: hay más sitio, no menos.
+    await page.getByRole("button", { name: "Ocultar la barra lateral" }).click();
+    await expect(page.locator(".ventana")).toHaveAttribute("data-panel", "compacto");
+    await expect(dentro.locator(".columna-lista")).toBeVisible();
+    expect(await medir(), "con el menú plegado la entrada no se ve").toEqual(bien);
+  } finally {
+    // La bóveda sobrevive entre pruebas y entre temas: cuarenta de más se las
+    // encontrarían todas las que vengan detrás.
+    const lista = await (await llamar("BuscarEnBoveda", marca)).json();
+    for (const e of lista as { id: string }[]) await llamar("BorrarDeBoveda", e.id);
+  }
+});
+
+/**
+ * Lo que se arma o se destapa en una entrada no pasa a la siguiente.
+ *
+ * Mientras la ficha sustituía a la lista, cambiar de entrada la desmontaba y esto no
+ * podía ocurrir. Con la lista al lado se cambia sin salir, y en la 2.88.0 la ficha era
+ * la misma pieza con otros datos: **«Borrar» seguía armado sobre otra cuenta y la
+ * contraseña de la siguiente salía ya a la vista**.
+ */
+test("al cambiar de entrada, ni el borrado sigue armado ni la contraseña a la vista", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1180, height: 680 });
+  await enMacos(page);
+  await pasarLaBienvenida(page);
+  await abrirLaBoveda(page);
+
+  const marca = `Cambio ${Date.now()}`;
+  for (const cual of ["una", "otra"]) {
+    const r = await page.request.post("/api/GuardarEnBoveda", {
+      data: [{ tipo: "credencial", titulo: `${marca} ${cual}`, usuario: cual, secreto: `clave-de-${cual}` }],
+    });
+    expect(r.ok(), await r.text()).toBe(true);
+  }
+  await page.reload();
+  await abrirLaBoveda(page);
+
+  const dentro = page.locator(".contenido");
+  const ficha = dentro.locator(".con-ficha > .panel");
+  await page.locator(".lista-boveda:visible button", { hasText: `${marca} una` }).click();
+  await ficha.getByRole("button", { name: "Ver", exact: true }).click();
+  await expect(ficha).toContainText("clave-de-una");
+  await ficha.getByRole("button", { name: "Borrar", exact: true }).click();
+  await expect(ficha.getByRole("button", { name: "Sí, a la papelera" })).toBeVisible();
+
+  await dentro.locator(".columna-lista button", { hasText: `${marca} otra` }).click();
+  await expect(ficha.locator("h2")).toHaveText(`${marca} otra`);
+  await expect(ficha, "la contraseña de la otra sale ya destapada").not.toContainText("clave-de-otra");
+  await expect(
+    ficha.getByRole("button", { name: "Sí, a la papelera" }),
+    "el borrado ha quedado armado sobre otra entrada",
+  ).toHaveCount(0);
+});

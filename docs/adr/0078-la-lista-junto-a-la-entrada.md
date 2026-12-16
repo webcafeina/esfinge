@@ -159,6 +159,21 @@ huérfanas salió de ir a usar una que llevaba meses muerta. De las 316 pruebas 
 ninguno de los dos.
 
 **Lo que no.** Nada de esto se ha visto en un Mac: lo que hay aquí es el aspecto simulado con
-`?sistema=darwin`. Y **no se ha probado con una bóveda grande**: la columna lleva la lista entera sin
-desplazamiento propio, así que con ochenta entradas está por ver si la ficha se queda arriba o se va
-con el desplazamiento de la página.
+`?sistema=darwin`. ~~Y **no se ha probado con una bóveda grande**~~ — se probó el 2026-12-16, y fallaba.
+
+**La relectura del 2026-12-16**, con todas las pruebas en verde y la 2.88.0 ya publicada:
+
+- **Con ochenta entradas, la ficha se abría fuera de la vista.** La lista iba entera en la página.
+  Ahora **cada columna se desplaza por su lado** y al abrir una entrada su fila se trae a la vista.
+- **Lo armado en una entrada pasaba a la siguiente**: el borrado a medio confirmar y la contraseña
+  destapada. Es consecuencia directa de que la ficha ya no se desmonte al cambiar (`deuda.md`).
+- **El usuario salía cortado en la columna** con sitio de sobra: heredaba el tope del 45 % de la fila
+  ancha. Salía igual en la galería, y no lo vimos ninguno.
+- **Plegar el menú escondía la lista**, justo cuando más sitio hay: la regla colgaba de que el menú
+  estuviera compacto y no de que la ventana fuera estrecha. Son dos preguntas y hay ahora un
+  atributo para cada una (`data-panel` y `data-ventana`).
+- **A 760 px, «← Volver» salía detrás de «Borrar»** y con el rótulo cuatro píxeles más alto. Nadie
+  había retratado ese ancho.
+
+Dos pruebas nuevas, mutadas cinco veces y las cinco rojas. Una salió verde a la primera
+**porque la mutación había caído en otra regla con la misma línea**; repetida en la buena, roja.

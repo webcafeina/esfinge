@@ -478,6 +478,41 @@ test("en Linux la banda avisa de que pedirá la contraseña", async ({ page }) =
   expect(errores, errores.join(" | ")).toEqual([]);
 });
 
+// **La banda sale de «Descargando…» aunque el último aviso no llegue** (2026-12-16).
+//
+// Es el intermitente que tiró la 2.85.0 y que sólo caía con la máquina cargada. Que la
+// descarga ha terminado lo dicen dos canales —el evento `descarga` con `hecho` y la vuelta
+// de la llamada— **sin orden entre sí**, y la banda sólo hacía caso al primero: si la
+// llamada volvía antes, ya nadie escuchaba y se quedaba en «0 %» para siempre. Esperar a
+// que la carga lo provoque es lo que lo dejó abierto dos semanas, así que aquí **se fuerza**:
+// ese evento no llega nunca.
+test("la banda ofrece instalar aunque el aviso de que ha terminado no llegue", async ({ page }) => {
+  await page.addInitScript(() => {
+    const deVerdad = EventSource.prototype.addEventListener;
+    (window as unknown as { sordos: number }).sordos = 0;
+    EventSource.prototype.addEventListener = function (this: EventSource, ...args: unknown[]) {
+      if (args[0] === "descarga") {
+        (window as unknown as { sordos: number }).sordos++;
+        return;
+      }
+      return (deVerdad as (...a: unknown[]) => void).apply(this, args);
+    } as typeof deVerdad;
+  });
+  const errores = vigilarConsola(page);
+  await page.goto("/");
+  const avisado = await page.request.post("/api/_novedad?local=si&autorizacion=si");
+  expect(avisado.ok(), await avisado.text()).toBe(true);
+
+  const banda = page.locator(".novedad");
+  await banda.getByRole("button", { name: "Descargar" }).click();
+  await expect(banda.getByRole("button", { name: "Instalar y reiniciar" })).toBeVisible();
+
+  // Y que el corte estaba puesto donde se escucha: sin esto, el día que la ventana oiga la
+  // descarga por otro camino, esta prueba pasaría sin haber cortado nada.
+  expect(await page.evaluate(() => (window as unknown as { sordos: number }).sordos)).toBe(1);
+  expect(errores, errores.join(" | ")).toEqual([]);
+});
+
 test("el interruptor de Ajustes se queda como se deja", async ({ page }) => {
   const errores = vigilarConsola(page);
   await page.goto("/");
@@ -4669,6 +4704,46 @@ test("con entradas dentro, traer de otro gestor sólo está en Ajustes", async (
     bloque.getByRole("button", { name: /Elegir la exportación de/ }),
   ).toBeVisible();
   await expect(bloque.getByRole("button", { name: "Exportar la bóveda…" })).toBeVisible();
+
+  expect(errores, errores.join(" | ")).toEqual([]);
+});
+
+/**
+ * La barra lateral va por grupos, y se abre en Personal (ADR 0077).
+ *
+ * La lista se lee del marcado entera y en orden, así que una fila que cambie de grupo
+ * se ve. **Y Historial va con las herramientas**: registra lo que hacen ellas, y la
+ * bóveda no escribe ahí nunca.
+ */
+test("la barra lateral va por grupos y se abre en Personal", async ({ page }) => {
+  const errores = vigilarConsola(page);
+  await page.goto("/");
+  await seccion(page, "Personal").waitFor();
+
+  const barra = await page.locator(".lateral nav").evaluateAll((navs) =>
+    navs.flatMap((n) =>
+      [...n.children].map((e) =>
+        e.matches(".grupo-lateral") ? `# ${e.textContent}` : e.textContent!.trim(),
+      ),
+    ),
+  );
+  expect(barra).toEqual([
+    "# Bóvedas",
+    "Personal",
+    "Proyectos",
+    "# Herramientas",
+    "Cifrar o descifrar",
+    "Generar",
+    "Historial",
+    "MCP",
+    "Ajustes",
+  ]);
+
+  // Sin haber pulsado nada.
+  await expect(seccion(page, "Personal")).toHaveAttribute("aria-current", "page");
+  const cabecera = page.locator(".herramientas");
+  await expect(cabecera.locator("h1")).toHaveText("Personal");
+  await expect(cabecera.locator(".antetitulo")).toHaveText("Bóveda");
 
   expect(errores, errores.join(" | ")).toEqual([]);
 });

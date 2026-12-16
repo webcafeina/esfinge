@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   alBloquearseLaBoveda,
   alCambiarElPortapapeles,
@@ -882,6 +882,18 @@ function Dentro({
   const [iconos, setIconos] = useState<Record<string, string>>({});
   const [mirando, setMirando] = useState<EntradaBoveda | null>(null);
   const [editando, setEditando] = useState<EntradaBoveda | null>(null);
+  // **Al abrir una entrada, que se vea: ella y su fila** (2026-12-16). Se puede venir
+  // de muy abajo en la lista, y al pasar a dos columnas esa posición ya no significa
+  // nada: la página vuelve arriba, y la columna se mueve lo justo para que la marcada
+  // esté a la vista. Donde la hoja esconde la columna, lo segundo no hace nada.
+  const conLaFicha = useRef<HTMLDivElement>(null);
+  const idQueMiro = mirando?.id;
+  useLayoutEffect(() => {
+    const dos = conLaFicha.current;
+    if (!idQueMiro || !dos) return;
+    dos.closest(".contenido")?.scrollTo(0, 0);
+    dos.querySelector('[aria-current="true"]')?.scrollIntoView({ block: "nearest" });
+  }, [idQueMiro]);
   const [enLaPapelera, setEnLaPapelera] = useState(false);
   // Compartir y el buzón (ADR 0043). El buzón se pregunta al entrar en la bóveda
   // y después de cada cambio: **solo con cuenta**, porque sin ella no hay adónde
@@ -1204,11 +1216,16 @@ function Dentro({
          viéndose exactamente igual que antes —una pantalla que sustituye a la otra—
          hasta que les toque su fase. Por eso «← Volver» **sigue en el marcado**: es
          la única salida donde no hay columna. */
-      <div className="con-ficha">
+      <div className="con-ficha" ref={conLaFicha}>
         <div className="columna-lista" aria-label="Entradas">
           <ul className="lista-boveda">{filas}</ul>
         </div>
+        {/* **La `key` es lo que impide que lo armado en una entrada pase a la
+            siguiente.** Con la lista al lado se cambia de una a otra sin desmontar la
+            ficha, y sin esto «Sí, a la papelera» y la contraseña destapada se quedaban
+            puestos sobre otra cuenta. Salió así en la 2.88.0. */}
         <Detalle
+        key={mirando.id}
         entrada={mirando}
         alVolver={() => setMirando(null)}
         alEditar={() => setEditando(mirando)}

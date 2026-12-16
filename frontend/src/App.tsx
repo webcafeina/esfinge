@@ -417,6 +417,12 @@ export default function App() {
     const dejarDeEscuchar = alDescargar(setAvance);
     try {
       await esfinge.descargarActualizacion();
+      // **Que la llamada vuelva ya dice que ha terminado**: Go no contesta hasta que el
+      // fichero está en disco y comprobado. Antes sólo lo decía el evento, que va por
+      // otro canal y sin orden respecto a ésta; si llegaba después ya no había quien lo
+      // oyera, y la banda se quedaba en «Descargando… 0 %» para siempre. Tiró la 2.85.0.
+      const total = novedad?.bytes ?? 0;
+      setAvance({ bytes: total, total, hecho: true });
     } catch (e) {
       setAvance(undefined);
       setFalloAlBajar(mensaje(e));
@@ -454,7 +460,7 @@ export default function App() {
   }
 
   return (
-    <div className="ventana" data-panel={panel}>
+    <div className="ventana" data-panel={panel} data-ventana={ancha ? "ancha" : "estrecha"}>
       {/* La barra de título, que solo se ve donde la dibuja Esfinge (ADR 0066).
           Va siempre en el marcado: ver el componente. */}
       <BarraDeTitulo

@@ -1,6 +1,6 @@
 # Estado
 
-Última actualización: **2026-12-14**
+Última actualización: **2026-12-16**
 
 **La 2.85.2 está publicada** (2026-12-04), con el VPS actualizado y comprobado leyendo la
 bóveda de Tempero, y **Firefox y Chrome subieron**. No había fallado por nuestra culpa: el
@@ -29,28 +29,26 @@ corrección en la [ADR 0066](adr/0066-el-marco-en-windows.md).
 **Y confirmado: la 2.86.0 abre en su Windows** (2026-12-04, con sus palabras: «Perfecto. Se
 abre.»). Con eso no queda ningún sistema sin ver.
 
-## Lo último: la Tanda C, escrita — «Cifrar o descifrar» (2026-12-14)
+## Lo último: la relectura de A y B, y dos fallos que ya están publicados (2026-12-16)
 
-**La sesión se cortó a media mañana y se sigue por aquí, en este orden:**
+**Por dónde se sigue, en este orden:**
 
-1. **Arreglar la banda de actualización de Linux**, que es la única roja de `make e2e` y **ya tiene
-   causa leída** (ficha en [`deuda.md`](deuda.md), «La banda de actualización de Linux falla a
-   veces…»). Tres pasos: que la vuelta de `descargarActualizacion()` dé la descarga por terminada en
-   `descargar()` de `App.tsx`, sin depender del evento; **una prueba que fuerce el orden malo**
-   cortando el flujo de eventos, mutada para verla roja sin el arreglo; y `make e2e` entera.
-2. **La relectura de las Tandas A y B**, que él aprobó el 2026-12-14: retratar producción y
-   compararla con cada candidata que eligió —la barra por grupos, «Bóvedas», el título con el nombre
-   de la bóveda, la lista al lado de la entrada, buscar encima de la lista, «Borrar» aparte, traer a
-   Ajustes y la dirección junta con los campos cortos en fila—, y **mutar las pruebas de la Tanda
-   A**, cuya ficha (ADR 0077) no registra ninguna mutación. Lo que sea «no quedó como aprobó» se
-   arregla; **lo que sea opinión de diseño se le lleva como lista** y decide él.
-3. **Que vea en su Mac la Tanda C** —sobre todo **cómo se desliza el conmutador**, que aquí se mide
-   y no se ve— y, con su visto bueno, **la Tanda D, Ajustes**, empezando por su auditoría.
+1. **Decidir si se publica ya.** La 2.88.0 lleva dos fallos de la bóveda en macOS, arreglados en
+   `main` y sin etiqueta: **«Borrar» a medio confirmar y la contraseña destapada pasaban a la entrada
+   siguiente**, y **con muchas entradas la ficha se abría fuera de la vista**. Publicar lleva también
+   la Tanda C, que él no ha visto en su Mac.
+2. **Que elija sobre la lista de opiniones** de la relectura: cinco, en
+   [`rediseno-ventana.md`](rediseno-ventana.md). No se ha tocado ninguna.
+3. **Que vea en su Mac la Tanda C** —sobre todo cómo se desliza el conmutador— y, con su visto bueno,
+   **la Tanda D, Ajustes**, empezando por su auditoría.
 
-No hay versión publicada con esto: está en `main` y sin etiqueta.
+**Las tres puertas, en verde** sobre el árbol final: `make comprobar`, la extensión (218) y
+`make e2e` (**342, ninguna roja**). La banda de Linux está cerrada, con su causa probada.
 
-**Las capturas de macOS quedaron a medias** al cortar: `frontend/capturas/darwin` está entera y es
-del árbol final, y `darwin-vidrio` se paró a mitad. `make capturas-macos` rehace las dos.
+**Las capturas de `frontend/capturas/` son del 14**, o sea de antes de esto: `make capturas-macos`
+las rehace.
+
+## La Tanda C, escrita — «Cifrar o descifrar» (2026-12-14)
 
 **Lo que eligió sobre la galería de la ronda 8** ([ADR 0081](adr/0081-cifrar-o-descifrar.md)), que
 no se vuelve a discutir. Eligió **las cuatro candidatas** y corrigió un nombre:
@@ -77,10 +75,6 @@ como en la candidata que aprobó. Las dos cosas pasaban todas las pruebas. Ahora
 que vigilan las cuatro decisiones, con **nueve mutaciones y las nueve rojas**. Y la captura de Generar
 corrigió a una de ellas estando en verde: el rótulo largo ya no se partía y **se salía de su
 segmento**.
-
-**Las puertas, y no están las tres en verde**: `make comprobar` verde, la extensión verde, y
-`make e2e` con **333 verdes y 1 roja**, que es el intermitente de la banda de actualización de Linux
-—no es de esta tanda—. Está comprometido y empujado así, dicho aquí y en la ficha.
 
 **Sin ver en un Mac**: toda la tanda. **Sin retratar**: la sección a 760 px.
 

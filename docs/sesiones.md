@@ -5,6 +5,25 @@ dejó aunque se pierda la conversación.
 
 Plantilla al final.
 
+## 2026-12-16 · La relectura de las Tandas A y B
+
+- **La banda de Linux, cerrada.** La causa leída el 14 era la buena: una prueba que corta el evento
+  del todo se pone roja sin el arreglo. Y en la ventana de verdad no pasaba, leído en Wails.
+- **Dos fallos que salieron en la 2.88.0**, los dos de poner la lista al lado de la entrada: con
+  ochenta entradas la ficha se abría 2.500 px por encima de lo visible, y **lo armado o destapado en
+  una entrada pasaba a la siguiente**, borrado incluido. Arreglados y con prueba.
+- **Cómo salieron.** El primero, de usar una bóveda del tamaño de la suya: la ficha lo tenía escrito
+  como «por ver» y ninguna prueba pasaba de dos entradas. El segundo, de preguntarse qué más dejaba
+  de ser cierto si la ficha ya no se desmonta al cambiar.
+- **Tres cosas menores de la misma pantalla**: el usuario cortado con sitio de sobra, la lista que se
+  iba al plegar el menú con la ventana ancha, y «← Volver» descolocado a 760.
+- **La Tanda A no tenía ninguna prueba**, y el día 14 le dije a él que sí. Corregido, y escrita.
+- **Una mutación salió verde por caer en otra regla** con la misma línea. Mirarlo costó un minuto;
+  creérselo habría dejado escrito que la prueba no servía.
+- **Puertas**: las tres en verde, `make e2e` con 342. La primera tanda se paró recién lanzada, en
+  cuanto se supo que el CSS iba a cambiar.
+- **Quedan cinco opiniones de diseño** para él en `rediseno-ventana.md`, y decidir si se publica.
+
 ## 2026-12-14 · La Tanda C: «Cifrar o descifrar», y una relectura que encontró dos cosas
 
 - **La galería de la ronda 8** (cifrar, descifrar y generar), con cuatro candidatas y cada una

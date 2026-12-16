@@ -1107,6 +1107,9 @@
   grid-area: nota;
   margin-left: 0;
   text-align: left;
+  /* Y con su línea entera: el tope del 45 % es de la fila ancha, donde comparte
+     renglón con el nombre, y aquí cortaba «alvaro@w…» con media columna vacía. */
+  max-width: none;
 }
 
 /* El glifo del tipo sobra aquí: lo que hay que leer es el nombre, y el monograma ya
@@ -1133,17 +1136,25 @@
    con la barra lateral plegada quedan 740 px y la ficha se quedaría en 490 con el
    formulario de catorce campos de un dato personal dentro. Ahí se vuelve a lo de
    siempre —la entrada ocupa la ventana— y «Volver» reaparece, que por eso sigue
-   estando. */
-:root[data-sistema="darwin"] .ventana[data-panel="compacto"] .con-ficha {
+   estando.
+
+   **Y cuelga del ancho, no de si el menú está plegado** (2026-12-16). Colgaba de
+   `data-panel="compacto"`, que también es el menú plegado a mano con la ventana
+   ancha: ahí la lista desaparecía justo cuando más sitio había. */
+:root[data-sistema="darwin"] .ventana[data-ventana="estrecha"] .con-ficha {
   display: block;
 }
 
-:root[data-sistema="darwin"] .ventana[data-panel="compacto"] .con-ficha > .columna-lista {
+:root[data-sistema="darwin"] .ventana[data-ventana="estrecha"] .con-ficha > .columna-lista {
   display: none;
 }
 
-:root[data-sistema="darwin"] .ventana[data-panel="compacto"] .con-ficha .volver {
-  display: inline-flex;
+/* Y va delante de «Borrar», que aquí también se aparta a la izquierda: una salida es
+   lo primero de la fila. Y `inline-block`,
+   que es lo que son los demás botones: con `inline-flex` el rótulo subía 4 px. */
+:root[data-sistema="darwin"] .ventana[data-ventana="estrecha"] .con-ficha .volver {
+  display: inline-block;
+  order: -2;
 }
 
 /* ------------------------------------------------- buscar, y dónde va «Borrar»
@@ -1178,6 +1189,50 @@
  * se levanta **sólo aquí**, en el panel que lleva la ficha, y no en todos. */
 :root[data-sistema="darwin"] .panel:has(> .con-ficha) {
   max-width: none;
+}
+
+/* **Cada columna se desplaza por su lado**, como en Mail y en Contraseñas.
+ *
+ * Sin esto la lista entera iba en la página, y con ochenta entradas abrir una de
+ * abajo dibujaba la ficha **2.500 px por encima de lo que se veía**: se pulsaba y no
+ * pasaba nada. Salió así en la 2.88.0; todas las pruebas usaban una o dos entradas.
+ *
+ * La pantalla mide el alto de la ventana y lo único que cede es la pareja de
+ * columnas, así que buscar y las pestañas se quedan a la vista. **Encoge y no
+ * crece**: con cuatro entradas todo queda donde estaba. El suelo de 260 es para
+ * cuando arriba se juntan los avisos —Touch ID, repetidas—: entonces se desplaza la
+ * página, que es mejor que dos columnas de una fila.
+ *
+ * A 760 px no hay columnas y nada de esto aplica. */
+:root[data-sistema="darwin"] .ventana[data-ventana="ancha"] .contenido > div:has(> .panel > .con-ficha) {
+  height: 100%;
+}
+:root[data-sistema="darwin"] .ventana[data-ventana="ancha"] .panel:has(> .con-ficha) {
+  height: 100%;
+}
+:root[data-sistema="darwin"] .ventana[data-ventana="ancha"] .panel:has(> .con-ficha) > * {
+  flex-shrink: 0;
+}
+:root[data-sistema="darwin"] .ventana[data-ventana="ancha"] .panel > .con-ficha {
+  flex: 0 1 auto;
+  min-height: 260px;
+  grid-template-rows: minmax(0, 1fr);
+}
+:root[data-sistema="darwin"] .ventana[data-ventana="ancha"] .con-ficha > * {
+  max-height: 100%;
+  overflow-y: auto;
+}
+/* Y la ficha lleva dentro el sitio del halo del foco, que si no lo recorta: sale lo
+ * mismo que entra, así que nada se mueve. */
+:root[data-sistema="darwin"] .ventana[data-ventana="ancha"] .con-ficha > .panel {
+  margin: -4px;
+  padding: 4px;
+  max-height: calc(100% + 8px);
+}
+/* Lo que recorta ahora es la columna, así que las esquinas son suyas: con las de la
+ * lista, a medio desplazar se veía cortada a escuadra. */
+:root[data-sistema="darwin"] .con-ficha > .columna-lista {
+  border-radius: var(--radio-grande);
 }
 
 /* **Y buscar se pone del ancho de la columna**, que es lo que lo convierte en su

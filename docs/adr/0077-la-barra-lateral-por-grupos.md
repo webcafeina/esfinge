@@ -97,5 +97,9 @@ rótulo**.
   aplicarla, porque una que no enganche daría una captura idéntica a la de hoy y se estaría
   decidiendo sobre algo que no está.
 - La tanda de interfaz entera, los cuatro sistemas, en los dos temas.
+- **Y hasta el 2026-12-16 no lo vigilaba ninguna prueba**: ni los grupos, ni qué fila va en cada uno,
+  ni que la aplicación abra en Personal, ni el título. Lo hace «la barra lateral va por grupos y se
+  abre en Personal», mutada tres veces —Historial con las bóvedas, abrir en otra sección, otro
+  antetítulo— y roja las tres.
 - **Lo que no se ha comprobado**: cómo se lee esto en un Mac de verdad, que es de la lista de
   siempre; y **cómo suenan las dos cabeceras en un lector de pantalla**, que aquí no hay ninguno.
