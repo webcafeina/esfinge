@@ -1,0 +1,6 @@
+/* En estrecho, «← Volver» se queda solo a la izquierda y «Borrar» se va al final de la
+   fila, separado de «Editar» por más del doble que los demás. */
+:root[data-sistema="darwin"] .ventana[data-ventana="estrecha"] .con-ficha .boveda-barra button.peligro {
+  order: 1;
+  margin-left: 16px;
+}

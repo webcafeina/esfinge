@@ -22,7 +22,12 @@ Plantilla al final.
   creérselo habría dejado escrito que la prueba no servía.
 - **Puertas**: las tres en verde, `make e2e` con 342. La primera tanda se paró recién lanzada, en
   cuanto se supo que el CSS iba a cambiar.
-- **Quedan cinco opiniones de diseño** para él en `rediseno-ventana.md`, y decidir si se publica.
+- **Cinco opiniones de diseño**, que pidió ver **en galería antes de publicar**: ronda 9, con las
+  cinco sueltas y juntas. El arnés aprendió a sumar candidatas, a recortar y a retratar a 760 y
+  Ajustes → Bóveda.
+- **Dos fallos del arnés**: la guarda daba por no aplicada una hoja que ya estaba puesta de la
+  pantalla anterior, y el «hoy» salía con la tarjeta de Touch ID que las candidatas no llevaban. El
+  segundo lo dijo mirar las capturas, con todo en verde.
 
 ## 2026-12-14 · La Tanda C: «Cifrar o descifrar», y una relectura que encontró dos cosas
 

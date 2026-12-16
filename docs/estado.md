@@ -33,12 +33,15 @@ abre.»). Con eso no queda ningún sistema sin ver.
 
 **Por dónde se sigue, en este orden:**
 
-1. **Decidir si se publica ya.** La 2.88.0 lleva dos fallos de la bóveda en macOS, arreglados en
-   `main` y sin etiqueta: **«Borrar» a medio confirmar y la contraseña destapada pasaban a la entrada
-   siguiente**, y **con muchas entradas la ficha se abría fuera de la vista**. Publicar lleva también
-   la Tanda C, que él no ha visto en su Mac.
-2. **Que elija sobre la lista de opiniones** de la relectura: cinco, en
-   [`rediseno-ventana.md`](rediseno-ventana.md). No se ha tocado ninguna.
+1. **Que elija sobre la galería de la ronda 9**
+   ([artefacto](https://claude.ai/artifact/1quFBNm1rD1N5nMTjG2spu)): los cinco puntos de la
+   relectura, que pidió ver **antes de publicar**. Son `k1` a `k7` en
+   `frontend/herramientas/variantes-macos/`; `1a` y `1b` se excluyen y el resto se suma. Lo que
+   elija se escribe en `sistema-macos.css` y en el marcado, con sus pruebas.
+2. **Publicar la 2.89.0 y actualizar el VPS**, con su sí delante. Corre prisa: la 2.88.0 lleva dos
+   fallos de la bóveda en macOS ya arreglados en `main` —**«Borrar» a medio confirmar y la
+   contraseña destapada pasaban a la entrada siguiente**, y **con muchas entradas la ficha se abría
+   fuera de la vista**—. Lleva también la Tanda C, que él no ha visto en su Mac.
 3. **Que vea en su Mac la Tanda C** —sobre todo cómo se desliza el conmutador— y, con su visto bueno,
    **la Tanda D, Ajustes**, empezando por su auditoría.
 

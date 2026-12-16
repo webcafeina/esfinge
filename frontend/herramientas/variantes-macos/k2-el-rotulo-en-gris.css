@@ -1,0 +1,10 @@
+/* La versión corta de la misma pregunta: todo sigue apilado y el rótulo baja de peso.
+   11 px en gris es el texto secundario que ya llevan las filas de Ajustes. */
+:root[data-sistema="darwin"] .con-ficha .dato-fila label {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--apagado);
+}
+:root[data-sistema="darwin"] .con-ficha .dato-fila > label {
+  margin-bottom: 2px;
+}

@@ -1,0 +1,42 @@
+/* **Rótulo a la izquierda y dato a la derecha, en una línea**, que es como se lee una
+   ficha en Contraseñas de macOS. El dato manda: va en tinta y el rótulo en gris. */
+:root[data-sistema="darwin"] .con-ficha .grupo > .dato-fila {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: 16px;
+  align-items: baseline;
+}
+:root[data-sistema="darwin"] .con-ficha .dato-fila label {
+  grid-column: 1;
+  margin: 0;
+  color: var(--apagado);
+}
+:root[data-sistema="darwin"] .con-ficha .dato-fila > .dato {
+  grid-column: 2 / -1;
+  justify-self: end;
+  text-align: right;
+}
+/* Las que llevan botones: su cabecera se deshace y los botones cierran la línea. */
+:root[data-sistema="darwin"] .con-ficha .dato-fila > .fila {
+  display: contents;
+}
+:root[data-sistema="darwin"] .con-ficha .dato-fila > .fila > :is(span, button) {
+  grid-column: 3;
+  grid-row: 1;
+  /* El relleno del botón de texto, fuera: «Copiar» acaba donde acaban los datos. */
+  margin-right: -8px;
+}
+:root[data-sistema="darwin"] .con-ficha .dato-fila:has(> .fila) > .dato {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+}
+:root[data-sistema="darwin"] .con-ficha .dato-fila:has(> .fila) > :is(.codigo-restante, .nota, .exito, .aviso) {
+  grid-column: 2;
+  justify-self: end;
+  text-align: right;
+}
+:root[data-sistema="darwin"] .con-ficha .dato-fila > .codigo-restante {
+  width: 100%;
+  margin-top: 6px;
+}

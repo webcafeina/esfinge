@@ -541,7 +541,85 @@ export const VARIANTES = [
       "El `textarea` se queda entero a propósito: ahí sí entra una línea `ESF1` de doscientos " +
       "caracteres, y estrecharlo sería hacer scroll para leer lo que se acaba de pegar.",
   },
-
+  // ---------------------------------------------------------------- ronda 9
+  //
+  // **La relectura de las Tandas A y B** (2026-12-16): las cinco opiniones, para
+  // elegir antes de publicar. Casi todas son sólo una hoja.
+  {
+    id: "k1-el-dato-a-la-derecha",
+    mirar: { ficha: "«Usuario» y su valor, en una línea. El código de un solo uso también." },
+    ronda: 9,
+    titulo: "1a · El dato a la derecha",
+    pregunta: "¿Se distingue el rótulo del dato sin leerlos?",
+    porque: "Como Contraseñas de macOS: rótulo a la izquierda en gris, dato a la derecha. La ficha ocupa menos alto.",
+    pega: "Un dato largo, como el texto de una nota, seguiría yendo debajo: ahí la línea no vale.",
+  },
+  {
+    id: "k2-el-rotulo-en-gris",
+    mirar: { ficha: "La misma disposición de hoy, con el rótulo pequeño y en gris." },
+    ronda: 9,
+    titulo: "1b · El rótulo en gris",
+    pregunta: "¿O basta con bajarle el peso?",
+    porque: "La versión corta de la anterior: nada cambia de sitio. Vale para cualquier dato, corto o largo.",
+    pega: "Se parece menos a macOS y la ficha sigue igual de alta. Es **una u otra**: 1a y 1b no se suman.",
+  },
+  {
+    id: "k3-la-clase-de-subtitulo",
+    mirar: { ficha: "«Credencial», justo debajo del nombre." },
+    ronda: 9,
+    titulo: "2 · La clase, de subtítulo",
+    pregunta: "¿«Credencial» es un bloque aparte o el subtítulo del nombre?",
+    porque: "Hoy hay 20 px entre los dos, lo mismo que entre dos bloques sin relación.",
+  },
+  {
+    id: "k4-las-notas-con-aire",
+    mirar: { formulario: "«AAAA-MM-DD» y «Si el envío no va a tu nombre»." },
+    ronda: 9,
+    titulo: "3 · Las notas, con aire",
+    pregunta: "¿Cuánto se separa una nota de su campo?",
+    porque: "Hoy van pegadas al borde. Aquí llevan 5 px y la letra de 11 que ya usan las filas de Ajustes.",
+  },
+  {
+    id: "k5-la-maestra-a-ajustes",
+    mirar: {
+      lista: "El pie de la bóveda: se queda sólo el recuento.",
+      "ajustes-boveda": "Y la fila nueva, «Contraseña maestra», debajo de «Cerrar la bóveda sola».",
+    },
+    ronda: 9,
+    titulo: "4 · La maestra, a Ajustes",
+    pregunta: "¿Cambiar la maestra es cosa de todos los días?",
+    porque: "Es un enlace suelto y desalineado en la pantalla donde se trabaja. Traer y exportar ya se fueron a Ajustes → Bóveda por lo mismo.",
+    pega: "Si prefieres que se quede, dilo y sólo se alinea.",
+  },
+  {
+    id: "k6-borrar-al-otro-extremo",
+    mirar: { estrecha: "«← Volver» solo a la izquierda; «Borrar», al final y separado." },
+    ronda: 9,
+    titulo: "5 · «Borrar», al final",
+    pregunta: "Con la ventana estrecha, ¿de qué se aparta «Borrar»?",
+    porque: "Hoy queda pegado a «← Volver», que es lo que más se pulsa ahí.",
+    pega: "Vuelve a quedar en el lado de «Editar», aunque más separado. Con la ventana ancha no cambia nada.",
+  },
+  {
+    id: "k7-las-cinco-juntas",
+    juntas: [
+      "k1-el-dato-a-la-derecha",
+      "k3-la-clase-de-subtitulo",
+      "k4-las-notas-con-aire",
+      "k5-la-maestra-a-ajustes",
+      "k6-borrar-al-otro-extremo",
+    ],
+    mirar: {
+      ficha: "Con 1a y 2.",
+      formulario: "Con 3.",
+      lista: "Con 4.",
+      estrecha: "Con 1a, 2 y 5.",
+    },
+    ronda: 9,
+    titulo: "Las cinco juntas",
+    pregunta: "¿Cómo queda si se toman todas?",
+    porque: "Lleva 1a, 2, 3, 4 y 5. En la tanda anterior dos ajustes sólo se vieron al juntarlas.",
+  },
 ];
 
 export const RESERVA = {
@@ -655,6 +733,29 @@ export const RONDAS = {
       ["descifrar-error", "Y con la clave mal", "El estado que más se ve y el que nadie ha mirado: aquí vive el error."],
       ["resultado", "Lo que sale", "Después de cifrar, con sus cuatro botones."],
       ["generar", "Generar una", "Donde «Letras y números» se sale de su píldora."],
+    ],
+  },
+  9: {
+    titulo: "Relectura de la bóveda · cinco cosas por decidir",
+    entradilla:
+      "Son <strong>cinco preguntas sueltas</strong>: puedes elegir una, varias o ninguna. La única que " +
+      "es una cosa u otra es la primera, que trae dos versiones. El «hoy» es la aplicación con los " +
+      "arreglos del 16 de diciembre ya puestos.",
+    // **Se recorta a lo que cambia.** Aquí se discuten huecos de ocho y veinte píxeles,
+    // y en una ventana entera a media columna no se ven. Se corta al retratar.
+    recortes: {
+      ficha: ".con-ficha > .panel",
+      formulario: ".contenido .panel",
+      lista: ".contenido",
+      "ajustes-boveda": ".contenido .panel",
+      estrecha: ".contenido",
+    },
+    pantallas: [
+      ["ficha", "Una entrada abierta", "Puntos 1 y 2. Sólo la ficha, sin la lista de al lado."],
+      ["formulario", "El formulario", "Punto 3. El dato personal, que es el que tiene notas."],
+      ["lista", "El pie de la bóveda", "Punto 4: de dónde se va."],
+      ["ajustes-boveda", "Ajustes → Bóveda", "Punto 4: adónde llega."],
+      ["estrecha", "Con la ventana estrecha", "Punto 5. A 760 px la lista no cabe al lado y la entrada ocupa la ventana."],
     ],
   },
 };

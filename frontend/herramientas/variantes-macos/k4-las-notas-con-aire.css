@@ -1,0 +1,6 @@
+/* La nota de un campo, como la de una fila de Ajustes: 11 px, en gris y con su hueco. */
+:root[data-sistema="darwin"] .contenido .grupo div > :is(input, textarea, .campo-con-ojo) + .nota {
+  margin-top: 5px;
+  font-size: 11px;
+  line-height: 14px;
+}

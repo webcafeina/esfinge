@@ -55,6 +55,8 @@ if (!RONDAS[RONDA]?.pantallas) {
   process.exit(1);
 }
 const PANTALLAS = RONDAS[RONDA].pantallas;
+// Lo que ya viene recortado al retratar se enseña entero.
+const RECORTES = RONDAS[RONDA].recortes ?? {};
 
 if (!existsSync(desde)) {
   console.error(`No hay capturas de candidatas en ${desde}.\nSácalas primero: VARIANTES=1 CAPTURAS_SISTEMA=${sistema} pnpm exec playwright test variantes`);
@@ -129,7 +131,7 @@ const ALTO = { marco: 300, lista: 540, ficha: 400, editor: 540 };
 const pareja = (v, pantalla, tema) => {
   const foto = (id, titulo) => `<figure>
           <figcaption>${esc(titulo)}</figcaption>
-          <a class="recorte" style="--alto:${ALTO[pantalla] ?? 460}px" href="img/${id}-${pantalla}-${tema}.png" target="_blank" rel="noopener">
+          <a class="recorte" style="--alto:${RECORTES[pantalla] ? "auto" : `${ALTO[pantalla] ?? 460}px`}" href="img/${id}-${pantalla}-${tema}.png" target="_blank" rel="noopener">
             <img loading="lazy" src="img/${id}-${pantalla}-${tema}.png" alt="${esc(titulo)} · ${esc(pantalla)} · tema ${tema}">
           </a>
         </figure>`;
@@ -167,7 +169,7 @@ const pagina = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${TITULO}</title>
-<meta name="claude:search" content="Galería comparativa del rediseño de la ventana de Esfinge: enfrenta el marco actual con cuatro propuestas de barra lateral y título, en tres pantallas y dos temas, con la pregunta que contesta cada una. Las capturas salen de la aplicación real, no de maquetas.">
+<meta name="claude:search" content="Galería comparativa del rediseño de la ventana de Esfinge: enfrenta lo que hay hoy con ${VARIANTES.length - 1} propuestas, en ${PANTALLAS.length} pantallas y dos temas, con la pregunta que contesta cada una. Las capturas salen de la aplicación real, no de maquetas.">
 <style>
   :root{
     --oro:#f2c14e; --piedra:#2b2b31; --lienzo:#ffffff; --tarjeta:#f6f6f7;
@@ -222,7 +224,7 @@ const pagina = `<!DOCTYPE html>
     <p class="entradilla">
       Las capturas salen de la aplicación de verdad, con su Go detrás: la hoja se inyecta después de
       cargar y el guion corre sobre el DOM ya pintado, así que <strong>nada de esto está todavía en
-      <code>sistema-macos.css</code></strong>. El «hoy» va marcado en oro.
+      <code>sistema-macos.css</code></strong>. En cada pareja, a la izquierda va el «hoy».
     </p>
     <table>
       <thead><tr><th scope="col">Candidata</th><th scope="col">Qué pregunta</th><th scope="col">Por qué, y qué tiene de malo</th></tr></thead>

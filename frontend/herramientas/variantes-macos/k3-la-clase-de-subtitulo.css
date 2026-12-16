@@ -1,0 +1,4 @@
+/* El hueco entre bloques es de 20; entre un título y su subtítulo, 2. */
+:root[data-sistema="darwin"] .con-ficha > .panel > h2 + .nota {
+  margin-top: -18px;
+}

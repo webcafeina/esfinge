@@ -47,7 +47,18 @@ const ESCENAS = new Set(
   (RONDAS[RONDA]?.pantallas ?? RESERVA.pantallas).map(([id]: [string, string, string]) => id),
 );
 
-const candidatas = ["hoy", ...readdirSync(DONDE)
+// **Una candidata puede ser la suma de otras** (`juntas` en el catálogo): es la lección
+// de la ronda 8, donde nadie vio las cuatro a la vez hasta escribirlas. Se cargan los
+// ficheros de las que nombra en vez de copiarlos en uno nuevo, que se desalinearía solo.
+const piezasDe = (id: string): string[] =>
+  (CATALOGO.find((v) => v.id === id) as { juntas?: string[] } | undefined)?.juntas ?? [id];
+const RECORTES: Record<string, string> =
+  (RONDAS[RONDA] as { recortes?: Record<string, string> } | undefined)?.recortes ?? {};
+
+const candidatas = ["hoy", ...[
+  ...readdirSync(DONDE),
+  ...CATALOGO.filter((v) => "juntas" in v).map((v) => `${v.id}.css`),
+]
   // **Todo lo que empieza por `comun` es ayuda compartida, no una candidata.** Antes
   // se nombraba `comun.js` a secas y la Tanda B estrenó un segundo fichero común:
   // con el filtro por nombre exacto, `comun-b.js` habría salido en la galería como
@@ -90,7 +101,18 @@ test.describe("Variantes", () => {
       const boton = (n: string) => dentro.getByRole("button", { name: n, exact: true });
       const foto = async (pantalla: string) => {
         await page.waitForTimeout(350);
-        await page.screenshot({ path: `${CARPETA}/${variante}-${pantalla}-${tema}.png` });
+        const path = `${CARPETA}/${variante}-${pantalla}-${tema}.png`;
+        if (!RECORTES[pantalla]) return void (await page.screenshot({ path }));
+        // Lo que se ve de esa pieza: su caja, cortada por la del contenido.
+        const clip = await page.evaluate((sel) => {
+          const pieza = [...document.querySelectorAll(sel)].find((e) => e.getBoundingClientRect().height > 0)!;
+          const a = pieza.getBoundingClientRect();
+          const b = document.querySelector(".contenido")!.getBoundingClientRect();
+          const x = Math.max(a.left, b.left);
+          const y = Math.max(a.top, b.top);
+          return { x, y, width: Math.min(a.right, b.right) - x, height: Math.min(a.bottom, b.bottom) - y };
+        }, RECORTES[pantalla]);
+        await page.screenshot({ path, clip });
       };
       // **Se aplica después de cada navegación, no una vez.** La interfaz no recarga
       // —las secciones se esconden, no se desmontan—, pero la ficha se monta al
@@ -173,6 +195,9 @@ test.describe("Variantes", () => {
                 c.paddingTop,
                 c.maxWidth,
                 c.backgroundColor,
+                c.marginTop,
+                c.order,
+                c.color,
               ].join("|"),
             );
           }
@@ -198,14 +223,20 @@ test.describe("Variantes", () => {
 
       const aplicar = async () => {
         if (variante === "hoy") return;
+        // **El «antes» va sin la hoja de la pantalla anterior.** La interfaz no recarga,
+        // así que lo inyectado en la lista seguía puesto al abrir la ficha y las dos
+        // firmas salían iguales: una candidata de sólo CSS que no toque la primera
+        // pantalla se daba por no aplicada, con su captura bien hecha. Ronda 9.
+        await page.evaluate(() => document.querySelectorAll("style[data-candidata]").forEach((e) => e.remove()));
         const antes = await quieta();
         const antesEstilo = await firmaEstilo();
         // La hoja común —las medidas de la cabecera de grupo— y, si la trae, la
         // suya. No todas traen hoja propia, y es correcto: hay candidatas que son
         // sólo marcado.
-        for (const hoja of ["comun.css", `${variante}.css`]) {
+        for (const hoja of ["comun.css", ...piezasDe(variante).map((p) => `${p}.css`)]) {
           try {
-            await page.addStyleTag({ content: readFileSync(join(DONDE, hoja), "utf8") });
+            const puesta = await page.addStyleTag({ content: readFileSync(join(DONDE, hoja), "utf8") });
+            await puesta.evaluate((e) => (e as HTMLElement).setAttribute("data-candidata", "si"));
           } catch {
             /* esta candidata no trae esa hoja */
           }
@@ -219,11 +250,12 @@ test.describe("Variantes", () => {
         const envuelto = (f: string) => `(() => {\n${readFileSync(join(DONDE, f), "utf8")}\n})();`;
         // **Si lo trae**: una candidata de pintura es una hoja y nada más, y
         // `readFileSync` de un fichero que no existe tumbaría la pasada entera.
-        if (existsSync(join(DONDE, `${variante}.js`))) {
+        const guiones = piezasDe(variante).filter((p) => existsSync(join(DONDE, `${p}.js`)));
+        if (guiones.length) {
           for (const ayuda of ["comun.js", "comun-b.js"]) {
             await page.addScriptTag({ content: envuelto(ayuda) });
           }
-          await page.addScriptTag({ content: envuelto(`${variante}.js`) });
+          for (const p of guiones) await page.addScriptTag({ content: envuelto(`${p}.js`) });
         }
         if ((await firma()) !== antes || (await firmaEstilo()) !== antesEstilo) {
           hanCambiado = true;
@@ -294,7 +326,15 @@ test.describe("Variantes", () => {
       // Se contesta con «Ahora no», que es lo que hace cualquiera, y queda apuntado
       // en las preferencias de esa bóveda, así que basta una vez por tanda.
       const ahoraNo = dentro.getByRole("button", { name: "Ahora no", exact: true });
-      if (await ahoraNo.count()) await ahoraNo.first().click();
+      //
+      // **Se espera a que salga, no se cuenta**: la tarjeta llega después que la lista,
+      // y `count()` contestaba cero. Sólo le pasaba al primero de la tanda —el «hoy»—,
+      // así que la galería enfrentaba un hoy con la tarjeta contra candidatas sin ella.
+      const salio = await ahoraNo.first().waitFor({ timeout: 3_000 }).then(() => true, () => false);
+      if (salio) {
+        await ahoraNo.first().click();
+        await ahoraNo.first().waitFor({ state: "hidden" });
+      }
 
       // **«¿Está ya?» se pregunta esperando, no contando.** `count()` es una foto
       // instantánea: la bóveda contesta por HTTP y entre dos líneas seguidas la lista
@@ -358,6 +398,16 @@ test.describe("Variantes", () => {
       await dentro.getByRole("button", { name: "Editar", exact: true }).waitFor({ timeout: 20_000 });
       await aplicar();
       if (ESCENAS.has("ficha")) await foto("ficha");
+
+      // La misma entrada con la ventana estrecha: sin lista al lado y con «← Volver».
+      if (ESCENAS.has("estrecha")) {
+        const ancha = page.viewportSize()!;
+        await page.setViewportSize({ width: 760, height: ancha.height });
+        await dentro.getByRole("button", { name: "← Volver", exact: true }).waitFor();
+        await aplicar();
+        await foto("estrecha");
+        await page.setViewportSize(ancha);
+      }
 
       // 4. Y el editor, que es la segunda pantalla de una entrada.
       //
@@ -423,7 +473,23 @@ test.describe("Variantes", () => {
         }
         await aplicar();
       }
-      if (ESCENAS.has("formulario")) await foto("formulario");
+      if (ESCENAS.has("formulario")) {
+        // Recortada, la foto empieza donde está lo que se discute: las notas.
+        if (RECORTES.formulario) {
+          await page.locator("#boveda-correo").evaluate((e) => e.parentElement!.scrollIntoView({ block: "start" }));
+        }
+        await foto("formulario");
+      }
+
+      if (ESCENAS.has("ajustes-boveda")) {
+        await page.locator(".lateral").getByRole("button", { name: "Ajustes", exact: true }).click();
+        await dentro.getByRole("tab", { name: "Bóveda", exact: true }).click();
+        const iconos = dentro.getByRole("button", { name: "No, gracias", exact: true });
+        await dentro.getByText("Cerrar la bóveda sola").waitFor();
+        if (await iconos.count()) await iconos.first().click();
+        await aplicar();
+        await foto("ajustes-boveda");
+      }
 
       // ---------------------------------------------------------- la Tanda C
       //
