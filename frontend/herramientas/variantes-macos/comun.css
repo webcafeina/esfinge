@@ -9,3 +9,19 @@
   color: var(--apagado);
 }
 .lateral .grupo-lateral:first-child { margin-top: 0; }
+
+/* Las filas que maquetan las candidatas de Ajustes (Tanda D). */
+.contenido .ajuste.maqueta > .control-de-fila {
+  grid-area: 1 / 2 / 3 / 3;
+  align-self: center;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.contenido .ajuste.maqueta > label { margin-bottom: 0; }
+.contenido .ajuste.maqueta:not(:has(> .notas-de-fila)) > label { grid-row: 1 / 3; align-self: center; }
+.contenido .ajuste.maqueta > .notas-de-fila { grid-area: 2 / 1; display: grid; gap: 4px; }
+.contenido .ajuste.maqueta :is(.nota, .aviso) { margin: 0; font-size: 11px; line-height: 14px; }
+.contenido .ajuste.maqueta .rojo { color: var(--error); }
+.contenido .titulo-de-tarjeta { margin: 0 0 -8px 14px; font-size: 13px; font-weight: 600; color: var(--tinta); }

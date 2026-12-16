@@ -43,8 +43,12 @@ abre.»). Con eso no queda ningún sistema sin ver.
 3. ~~Que vea en su Mac la ronda 9 y la Tanda C.~~ **Vista el 2026-12-16 con la 2.89.0: «está bien»**,
    con dos correcciones ya escritas en `main` y **sin publicar**: la flecha de la zona de soltar iba a
    la izquierda —en los cuatro sistemas—, y la lista junto a la ficha pasa a ser un tercio.
-4. **Publicarlas**, con su sí, o junto a la Tanda D.
-5. **La Tanda D, Ajustes**, empezando por su auditoría.
+4. **Publicarlas: la 2.89.1**, con su sí del 2026-12-16. Etiqueta empujada; falta mirar cómo acabó
+   (ejecución 49796401218) y poner el VPS con `herramientas/actualizar-vps.sh 2.89.1`.
+5. **La Tanda D, Ajustes: que elija sobre la galería de la ronda 10**
+   (<https://claude.ai/artifact/NUaTZtAjbP3aPa9npWFJbR>, privada). Son siete propuestas: la 1 son
+   fallos y va de todos modos; de la 2 a la 7 son preguntas sueltas. La auditoría está en
+   [`rediseno-ventana.md`](rediseno-ventana.md). Se rehace con `GALERIA_RONDA=10 make candidatas-macos`.
 
 **Las tres puertas, en verde** sobre el árbol final: `make comprobar`, la extensión (218) y
 `make e2e` (**362, ninguna roja**). La banda de Linux está cerrada, con su causa probada.

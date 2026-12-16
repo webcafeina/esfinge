@@ -1,0 +1,2 @@
+:root[data-sistema="darwin"] .contenido .bloque > .ajuste.maqueta:first-child { margin-top: -12px; }
+:root[data-sistema="darwin"] .contenido .segmentado:has([data-antes]) { justify-self: center; }

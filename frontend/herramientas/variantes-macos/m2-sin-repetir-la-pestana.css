@@ -1,0 +1,4 @@
+/* La cabecera que sólo repite el nombre de la pestaña. Se queda donde lleva el
+   interruptor, y donde hay más de una tarjeta. */
+:root[data-sistema="darwin"] .contenido .segmentado ~ .bloque:not(.bloque ~ .bloque) > .bloque-cabecera:not(:has(.interruptor)) { display: none; }
+:root[data-sistema="darwin"] .contenido .segmentado ~ .bloque > .bloque-cabecera:has(+ .ajuste):not(:has(.interruptor)) + .ajuste { margin-top: -12px; }

@@ -1,0 +1,3 @@
+:root[data-sistema="darwin"] .contenido .bloque > .ajuste.maqueta:only-child { margin-block: -12px; }
+:root[data-sistema="darwin"] .contenido .bloque > .ajuste.maqueta:first-child { margin-top: -12px; }
+:root[data-sistema="darwin"] .contenido .bloque > .ajuste:has(+ .grupo[style*="none"]) { margin-bottom: -12px; }

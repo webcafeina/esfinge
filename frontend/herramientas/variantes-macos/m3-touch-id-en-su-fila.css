@@ -1,0 +1,8 @@
+:root[data-sistema="darwin"] .contenido .ajuste[data-m3] { margin-top: -12px; }
+:root[data-sistema="darwin"] .contenido .ajuste[data-m3] ~ p[style*="none"] + .ajuste:not([data-m6]) {
+  margin-top: -12px;
+  background-image: linear-gradient(var(--filete), var(--filete));
+  background-repeat: no-repeat;
+  background-size: calc(100% - 20px) 1px;
+  background-position: 10px 0;
+}

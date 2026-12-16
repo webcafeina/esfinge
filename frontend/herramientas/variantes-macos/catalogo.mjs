@@ -620,6 +620,117 @@ export const VARIANTES = [
     pregunta: "¿Cómo queda si se toman todas?",
     porque: "Lleva 1a, 2, 3, 4 y 5. En la tanda anterior dos ajustes sólo se vieron al juntarlas.",
   },
+  {
+    id: "m1-lo-torcido",
+    ronda: 10,
+    titulo: "1 · Enderezar lo torcido",
+    pregunta: "Ninguna: son fallos, y van salvo que digas lo contrario.",
+    porque:
+      "Las filas empiezan 4 px antes que los párrafos de su misma tarjeta; unas tarjetas llevan borde y " +
+      "otras no; hay notas pegadas al campo y a la lista; «Cambiar…» no está centrado, y «Quitar» sale " +
+      "junto al nombre del sitio y no a la derecha.",
+    mirar: {
+      "aj-boveda": "Los textos comparten margen izquierdo, las filas pierden el hueco de más y «Cambiar…» va centrado.",
+      "aj-cuenta": "«Tu servidor» sin borde y con sus notas separadas del campo.",
+      "aj-navegador": "«Quitar» a la derecha, como «Retirar».",
+      "aj-agentes": "El registro, separado de las notas de arriba y de abajo.",
+    },
+  },
+  {
+    id: "m2-sin-repetir-la-pestana",
+    ronda: 10,
+    titulo: "2 · Sin repetir la pestaña",
+    pregunta: "¿Hace falta «La bóveda» justo debajo de una pestaña que dice «Bóveda»?",
+    porque:
+      "Ocupa una fila y no dice nada nuevo. Se quita en Bóveda, Apariencia y Actualizaciones. En Navegador " +
+      "y Agentes se queda, porque ahí lleva el interruptor.",
+    mirar: { "aj-boveda": "La primera fila es ya un ajuste." },
+  },
+  {
+    id: "m3-touch-id-en-su-fila",
+    ronda: 10,
+    titulo: "3 · Touch ID, dentro de su fila",
+    pregunta: "¿Cinco líneas sueltas para un interruptor, o su nota dentro como los demás?",
+    porque: "Es el ajuste que más sitio ocupa. El aviso de qué protege y qué no se queda, más corto.",
+    pega:
+      "Se va de la pantalla que Esfinge no está firmada y que la maestra sigue abriendo siempre. Lo primero " +
+      "sigue en la documentación.",
+    mirar: { "aj-boveda": "La fila de Touch ID." },
+  },
+  {
+    id: "m4-la-boveda-en-tres",
+    ronda: 10,
+    titulo: "4 · La bóveda, en tres tarjetas",
+    pregunta: "¿Los ajustes, traer y exportar, y borrarlo todo van en la misma tarjeta?",
+    porque:
+      "Hoy «Borrar la bóveda» está dentro de «Contraseña maestra», y traer y exportar son un bloque " +
+      "distinto a todo lo demás. Así cada cosa es una fila con su botón, y borrar va solo al final.",
+    pega: "Los cinco gestores pasan de pestañas con su icono a un desplegable.",
+    mirar: { "aj-boveda": "Las tres tarjetas. Al pulsar un botón se despliega ahí mismo, como hoy." },
+  },
+  {
+    id: "m5-general",
+    ronda: 10,
+    titulo: "5 · Una pestaña «General»",
+    pregunta: "¿Seis pestañas, o cinco con las dos más vacías juntas?",
+    porque:
+      "Apariencia tiene un control y Actualizaciones dos. Se juntan en «General», la primera, con la " +
+      "versión y los créditos, que hoy están repartidos entre Cuenta y Actualizaciones. Se van dos frases " +
+      "sueltas: la del vidrio y «No hay que desinstalar nada».",
+    pega: "Ajustes abriría en General y no en Cuenta.",
+    mirar: {
+      "aj-general": "A la izquierda, Actualizaciones. A la derecha, General, con el aspecto dentro.",
+      "aj-cuenta": "La pestaña Cuenta empieza por tu cuenta, sin la ficha del programa.",
+    },
+  },
+  {
+    id: "m6-los-canales-sin-tripas",
+    ronda: 10,
+    titulo: "6 · Navegador y Agentes, sin las tripas",
+    pregunta: "Una vez conectado, ¿qué hace falta tener a la vista?",
+    porque:
+      "Las instrucciones para conectar y la ruta del canal se leen una vez y ocupan media pantalla siempre. " +
+      "Pasan detrás de un botón. El registro, que es lo que se vuelve a mirar, baja de tres líneas por " +
+      "apunte a dos.",
+    pega: "Conectar un programa nuevo cuesta un clic más.",
+    mirar: {
+      "aj-agentes": "El registro entero cabe en la ventana.",
+      "aj-navegador": "Sin la ruta del canal. Sale detrás de «Detalles…».",
+    },
+  },
+  {
+    id: "m7-la-cuenta-en-filas",
+    ronda: 10,
+    titulo: "7 · La cuenta, en filas",
+    pregunta: "¿La cuenta se lee como el resto de Ajustes?",
+    porque:
+      "Es la única pestaña donde los botones van debajo del texto y no a la derecha. Con filas, cada " +
+      "acción queda al lado de lo que hace.",
+    mirar: { "aj-cuenta": "Tres tarjetas en filas. «Tu servidor» no cambia." },
+  },
+  {
+    id: "m8-las-siete",
+    juntas: [
+      "m1-lo-torcido",
+      "m2-sin-repetir-la-pestana",
+      "m3-touch-id-en-su-fila",
+      "m4-la-boveda-en-tres",
+      "m5-general",
+      "m6-los-canales-sin-tripas",
+      "m7-la-cuenta-en-filas",
+    ],
+    ronda: 10,
+    titulo: "Las siete juntas",
+    pregunta: "¿Cómo queda si se toman todas?",
+    porque: "Es la que yo elegiría.",
+    mirar: {
+      "aj-general": "Con 1 y 5.",
+      "aj-cuenta": "Con 1, 5 y 7.",
+      "aj-boveda": "Con 1, 2, 3 y 4.",
+      "aj-navegador": "Con 1 y 6.",
+      "aj-agentes": "Con 1 y 6.",
+    },
+  },
 ];
 
 export const RESERVA = {
@@ -756,6 +867,27 @@ export const RONDAS = {
       ["lista", "El pie de la bóveda", "Punto 4: de dónde se va."],
       ["ajustes-boveda", "Ajustes → Bóveda", "Punto 4: adónde llega."],
       ["estrecha", "Con la ventana estrecha", "Punto 5. A 760 px la lista no cabe al lado y la entrada ocupa la ventana."],
+    ],
+  },
+  10: {
+    titulo: "Tanda D · Ajustes: siete propuestas",
+    entradilla:
+      "La primera son fallos. Las otras seis son <strong>preguntas sueltas</strong>: puedes elegir una, " +
+      "varias o ninguna, y al final de cada pestaña van todas juntas. La cuenta, los equipos y el registro que " +
+      "se ven son <strong>datos de ejemplo</strong>.",
+    recortes: {
+      "aj-general": ".contenido .panel",
+      "aj-cuenta": ".contenido .panel",
+      "aj-boveda": ".contenido .panel",
+      "aj-navegador": ".contenido .panel",
+      "aj-agentes": ".contenido .panel",
+    },
+    pantallas: [
+      ["aj-boveda", "Bóveda", "La pestaña con más cosas. Propuestas 1 a 4."],
+      ["aj-cuenta", "Cuenta", "Con la cuenta abierta. Propuestas 1, 5 y 7."],
+      ["aj-agentes", "Agentes", "Con el canal encendido y un programa conectado. Propuestas 1 y 6."],
+      ["aj-navegador", "Navegador", "Con el canal encendido. Propuestas 1 y 6."],
+      ["aj-general", "Actualizaciones y Apariencia", "Las dos pestañas más vacías. Propuesta 5."],
     ],
   },
 };

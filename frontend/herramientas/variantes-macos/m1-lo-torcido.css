@@ -1,0 +1,20 @@
+/* Lo que no pregunta nada: cosas que hoy salen torcidas. */
+:root[data-sistema="darwin"] .contenido .bloque { border: 0; }
+:root[data-sistema="darwin"] .contenido .ajuste,
+:root[data-sistema="darwin"] .contenido .ajuste.con-control { padding: 9px 14px; row-gap: 2px; }
+:root[data-sistema="darwin"] .contenido .ajuste > label { margin-bottom: 0; }
+:root[data-sistema="darwin"] .contenido .ajuste + .ajuste,
+:root[data-sistema="darwin"] .contenido .bloque > :is(.nota, .aviso) + .ajuste {
+  background-image: linear-gradient(var(--filete), var(--filete));
+  background-repeat: no-repeat;
+  background-size: calc(100% - 28px) 1px;
+  background-position: 14px 0;
+}
+:root[data-sistema="darwin"] .contenido .ajuste > button { grid-area: 1 / 2 / 3 / 3; align-self: center; justify-self: end; }
+:root[data-sistema="darwin"] .contenido .bloque > .grupo { padding: 0; }
+:root[data-sistema="darwin"] .contenido .grupo.peligro { margin-top: 0; }
+:root[data-sistema="darwin"] .contenido .bloque > div > input + .nota { margin-top: 5px; font-size: 11px; line-height: 14px; }
+:root[data-sistema="darwin"] .contenido .bloque > div > .nota + .aviso { margin-top: 8px; }
+:root[data-sistema="darwin"] .contenido .nota + .lista-papelera { margin-top: 8px; }
+:root[data-sistema="darwin"] .contenido .lista-papelera + .nota { margin-top: 6px; }
+:root[data-sistema="darwin"] .contenido .lista-papelera .nombre + .acciones { margin-left: auto; }

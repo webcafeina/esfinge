@@ -246,3 +246,30 @@ decide él**.
 **«Apariencia» es la pestaña más vacía de las seis.** (2026-12-10.) Una tarjeta entera, con su
 título, para un solo control segmentado de tres opciones; y encima de ella, ocupando más sitio, el
 aviso de los iconos. **A decidir:** si esa pestaña existe o si el tema vuelve a otra.
+
+### La auditoría (2026-12-16)
+
+Se fotografiaron las seis pestañas **con datos dentro** —cuenta, equipos, permisos, registro—, que es
+como no se habían mirado nunca: recién estrenada, media pantalla no existe.
+
+**Fallos, que se arreglan sin preguntar** (candidata 1 de la ronda 10):
+
+1. Las filas empiezan 4 px antes que los párrafos de su misma tarjeta, por la izquierda y por la derecha.
+2. `.bloque` lleva borde y `.grupo` no, y en Cuenta salen juntos.
+3. «Traer de otro gestor» y lo que despliega «Contraseña maestra» van 15 px más adentro que su tarjeta.
+4. Entre el rótulo y la nota de una fila sobra hueco, y «Cambiar…» no está centrado en la suya.
+5. En «Sitios en los que no se ofrece guardar», «Quitar» sale pegado al nombre y no a la derecha.
+6. Notas pegadas: en «Tu servidor», al campo; en Agentes, al registro por arriba y por abajo.
+7. 64 px antes de «Tus datos en el servidor», frente a los 20 de las demás.
+
+**Lo que se pregunta** (candidatas 2 a 7): el título que repite la pestaña; los cinco renglones de Touch ID;
+Bóveda mezclando ajustes, trámites y borrarlo todo; seis pestañas con dos casi vacías; las instrucciones y
+la ruta del canal siempre a la vista en Navegador y Agentes; y la cuenta, la única con los botones debajo.
+
+**Visto y sin candidata:**
+
+- El aviso de los iconos (140 px) sale encima de las seis pestañas hasta contestarlo, y repite el ajuste de
+  Bóveda. Es estado y no configuración, así que arriba está bien; lo que sobra es el tamaño.
+- Tres nombres para lo mismo: «MCP» en la barra lateral, «Agentes» en la pestaña y «Agentes de IA» en la
+  tarjeta. La fila «MCP» la pidió él.
+- Con el canal del navegador apagado se sigue ofreciendo «Usar tus llaves de acceso».

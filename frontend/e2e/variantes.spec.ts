@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 
 import { expect, test } from "@playwright/test";
 
+import { ESCENAS_DE_AJUSTES, conDatosDeEjemplo, irAAjustes } from "./escenas-de-ajustes";
 import { MAESTRA, abrirLaBoveda, laVentana, pasarLaBienvenida, raiz } from "./ayuda-capturas";
 // El catálogo dice de qué ronda es cada candidata, y es el mismo que lee la galería:
 // dos listas de rondas se desalinearían solas, que aquí ya ha costado nueve veces.
@@ -108,9 +109,16 @@ test.describe("Variantes", () => {
           const pieza = [...document.querySelectorAll(sel)].find((e) => e.getBoundingClientRect().height > 0)!;
           const a = pieza.getBoundingClientRect();
           const b = document.querySelector(".contenido")!.getBoundingClientRect();
-          const x = Math.max(a.left, b.left);
-          const y = Math.max(a.top, b.top);
-          return { x, y, width: Math.min(a.right, b.right) - x, height: Math.min(a.bottom, b.bottom) - y };
+          // Con un poco de aire: al ras, los bordes de las tarjetas se confunden con los de la foto.
+          const aire = 12;
+          const x = Math.max(a.left - aire, b.left);
+          const y = Math.max(a.top - aire, b.top);
+          return {
+            x,
+            y,
+            width: Math.min(a.right + aire, b.right) - x,
+            height: Math.min(a.bottom + aire, b.bottom) - y,
+          };
         }, RECORTES[pantalla]);
         await page.screenshot({ path, clip });
       };
@@ -252,7 +260,7 @@ test.describe("Variantes", () => {
         // `readFileSync` de un fichero que no existe tumbaría la pasada entera.
         const guiones = piezasDe(variante).filter((p) => existsSync(join(DONDE, `${p}.js`)));
         if (guiones.length) {
-          for (const ayuda of ["comun.js", "comun-b.js"]) {
+          for (const ayuda of ["comun.js", "comun-b.js", "comun-d.js"]) {
             await page.addScriptTag({ content: envuelto(ayuda) });
           }
           for (const p of guiones) await page.addScriptTag({ content: envuelto(`${p}.js`) });
@@ -283,9 +291,33 @@ test.describe("Variantes", () => {
         }
       };
 
+      const queHayaHechoAlgo = () => {
+        if (variante === "hoy") return;
+        expect(
+          hanCambiado,
+          `${variante}: ni el DOM ni los estilos calculados cambian en ninguna pantalla, así que sus capturas son las de hoy`,
+        ).toBe(true);
+      };
+
       await page.setViewportSize(laVentana());
       await page.goto(raiz());
       await pasarLaBienvenida(page);
+
+      // La Tanda D sólo mira Ajustes, así que no recorre la bóveda. Más alta que la de
+      // verdad, para que la pestaña entera quepa en la foto.
+      const deAjustes = Object.entries(ESCENAS_DE_AJUSTES).filter(([id]) => ESCENAS.has(id));
+      if (deAjustes.length) {
+        await abrirLaBoveda(page);
+        await dentro.getByText(/en total/).first().waitFor({ timeout: 20_000 });
+        await conDatosDeEjemplo(page);
+        await page.setViewportSize({ width: laVentana().width, height: 1700 });
+        for (const [id, pestana] of deAjustes) {
+          await irAAjustes(page, pestana);
+          await aplicar();
+          await foto(id);
+        }
+        return queHayaHechoAlgo();
+      }
 
       // 1. El marco, en la pantalla con la que abre la aplicación.
       await aplicar();
@@ -568,12 +600,7 @@ test.describe("Variantes", () => {
       // versión de esta guarda contaba filas y buscaba cabeceras, y así un
       // reordenado —que no cambia ni el número ni los rótulos— salía por «no ha
       // hecho nada» estando bien.
-      if (variante !== "hoy") {
-        expect(
-          hanCambiado,
-          `${variante}: ni el DOM ni los estilos calculados cambian en ninguna de las cinco pantallas, así que sus capturas son las de hoy`,
-        ).toBe(true);
-      }
+      queHayaHechoAlgo();
     });
   }
 });

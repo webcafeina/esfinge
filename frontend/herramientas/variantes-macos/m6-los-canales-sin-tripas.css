@@ -1,0 +1,4 @@
+.quien-y-cuando { font-size: 11px; line-height: 14px; text-align: right; color: var(--apagado); }
+.pie-de-tarjeta { margin: -8px 14px 0; font-size: 11px; }
+:root[data-sistema="darwin"] .contenido .bloque > .ajuste.maqueta:first-child { margin-top: -12px; }
+:root[data-sistema="darwin"] .contenido .ajuste[data-m6] + .ajuste { margin-top: -12px; }
