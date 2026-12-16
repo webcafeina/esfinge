@@ -1251,33 +1251,7 @@ input[type="range"]::-webkit-slider-thumb {
   color: var(--apagado);
 }
 
-/* La ficha de producto de Ajustes: quién hizo esto y qué versión es. */
-.ficha {
-  display: flex;
-  align-items: center;
-  gap: var(--espacio-4);
-  color: var(--tinta);
-}
-
-/* Igual que en el vacío del historial: el grosor de serie está pensado para los
- * 20 px del lockup y a este tamaño se empasta. */
-.ficha .marca-esfinge svg {
-  stroke-width: 44;
-}
-
-.ficha h2 {
-  margin: 0;
-  font-size: var(--texto-grande);
-  font-weight: 600;
-}
-
-.ficha .nota,
-.ficha .firma {
-  margin: 2px 0 0;
-}
-
-/* La firma, igual que en la barra lateral. Vive en dos sitios porque son dos
- * momentos distintos: ahí firma la ventana, aquí firma el producto. */
+/* La firma de la bienvenida. En Ajustes lo dice «Acerca de» desde la ADR 0082. */
 .firma {
   display: flex;
   align-items: center;
@@ -1502,10 +1476,39 @@ p {
 }
 
 /* De lado a lado, que es donde estaba cuando era hermana de la fila. Y el aviso
- * va aquí también: es la misma nota cuando lo que cuenta ya está pasando. */
+ * va aquí también: es la misma nota cuando lo que cuenta ya está pasando. Con las dos
+ * cosas a la vez van dentro de `.notas`, que es una sola pieza para la rejilla. */
 .ajuste > .nota,
-.ajuste > .aviso {
+.ajuste > .aviso,
+.ajuste > .notas {
   grid-column: 1 / -1;
+}
+
+.ajuste > .notas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+}
+
+.ajuste > .notas > p {
+  margin: 0;
+}
+
+/* Un control hecho de dos: el desplegable del gestor y el botón de elegir su fichero. */
+.ajuste > .mandos {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+/* En el registro, lo que va a la derecha no se pulsa: quién y cuándo. */
+.ajuste > .quien-y-cuando {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-size: var(--texto-chico);
+  text-align: right;
+  color: var(--apagado);
 }
 
 /* **Con un desplegable, la base lo pone debajo del rótulo**, que es donde estaba
@@ -2182,40 +2185,6 @@ p {
   text-overflow: ellipsis;
 }
 
-/* **El registro no es la papelera: cada apunte son dos renglones, o tres** (ADR 0058).
- *
- * Una fila de la papelera es «nombre … borrada el 3 de octubre» y cabe en una línea con
- * el plazo pegado a la derecha, que es lo que se compara de un vistazo al bajar. Una del
- * registro dice qué se dio, quién, cuándo y **si lo aprobó alguien**, y eso no cabe. En
- * la regla de arriba pasaban las dos cosas que se vieron **sacando la captura y
- * mirándola**, con la prueba en verde: el nombre se encogía hasta el recorte —`github.com`
- * salía como «g», que es la trampa del nombre del proyecto otra vez— y el «cómo» se
- * salía de la fila cortado.
- *
- * Así que aquí el nombre ocupa su renglón, las notas van debajo **alineadas con él** —sin
- * el `margin-left: auto` de la papelera, que al envolver deja unas filas sangradas y
- * otras no— y el «cómo» baja al suyo cuando lo hay. Va en una clase aparte y no en la
- * regla general a propósito: la papelera y el buzón la comparten y ahí no hace falta, y
- * una regla que no hace falta se acaba cambiando por otra razón. */
-.lista-papelera.registro li {
-  flex-wrap: wrap;
-  align-items: flex-start;
-  padding-top: var(--espacio-2);
-  padding-bottom: var(--espacio-2);
-}
-
-.lista-papelera.registro .nombre,
-.lista-papelera.registro .nota {
-  flex-basis: 100%;
-  margin-left: 0;
-}
-
-/* Lo que se dio puede ser largo —«No lo aprobó nadie: fue la línea de comandos, sin
- * ventana donde preguntar»— y con `nowrap` se saldría igual que antes. */
-.lista-papelera.registro .nota {
-  white-space: normal;
-}
-
 .lista-papelera .nota {
   margin-left: auto;
   white-space: nowrap;
@@ -2236,6 +2205,12 @@ p {
   flex-shrink: 0;
   display: flex;
   gap: var(--espacio-2);
+}
+
+/* Sin una nota en medio que las empuje, se quedaban pegadas al nombre: «Quitar» salía a
+ * la izquierda, al lado del sitio. */
+.lista-papelera .nombre + .acciones {
+  margin-left: auto;
 }
 
 /* La huella de una identidad (ADR 0043). Va en la tipografía de ancho fijo y se
@@ -2791,50 +2766,6 @@ select {
     animation: none;
     opacity: 0.5;
   }
-}
-
-.datos-cuenta {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: var(--espacio-2) var(--espacio-4);
-  margin: 0;
-}
-
-.datos-cuenta dt {
-  color: var(--apagado);
-}
-
-.datos-cuenta dd {
-  margin: 0;
-  color: var(--cuerpo);
-}
-
-.lista-equipos {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--espacio-2);
-}
-
-.lista-equipos li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--espacio-3);
-  color: var(--cuerpo);
-}
-
-.lista-equipos .equipo {
-  display: flex;
-  flex-direction: column;
-}
-
-/* Apagado sobre la tarjeta: pareja medida. */
-.lista-equipos .equipo-visto {
-  color: var(--apagado);
-  font-size: var(--texto-chico);
 }
 
 /* --- el código QR de una red wifi (ADR 0049)

@@ -1089,18 +1089,37 @@
   color: var(--tinta);
 }
 
+/* Sin nota debajo, el rótulo se centra con su control: en su renglón quedaba por encima,
+ * porque el control ocupa los dos. */
+:root[data-sistema="linux"] .ajuste.sola > label {
+  grid-area: 1 / 1 / 3 / 2;
+}
+
+/* Y sin el hueco que deja para lo que venga debajo, que no viene nada. Los `:not` son los
+ * de la regla que lo pone, para pesar más que ella. */
+:root[data-sistema="linux"] .panel .ajuste.sola > label:not(.fila-ajuste):not(.interruptor) {
+  margin-bottom: 0;
+}
+
 :root[data-sistema="linux"] .ajuste > .nota,
-:root[data-sistema="linux"] .ajuste > .aviso {
+:root[data-sistema="linux"] .ajuste > .aviso,
+:root[data-sistema="linux"] .ajuste > .notas {
   grid-area: 2 / 1;
   margin: 0;
   font-size: var(--texto-chico);
+}
+
+:root[data-sistema="linux"] .ajuste > .notas > p {
+  font-size: inherit;
 }
 
 /* El control a la derecha y **centrado sobre las dos filas**: con el rótulo solo
  * o con rótulo y explicación, cae siempre a la misma altura. */
 :root[data-sistema="linux"] .ajuste > .interruptor,
 :root[data-sistema="linux"] .ajuste > select,
-:root[data-sistema="linux"] .ajuste > button {
+:root[data-sistema="linux"] .ajuste > button,
+:root[data-sistema="linux"] .ajuste > .mandos,
+:root[data-sistema="linux"] .ajuste > .quien-y-cuando {
   grid-area: 1 / 2 / 3 / 3;
   align-self: center;
   justify-self: end;

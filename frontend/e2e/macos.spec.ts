@@ -179,9 +179,9 @@ test("el interruptor es la píldora del kit, más ancha que alta", async ({ page
   await enMacos(page);
   await seccion(page, "Ajustes").click();
   // **Y la pestaña, que es donde vive el control.** Ajustes se recorre por pestañas
-  // y la que abre por defecto —Cuenta— no tiene ningún interruptor: esperarlo ahí
-  // dice «no existe», que es el síntoma y no la causa.
-  await page.getByRole("tab", { name: "Actualizaciones" }).click();
+  // y no todas tienen un interruptor: esperarlo en la que no es dice «no existe», que es
+  // el síntoma y no la causa.
+  await page.getByRole("tab", { name: "General" }).click();
 
   // **Por su envoltorio y no por un `role`**: el interruptor de Esfinge es una
   // casilla a propósito, para no renombrar el control a los lectores de pantalla.
@@ -211,8 +211,8 @@ test("los ajustes son filas agrupadas, no tarjetas sueltas", async ({ page }) =>
   const filas = page.locator(".contenido .ajuste:visible");
   await expect(filas.first()).toBeVisible();
 
-  // Fila de 42 con 10 de relleno, como en Ajustes del Sistema. En Windows son 68
-  // con 16, que es la SettingsCard.
+  // Fila de 42 con 14 de relleno —el de la prosa de su bloque, ADR 0082—. En Windows son
+  // 68 con 16, que es la SettingsCard.
   const caja = await filas.first().evaluate((e) => {
     const s = getComputedStyle(e);
     return {
@@ -222,7 +222,7 @@ test("los ajustes son filas agrupadas, no tarjetas sueltas", async ({ page }) =>
     };
   });
   expect(caja.alto).toBeGreaterThanOrEqual(42);
-  expect(caja.relleno).toBe("10px");
+  expect(caja.relleno).toBe("14px");
   // **Sin borde**: lo que agrupa es que se tocan y el filete sangrado entre
   // ellas, no un marco por fila.
   expect(caja.borde).toBe("0px");
@@ -404,11 +404,10 @@ test("con vidrio, un tema distinto del equipo le devuelve el fondo a la barra la
   const elOtro = info.project.name === "oscuro" ? "Claro" : "Oscuro";
   const fondo = () =>
     page.locator(".lateral").evaluate((e) => getComputedStyle(e).backgroundColor);
-  const elegir = (n: string) =>
-    page.locator(".panel:visible").getByRole("tab", { name: n, exact: true }).click();
+  const elegir = (n: string) => page.locator("#aspecto").selectOption({ label: n });
 
   await page.locator(".lateral").getByRole("button", { name: "Ajustes", exact: true }).click();
-  await page.locator(".panel:visible").getByRole("tab", { name: "Apariencia" }).click();
+  await page.locator(".panel:visible").getByRole("tab", { name: "General" }).click();
 
   // El del equipo: el material sí cuadra, así que la barra sigue siendo vidrio.
   await elegir(delEquipo);

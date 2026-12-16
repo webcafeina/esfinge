@@ -29,7 +29,7 @@ corrección en la [ADR 0066](adr/0066-el-marco-en-windows.md).
 **Y confirmado: la 2.86.0 abre en su Windows** (2026-12-04, con sus palabras: «Perfecto. Se
 abre.»). Con eso no queda ningún sistema sin ver.
 
-## Lo último: la relectura de A y B, y dos fallos que ya están publicados (2026-12-16)
+## Lo último: la Tanda D, escrita y a medio comprobar (2026-12-16)
 
 **Por dónde se sigue, en este orden:**
 
@@ -40,18 +40,28 @@ abre.»). Con eso no queda ningún sistema sin ver.
    comprobado leyendo Tempero. Chrome, Chocolatey y winget (PR 508298, CLA firmado) esperan revisión.
    Quien use la 2.88.0 debería actualizar: con un proyecto abierto, «Borrar la bóveda» se lleva la
    personal.
-3. ~~Que vea en su Mac la ronda 9 y la Tanda C.~~ **Vista el 2026-12-16 con la 2.89.0: «está bien»**,
-   con dos correcciones ya escritas en `main` y **sin publicar**: la flecha de la zona de soltar iba a
-   la izquierda —en los cuatro sistemas—, y la lista junto a la ficha pasa a ser un tercio.
-4. **Publicarlas: la 2.89.1**, con su sí del 2026-12-16. Etiqueta empujada; falta mirar cómo acabó
-   (ejecución 49796401218) y poner el VPS con `herramientas/actualizar-vps.sh 2.89.1`.
-5. **La Tanda D, Ajustes: que elija sobre la galería de la ronda 10**
-   (<https://claude.ai/artifact/NUaTZtAjbP3aPa9npWFJbR>, privada). Son siete propuestas: la 1 son
-   fallos y va de todos modos; de la 2 a la 7 son preguntas sueltas. La auditoría está en
-   [`rediseno-ventana.md`](rediseno-ventana.md). Se rehace con `GALERIA_RONDA=10 make candidatas-macos`.
+3. ~~Que vea en su Mac la ronda 9 y la Tanda C.~~ **Vista el 2026-12-16: «está bien»**, con dos
+   correcciones.
+4. ~~Publicarlas: la 2.89.1.~~ **Publicada el 2026-12-16**, todo en verde: Chrome y Chocolatey la
+   admitieron y esperan revisión, winget es el PR 508386 con el CLA firmado, y el VPS la lleva,
+   comprobado leyendo Tempero.
+5. ~~Que elija sobre la galería de la ronda 10.~~ **Eligió las siete** («me quedaría con todas»).
+6. **La Tanda D está escrita y a medio comprobar** ([ADR 0082](adr/0082-ajustes-por-filas.md)). Está
+   en `main` y **no se publica hasta cerrar esto, en orden**:
+   1. `cd frontend && pnpm exec playwright test ajustes` en los **dos temas** (en claro, 14 en verde
+      contando las pestañas de Windows).
+   2. **Mutar** lo que vigila `e2e/ajustes.spec.ts`, que se paró sin ningún resultado: el
+      `margin-left: auto` de `.nombre + .acciones` (base), el `> button` de `.ajuste` (Windows), el
+      relleno de 14 y el `-6px` de `.titulada` (macOS), el `aviso` de Touch ID y `rutaProblema`
+      (`App.tsx`). Con copia del fichero, nunca con `git checkout`.
+   3. `make comprobar` y `make e2e`. **Las pruebas cambiadas en `esfinge.spec.ts` y `cuentas.spec.ts`
+      no se han ejecutado nunca.** Y en `gnome.spec.ts`, «el segmentado es un AdwToggleGroup» falló
+      corriendo suelta: parece que depende de que otra deje la bóveda abierta, y hay que mirarlo.
+   4. Mirar lo que falta: Windows, GNOME y KDE en oscuro, y macOS a 760.
+   5. `CLAUDE.md`, que dice que la marca sigue «en Ajustes» y cuenta las pestañas viejas.
+   6. Enseñársela y **preguntarle si se publica**: esta versión no está autorizada.
 
-**Las tres puertas, en verde** sobre el árbol final: `make comprobar`, la extensión (218) y
-`make e2e` (**362, ninguna roja**). La banda de Linux está cerrada, con su causa probada.
+**Las tres puertas en verde son de la 2.89.1**, no de lo que hay ahora en `main`.
 
 **Las capturas de `frontend/capturas/darwin*` son del 16**, anteriores a las dos correcciones.
 

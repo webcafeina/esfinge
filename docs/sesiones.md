@@ -5,6 +5,19 @@ dejó aunque se pierda la conversación.
 
 Plantilla al final.
 
+## 2026-12-16 (tarde) · La 2.89.1 y la Tanda D: Ajustes
+
+- **Publicada la 2.89.1** y el VPS al día, leyendo Tempero.
+- **Auditoría de Ajustes con datos dentro**, galería de la ronda 10 y **eligió las siete**.
+- **Escritas las siete** (ADR 0082): pestaña General, la bóveda en tres tarjetas, Touch ID en su fila,
+  los canales sin tripas y la cuenta en filas. Cinco hojas y la base.
+- **Tres cosas las dijo la captura**: las filas con título fuera no se tocaban, faltaba el filete tras lo
+  desplegado y el desplegable de Aspecto pisaba su flecha.
+- **`e2e/ajustes.spec.ts`, nuevo**: mide en los cuatro sistemas y no abre ninguna bóveda, porque corre el
+  primero.
+- **Se dejó a medias porque lo pidió él**: las mutaciones se pararon al empezar y las puertas no han
+  corrido. El orden para seguir está en `estado.md`.
+
 ## 2026-12-16 · La relectura de las Tandas A y B
 
 - **La banda de Linux, cerrada.** La causa leída el 14 era la buena: una prueba que corta el evento

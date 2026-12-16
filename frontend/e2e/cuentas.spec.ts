@@ -321,7 +321,7 @@ test("de la bienvenida de un equipo a la bóveda del otro", async ({ browser, re
 
   // Y Ajustes cuenta en qué cuenta está este equipo.
   await b.locator(".lateral").getByRole("button", { name: "Ajustes", exact: true }).click();
-  await expect(b.getByRole("heading", { name: "Cuenta y sincronización" })).toBeVisible();
+  await b.getByRole("tab", { name: "Cuenta" }).click();
   await expect(b.getByText(correo)).toBeVisible();
   // El equipo de ahora, marcado; y exportar lo que hay de la cuenta.
   // Y el canal con el navegador, que con cuenta sobra: sigue estando —en local es
@@ -337,8 +337,11 @@ test("de la bienvenida de un equipo a la bóveda del otro", async ({ browser, re
   await b.getByRole("tab", { name: "Cuenta" }).click();
   await expect(b.getByRole("heading", { name: "Equipos con tu cuenta" })).toBeVisible();
   // Dos: B, y el A que volvió a entrar con su código después de que B lo olvidara.
-  await expect(b.locator(".lista-equipos li")).toHaveCount(2);
-  await expect(b.locator(".lista-equipos")).toContainText("Este equipo");
+  const equipos = b.locator(".bloque", { has: b.getByRole("heading", { name: "Equipos con tu cuenta" }) });
+  await expect(equipos.locator(".ajuste")).toHaveCount(2);
+  await expect(equipos).toContainText("Este equipo");
+  // El de ahora no se puede olvidar desde él mismo.
+  await expect(equipos.getByRole("button", { name: /^Olvidar / })).toHaveCount(1);
   await retratar(b, "ajustes-cuenta");
   await b.getByRole("heading", { name: "Equipos con tu cuenta" }).scrollIntoViewIfNeeded();
   await retratar(b, "ajustes-equipos");

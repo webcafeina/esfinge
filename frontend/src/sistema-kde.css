@@ -639,14 +639,16 @@
 
 :root[data-sistema="linux"][data-escritorio="kde"] .ajuste > .interruptor,
 :root[data-sistema="linux"][data-escritorio="kde"] .ajuste > select,
-:root[data-sistema="linux"][data-escritorio="kde"] .ajuste > button {
+:root[data-sistema="linux"][data-escritorio="kde"] .ajuste > button,
+:root[data-sistema="linux"][data-escritorio="kde"] .ajuste > .mandos {
   grid-area: 1 / 2;
   justify-self: start;
   align-self: center;
 }
 
 :root[data-sistema="linux"][data-escritorio="kde"] .ajuste > .nota,
-:root[data-sistema="linux"][data-escritorio="kde"] .ajuste > .aviso {
+:root[data-sistema="linux"][data-escritorio="kde"] .ajuste > .aviso,
+:root[data-sistema="linux"][data-escritorio="kde"] .ajuste > .notas {
   grid-area: 2 / 2;
   margin: 0;
   font-size: var(--texto-chico);
@@ -682,6 +684,39 @@
   margin-left: var(--espacio-4);
 }
 
+/* **Una cosa de una lista no es un ajuste** (ADR 0082): un equipo de la cuenta o un apunte
+ * del registro no tienen etiqueta y control, así que la forma de un formulario los
+ * dejaría con dos puntos detrás del nombre. Van como las filas de una lista de Kirigami:
+ * el nombre a la izquierda, lo que se puede hacer a la derecha y un filete entre ellas. */
+:root[data-sistema="linux"][data-escritorio="kde"] .ajuste.elemento {
+  grid-template-columns: 1fr auto;
+  padding: var(--espacio-2);
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] .ajuste.elemento > label {
+  justify-self: start;
+  text-align: left;
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] .ajuste.elemento > label::after {
+  content: none;
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] .ajuste.elemento > .nota {
+  grid-area: 2 / 1;
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] .ajuste.elemento > button,
+:root[data-sistema="linux"][data-escritorio="kde"] .ajuste.elemento > .quien-y-cuando {
+  grid-area: 1 / 2 / 3 / 3;
+  justify-self: end;
+}
+
+/* El título y el pie de una lista van con sus filas, no en la columna de los controles. */
+:root[data-sistema="linux"][data-escritorio="kde"] .bloque:has(> .elemento) > .nota {
+  margin-left: var(--espacio-2);
+}
+
 /* **Y las filas vuelven a tener aire.** GNOME quita el hueco entre ajustes
  * seguidos a propósito —son una sola lista en tarjeta y tienen que tocarse— y en
  * un formulario eso deja las filas pegadas una a otra. En un `Kirigami.FormLayout`
@@ -689,6 +724,11 @@
  * una medición. */
 :root[data-sistema="linux"][data-escritorio="kde"] .bloque > .ajuste + .ajuste {
   margin-top: var(--espacio-2);
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] .bloque > .ajuste.elemento + .ajuste.elemento {
+  margin-top: 0;
+  border-top: var(--linea) solid var(--filete);
 }
 
 /* ------------------------------------------------- las listas
@@ -748,6 +788,10 @@
   font-size: 11.5pt;
   font-weight: 600;
   letter-spacing: 0;
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] .bloque:has(> .elemento) > .bloque-cabecera > div > h3 {
+  padding-left: var(--espacio-2);
 }
 
 /* El aviso de versión nueva, como un `Kirigami.InlineMessage` en la posición

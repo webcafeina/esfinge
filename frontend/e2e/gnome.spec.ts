@@ -413,7 +413,7 @@ test("al mínimo de la ventana las pestañas siguen sin dejar una fila coja", as
   // y dejó de ser verdad el día que plegar empezó a esconder la barra lateral:
   // con la ventana estrecha el panel es «compacto», la barra se va y **el
   // contenido se queda con los 600 del AdwClamp** en vez de con los 516 que le
-  // sobraban antes. O sea que ahora caben las seis en un renglón, que es mejor
+  // sobraban antes. O sea que ahora caben todas en un renglón, que es mejor
   // de lo que había — pero la prueba afirmaba lo contrario y se puso roja.
   //
   // Lo que se vigila sigue siendo lo mismo y por eso el nombre cambia poco:
@@ -428,7 +428,7 @@ test("al mínimo de la ventana las pestañas siguen sin dejar una fila coja", as
   await expect.poll(async () => (await filasDe(pestanas)).length, { timeout: 5000 }).toBeGreaterThan(0);
 
   const filas = await filasDe(pestanas);
-  expect(filas.reduce((a, b) => a + b, 0), "no están las seis pestañas").toBe(6);
+  expect(filas.reduce((a, b) => a + b, 0), "no están las cinco pestañas").toBe(5);
   expect(
     Math.max(...filas) - Math.min(...filas),
     `el reparto deja una fila coja: ${filas.join(" + ")}`,

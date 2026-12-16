@@ -75,12 +75,11 @@ export type Pantalla = {
  * pestaña nueva se nota.
  */
 export const PESTANAS_DE_AJUSTES = [
+  "General",
   "Cuenta",
   "Bóveda",
   "Navegador",
   "Agentes",
-  "Apariencia",
-  "Actualizaciones",
 ] as const;
 
 /** El nombre de fichero de la captura de una pestaña de Ajustes. */

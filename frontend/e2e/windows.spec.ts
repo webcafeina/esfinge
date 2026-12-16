@@ -382,10 +382,10 @@ test("las pestañas de Ajustes se reparten en filas iguales, con sus iconos de F
   // con la ventana, que es la razón de que estas pestañas estuvieran un tiempo sin
   // iconos.
   //
-  // **Hasta la sexta cabían en una fila y ya no.** Con «Apariencia» las seis piden
-  // 674 px: faltan 114, así que acortar un rótulo no lo arregla. La regla de la casa
-  // es que **antes de tirar un rótulo o un glifo la fila se parte**, y lo que no vale
-  // es el reparto que sale solo —cinco arriba y una huérfana debajo—, que se lee como
+  // **Hubo una sexta y no cabía**: con «Apariencia» pedían 674 px. Desde la ADR 0082
+  // vuelven a ser cinco, pero la regla de la casa es la misma: **antes de tirar un rótulo
+  // o un glifo la fila se parte**, y lo que no vale es el reparto que sale solo —una
+  // huérfana debajo—, que se lee como
   // un fallo. Lo que se afirma, entonces, no es que quepan en una fila: es que
   // **estén repartidas a partes iguales y que no se haya caído ninguna**.
   const filas = await page
@@ -396,7 +396,7 @@ test("las pestañas de Ajustes se reparten en filas iguales, con sus iconos de F
         Math.round(t.getBoundingClientRect().y),
       ),
     );
-  expect(filas, "falta alguna pestaña").toHaveLength(6);
+  expect(filas, "falta alguna pestaña").toHaveLength(5);
 
   const porFila = new Map<number, number>();
   for (const y of filas) porFila.set(y, (porFila.get(y) ?? 0) + 1);

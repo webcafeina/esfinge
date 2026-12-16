@@ -351,7 +351,7 @@ test("avisa de la versión nueva, y se puede quitar de en medio", async ({ page 
   // encontró la anterior, así que al recargar puede salir sola. Eso es correcto
   // en la aplicación; aquí solo haría la prueba dependiente del orden.
   await seccion(page, "Ajustes").click();
-  await page.getByRole("tab", { name: "Actualizaciones" }).click();
+  await page.getByRole("tab", { name: "General" }).click();
   await page.getByRole("button", { name: "Buscar ahora" }).click();
 
   const banda = page.locator(".novedad");
@@ -531,7 +531,7 @@ test("el interruptor de Ajustes se queda como se deja", async ({ page }) => {
   await page.reload();
 
   await seccion(page, "Ajustes").click();
-  await page.getByRole("tab", { name: "Actualizaciones" }).click();
+  await page.getByRole("tab", { name: "General" }).click();
   const interruptor = page.getByRole("checkbox", { name: /versión nueva/ });
   await expect(interruptor).toBeChecked();
 
@@ -540,7 +540,7 @@ test("el interruptor de Ajustes se queda como se deja", async ({ page }) => {
   await interruptor.uncheck();
   await page.reload();
   await seccion(page, "Ajustes").click();
-  await page.getByRole("tab", { name: "Actualizaciones" }).click();
+  await page.getByRole("tab", { name: "General" }).click();
   await expect(page.getByRole("checkbox", { name: /versión nueva/ })).not.toBeChecked();
 
   // Y se deja como estaba, que el fichero de preferencias es de verdad y lo
@@ -1380,21 +1380,32 @@ test("el historial vacío enseña la esfinge, y desaparece al haber algo", async
   expect(errores, errores.join(" | ")).toEqual([]);
 });
 
-test("Ajustes dice qué es esto, de qué versión y de quién", async ({ page }) => {
+/**
+ * **Ajustes abre en General**, y ahí está lo que antes eran Apariencia, Actualizaciones y
+ * la ficha de marca de Cuenta (ADR 0082). La atribución de los iconos no es un adorno:
+ * Yaru es CC BY-SA y pide decir de quién es dentro del programa (ADR 0070).
+ */
+test("Ajustes abre en General, y dice qué es esto, de qué versión y de quién", async ({ page }) => {
   const errores = vigilarConsola(page);
   await page.goto("/");
   await seccion(page, "Ajustes").click();
-  await page.getByRole("tab", { name: "Cuenta" }).click();
 
-  // Acotada a «.contenido»: «Esfinge» está también en el lockup de la barra
-  // lateral, que es la trampa de siempre de este fichero.
-  const ficha = page.locator(".contenido .ficha:visible");
-  await expect(ficha).toContainText("Esfinge");
-  // La versión sale de la firma, que en la ficha y en la barra lateral es la
-  // misma pieza: «Webcafeína ▍ 2.11.0».
-  await expect(ficha.locator(".firma")).toContainText(/\d+\.\d+\.\d+/);
-  await expect(ficha).toContainText("Webcafeína");
-  await expect(ficha.locator("svg")).toBeVisible();
+  const panel = page.locator(".panel:visible");
+  await expect(panel.getByRole("tab", { name: "General" })).toHaveAttribute("aria-selected", "true");
+  for (const fuera of ["Apariencia", "Actualizaciones"]) {
+    await expect(panel.getByRole("tab", { name: fuera })).toHaveCount(0);
+  }
+  await expect(panel.locator("#aspecto")).toBeVisible();
+  await expect(panel.locator("#buscar-actualizaciones")).toBeVisible();
+  await expect(panel.locator(".ajuste", { hasText: "Buscar ahora" })).toContainText(
+    /Esfinge \d+\.\d+\.\d+/,
+  );
+
+  const acerca = panel.locator("#acerca-de");
+  await expect(acerca).toContainText("Esfinge, de Webcafeína");
+  for (const juego of ["Microsoft (MIT)", "Canonical (CC BY-SA 4.0)", "KDE (LGPL-3.0)"]) {
+    await expect(acerca, `no se atribuyen los iconos de ${juego}`).toContainText(juego);
+  }
 
   expect(errores, errores.join(" | ")).toEqual([]);
 });
@@ -1806,8 +1817,9 @@ test("el canal con el navegador viene apagado y se enciende en Ajustes", async (
 
   await casilla.check();
   // **Que diga dónde escucha no es un adorno**: en un programa que guarda
-  // contraseñas, una puerta abierta se dice dónde está.
-  await expect(page.getByText(/^Escucha en /)).toBeVisible({ timeout: 20_000 });
+  // contraseñas, una puerta abierta se dice dónde está. Detrás de su botón.
+  await accion(page, "Detalles de la conexión…").click({ timeout: 20_000 });
+  await expect(page.getByText(/^Escucha en /)).toBeVisible();
 
   await casilla.uncheck();
   await expect(page.getByText(/^Escucha en /)).toHaveCount(0);
@@ -2267,7 +2279,7 @@ test("las pestañas de Ajustes caben en su barra", async ({ page }) => {
   await conLaBovedaAbierta(page);
   await seccion(page, "Ajustes").click();
 
-  const pestanas = ["Cuenta", "Bóveda", "Navegador", "Agentes", "Actualizaciones"];
+  const pestanas = ["General", "Cuenta", "Bóveda", "Navegador", "Agentes"];
   for (const ancho of [700, 980, 1400]) {
     await page.setViewportSize({ width: ancho, height: 620 });
     for (const nombre of pestanas) {
@@ -2368,7 +2380,11 @@ test("borrar la bóveda pide la contraseña maestra y no perdona", async ({ page
   await page.goto("/");
   await conLaBovedaAbierta(page);
 
-  await irALaMaestra(page);
+  // En su tarjeta, sin pasar por la de la contraseña maestra (ADR 0082).
+  await seccion(page, "Ajustes").click();
+  await page.locator(".contenido").getByRole("tab", { name: "Bóveda", exact: true }).click();
+  await expect(page.locator("#boveda-borrar")).toHaveCount(0);
+  await accion(page, "Borrar la bóveda").click();
 
   const borrar = accion(page, "Borrar la bóveda…");
   await expect(borrar).toBeDisabled(); // sin contraseña no se puede ni empezar
@@ -2380,7 +2396,7 @@ test("borrar la bóveda pide la contraseña maestra y no perdona", async ({ page
   // principio y no se notó mientras todos los avisos fueron texto pelado; se vio
   // mirando una captura, no en una prueba en verde.
   const comoSePinta = await page
-    .locator(".peligro:has(#boveda-borrar) .aviso")
+    .locator(".grupo:has(#boveda-borrar) .aviso")
     .evaluate((el) => getComputedStyle(el).display);
   expect(comoSePinta).not.toBe("flex");
 
@@ -2403,6 +2419,7 @@ test("borrar la bóveda pide la contraseña maestra y no perdona", async ({ page
 
   // Sin bóveda, Ajustes deja de ofrecer su contraseña.
   await expect(page.locator("#maestra")).toHaveCount(0, { timeout: 20_000 });
+  await expect(page.locator("#borrar-la-boveda")).toHaveCount(0);
   expect(await hayBoveda()).toBe(false);
 
   // Y se vuelve al principio de todo, que es lo que significa haberla borrado.
@@ -3576,7 +3593,7 @@ test("el permiso de los agentes es del equipo y dice quién ha hablado", async (
   const panel = page.locator(".panel:visible");
   // **Lo que es**: el permiso de este equipo, no una lista de programas.
   await expect(panel).toContainText("Permiso de este equipo");
-  await expect(panel).toContainText("Autorizado desde");
+  await expect(panel).toContainText("Desde el");
   // **Y quién ha hablado de verdad**, que es lo que contesta «¿quién usa esto?».
   await expect(panel).toContainText("Claude Code");
   await expect(panel).toContainText("Claude (claude-ai)");
@@ -3618,6 +3635,9 @@ test("el canal con los agentes viene apagado, se enciende y dice lo que es", asy
   // solo en una carpeta, y VS Code lee `servers` donde los demás leen `mcpServers`.
   // Con el bloque equivocado **ninguno de los dos da error**, así que la pantalla
   // tiene que enseñar los cuatro caminos por separado.
+  // **Detrás de su botón** (ADR 0082): son dos pantallas de texto que se leen una vez.
+  await expect(panel.locator(".conectar")).toHaveCount(0);
+  await accion(page, "Cómo se conecta un programa…").click();
   await expect(panel).toContainText("agentes.sock");
 
   // Claude Desktop es lo primero y es un botón, no una descarga.
@@ -3869,13 +3889,13 @@ test("el registro dice qué se dio, con qué verbo y si lo aprobó alguien", asy
   await seccion(page, "Ajustes").click();
   await page.getByRole("tab", { name: "Agentes" }).click();
 
-  const lista = page.locator(".panel:visible .lista-papelera").filter({ hasText: "asana.com" });
+  const lista = page.locator(".panel:visible .registro");
   await expect(lista).toBeVisible({ timeout: 20_000 });
 
   // **Qué se dio, no solo que se dio algo.**
-  await expect(lista).toContainText("La contraseña, copiada al portapapeles");
+  await expect(lista).toContainText("Contraseña copiada");
   // **Y el código se dice distinto**, porque ése sí lo ve el agente.
-  await expect(lista).toContainText("El código de un solo uso, enseñado");
+  await expect(lista).toContainText("Código enseñado");
   // Lo negado también deja rastro: saber qué no se dio vale tanto como lo otro.
   await expect(lista).toContainText("Dijiste que no");
 
@@ -3884,7 +3904,7 @@ test("el registro dice qué se dio, con qué verbo y si lo aprobó alguien", asy
   // nueva se puede discutir, un identificador en la pantalla no.
   await expect(lista).toContainText("Movida a otra bóveda, con su secreto");
   await expect(lista).toContainText("Movida a otra bóveda");
-  await expect(lista).toContainText("La contraseña, al entorno de un programa");
+  await expect(lista).toContainText("Contraseña, a un programa");
   for (const crudo of ["mover:sin-secreto", "ejecutar"]) {
     await expect(lista, `el verbo «${crudo}» sale en crudo en la pantalla`).not.toContainText(crudo);
   }
@@ -3892,54 +3912,51 @@ test("el registro dice qué se dio, con qué verbo y si lo aprobó alguien", asy
   // **Y si lo aprobó alguien, que es la mitad para la que el registro existe** (ADR
   // 0058). Llegaba entero a la ventana y la pantalla no lo pintaba, así que un apunte
   // que nadie aprobó se leía **igual** que uno aprobado de uno en uno.
-  await expect(lista.locator("li").filter({ hasText: "brevo.com" })).toContainText("Lo aprobaste");
-  await expect(lista.locator("li").filter({ hasText: "neon.tech" })).toContainText(
-    "No lo aprobó nadie",
-  );
-  await expect(lista.locator("li").filter({ hasText: "resend.com" })).toContainText(
-    "No lo aprobó nadie",
-  );
-  // El de la línea de comandos **dice por qué**, que es lo que la 0058 añade: allí no
-  // hay ventana donde aprobar nada.
-  await expect(lista.locator("li").filter({ hasText: "Cloudflare API" })).toContainText(
-    "sin ventana donde preguntar",
+  const apunte = (de: string) => lista.locator(".ajuste").filter({ hasText: de });
+  await expect(apunte("brevo.com")).toContainText("La aprobaste");
+  await expect(apunte("neon.tech")).toContainText("No la aprobó nadie");
+  await expect(apunte("resend.com")).toContainText("No la aprobó nadie");
+  await expect(apunte("Cloudflare API")).toContainText("No la aprobó nadie");
+  // El de la línea de comandos **dice por qué** al dejar el puntero encima, que es lo que
+  // la 0058 añade: allí no hay ventana donde aprobar nada.
+  await expect(apunte("Cloudflare API").getByText("No la aprobó nadie")).toHaveAttribute(
+    "title",
+    /sin ventana donde preguntar/,
   );
 
   // **Y lo que no se sabe no se inventa**: un apunte de antes de que el campo existiera
   // no dice ni que sí ni que no. Decir «no lo aprobó nadie» de una línea que no lo sabe
   // sería peor que callar.
-  const viejo = lista.locator("li").filter({ hasText: "stripe.com" });
-  await expect(viejo).toContainText("El código de un solo uso, enseñado");
+  const viejo = apunte("stripe.com");
+  await expect(viejo).toContainText("Código enseñado");
   await expect(viejo, "un apunte sin `como` se inventa cómo se autorizó").not.toContainText(
     "aprob",
   );
 
-  // **Y se lee, que es lo que ninguna aserción de texto mira.** Las dos cosas de aquí
-  // salieron de **sacar la captura y mirarla**, con la prueba en verde: una fila del
-  // registro es más larga que una de la papelera —qué se dio, quién, cuándo y encima
-  // cómo se autorizó— y en una sola línea flexible el nombre se recortaba a casi nada
-  // (`github.com` salía como «g», que es la trampa del nombre del proyecto otra vez) y
-  // lo último se salía de la fila cortado. `toContainText` las daba las dos por buenas,
-  // porque el texto estaba en el DOM.
-  //
-  // Así que se **mide**. Lo del nombre se mira por el recorte y no por un ancho mínimo:
-  // un número redondo deja de significar nada en cuanto cambie la tipografía o el
-  // relleno, y lo que de verdad se quiere saber es si el título cabe entero.
-  const recortados = await lista.locator(".nombre").evaluateAll((es) =>
-    es.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent ?? ""),
+  // **Y se lee, que es lo que ninguna aserción de texto mira.** Salió de sacar la captura
+  // y mirarla, con la prueba en verde: el nombre se recortaba a casi nada —`github.com`
+  // salía como «g»— y lo último se salía de la fila. Así que se **mide**: nada recortado,
+  // y quién y cuándo a la derecha de lo que se dio, dentro de la fila.
+  const filas = await lista.locator(".ajuste").evaluateAll((es) =>
+    es.map((e) => {
+      const caja = (sel: string) => e.querySelector(sel)!.getBoundingClientRect();
+      const rotulo = e.querySelector("label")!;
+      return {
+        que: rotulo.textContent,
+        recortado: rotulo.scrollWidth > rotulo.clientWidth + 1,
+        acabaLaNota: caja(".nota").right,
+        empiezaQuien: caja(".quien-y-cuando").left,
+        acabaQuien: caja(".quien-y-cuando").right,
+        acabaLaFila: e.getBoundingClientRect().right,
+      };
+    }),
   );
-  expect(recortados, `el nombre de la entrada sale recortado: ${recortados.join(", ")}`).toEqual([]);
-
-  // Y el «cómo» va **debajo**, no al lado: al lado es donde se salía de la fila.
-  const deLaCLI = lista.locator("li").filter({ hasText: "Cloudflare API" });
-  const arriba = await deLaCLI.locator(".nota").first().boundingBox();
-  const abajo = await deLaCLI.locator(".como").boundingBox();
-  expect(arriba, "la fila de la línea de comandos no tiene nota").not.toBeNull();
-  expect(abajo, "la fila de la línea de comandos no dice cómo se autorizó").not.toBeNull();
-  expect(
-    abajo!.y,
-    "el «cómo» va en la misma línea que lo demás, así que se sale de la fila",
-  ).toBeGreaterThan(arriba!.y + arriba!.height - 2);
+  expect(filas.length).toBe(9);
+  for (const f of filas) {
+    expect(f.recortado, `«${f.que}» sale recortado`).toBe(false);
+    expect(f.empiezaQuien, `en «${f.que}», quién la usó pisa lo que se dio`).toBeGreaterThanOrEqual(f.acabaLaNota);
+    expect(f.acabaQuien, `en «${f.que}», quién la usó se sale de la fila`).toBeLessThanOrEqual(f.acabaLaFila);
+  }
 
   await lista.screenshot({ path: `test-results/registro-del-agente-${test.info().project.name}.png` });
 
@@ -4627,7 +4644,7 @@ test("el registro se vuelve a leer al abrir la bóveda, no solo cuando habla un 
   // **Y dice de qué bóveda es**, que es lo que faltaba para poder leerlo: aquí la
   // personal, porque no hay ningún proyecto abierto.
   await expect(
-    page.locator(".contenido").getByText("Esto es el registro de tu bóveda", { exact: false }),
+    page.locator(".contenido").getByText("De tu bóveda; cada una tiene su registro.", { exact: false }),
     "el registro no dice de qué bóveda es",
   ).toBeVisible();
 
@@ -4750,12 +4767,11 @@ test("el aspecto elegido manda sobre el del sistema", async ({ page }) => {
   };
 
   await page.locator(".lateral").getByRole("button", { name: "Ajustes", exact: true }).click();
-  await page.locator(".panel:visible").getByRole("tab", { name: "Apariencia" }).click();
+  await page.locator(".panel:visible").getByRole("tab", { name: "General" }).click();
 
   const delSistema = await fondo();
 
-  const elegir = (n: string) =>
-    page.locator(".panel:visible").getByRole("tab", { name: n, exact: true }).click();
+  const elegir = (n: string) => page.locator("#aspecto").selectOption({ label: n });
 
   await elegir("Oscuro");
   await expect(page.locator("html")).toHaveAttribute("data-tema", "oscuro");

@@ -1108,3 +1108,11 @@ lo que no se mide en su sitio se decide mal. Lo que cierra la familia es que el 
 el tamaño en vez de escribirlo, que además es una lista menos de las que se desalinean solas.
 
 Visto el 2026-12-11, al subir el ancho de la ventana de macOS.
+
+### En KDE, la frase de un título de grupo no va debajo de su título
+
+**Severidad: baja.** En «El navegador», «Agentes de IA» y «Tu servidor» el título va a la columna de los
+controles y la frase que lo explica se queda en el canto izquierdo. El título se movió el 2026-12-01 y la
+frase no. Es `.bloque-cabecera > div > .nota` en `sistema-kde.css`.
+
+Visto el 2026-12-16, mirando las capturas de la Tanda D.

@@ -344,10 +344,11 @@
   background: var(--campo);
 }
 
-/* El desplegable es un botón con sus flechas a la derecha, no un campo. */
+/* El desplegable es un botón con sus flechas a la derecha, no un campo. La flecha ocupa
+ * 24: con 26 de relleno, la opción más larga la tocaba. */
 :where(:root[data-sistema="darwin"]) body select {
   height: var(--alto-control);
-  padding: 0 26px 0 10px;
+  padding: 0 30px 0 10px;
   border: 0;
   border-radius: var(--radio);
   background-color: var(--boton);
@@ -481,7 +482,8 @@
 
 /* ------------------------------------------------- los ajustes, en filas agrupadas
  *
- * Como en Ajustes del Sistema: filas de 42 con 10 de relleno, el rótulo a la
+ * Como en Ajustes del Sistema: filas de 42 con 14 de relleno —el mismo que la prosa del
+ * bloque, o el rótulo y el texto de debajo arrancan en dos sitios (ADR 0082)—, el rótulo a la
  * izquierda —y su nota debajo, en 11— y el control a la derecha. Las filas
  * seguidas forman **un grupo**: radio 10 arriba y abajo del bloque, y un filete
  * sangrado entre una y otra.
@@ -496,7 +498,7 @@
   column-gap: 16px;
   row-gap: 2px;
   min-height: 42px;
-  padding: 9px 10px;
+  padding: 9px 14px;
   border: 0;
   background: var(--tarjeta);
 }
@@ -504,13 +506,27 @@
 :root[data-sistema="darwin"] .ajuste > label {
   grid-area: 1 / 1;
   justify-self: start;
+  margin-bottom: 0;
   font-size: var(--texto);
 }
 
+/* Sin nota debajo, el rótulo se centra con su control: en su renglón quedaba por encima,
+ * porque el control ocupa los dos. */
+:root[data-sistema="darwin"] .ajuste.sola > label {
+  grid-area: 1 / 1 / 3 / 2;
+}
+
 :root[data-sistema="darwin"] .ajuste > .nota,
-:root[data-sistema="darwin"] .ajuste > .aviso {
+:root[data-sistema="darwin"] .ajuste > .aviso,
+:root[data-sistema="darwin"] .ajuste > .notas {
   grid-area: 2 / 1;
   margin: 0;
+}
+
+:root[data-sistema="darwin"] .ajuste > .nota,
+:root[data-sistema="darwin"] .ajuste > .aviso,
+:root[data-sistema="darwin"] .ajuste > .notas > p,
+:root[data-sistema="darwin"] .ajuste > .quien-y-cuando {
   font-size: var(--texto-chico);
   line-height: 14px;
 }
@@ -518,14 +534,17 @@
 /* El control manda a la derecha y **centrado sobre las dos filas**: con rótulo
  * solo o con rótulo y nota, cae siempre a la misma altura. */
 :root[data-sistema="darwin"] .ajuste > .interruptor,
-:root[data-sistema="darwin"] .ajuste > select {
+:root[data-sistema="darwin"] .ajuste > select,
+:root[data-sistema="darwin"] .ajuste > button,
+:root[data-sistema="darwin"] .ajuste > .mandos,
+:root[data-sistema="darwin"] .ajuste > .quien-y-cuando {
   grid-area: 1 / 2 / 3 / 3;
   align-self: center;
   justify-self: end;
 }
 
 /* El grupo lo forman las filas seguidas: la primera redondea arriba, la última
- * abajo, y las de en medio llevan el filete sangrado 10 a cada lado. Va de
+ * abajo, y las de en medio llevan el filete sangrado 14 a cada lado. Va de
  * fondo y no de borde para que no sume alto. */
 :root[data-sistema="darwin"] .ajuste:not(.ajuste + .ajuste) {
   border-top-left-radius: var(--radio-grande);
@@ -537,11 +556,12 @@
   border-bottom-right-radius: var(--radio-grande);
 }
 
-:root[data-sistema="darwin"] .ajuste + .ajuste {
+:root[data-sistema="darwin"] .ajuste + .ajuste,
+:root[data-sistema="darwin"] .bloque:not(.titulada) > :is(.nota, .aviso, .grupo) + .ajuste {
   background-image: linear-gradient(var(--filete), var(--filete));
   background-repeat: no-repeat;
-  background-size: calc(100% - 20px) 1px;
-  background-position: 10px 0;
+  background-size: calc(100% - 28px) 1px;
+  background-position: 14px 0;
 }
 
 /* La sangrada se mete hacia dentro para decir que cuelga de la de arriba, como
@@ -584,6 +604,11 @@
   gap: 12px;
 }
 
+/* Un bloque se separa por su superficie, como el grupo de arriba. */
+:root[data-sistema="darwin"] .bloque {
+  border: 0;
+}
+
 :root[data-sistema="darwin"] .bloque > .ajuste,
 :root[data-sistema="darwin"] .grupo > .ajuste {
   margin-inline: -14px;
@@ -600,6 +625,64 @@
 :root[data-sistema="darwin"] .bloque > .ajuste:last-child,
 :root[data-sistema="darwin"] .grupo > .ajuste:last-child {
   margin-bottom: -12px;
+}
+
+:root[data-sistema="darwin"] .bloque > .ajuste:first-child {
+  margin-top: -12px;
+}
+
+/* Lo que se despliega debajo de una fila va en la misma tarjeta, sin otra dentro. */
+:root[data-sistema="darwin"] .bloque > .grupo {
+  padding: 0;
+  background: none;
+}
+
+/* **La tarjeta con su título fuera** (ADR 0082), que es como Ajustes del Sistema nombra
+ * un grupo: el rótulo va encima y las filas son la tarjeta. El bloque deja de serlo, y
+ * lo que no es una fila —la nota del pie— queda debajo, alineado con el texto de ellas. */
+:root[data-sistema="darwin"] .bloque.titulada {
+  padding: 0;
+  gap: 6px;
+  background: none;
+}
+
+:root[data-sistema="darwin"] .bloque.titulada > .bloque-cabecera,
+:root[data-sistema="darwin"] .bloque.titulada > :is(.nota, .error, .exito) {
+  margin: 0 14px;
+}
+
+:root[data-sistema="darwin"] .bloque.titulada > .bloque-cabecera h3 {
+  font-size: var(--texto);
+  line-height: 16px;
+}
+
+:root[data-sistema="darwin"] .bloque.titulada > .nota {
+  font-size: var(--texto-chico);
+  line-height: 14px;
+}
+
+:root[data-sistema="darwin"] .bloque.titulada > .ajuste {
+  margin: 0;
+}
+
+:root[data-sistema="darwin"] .bloque.titulada > .ajuste + .ajuste {
+  margin-top: -6px;
+}
+
+:root[data-sistema="darwin"] .bloque.titulada > .grupo {
+  padding: 12px 14px;
+  background: var(--tarjeta);
+}
+
+/* Una nota debajo de un campo es de ese campo, y se lee pegada a él. */
+:root[data-sistema="darwin"] .bloque > div > input + .nota {
+  margin-top: 5px;
+  font-size: var(--texto-chico);
+  line-height: 14px;
+}
+
+:root[data-sistema="darwin"] .bloque > div > .nota + .aviso {
+  margin-top: 8px;
 }
 
 /* ------------------------------------------------- plegar la barra lateral

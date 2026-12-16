@@ -243,6 +243,9 @@ decide él**.
 
 ## Tanda D · Ajustes
 
+**Eligió las siete el 2026-12-16** y están escritas (ADR 0082), a medio comprobar. Lo de abajo es cómo
+se planteó.
+
 **«Apariencia» es la pestaña más vacía de las seis.** (2026-12-10.) Una tarjeta entera, con su
 título, para un solo control segmentado de tres opciones; y encima de ella, ocupando más sitio, el
 aviso de los iconos. **A decidir:** si esa pestaña existe o si el tema vuelve a otra.

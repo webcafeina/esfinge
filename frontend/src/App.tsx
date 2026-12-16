@@ -42,7 +42,6 @@ import {
   BarraLateral,
   laVentanaEsAncha,
   CampoClave,
-  Firma,
   GlifoDeLateral,
   Icono,
   Interruptor,
@@ -57,14 +56,24 @@ import {
 } from "./componentes";
 import {
   avisoDelSistemaAlGuardar,
+  BorrarLaBoveda,
   Boveda,
   Ceremonia,
   Seguridad,
   Traer,
+  usaEstadoDeLaBoveda,
   usaLatidoDeActividad,
 } from "./boveda";
 import { Proyectos } from "./proyectos";
-import { Asistente, Bienvenida, GrupoCuenta, usaCuenta, usaSincroAlVolver, type TipoAsistente } from "./cuenta";
+import {
+  Asistente,
+  Bienvenida,
+  GrupoCuenta,
+  haceCuanto,
+  usaCuenta,
+  usaSincroAlVolver,
+  type TipoAsistente,
+} from "./cuenta";
 
 // **«mcp» no es una pantalla, es una puerta a un bloque de Ajustes.** Se pidió así
 // —«para no hacer una pantalla nueva»— y tiene su razón: lo que hay ahí dentro son
@@ -1307,9 +1316,9 @@ function Generar({ alUsarComoClave }: { alUsarComoClave: (clave: string) => void
 /**
  * Desbloquear la bóveda con el sistema: Touch ID o Windows Hello (fase C).
  *
- * **Lo que esta pantalla tiene que decir, y por eso lleva tanto texto**: sin
- * firmar la aplicación —que es la decisión de la ADR 0012— esto es un cerrojo y
- * no una llave. Protege de quien se siente delante de tu ordenador desbloqueado;
+ * **Lo que esta fila tiene que decir**: sin firmar la aplicación —que es la
+ * decisión de la ADR 0012— esto es un cerrojo y no una llave. Va en una frase y
+ * **dentro de la fila** desde la ADR 0082, pero no se quita. Protege de quien se siente delante de tu ordenador desbloqueado;
  * no protege de un programa que corra como tú, que es de lo que sí protege la
  * contraseña maestra. Quien lo activa tiene derecho a saberlo aquí y no en un
  * documento.
@@ -1350,6 +1359,9 @@ function DesbloqueoDelSistema() {
   // se abre o se cierra: si no, el interruptor se queda diciendo lo de antes.
   useEffect(() => alCambiarElEstadoDeLaBoveda(() => void mirar()), [mirar]);
 
+  // Activarlo exige la bóveda abierta, y eso se dice antes de que el clic falle.
+  const cerrada = usaEstadoDeLaBoveda()?.abierta === false;
+
   async function cambiar(activar: boolean) {
     setTrabajando(true);
     setError("");
@@ -1382,26 +1394,20 @@ function DesbloqueoDelSistema() {
         id="desbloqueo-del-sistema"
         titulo={`Abrir la bóveda con ${estado.nombre}`}
         puesto={estado.puesto}
-        trabajando={trabajando}
+        trabajando={trabajando || (!estado.puesto && cerrada)}
         alCambiar={cambiar}
+        nota={
+          estado.puesto
+            ? undefined
+            : cerrada
+              ? "Abre antes la bóveda para activarlo."
+              : /* Lo que el sistema va a preguntar, dicho antes de que lo pregunte. */
+                avisoDelSistemaAlGuardar()
+        }
+        aviso="Protege de quien se siente delante de tu ordenador desbloqueado, no de un programa que corra en él."
       />
 
       {error && <p className="error">{error}</p>}
-
-      {/* Lo que el sistema va a preguntar, dicho antes de que lo pregunte. */}
-      {!estado.puesto && avisoDelSistemaAlGuardar() && (
-        <p className="nota">{avisoDelSistemaAlGuardar()}</p>
-      )}
-
-      <p className="nota">
-        Para activarlo, la bóveda tiene que estar abierta. <strong>La contraseña maestra sigue
-        abriendo siempre.</strong>
-      </p>
-      <p className="aviso">
-        <strong>Protege de quien se siente delante de tu ordenador desbloqueado, no de un programa
-        que corra en él.</strong> Esfinge no está firmada, así que {estado.nombre} no puede atar la
-        llave solo a ella.
-      </p>
     </>
   );
 }
@@ -1441,21 +1447,21 @@ function loQueSeLeDio(que: string, resultado: string): string {
   if (resultado !== "hecho") return "Nadie contestó";
   switch (que) {
     case "copiar-secreto":
-      return "La contraseña, copiada al portapapeles";
+      return "Contraseña copiada";
     case "codigo":
-      return "El código de un solo uso, enseñado";
+      return "Código enseñado";
     case "borrar":
       return "Borrada, a la papelera";
     case "crear":
-      return "La creó";
+      return "Creada";
     case "editar":
-      return "La cambió";
+      return "Cambiada";
     case "mover":
       return "Movida a otra bóveda, con su secreto";
     case "mover:sin-secreto":
       return "Movida a otra bóveda";
     case "ejecutar":
-      return "La contraseña, al entorno de un programa";
+      return "Contraseña, a un programa";
     default:
       return que;
   }
@@ -1471,31 +1477,47 @@ function loQueSeLeDio(que: string, resultado: string): string {
  * ADR 0058 eso tapa una distinción nueva, porque ahora hay apuntes que **no pasaron por
  * ninguna ventana**: los que escribe la línea de comandos en un servidor.
  *
- * Por eso las frases se escriben en dos grupos y no en cinco matices: **lo aprobaste**
- * o **no lo aprobó nadie**, y luego por qué. Lo que se lee de un tirón es la primera
- * mitad, que es la que contesta la pregunta.
+ * Por eso las frases se escriben en dos grupos y no en cinco matices: **la aprobaste**
+ * o **no la aprobó nadie**, que es lo que se lee de un tirón y contesta la pregunta. El
+ * porqué va aparte y sale al dejar el puntero encima (ADR 0082).
  *
  * Vacío son los apuntes de antes de que el campo existiera, y entonces no se dice nada:
  * inventar «no lo aprobó nadie» para una línea que no lo sabe sería peor que callar.
  */
-function comoSeAutorizo(como: string | undefined, resultado: string): string {
+function comoSeAutorizo(
+  que: string,
+  como: string | undefined,
+  resultado: string,
+): { dice: string; porque?: string } | null {
   // Con un «no» o sin respuesta ya lo dice `loQueSeLeDio`, y añadir cómo se pidió ahí
-  // se leería al revés: «Dijiste que no · Lo aprobaste».
-  if (resultado !== "hecho") return "";
+  // se leería al revés: «Dijiste que no · La aprobaste».
+  if (resultado !== "hecho") return null;
+  const lo = que === "codigo" ? "o" : "a";
+  const aprobado = `L${lo} aprobaste`;
+  const nadie = `No l${lo} aprobó nadie`;
   switch (como) {
     case "preguntado":
-      return "Lo aprobaste";
+      return { dice: aprobado };
     case "valvula":
-      return "Lo aprobaste antes, dentro de los cinco minutos";
+      return { dice: aprobado, porque: "Antes, dentro de los cinco minutos." };
     case "siempre":
-      return "No lo aprobó nadie: tenías puesto «no volver a preguntar»";
+      return { dice: nadie, porque: "Tenías puesto «No volver a preguntar»." };
     case "directo":
-      return "No lo aprobó nadie: ese verbo no pregunta";
+      return { dice: nadie, porque: "Ese verbo no pregunta." };
     case "llave-del-equipo":
-      return "No lo aprobó nadie: fue la línea de comandos, sin ventana donde preguntar";
+      return {
+        dice: nadie,
+        porque: "Fue la línea de comandos, sin ventana donde preguntar.",
+      };
     default:
-      return "";
+      return null;
   }
+}
+
+/** «Chrome, Firefox y Brave». */
+function enLista(nombres: string[]): string {
+  if (nombres.length < 2) return nombres.join("");
+  return `${nombres.slice(0, -1).join(", ")} y ${nombres[nombres.length - 1]}`;
 }
 
 function ComoConectarlo({ elAgente }: { elAgente: EstadoDelAgente }) {
@@ -1521,11 +1543,6 @@ function ComoConectarlo({ elAgente }: { elAgente: EstadoDelAgente }) {
 
   return (
     <div className="conectar">
-      {/* Antes de las recetas, porque afecta a las cuatro: la ruta que llevan dentro no se
-          ha podido dejar en un sitio fijo, así que lo que se pegue dejará de valer. Va
-          arriba y no al lado de una de ellas por lo de siempre: esto es estado, no
-          configuración, y escondido en una pestaña no lo lee quien está en otra. */}
-      {elAgente.rutaProblema && <p className="aviso">{elAgente.rutaProblema}</p>}
       <Segmentado
         opciones={[
           { valor: "desktop", etiqueta: "Claude Desktop" },
@@ -2018,9 +2035,6 @@ function Ajustes({
 }) {
   const [cuenta] = usaCuenta();
   const [prefs, setPrefs] = useState<Preferencias | null>(null);
-  // Ya resuelto antes del primer pintado, así que se lee de corrido: ni estado,
-  // ni promesa, ni un «todavía no se sabe» que haya que dibujar.
-  const vidrio = laPlataforma().vidrio;
   const [buscando, setBuscando] = useState(false);
   const [dicho, setDicho] = useState("");
   const [error, setError] = useState("");
@@ -2152,16 +2166,16 @@ function Ajustes({
   // tarda una llamada al proceso de al lado, pero una prueba lo pilló.
   const cargando = prefs === null;
 
-  // **Qué sección se está mirando.** De fábrica la cuenta, que es lo primero que
-  // alguien configura; entrando por la fila «MCP» de la barra, la de los agentes.
+  // **Qué sección se está mirando.** De fábrica «General», que es la primera (ADR 0082);
+  // entrando por la fila «MCP» de la barra, la de los agentes.
   //
   // **Esto sustituye al desplazamiento**, que es lo que había hasta la 2.45.0 y nunca
   // llegaba del todo a su altura: el bloque está abajo, el contenido de arriba cambia
   // de alto mientras llegan las preferencias y la cuenta, y para cuando el salto
   // termina lo que buscabas ya se ha movido. Con una pestaña no hay nada que acertar.
   const [seccion, setSeccion] = useState<
-    "cuenta" | "boveda" | "navegador" | "agentes" | "apariencia" | "acerca"
-  >(porElBloqueMCP ? "agentes" : "cuenta");
+    "general" | "cuenta" | "boveda" | "navegador" | "agentes"
+  >(porElBloqueMCP ? "agentes" : "general");
   useEffect(() => {
     // Volver a pulsar «MCP» con Ajustes ya abierto tiene que llevar otra vez ahí: el
     // estado inicial solo vale la primera vez que esta pantalla se monta, y las
@@ -2171,6 +2185,11 @@ function Ajustes({
   useEffect(() => {
     if (verLaCuenta > 0) setSeccion("cuenta");
   }, [verLaCuenta]);
+
+  // Lo que se lee una vez —cómo conectar un programa, por dónde escucha cada canal— va
+  // detrás de su botón (ADR 0082).
+  const [viendoComo, setViendoComo] = useState(false);
+  const [viendoElCanal, setViendoElCanal] = useState(false);
 
   // La clave de recuperación recién hecha, **tapando Ajustes entero**: se ve una sola vez,
   // y dentro de su pestaña se perdería al pulsar la de al lado. Con la bóveda cerrada se
@@ -2252,12 +2271,11 @@ function Ajustes({
           // dos**. El rótulo dice qué hay dentro y el glifo es lo que se reconoce
           // de un vistazo; partir una fila no quita nada. Lo mide una prueba a
           // tres anchos.
+          { valor: "general", etiqueta: "General", icono: "ajustes" },
           { valor: "cuenta", etiqueta: "Cuenta", icono: "personal" },
           { valor: "boveda", etiqueta: "Bóveda", icono: "boveda" },
           { valor: "navegador", etiqueta: "Navegador", icono: "navegador" },
           { valor: "agentes", etiqueta: "Agentes", icono: "mcp" },
-          { valor: "apariencia", etiqueta: "Apariencia", icono: "tema" },
-          { valor: "acerca", etiqueta: "Actualizaciones", icono: "descargar" },
         ]}
         valor={seccion}
         alCambiar={setSeccion}
@@ -2275,16 +2293,86 @@ function Ajustes({
           respuesta no vive en ninguna pestaña**, y un error es estado, no configuración. */}
       {error && <p className="error">{error}</p>}
 
+      {/* **General junta Apariencia y Actualizaciones** (ADR 0082): eran dos pestañas para
+          un desplegable, un interruptor y un botón. Y con ellas lo que es Esfinge, que
+          estaba en «Cuenta» sin ser de la cuenta. */}
+      {seccion === "general" && (
+        <>
+          <section className="bloque">
+            <TarjetaAjuste
+              id="aspecto"
+              titulo="Aspecto"
+              control={
+                <select
+                  id="aspecto"
+                  disabled={cargando}
+                  value={prefs?.tema || "sistema"}
+                  onChange={(e) => {
+                    const t = e.target.value as Preferencias["tema"];
+                    // **Se aplica aquí mismo y no se espera a Go.** Lo que se elige se
+                    // tiene que ver al soltar el ratón: esperar a que vuelva el guardado
+                    // deja medio segundo en el que parece que no ha hecho nada. Y si el
+                    // guardado falla, el error sale arriba como cualquier otro; al
+                    // volver a abrir mandará lo guardado, que es la verdad.
+                    aplicarTema(t);
+                    void cambiar({ tema: t });
+                  }}
+                >
+                  <option value="sistema">El del sistema</option>
+                  <option value="claro">Claro</option>
+                  <option value="oscuro">Oscuro</option>
+                </select>
+              }
+            />
+            <TarjetaAjuste
+              id="buscar-actualizaciones"
+              titulo="Avisarme cuando haya una versión nueva"
+              nota="Mira una vez al día. No sale nada de tu bóveda."
+              puesto={prefs?.buscarActualizaciones ?? true}
+              trabajando={cargando}
+              alCambiar={(v) => cambiar({ buscarActualizaciones: v })}
+            />
+            <TarjetaAjuste
+              titulo={`Esfinge ${version}`}
+              nota={
+                prefs?.ultimaComprobacion
+                  ? `Se miró por última vez ${haceCuanto(prefs.ultimaComprobacion)}.`
+                  : undefined
+              }
+              control={
+                <button onClick={buscarAhora} disabled={buscando}>
+                  {buscando ? "Buscando…" : "Buscar ahora"}
+                </button>
+              }
+            />
+            {dicho && <p className="exito">{dicho}</p>}
+          </section>
+
+          {/* **La atribución de los iconos, dentro del programa** (ADR 0070).
+              El repositorio es público y `TERCEROS.md` lo cuenta entero, pero quien
+              recibe Esfinge no lee el repositorio — y Yaru es CC BY-SA, que pide decir
+              de quién es. */}
+          <section className="bloque titulada" id="acerca-de">
+            <header className="bloque-cabecera">
+              <div>
+                <h3>Acerca de</h3>
+              </div>
+            </header>
+            <TarjetaAjuste
+              elemento
+              titulo="Esfinge, de Webcafeína"
+              nota={
+                "Iconos sin modificar: Fluent System Icons, de Microsoft (MIT); Yaru, de " +
+                "Canonical (CC BY-SA 4.0); Breeze, de KDE (LGPL-3.0)."
+              }
+              control={null}
+            />
+          </section>
+        </>
+      )}
+
       {seccion === "cuenta" && (
         <>
-        <div className="ficha">
-          <Marca lado={44} />
-          <div>
-            <h2>Esfinge</h2>
-            <p className="nota">Cifra y descifra secretos con una clave.</p>
-            <Firma version={version} />
-          </div>
-        </div>
         <GrupoCuenta alCrearCuenta={alCrearCuenta} alEntrar={alEntrar} />
 
         {/* **El servidor de esta casa** (ADR 0057).
@@ -2458,14 +2546,12 @@ function Ajustes({
         </>
       )}
 
+      {/* **Tres tarjetas y no una** (ADR 0082): lo que se ajusta, lo que se hace una vez y
+          lo que lo borra todo. Y **sin repetir el nombre de la pestaña** como título: sólo
+          lo llevan las secciones que tienen ahí su interruptor. */}
       {seccion === "boveda" && (
+        <>
         <section className="bloque">
-          <header className="bloque-cabecera">
-            <Icono nombre="boveda" />
-            <div>
-              <h3>La bóveda</h3>
-            </div>
-          </header>
           <TarjetaAjuste
             id="bloqueo"
             titulo="Cerrar la bóveda sola"
@@ -2521,11 +2607,14 @@ function Ajustes({
             nota="También las que generes aquí. Nunca pisa lo que copies tú."
           />
 
-          {/* **Traer de otro gestor y exportar, que vivían debajo de la lista**
-              (ADR 0079). Van al final del bloque y no entre los ajustes porque no
-              son configuración: son dos acciones que se hacen una vez. */}
-          <Traer />
         </section>
+
+        {/* **Traer de otro gestor y exportar, que vivían debajo de la lista**
+            (ADR 0079). No son configuración: se hacen una vez. */}
+        <Traer />
+
+        <BorrarLaBoveda />
+        </>
       )}
 
       {seccion === "navegador" && (
@@ -2572,16 +2661,34 @@ function Ajustes({
 
           {navegador?.escuchando && (
             <>
-              <p className="nota seleccionable">Escucha en {navegador.donde}</p>
               {/* **A quién se ha avisado.** Sin esto, un navegador al que no se le
                   dejó el manifiesto se ve igual que uno al que sí: el interruptor
-                  puesto y nada más. Costó un viaje al Mac. */}
-              {navegador.avisados.length > 0 ? (
-                <p className="nota">Avisados: {navegador.avisados.join(", ")}.</p>
-              ) : (
-                <p className="aviso">
-                  El canal está abierto y ningún navegador lo sabe todavía.
-                </p>
+                  puesto y nada más. Costó un viaje al Mac. Y por eso lo que queda detrás
+                  del botón es la ruta, no esto. */}
+              <TarjetaAjuste
+                id="conexion-del-navegador"
+                titulo="Conexión con Esfinge"
+                avisa={navegador.avisados.length === 0}
+                nota={
+                  navegador.avisados.length > 0
+                    ? `Preparada en ${enLista(navegador.avisados)}.`
+                    : "El canal está abierto y ningún navegador lo sabe todavía."
+                }
+                control={
+                  <button
+                    id="conexion-del-navegador"
+                    aria-expanded={viendoElCanal}
+                    aria-label={
+                      viendoElCanal ? "Ocultar los detalles de la conexión" : "Detalles de la conexión…"
+                    }
+                    onClick={() => setViendoElCanal(!viendoElCanal)}
+                  >
+                    {viendoElCanal ? "Ocultar" : "Detalles…"}
+                  </button>
+                }
+              />
+              {viendoElCanal && (
+                <p className="nota seleccionable">Escucha en {navegador.donde}</p>
               )}
             </>
           )}
@@ -2657,6 +2764,7 @@ function Ajustes({
       )}
 
       {seccion === "agentes" && (
+        <>
         <section className="bloque" id="ajustes-mcp">
           <header className="bloque-cabecera">
             <Icono nombre="mcp" />
@@ -2691,13 +2799,35 @@ function Ajustes({
 
           {elAgente?.escuchando && (
             <>
-              <p className="nota seleccionable">Escucha en {elAgente.donde}</p>
-              <ComoConectarlo elAgente={elAgente} />
+              {/* La ruta que llevan dentro las recetas no se ha podido dejar en un sitio
+                  fijo, así que lo que se pegue dejará de valer. **Fuera del botón**: es
+                  estado, no configuración. */}
+              {elAgente.rutaProblema && <p className="aviso">{elAgente.rutaProblema}</p>}
+              <TarjetaAjuste
+                id="conectar-un-programa"
+                titulo="Conectar un programa"
+                nota="Claude Desktop, Claude Code, Cursor, VS Code y otros."
+                control={
+                  <button
+                    id="conectar-un-programa"
+                    aria-expanded={viendoComo}
+                    aria-label={
+                      viendoComo ? "Ocultar cómo se conecta un programa" : "Cómo se conecta un programa…"
+                    }
+                    onClick={() => setViendoComo(!viendoComo)}
+                  >
+                    {viendoComo ? "Ocultar" : "Cómo se hace…"}
+                  </button>
+                }
+              />
+              {viendoComo && (
+                <div className="grupo">
+                  <ComoConectarlo elAgente={elAgente} />
+                  <p className="nota seleccionable">Escucha en {elAgente.donde}</p>
+                </div>
+              )}
             </>
           )}
-
-
-
 
           {/* **El permiso es del equipo, no de un programa**, y la pantalla lo dice
               así desde el 2026-10-20.
@@ -2713,36 +2843,30 @@ function Ajustes({
               Lo que sí sabe Esfinge —porque el nombre viaja en cada petición, y por eso
               la tarjeta de aprobación sí dice «Claude Code»— es **quién ha hablado**. Eso
               es lo que va debajo. */}
-          {elAgente && elAgente.permitidos?.length > 0 && (
-            <div>
-              <label>Permiso de este equipo</label>
-              <ul className="lista-papelera">
-                {elAgente.permitidos.map((g) => (
-                  <li key={g.desde}>
-                    <span className="nombre">
-                      Autorizado desde el {fecha(g.desde)}
-                    </span>
-                    <span className="nota">
-                      {g.clientes && g.clientes.length > 0
-                        ? `Han hablado: ${g.clientes.map((c) => c.quien).join(" · ")}`
-                        : `Lo pidió ${g.quien}. Cualquier cliente MCP tuyo puede usarlo.`}
-                    </span>
-                    <span className="acciones">
-                      <button
-                        className="discreto"
-                        onClick={async () => {
-                          await esfinge.olvidarAgente(g.desde);
-                          leerAgente();
-                        }}
-                      >
-                        Retirar
-                      </button>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+          {elAgente?.permitidos?.map((g) => (
+            <TarjetaAjuste
+              key={g.desde}
+              titulo="Permiso de este equipo"
+              nota={
+                `Desde el ${elDia(g.desde)}. ` +
+                (g.clientes && g.clientes.length > 0
+                  ? `Lo han usado ${enLista(g.clientes.map((c) => c.quien))}.`
+                  : `Lo pidió ${g.quien}. Cualquier cliente MCP tuyo puede usarlo.`)
+              }
+              control={
+                <button
+                  aria-label="Retirar el permiso de este equipo"
+                  onClick={async () => {
+                    await esfinge.olvidarAgente(g.desde);
+                    leerAgente();
+                  }}
+                >
+                  Retirar
+                </button>
+              }
+            />
+          ))}
+        </section>
 
           {/* **Lo que se le ha dado a un agente**, que es la otra mitad de dejarle
               entrar: hasta la ADR 0054, Esfinge no registraba qué entradas se abrían, y
@@ -2753,148 +2877,56 @@ function Ajustes({
               Vive **dentro de la bóveda cifrada**, así que esto solo se ve con ella
               abierta. Se guardan noventa días. */}
           {(elAgente?.dado?.length ?? 0) > 0 && (
-            <div>
+            <section className="bloque titulada registro">
               {/* **«Lo que ha salido de la bóveda», y lo eligió el cliente** (2026-11-09).
                   Se llamaba «Lo que les has dado», de cuando los apuntes venían todos del
                   canal de los agentes. Desde la ADR 0058 los escribe también la línea de
-                  comandos de un servidor, así que ni «les» ni «has» eran ciertos: el de
-                  hoy lo hizo el VPS, sin que nadie se lo diera a nadie. Se le ofrecieron
-                  tres y escogió éste porque **describe los dos casos sin nombrar a
-                  quién**, que es lo que lo deja valiendo para lo que venga después. */}
-              <label>Lo que ha salido de la bóveda</label>
+                  comandos de un servidor, así que ni «les» ni «has» eran ciertos. Escogió
+                  éste porque **describe los dos casos sin nombrar a quién**. */}
+              <header className="bloque-cabecera">
+                <div>
+                  <h3>Lo que ha salido de la bóveda</h3>
+                </div>
+              </header>
+              {(elAgente?.dado ?? []).map((d) => {
+                const como = comoSeAutorizo(d.que, d.como, d.resultado);
+                return (
+                  <TarjetaAjuste
+                    key={d.id}
+                    elemento
+                    titulo={d.titulo || "Una entrada"}
+                    nota={
+                      <>
+                        {loQueSeLeDio(d.que, d.resultado)}
+                        {como && (
+                          <>
+                            {" · "}
+                            <span title={como.porque}>{como.dice}</span>
+                          </>
+                        )}
+                      </>
+                    }
+                    control={
+                      <p className="quien-y-cuando">
+                        <span>{d.quien}</span>
+                        <time dateTime={d.cuando} title={fecha(d.cuando)}>
+                          {conMayuscula(haceCuanto(d.cuando))}
+                        </time>
+                      </p>
+                    }
+                  />
+                );
+              })}
               {/* **De qué bóveda es** (2026-11-09, lo pidió el cliente después de
                   tropezar con ello). El registro vive dentro del cuerpo cifrado, así
                   que es de la bóveda abierta y de ninguna otra — y sin decirlo se lee
-                  como si fuera de todas: él buscó aquí lo que un servidor había escrito
-                  en la bóveda de un proyecto, con su personal abierta, y lo que vio era
-                  cierto y de otro sitio. El rótulo **no se toca**: cómo se llama ahora
-                  que hay dos fuentes sigue siendo decisión suya. */}
+                  como si fuera de todas. */}
               <p className="nota">
-                Esto es el registro de{" "}
-                {enQueBoveda !== "" ? <strong>{enQueBoveda}</strong> : <>tu bóveda</>}; cada bóveda
-                tiene el suyo.
+                De {enQueBoveda !== "" ? <strong>{enQueBoveda}</strong> : <>tu bóveda</>}; cada una
+                tiene su registro. Se guarda noventa días.
               </p>
-              <ul className="lista-papelera registro">
-                {(elAgente?.dado ?? []).map((d) => (
-                  <li key={d.id}>
-                    <span className="nombre">{d.titulo || "Una entrada"}</span>
-                    <span className="nota">
-                      {loQueSeLeDio(d.que, d.resultado)} · {d.quien} · {fecha(d.cuando)}
-                    </span>
-                    {/* **Y si lo aprobó alguien, en su propia línea** (ADR 0058).
-                        Metido en la de arriba se perdía entre el verbo, el nombre y la
-                        fecha, y es justo lo que hay que poder leer de un tirón al repasar
-                        el registro: cuáles no aprobó nadie. */}
-                    {comoSeAutorizo(d.como, d.resultado) !== "" && (
-                      <span className="nota como">{comoSeAutorizo(d.como, d.resultado)}</span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-              <p className="nota">Se guardan noventa días.</p>
-            </div>
+            </section>
           )}
-
-        </section>
-      )}
-
-      {/* **Con qué aspecto se pinta la ventana.** Los tokens traían sus tres bloques
-          de color desde siempre y **nadie escribía `data-tema`**, así que el oscuro
-          forzado no lo veía nadie: la ventana seguía al sistema y punto. Lo pidió el
-          cliente el 2026-11-21 para los cuatro sistemas.
-
-          Va en su pestaña y no dentro de otra porque no es de la bóveda, ni del
-          navegador, ni de los agentes: es de la ventana entera. Las pestañas se
-          parten en dos filas cuando no caben, así que una sexta no aprieta nada. */}
-      {seccion === "apariencia" && (
-        <section className="bloque">
-          <header className="bloque-cabecera">
-            <Icono nombre="tema" />
-            <div>
-              <h3>Aspecto</h3>
-            </div>
-          </header>
-          <Segmentado
-            opciones={[
-              { valor: "sistema", etiqueta: "El del sistema" },
-              { valor: "claro", etiqueta: "Claro" },
-              { valor: "oscuro", etiqueta: "Oscuro" },
-            ]}
-            valor={prefs?.tema || "sistema"}
-            alCambiar={(t) => {
-              // **Se aplica aquí mismo y no se espera a Go.** Lo que se elige se
-              // tiene que ver al soltar el ratón: esperar a que vuelva el guardado
-              // deja medio segundo en el que parece que el clic no ha hecho nada.
-              // Y si el guardado falla, el error sale arriba como cualquier otro;
-              // al volver a abrir mandará lo guardado, que es la verdad.
-              aplicarTema(t);
-              void cambiar({ tema: t });
-            }}
-          />
-        </section>
-      )}
-
-      {seccion === "acerca" && (
-        <>
-        <section className="bloque">
-          <header className="bloque-cabecera">
-            <Icono nombre="descargar" />
-            <div>
-              <h3>Actualizaciones</h3>
-            </div>
-          </header>
-          <TarjetaAjuste
-            id="buscar-actualizaciones"
-            titulo="Avisarme cuando haya una versión nueva"
-            nota="Mira una vez al día. No sale nada de tu bóveda."
-            puesto={prefs?.buscarActualizaciones ?? true}
-            trabajando={cargando}
-            alCambiar={(v) => cambiar({ buscarActualizaciones: v })}
-          />
-
-          {prefs?.ultimaComprobacion && (
-            <p className="nota">Se miró por última vez el {fecha(prefs.ultimaComprobacion)}.</p>
-          )}
-
-          <div className="botones">
-            <button onClick={buscarAhora} disabled={buscando}>
-              {buscando ? "Buscando…" : "Buscar ahora"}
-            </button>
-          </div>
-
-          {dicho && <p className="exito">{dicho}</p>}
-        </section>
-
-
-        <p className="nota">
-          {vidrio
-            ? "Esta ventana usa el vidrio del sistema: la barra y el pie dejan ver lo que hay detrás."
-            : "Esta ventana es opaca: tu sistema no ofrece el vidrio, o esta versión no lo trae."}
-        </p>
-
-        {/* **La atribución de los iconos, dentro del programa** (ADR 0070).
-            El repositorio es público y `TERCEROS.md` lo cuenta entero, pero quien
-            recibe Esfinge no lee el repositorio — y Yaru es CC BY-SA, que pide
-            decir de quién es. Se dice aquí, en dos líneas, y no en una pantalla
-            propia: es lo que hay que poder encontrar, no lo que hay que leer. */}
-        <section className="bloque">
-          <header className="bloque-cabecera">
-            <Icono nombre="tema" />
-            <div>
-              <h3>Iconos</h3>
-            </div>
-          </header>
-          <p className="nota">
-            En Windows son los <strong>Fluent System Icons</strong> de Microsoft (MIT). En
-            GNOME, los de <strong>Yaru</strong>, de Canonical (CC BY-SA 4.0). En KDE, los de{" "}
-            <strong>Breeze</strong>, de KDE (LGPL-3.0). Se usan sin modificar.
-          </p>
-        </section>
-
-        <p className="nota">
-          No hay que desinstalar nada.
-        </p>
-
         </>
       )}
     </div>
@@ -2963,6 +2995,17 @@ function Historial({ recargar: aLaVista }: { recargar: boolean }) {
       {donde && <p className="nota seleccionable">Se guarda en {donde}</p>}
     </div>
   );
+}
+
+function conMayuscula(frase: string): string {
+  return frase.charAt(0).toUpperCase() + frase.slice(1);
+}
+
+/** «20 de octubre», para lo que dura: ahí la hora no dice nada. */
+function elDia(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("es-ES", { day: "numeric", month: "long" });
 }
 
 function fecha(iso: string): string {

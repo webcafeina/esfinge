@@ -7,10 +7,11 @@ import { raiz } from "./ayuda-capturas";
  *
  * Con la aplicación recién estrenada, media pantalla no existe —los equipos, los
  * permisos, el registro, las recetas—, así que se le contesta por Go lo que hace falta.
- * Son datos de ejemplo y sólo viven aquí: el resto de la ventana es la de verdad.
+ * Son datos de ejemplo y sólo viven aquí: el resto de la ventana es la de verdad. Las usan
+ * la galería y `ajustes.spec.ts`.
  */
 export const ESCENAS_DE_AJUSTES: Record<string, string> = {
-  "aj-general": "Actualizaciones",
+  "aj-general": "General",
   "aj-cuenta": "Cuenta",
   "aj-boveda": "Bóveda",
   "aj-navegador": "Navegador",
@@ -96,18 +97,18 @@ export async function conDatosDeEjemplo(page: Page) {
  * Llega a una pestaña de Ajustes **recargando antes**: las maquetas cuelgan nodos que no
  * son de React, y al cambiar de pestaña se quedarían en la siguiente.
  */
-export async function irAAjustes(page: Page, pestana: string) {
-  await page.goto(raiz());
+export async function irAAjustes(page: Page, pestana: string, extra = "") {
+  await page.goto(raiz(extra));
   await page.locator(".lateral").getByRole("button", { name: "Ajustes", exact: true }).click();
   const dentro = page.locator(".contenido");
   await dentro.getByRole("tab", { name: pestana, exact: true }).click();
   // La señal de que ha pintado, que es de cada pestaña y no común.
   const senal: Record<string, string> = {
-    Actualizaciones: "Se miró por última vez",
+    General: "Se miró por última vez",
     Cuenta: "Chrome en el Mac mini",
     "Bóveda": "Traer de otro gestor",
     Navegador: "intranet.ejemplo.com",
-    Agentes: "Se guardan noventa días.",
+    Agentes: "Se guarda noventa días.",
   };
   // En el panel que se ve: las demás secciones siguen montadas, y la de la bóveda tiene
   // su propio «Traer de otro gestor» escondido.

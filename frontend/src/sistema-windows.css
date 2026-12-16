@@ -213,6 +213,11 @@
  * existe porque allí no hay color que gastar en un botón de texto; aquí, con el
  * fondo de Fluent, es decir dos veces lo mismo. Lo pidió el cliente al ver uno
  * con marco **y** subrayado, que además era este mismo fallo de peso. */
+/* Lo que borra algo: el texto en el rojo del tema, con el marco de un botón. */
+:root[data-sistema="windows"] button.peligro {
+  color: var(--error);
+}
+
 :root[data-sistema="windows"] button.discreto {
   border-color: transparent;
   background: transparent;
@@ -317,17 +322,37 @@
   justify-self: start;
 }
 
+/* Sin nota debajo, el rótulo se centra con su control: en su renglón quedaba por encima,
+ * porque el control ocupa los dos. */
+:root[data-sistema="windows"] .ajuste.sola > label {
+  grid-area: 1 / 1 / 3 / 2;
+}
+
+/* Y sin el hueco que deja para lo que venga debajo, que no viene nada. Los `:not` son los
+ * de la regla que lo pone, para pesar más que ella. */
+:root[data-sistema="windows"] .panel .ajuste.sola > label:not(.fila-ajuste):not(.interruptor) {
+  margin-bottom: 0;
+}
+
 :root[data-sistema="windows"] .ajuste > .nota,
-:root[data-sistema="windows"] .ajuste > .aviso {
+:root[data-sistema="windows"] .ajuste > .aviso,
+:root[data-sistema="windows"] .ajuste > .notas {
   grid-area: 2 / 1;
   margin: 0;
   font-size: var(--texto-chico);
 }
 
+:root[data-sistema="windows"] .ajuste > .notas > p {
+  font-size: inherit;
+}
+
 /* El control manda a la derecha y **centrado sobre las dos filas**: con el
  * rótulo solo o con rótulo y descripción, cae siempre a la misma altura. */
 :root[data-sistema="windows"] .ajuste > .interruptor,
-:root[data-sistema="windows"] .ajuste > select {
+:root[data-sistema="windows"] .ajuste > select,
+:root[data-sistema="windows"] .ajuste > button,
+:root[data-sistema="windows"] .ajuste > .mandos,
+:root[data-sistema="windows"] .ajuste > .quien-y-cuando {
   grid-area: 1 / 2 / 3 / 3;
   align-self: center;
   justify-self: end;

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Ceremonia } from "./boveda";
-import { CampoClave, Firma, Marca, Segmentado } from "./componentes";
+import { CampoClave, Firma, Marca, Segmentado, TarjetaAjuste } from "./componentes";
 import {
   alCambiarLaSincro,
   esfinge,
@@ -793,13 +793,16 @@ export function frase(e: EstadoSincro): string {
   }
 }
 
-function haceCuanto(iso: string): string {
+export function haceCuanto(iso: string): string {
   const segundos = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
   if (segundos < 60) return "hace un momento";
   const minutos = Math.round(segundos / 60);
   if (minutos < 60) return minutos === 1 ? "hace un minuto" : `hace ${minutos} minutos`;
   const horas = Math.round(minutos / 60);
-  return horas === 1 ? "hace una hora" : `hace ${horas} horas`;
+  if (horas < 24) return horas === 1 ? "hace una hora" : `hace ${horas} horas`;
+  // Un equipo que no se usa desde el martes salía como «hace 51 horas».
+  const dias = Math.round(horas / 24);
+  return dias === 1 ? "hace un día" : `hace ${dias} días`;
 }
 
 /**
@@ -1031,75 +1034,78 @@ export function GrupoCuenta({
   // bóveda abierta y sin caducar.
   const conSesion = cuenta.sincro.estado !== "apagada" && cuenta.sincro.estado !== "hay-que-entrar";
 
+  // **En filas, como el resto de Ajustes** (ADR 0082): era la única pestaña con los
+  // botones debajo del texto, y cada uno quedaba lejos de lo que hace.
   return (
     <>
-    <div className="grupo">
-      <h2>Cuenta y sincronización</h2>
-      <dl className="datos-cuenta">
-        <dt>Cuenta</dt>
-        <dd className="seleccionable">{cuenta.correo}</dd>
-        <dt>Este equipo</dt>
-        <dd>{cuenta.equipo}</dd>
-        <dt>Sincronización</dt>
-        <dd role="status">{frase(cuenta.sincro)}</dd>
-      </dl>
-      {error && <p className="error">{error}</p>}
-      <div className="botones">
-        {cuenta.sincro.estado === "hay-que-entrar" ? (
-          <button onClick={() => alEntrar(cuenta.correo, true)}>Volver a entrar</button>
-        ) : (
-          <button
-            onClick={() => {
-              setError("");
-              esfinge.sincronizarAhora().catch((e) => setError(mensaje(e)));
-            }}
-            disabled={cuenta.sincro.estado === "apagada"}
-          >
-            Sincronizar ahora
-          </button>
-        )}
-      </div>
-      {cuenta.sincro.estado === "apagada" && (
-        <p className="nota">Se sincroniza con la bóveda abierta.</p>
-      )}
-      {saliendo ? (
-        <>
-          <p className="nota">
-            Tu bóveda se queda aquí tal como está y deja de sincronizarse.
-          </p>
-          <CampoClave
-            id="salir-maestra"
-            etiqueta="Contraseña maestra"
-            medir={false}
-            valor={maestra}
-            alCambiar={setMaestra}
-            alEnviar={() => maestra && salir()}
-          />
-          <div className="botones">
-            <button onClick={salir} disabled={!maestra}>
-              Dejar la cuenta en este equipo
+      <section className="bloque">
+        <TarjetaAjuste
+          titulo={<span className="seleccionable">{cuenta.correo}</span>}
+          nota={
+            <>
+              <span role="status">{frase(cuenta.sincro)}</span>.{" "}
+              {cuenta.sincro.estado === "apagada" && "Se sincroniza con la bóveda abierta. "}
+              Sube cifrada: el servidor, en la UE, no puede leerla.
+            </>
+          }
+          control={
+            cuenta.sincro.estado === "hay-que-entrar" ? (
+              <button onClick={() => alEntrar(cuenta.correo, true)}>Volver a entrar</button>
+            ) : (
+              <button
+                onClick={() => {
+                  setError("");
+                  esfinge.sincronizarAhora().catch((e) => setError(mensaje(e)));
+                }}
+                disabled={cuenta.sincro.estado === "apagada"}
+              >
+                Sincronizar ahora
+              </button>
+            )
+          }
+        />
+        {error && <p className="error">{error}</p>}
+
+        <TarjetaAjuste
+          id="dejar-la-cuenta"
+          titulo="Dejar la cuenta en este equipo"
+          nota="Tu bóveda se queda aquí y deja de sincronizarse."
+          control={
+            <button
+              id="dejar-la-cuenta"
+              aria-expanded={saliendo}
+              aria-label={saliendo ? "Cancelar y seguir con la cuenta" : "Dejar la cuenta en este equipo…"}
+              onClick={() => {
+                setSaliendo(!saliendo);
+                setMaestra("");
+              }}
+            >
+              {saliendo ? "Cancelar" : "Dejarla…"}
             </button>
-            <button className="discreto" onClick={() => setSaliendo(false)}>
-              Cancelar
-            </button>
+          }
+        />
+        {saliendo && (
+          <div className="grupo">
+            <CampoClave
+              id="salir-maestra"
+              etiqueta="Contraseña maestra"
+              medir={false}
+              valor={maestra}
+              alCambiar={setMaestra}
+              alEnviar={() => maestra && salir()}
+            />
+            <div className="botones">
+              <button onClick={salir} disabled={!maestra}>
+                Dejar la cuenta en este equipo
+              </button>
+            </div>
           </div>
-        </>
-      ) : (
-        <div className="botones">
-          <button className="discreto" onClick={() => setSaliendo(true)}>
-            Dejar la cuenta en este equipo…
-          </button>
-        </div>
-      )}
-      <p className="nota">
-        Tu bóveda sube cifrada a {new URL(cuenta.servidor).host}, en la UE: el servidor no puede
-        leerla.
-      </p>
-    </div>
-    {conSesion && <EquiposDeLaCuenta />}
-    {/* **Siempre a la vista con cuenta**, aunque sin sesión no se pueda usar: con la
-        bóveda cerrada el grupo no salía, y el cliente no encontraba dónde exportar. */}
-    <BorrarLaCuenta alBorrar={refrescar} conSesion={conSesion} />
+        )}
+      </section>
+      {conSesion && <EquiposDeLaCuenta />}
+      {/* **Siempre a la vista con cuenta**, aunque sin sesión no se pueda usar: con la
+          bóveda cerrada el grupo no salía, y el cliente no encontraba dónde exportar. */}
+      <BorrarLaCuenta alBorrar={refrescar} conSesion={conSesion} />
     </>
   );
 }
@@ -1127,34 +1133,37 @@ function EquiposDeLaCuenta() {
   }
 
   return (
-    <div className="grupo">
-      <h2>Equipos con tu cuenta</h2>
+    <section className="bloque titulada">
+      <header className="bloque-cabecera">
+        <div>
+          <h3>Equipos con tu cuenta</h3>
+        </div>
+      </header>
       {equipos === null ? (
         <p className="nota">Cargando…</p>
       ) : (
-        <ul className="lista-equipos">
-          {equipos.map((e) => (
-            <li key={e.id}>
-              <span className="equipo">
-                <strong>{e.nombre}</strong>
-                <span className="equipo-visto">
-                  {e.actual ? "Este equipo" : `Usado ${haceCuanto(e.visto)}`}
-                </span>
-              </span>
-              {!e.actual && (
-                <button className="discreto" onClick={() => olvidar(e)}>
+        equipos.map((e) => (
+          <TarjetaAjuste
+            key={e.id}
+            elemento
+            titulo={e.nombre}
+            nota={e.actual ? "Este equipo" : `Usado ${haceCuanto(e.visto)}`}
+            control={
+              e.actual ? null : (
+                <button aria-label={`Olvidar ${e.nombre}`} onClick={() => olvidar(e)}>
                   Olvidar
                 </button>
-              )}
-            </li>
-          ))}
-        </ul>
+              )
+            }
+          />
+        ))
       )}
       <p className="nota">
-        Tendrá que volver a entrar. Lo que ya tenga en su disco se queda allí, cifrado.
+        Al olvidar uno tendrá que volver a entrar. Lo que ya tenga en su disco se queda allí,
+        cifrado.
       </p>
       {error && <p className="error">{error}</p>}
-    </div>
+    </section>
   );
 }
 
@@ -1180,48 +1189,66 @@ function BorrarLaCuenta({ alBorrar, conSesion }: { alBorrar: () => void; conSesi
   }
 
   return (
-    <div className="grupo peligro">
-      <h2>Tus datos en el servidor</h2>
-      <p className="nota">
-        Puedes llevarte lo que tenemos de tu cuenta, o borrarla del servidor.
-      </p>
-      <div className="botones">
-        <button
-          onClick={() =>
-            hacer(async () => {
-              const donde = await esfinge.exportarDatosDeCuenta();
-              if (donde) setExportado(donde);
-            })
-          }
-          disabled={trabajando || !conSesion}
-        >
-          Exportar los datos de la cuenta…
-        </button>
-      </div>
-      {!conSesion && (
-        <p className="nota">
-          Para exportar o borrar la cuenta, abre antes la bóveda.
-        </p>
-      )}
-      {exportado && <p className="exito seleccionable">Guardado en {exportado}</p>}
-
-      {paso === "nada" ? (
-        <div className="botones">
+    <section className="bloque titulada">
+      <header className="bloque-cabecera">
+        <div>
+          <h3>Tus datos en el servidor</h3>
+        </div>
+      </header>
+      <TarjetaAjuste
+        id="exportar-la-cuenta"
+        titulo="Exportar los datos de la cuenta"
+        nota={conSesion ? "Lo que tenemos de ti en el servidor." : "Abre antes la bóveda."}
+        control={
           <button
-            className="discreto"
+            id="exportar-la-cuenta"
+            aria-label="Exportar los datos de la cuenta…"
             onClick={() =>
               hacer(async () => {
-                await esfinge.pedirCodigoParaBorrarCuenta();
-                setPaso("codigo");
+                const donde = await esfinge.exportarDatosDeCuenta();
+                if (donde) setExportado(donde);
               })
             }
             disabled={trabajando || !conSesion}
           >
-            Borrar la cuenta…
+            Exportar…
           </button>
-        </div>
-      ) : (
-        <>
+        }
+      />
+      {exportado && <p className="exito seleccionable">Guardado en {exportado}</p>}
+
+      {/* El rótulo no acciona el botón: el primer paso ya manda un correo. */}
+      <TarjetaAjuste
+        titulo="Borrar la cuenta"
+        nota={
+          conSesion
+            ? "Se borra del servidor. La bóveda de tus equipos se queda."
+            : "Abre antes la bóveda."
+        }
+        control={
+          paso === "nada" ? (
+            <button
+              className="peligro"
+              aria-label="Borrar la cuenta…"
+              onClick={() =>
+                hacer(async () => {
+                  await esfinge.pedirCodigoParaBorrarCuenta();
+                  setPaso("codigo");
+                })
+              }
+              disabled={trabajando || !conSesion}
+            >
+              Borrar…
+            </button>
+          ) : (
+            <button aria-label="Cancelar y no borrar la cuenta" onClick={() => setPaso("nada")}>
+              Cancelar
+            </button>
+          )
+        }
+      />
+      {paso === "codigo" && (
+        <div className="grupo">
           <p className="aviso">
             <strong>No tiene vuelta atrás.</strong> Se borra del servidor todo lo tuyo. La bóveda
             de tus equipos se queda donde está, sin sincronizarse.
@@ -1252,14 +1279,11 @@ function BorrarLaCuenta({ alBorrar, conSesion }: { alBorrar: () => void; conSesi
             >
               {trabajando ? "Borrando…" : "Borrar la cuenta del servidor"}
             </button>
-            <button className="discreto" onClick={() => setPaso("nada")}>
-              Cancelar
-            </button>
           </div>
-        </>
+        </div>
       )}
       {error && <p className="error">{error}</p>}
-    </div>
+    </section>
   );
 }
 

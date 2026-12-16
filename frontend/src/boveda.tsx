@@ -410,10 +410,7 @@ function HuellaDactilar() {
  */
 export function avisoDelSistemaAlGuardar(): string {
   if (document.documentElement.dataset.sistema !== "darwin") return "";
-  return (
-    "Al activarlo, macOS te pedirá la contraseña del Mac para dejar que Esfinge guarde la llave " +
-    "en el llavero. Elige «Permitir siempre» y no lo volverá a preguntar."
-  );
+  return "Al activarlo, macOS pide la contraseña del Mac: elige «Permitir siempre».";
 }
 
 /**
@@ -2598,21 +2595,37 @@ function Campo({
 const enLineas = (v: string) => v.split("\n").map((s) => s.trim()).filter(Boolean);
 const enComas = (v: string) => v.split(",").map((s) => s.trim()).filter(Boolean);
 
+/**
+ * usaEstadoDeLaBoveda trae el estado de la bóveda y lo tiene al día.
+ *
+ * Escucha **los dos eventos**: abrir, cerrar y conmutar mandan uno, y lo que escribe
+ * alguien de fuera —un navegador, un agente— manda el otro, que es el que cambia cuántas
+ * llaves de acceso hay.
+ */
+export function usaEstadoDeLaBoveda(): EstadoBoveda | null {
+  const [estado, setEstado] = useState<EstadoBoveda | null>(null);
+  useEffect(() => {
+    const mirar = () => void esfinge.estadoBoveda().then(setEstado).catch(() => {});
+    mirar();
+    const uno = alCambiarElEstadoDeLaBoveda(mirar);
+    const otro = alCambiarLaBoveda(mirar);
+    return () => {
+      uno();
+      otro();
+    };
+  }, []);
+  return estado;
+}
+
 // -------------------------------------------------------- importar y exportar
 
 /**
- * Los gestores de los que se sabe leer, con su glifo.
+ * Los gestores de los que se sabe leer.
  *
  * El nombre es el que va a Go, que reconoce el fichero por sus columnas y no por
  * esto: aquí solo sirve para rotular la carpeta donde caen las entradas.
  */
-const GESTORES: { nombre: string; icono: string }[] = [
-  { nombre: "Dashlane", icono: "dashlane" },
-  { nombre: "Bitwarden", icono: "bitwarden" },
-  { nombre: "1Password", icono: "oneword" },
-  { nombre: "LastPass", icono: "lastpass" },
-  { nombre: "Chrome", icono: "chrome" },
-];
+const GESTORES = ["Dashlane", "Bitwarden", "1Password", "LastPass", "Chrome"];
 
 /**
  * Traer de otro gestor y exportar. **Vive en Ajustes → Bóveda** (ADR 0079).
@@ -2631,39 +2644,28 @@ const GESTORES: { nombre: string; icono: string }[] = [
  * `ImportarEnBoveda`.
  */
 export function Traer() {
-  const [estado, setEstado] = useState<EstadoBoveda | null>(null);
-
-  const mirar = useCallback(async () => {
-    try {
-      setEstado(await esfinge.estadoBoveda());
-    } catch {
-      setEstado(null);
-    }
-  }, []);
-
-  useEffect(() => void mirar(), [mirar]);
-  // Abrir, cerrar y conmutar de bóveda cambian las dos cosas que se miran aquí:
-  // si está abierta y cuántas llaves tiene. Y lo que entra por el navegador o por
-  // un agente cambia la segunda.
-  useEffect(() => alCambiarElEstadoDeLaBoveda(() => void mirar()), [mirar]);
-  useEffect(() => alCambiarLaBoveda(() => void mirar()), [mirar]);
-
-
-  if (!estado?.abierta) {
-    // **Se dice antes, no al final**, que es la lección de `ExportarLlaves`: nada
-    // de esto se puede hacer con la bóveda cerrada, y ofrecer un botón que no
-    // puede funcionar es peor que no ofrecerlo.
-    return (
-      <p className="nota">
-        Abre la bóveda para traer entradas de otro gestor o para exportarlas.
-      </p>
-    );
-  }
-  return <ElTraer llaves={estado.llaves} />;
+  const estado = usaEstadoDeLaBoveda();
+  return (
+    <section className="bloque titulada">
+      <header className="bloque-cabecera">
+        <div>
+          <h3>Traer y exportar</h3>
+        </div>
+      </header>
+      {estado?.abierta ? (
+        <ElTraer llaves={estado.llaves} />
+      ) : (
+        /* Se dice en vez de esconderlo: lo que desaparece sin motivo se busca en otro sitio. */
+        <p className="nota">
+          Abre la bóveda para traer entradas de otro gestor o para exportarlas.
+        </p>
+      )}
+    </section>
+  );
 }
 
 function ElTraer({ llaves }: { llaves: number }) {
-  const [deDonde, setDeDonde] = useState(GESTORES[0].nombre);
+  const [deDonde, setDeDonde] = useState(GESTORES[0]);
   const [resumen, setResumen] = useState<ResumenImportacion | null>(null);
   const [borrado, setBorrado] = useState(false);
   const [salida, setSalida] = useState("");
@@ -2717,97 +2719,37 @@ function ElTraer({ llaves }: { llaves: number }) {
   }
 
   return (
-    <div className="grupo">
-      <div>
-        <label>Traer de otro gestor</label>
-        <Segmentado
-          conIconos
-          valor={deDonde}
-          alCambiar={setDeDonde}
-          opciones={GESTORES.map((g) => ({
-            valor: g.nombre,
-            etiqueta: g.nombre,
-            icono: g.icono,
-          }))}
-        />
-      </div>
-
-      {/* **Esto no es una nota de cortesía.** Dashlane no exporta un fichero,
-          exporta uno por clase de dato, y quien trae solo el de las credenciales
-          se queda con la mitad de su gestor dentro y la otra mitad fuera sin que
-          nada se lo diga. Pasó de verdad: 65 entradas importadas y más cosas en
-          Dashlane, sin ningún error por medio. */}
-      <p className="nota">
-        Algunos gestores exportan <strong>varios ficheros</strong>, uno por clase de cosa.
-        Tráelos uno a uno con este mismo botón.
-      </p>
-
-      <div className="botones">
-        <button onClick={importar} disabled={trabajando}>
-          {trabajando ? "Leyendo…" : `Elegir la exportación de ${deDonde}…`}
-        </button>
-        <button onClick={() => (seguro ? exportar() : setSeguro(true))}>
-          {seguro ? "Sí, exportar en claro" : "Exportar la bóveda…"}
-        </button>
-      </div>
-
-      {seguro && (
-        <p className="aviso">
-          Sale una lista de contraseñas <strong>sin cifrar</strong>: piensa dónde la dejas y
-          bórrala al terminar. Las llaves de acceso salen aparte, con el botón de abajo.
-        </p>
-      )}
-
-      {/* **Las llaves de acceso no salen en claro** (ADR 0048). Una llave
-          sustituye a la contraseña, así que escribirla en un CSV sería poner en el
-          disco lo que abre la cuenta; y además ningún otro gestor sabe leerla. Sale
-          cifrada, y con una clave que **no es la maestra**: quien guarda esta copia
-          la guarda en otro sitio, y reutilizar la maestra haría que perder este
-          fichero fuera perder la bóveda. */}
-      {/* **Se dice antes, no al final.** La 2.32.0 pedía la clave y abría el
-          diálogo del sistema para descubrir al escribir que no había ninguna llave
-          —que es como sale la bóveda de fábrica—. Preguntar dónde guardar algo que
-          no existe es pedirle a alguien que decida sobre nada. */}
-      <div>
-        <button
-          className="discreto"
-          disabled={llaves === 0}
-          onClick={() => setPidiendoLlaves(!pidiendoLlaves)}
-        >
-          {pidiendoLlaves ? "Dejarlo" : "Exportar las llaves de acceso…"}
-        </button>
-      </div>
-
-      {llaves === 0 && (
-        <p className="nota">
-          Las guarda el navegador cuando un sitio te la pide; no se crean a mano.
-        </p>
-      )}
-
-      {pidiendoLlaves && (
-        <>
-          <p className="nota">
-            Salen en un fichero <strong>cifrado</strong>. Ponle una clave que no sea la maestra:
-            sin ella, el fichero no sirve.
-          </p>
-          <Campo
-            id="boveda-clave-llaves"
-            etiqueta="Clave del fichero"
-            valor={claveDeLlaves}
-            alCambiar={setClaveDeLlaves}
-          />
-          <div className="botones">
-            <button onClick={exportarLlaves} disabled={claveDeLlaves.trim() === ""}>
-              Exportar las llaves
+    <>
+      {/* **Que son varios ficheros no es una nota de cortesía.** Dashlane no exporta uno,
+          exporta uno por clase de dato, y quien trae solo el de las credenciales se queda
+          con la mitad de su gestor fuera sin que nada se lo diga. Pasó de verdad: 65
+          entradas importadas y más cosas en Dashlane, sin ningún error por medio. */}
+      <TarjetaAjuste
+        id="de-que-gestor"
+        titulo="Traer de otro gestor"
+        nota="Si exporta varios ficheros, tráelos uno a uno."
+        control={
+          <div className="mandos">
+            <select id="de-que-gestor" value={deDonde} onChange={(e) => setDeDonde(e.target.value)}>
+              {GESTORES.map((g) => (
+                <option key={g} value={g}>
+                  {g}
+                </option>
+              ))}
+            </select>
+            <button
+              aria-label={`Elegir la exportación de ${deDonde}…`}
+              onClick={importar}
+              disabled={trabajando}
+            >
+              {trabajando ? "Leyendo…" : "Elegir…"}
             </button>
           </div>
-        </>
-      )}
-
-      {salida && <p className="exito seleccionable">Exportada en {salida}</p>}
+        }
+      />
 
       {resumen && (
-        <>
+        <div className="grupo">
           {/* Tres cuentas y no una, porque son tres cosas distintas y la persona
               tiene que poder distinguirlas: lo que ha entrado, lo que ya estaba
               igual —y por tanto no se ha tocado— y lo que ya estaba **con otra
@@ -2871,24 +2813,97 @@ function ElTraer({ llaves }: { llaves: number }) {
             </>
           )}
           {borrado && <p className="exito">Borrado</p>}
-        </>
+        </div>
       )}
 
+      <TarjetaAjuste
+        titulo="Exportar la bóveda"
+        avisa={seguro}
+        nota={
+          seguro ? (
+            <>
+              Sale una lista de contraseñas <strong>sin cifrar</strong>: piensa dónde la dejas.
+              Las llaves de acceso salen aparte.
+            </>
+          ) : (
+            "Sale sin cifrar: bórrala al terminar."
+          )
+        }
+        control={
+          <button
+            aria-label={seguro ? "Sí, exportar en claro" : "Exportar la bóveda…"}
+            onClick={() => (seguro ? exportar() : setSeguro(true))}
+          >
+            {seguro ? "Sí, exportar en claro" : "Exportar…"}
+          </button>
+        }
+      />
+
+      {/* **Las llaves de acceso no salen en claro** (ADR 0048). Una llave
+          sustituye a la contraseña, así que escribirla en un CSV sería poner en el
+          disco lo que abre la cuenta; y además ningún otro gestor sabe leerla. Sale
+          cifrada, y con una clave que **no es la maestra**: quien guarda esta copia
+          la guarda en otro sitio, y reutilizar la maestra haría que perder este
+          fichero fuera perder la bóveda.
+
+          **Y que no hay ninguna se dice antes, no al final.** La 2.32.0 pedía la clave y
+          abría el diálogo del sistema para descubrir al escribir que no había qué
+          guardar —que es como sale la bóveda de fábrica—. */}
+      <TarjetaAjuste
+        id="exportar-llaves"
+        titulo="Exportar las llaves de acceso"
+        nota={
+          llaves === 0 ? "Todavía no tienes ninguna." : "Salen cifradas, con una clave que pones tú."
+        }
+        control={
+          <button
+            id="exportar-llaves"
+            aria-expanded={pidiendoLlaves}
+            aria-label={pidiendoLlaves ? "Dejar de exportar las llaves" : "Exportar las llaves de acceso…"}
+            disabled={llaves === 0}
+            onClick={() => setPidiendoLlaves(!pidiendoLlaves)}
+          >
+            {pidiendoLlaves ? "Cancelar" : "Exportar…"}
+          </button>
+        }
+      />
+      {pidiendoLlaves && (
+        <div className="grupo">
+          <p className="nota">
+            Ponle una clave <strong>que no sea la maestra</strong>: sin ella, el fichero no sirve.
+          </p>
+          <Campo
+            id="boveda-clave-llaves"
+            etiqueta="Clave del fichero"
+            valor={claveDeLlaves}
+            alCambiar={setClaveDeLlaves}
+          />
+          <div className="botones">
+            <button onClick={exportarLlaves} disabled={claveDeLlaves.trim() === ""}>
+              Exportar las llaves
+            </button>
+          </div>
+        </div>
+      )}
+
+      {salida && <p className="exito seleccionable">Exportada en {salida}</p>}
+
       {error && <p className="error">{error}</p>}
-    </div>
+    </>
   );
 }
 
 // -------------------------------------------------------------------- llaves
 
 /**
- * La contraseña maestra, la clave de recuperación y borrar la bóveda.
+ * La contraseña maestra y la clave de recuperación.
  *
  * **Vive en Ajustes → Bóveda** (2026-12-16), que es donde ya estaban traer y exportar
- * (ADR 0079): las tres se hacen una vez al año y ocupaban un enlace suelto al pie de la
- * pantalla donde se trabaja.
+ * (ADR 0079): se hacen una vez al año y ocupaban un enlace suelto al pie de la pantalla
+ * donde se trabaja. Borrar la bóveda iba aquí dentro y tiene su propia tarjeta desde la
+ * ADR 0082.
  *
- * **Las tres son de la bóveda personal**, así que con un proyecto abierto el botón no se
+ * **Son de la bóveda personal**, así que con un proyecto abierto el botón no se
  * ofrece y la nota dice por qué. Lo que de verdad lo impide está en Go: hasta ese día,
  * cambiarla desde un proyecto se la cambiaba a él.
  *
@@ -2896,7 +2911,7 @@ function ElTraer({ llaves }: { llaves: number }) {
  * una sola vez, y dentro de una pestaña se perdería al pulsar la de al lado.
  */
 export function Seguridad({ alRotar }: { alRotar: (clave: string) => void }) {
-  const [estado, setEstado] = useState<EstadoBoveda | null>(null);
+  const estado = usaEstadoDeLaBoveda();
   const [desplegado, setDesplegado] = useState(false);
   const [vieja, setVieja] = useState("");
   const [nueva, setNueva] = useState("");
@@ -2904,12 +2919,6 @@ export function Seguridad({ alRotar }: { alRotar: (clave: string) => void }) {
   const [dicho, setDicho] = useState("");
   const [error, setError] = useState("");
   const [trabajando, setTrabajando] = useState(false);
-
-  useEffect(() => {
-    const mirar = () => void esfinge.estadoBoveda().then(setEstado).catch(() => {});
-    mirar();
-    return alCambiarElEstadoDeLaBoveda(mirar);
-  }, []);
 
   const plegar = useCallback(() => {
     setDesplegado(false);
@@ -2972,7 +2981,7 @@ export function Seguridad({ alRotar }: { alRotar: (clave: string) => void }) {
         enUnProyecto
           ? "Es la de tu bóveda: sal del proyecto para cambiarla."
           : estado.abierta
-            ? "También la clave de recuperación y borrar la bóveda."
+            ? "También la clave de recuperación."
             : "Abre la bóveda para cambiarla."
       }
     />
@@ -3041,9 +3050,6 @@ export function Seguridad({ alRotar }: { alRotar: (clave: string) => void }) {
         </button>
       </div>
     </div>
-
-    {/* Al lado y no dentro: lo destructivo en su propia tarjeta, sin sangrarlo. */}
-    <Borrar />
     </>
   );
 }
@@ -3060,7 +3066,9 @@ export function Seguridad({ alRotar }: { alRotar: (clave: string) => void }) {
  * puede borrar el fichero desde el Finder— sino de un clic mal dado, y de que lo
  * haga quien no es el dueño con la bóveda abierta encima de una mesa.
  */
-function Borrar() {
+export function BorrarLaBoveda() {
+  const estado = usaEstadoDeLaBoveda();
+  const [desplegado, setDesplegado] = useState(false);
   const [maestra, setMaestra] = useState("");
   const [seguro, setSeguro] = useState(false);
   const [copia, setCopia] = useState("");
@@ -3092,9 +3100,48 @@ function Borrar() {
     }
   }
 
+  const plegar = useCallback(() => {
+    setDesplegado(false);
+    setMaestra("");
+    setSeguro(false);
+    setCopia("");
+    setError("");
+  }, []);
+  useEffect(() => {
+    if (estado && !estado.abierta) plegar();
+  }, [estado, plegar]);
+  usaLatidoDeActividad(desplegado);
+
+  if (!estado?.existe) return null;
+  const enUnProyecto = estado.proyecto !== "";
+
   return (
-    <div className="grupo peligro">
-      <label>Borrar la bóveda</label>
+    <section className="bloque">
+      <TarjetaAjuste
+        id="borrar-la-boveda"
+        titulo="Borrar la bóveda"
+        nota={
+          enUnProyecto
+            ? "Es la tuya: sal del proyecto para borrarla."
+            : estado.abierta
+              ? "No hay vuelta atrás. Pide la contraseña maestra."
+              : "Abre la bóveda para borrarla."
+        }
+        control={
+          <button
+            id="borrar-la-boveda"
+            className={desplegado ? undefined : "peligro"}
+            aria-expanded={desplegado}
+            aria-label={desplegado ? "Cancelar y no borrar la bóveda" : "Borrar la bóveda"}
+            disabled={!desplegado && (!estado.abierta || enUnProyecto)}
+            onClick={() => (desplegado ? plegar() : setDesplegado(true))}
+          >
+            {desplegado ? "Cancelar" : "Borrar…"}
+          </button>
+        }
+      />
+      {desplegado && (
+    <div className="grupo">
       <p className="aviso">
         Se borra el fichero entero. <strong>No hay vuelta atrás</strong>, y la clave de
         recuperación tampoco sirve.
@@ -3140,6 +3187,8 @@ function Borrar() {
         )}
       </div>
     </div>
+      )}
+    </section>
   );
 }
 

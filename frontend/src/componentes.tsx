@@ -1359,42 +1359,79 @@ export function Interruptor({
  * **No es para cualquier casilla**: una casilla dentro de un formulario —«La he
  * apuntado en un sitio seguro»— sigue siendo una casilla en los cuatro sistemas,
  * y ésas se quedan en `.fila-ajuste`.
+ *
+ * **Y desde la ADR 0082 también es la fila de una acción y la de una cosa de una
+ * lista** —exportar, un equipo de la cuenta, un apunte del registro—: el texto a un lado
+ * y lo que se puede hacer al otro.
  */
 export function TarjetaAjuste({
   id,
   titulo,
   nota,
+  aviso,
   puesto,
   trabajando,
   alCambiar,
   control,
   sangrada,
   avisa,
+  elemento,
 }: {
-  id: string;
+  /**
+   * El del control, para que pulsar el rótulo lo accione. **Sin él, el rótulo no acciona
+   * nada**, que es lo que tiene que pasar cuando el botón hace algo en el acto —olvidar
+   * un equipo, retirar un permiso—.
+   */
+  id?: string;
   titulo: ReactNode;
   nota?: ReactNode;
+  /** Lo que hay que saber antes de tocarlo. Va debajo de la nota, no en su lugar. */
+  aviso?: ReactNode;
   puesto?: boolean;
   trabajando?: boolean;
   alCambiar?: (v: boolean) => void;
-  /** Cuando lo que cambia el ajuste no es un interruptor, sino un desplegable. */
+  /**
+   * Cuando no es un interruptor: un desplegable, un botón, o varios dentro de un
+   * `.mandos`. Con `null`, la fila no lleva nada a la derecha.
+   */
   control?: ReactNode;
   /** Cuelga de la de arriba: es una cosa más sobre algo que ya está decidido. */
   sangrada?: boolean;
   /** La nota cuenta un riesgo que ya está corriendo, no lo que pasaría. */
   avisa?: boolean;
+  /** Una cosa de una lista y no un ajuste: en KDE no lleva la forma de un formulario. */
+  elemento?: boolean;
 }) {
+  const propio = control !== undefined;
+  const laNota = nota ? <p className={avisa ? "aviso" : "nota"}>{nota}</p> : null;
+  const elAviso = aviso ? <p className="aviso">{aviso}</p> : null;
   return (
     <div
-      className={["ajuste", control ? "con-control" : "", sangrada ? "sangrada" : ""]
+      className={[
+        "ajuste",
+        propio ? "con-control" : "",
+        sangrada ? "sangrada" : "",
+        elemento ? "elemento" : "",
+        // Sin nota, el rótulo se centra con su control en vez de quedarse en su renglón.
+        laNota || elAviso ? "" : "sola",
+      ]
         .filter(Boolean)
         .join(" ")}
     >
       <label htmlFor={id}>{titulo}</label>
-      {control ?? (
+      {propio ? (
+        control
+      ) : (
         <Interruptor id={id} puesto={puesto ?? false} trabajando={trabajando} alCambiar={alCambiar ?? (() => {})} />
       )}
-      {nota ? <p className={avisa ? "aviso" : "nota"}>{nota}</p> : null}
+      {laNota && elAviso ? (
+        <div className="notas">
+          {laNota}
+          {elAviso}
+        </div>
+      ) : (
+        (laNota ?? elAviso)
+      )}
     </div>
   );
 }
