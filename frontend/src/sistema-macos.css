@@ -58,8 +58,13 @@
   /* El ancho de la columna de la lista cuando hay una entrada abierta (ADR 0078).
    * **Vive aquí porque lo preguntan tres sitios**: la rejilla de las dos columnas,
    * el campo de buscar —que se pone de su ancho para leerse como su cabecera— y la
-   * prueba de Go que comprueba que la ventana da para las dos. */
-  --columna-lista: 232px;
+   * prueba de Go que comprueba que la ventana da para las dos.
+   *
+   * **Un tercio para la lista y dos para la ficha** (2026-12-16, pedido por el cliente al
+   * verla en su Mac: con 232 fijos la lista se quedaba corta). Los 16 son el hueco, y por
+   * debajo de 232 no baja. El tanto por ciento se resuelve donde se usa, y vale en los dos
+   * sitios porque la barra y las columnas miden lo mismo. */
+  --columna-lista: max(232px, calc((100% - 16px) / 3));
   /* La barra de herramientas unificada, que es también el hueco que los
      semáforos piden arriba de la barra lateral. */
   --hueco-semaforos: 52px;
@@ -1072,8 +1077,7 @@
  * abrir una entrada, se queda estrecha a la izquierda con la abierta marcada. Lo
  * eligió el cliente sobre capturas de la aplicación de verdad.
  *
- * La columna mide lo mismo que la barra lateral menos su sangría, para que las
- * tres columnas de la ventana no midan tres cosas distintas.
+ * La columna es un tercio: ver `--columna-lista`.
  */
 :root[data-sistema="darwin"] .con-ficha {
   display: grid;
@@ -1220,7 +1224,10 @@
  * Ensanchar la ventana no arreglaba nada por su cuenta: el tope manda sobre ella, y
  * eso costó una medición que decía 644 cuando lo de verdad eran 472. Así que el tope
  * se levanta **sólo aquí**, en el panel que lleva la ficha, y no en todos. */
-:root[data-sistema="darwin"] .panel:has(> .con-ficha) {
+/* Ni la pantalla ni la ficha llevan el tope de 720, que es de las de una sola columna:
+ * con él, en una ventana grande la lista crecía, la ficha no, y sobraba un hueco. */
+:root[data-sistema="darwin"] .panel:has(> .con-ficha),
+:root[data-sistema="darwin"] .con-ficha > .panel {
   max-width: none;
 }
 
@@ -1270,7 +1277,7 @@
 
 /* **Y buscar se pone del ancho de la columna**, que es lo que lo convierte en su
  * cabecera y no en un campo suelto de la barra. Elástico medía 490 y la columna
- * 232: se leían como dos cosas sin relación. Lo demás de la barra —ordenar,
+ * 232 de entonces: se leían como dos cosas sin relación. Lo demás de la barra —ordenar,
  * «Nueva», «Cerrar la bóveda»— se queda a la derecha, que es donde ya estaba. */
 :root[data-sistema="darwin"] .panel:has(> .con-ficha) #boveda-buscar {
   flex: 0 0 var(--columna-lista);

@@ -40,14 +40,16 @@ abre.»). Con eso no queda ningún sistema sin ver.
    comprobado leyendo Tempero. Chrome, Chocolatey y winget (PR 508298, CLA firmado) esperan revisión.
    Quien use la 2.88.0 debería actualizar: con un proyecto abierto, «Borrar la bóveda» se lleva la
    personal.
-3. **Que vea en su Mac la ronda 9 —si los iconos de ver y copiar se distinguen— y la Tanda C** —sobre todo cómo se desliza el conmutador— y, con su visto bueno,
-   **la Tanda D, Ajustes**, empezando por su auditoría.
+3. ~~Que vea en su Mac la ronda 9 y la Tanda C.~~ **Vista el 2026-12-16 con la 2.89.0: «está bien»**,
+   con dos correcciones ya escritas en `main` y **sin publicar**: la flecha de la zona de soltar iba a
+   la izquierda —en los cuatro sistemas—, y la lista junto a la ficha pasa a ser un tercio.
+4. **Publicarlas**, con su sí, o junto a la Tanda D.
+5. **La Tanda D, Ajustes**, empezando por su auditoría.
 
 **Las tres puertas, en verde** sobre el árbol final: `make comprobar`, la extensión (218) y
-`make e2e` (**360, ninguna roja**). La banda de Linux está cerrada, con su causa probada.
+`make e2e` (**362, ninguna roja**). La banda de Linux está cerrada, con su causa probada.
 
-**Las capturas de `frontend/capturas/` son del 14**, o sea de antes de esto: `make capturas-macos`
-las rehace.
+**Las capturas de `frontend/capturas/darwin*` son del 16**, anteriores a las dos correcciones.
 
 ## La Tanda C, escrita — «Cifrar o descifrar» (2026-12-14)
 

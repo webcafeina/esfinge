@@ -26,9 +26,17 @@ func TestLaVentanaDeMacOSDaSitioALaFicha(t *testing.T) {
 	tokens := leer(t, filepath.Join("..", "..", "frontend", "src", "tokens.css"))
 
 	barra := px(t, hoja, `--barra-lateral:\s*(\d+)px`, "el ancho de la barra lateral")
-	columna := px(t, hoja, `--columna-lista:\s*(\d+)px`, "el ancho de la columna de la lista")
+	minimo := px(t, hoja, `--columna-lista:\s*max\((\d+)px`, "el mínimo de la columna de la lista")
+	descuento := px(t, hoja, `--columna-lista:[^;]*100% - (\d+)px\)`, "el hueco que descuenta la columna")
+	partes := px(t, hoja, `--columna-lista:[^;]*/ (\d+)\)`, "en cuántas partes se reparte")
 	hueco := px(t, hoja, `\.con-ficha\s*\{[^}]*gap:\s*(\d+)px`, "el hueco entre las dos columnas")
 	relleno := px(t, tokens, `--espacio-5:\s*(\d+)px`, "el relleno del contenido")
+
+	// El hueco está escrito dos veces, en la rejilla y en la cuenta del tercio.
+	if descuento != hueco {
+		t.Errorf("la columna descuenta %d px de hueco y la rejilla pone %d: el reparto no sale", descuento, hueco)
+	}
+	columna := max(minimo, (VentanaDe("darwin").Ancho-barra-2*relleno-hueco)/partes)
 
 	// El relleno va a los dos lados de la columna de contenido.
 	cromo := barra + columna + hueco + 2*relleno

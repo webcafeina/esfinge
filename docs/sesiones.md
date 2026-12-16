@@ -35,6 +35,11 @@ Plantilla al final.
   personal abierta.
 - **Publicada la 2.89.0**, entera y a la primera, con el VPS al día. Las tres puertas antes: 360 de
   interfaz y 218 de la extensión.
+- **La vio en su Mac y pidió dos correcciones**: la flecha de la zona de soltar, centrada —es un
+  carácter metido en la caja de 16 px de los iconos, así que estaba a la izquierda en los cuatro
+  sistemas desde que esa caja existe—, y la lista junto a la ficha, a un tercio.
+- **La de la flecha salía en las capturas y no la vio nadie al mirarlas.** Ahora se mide lo que se
+  pinta, no la caja.
 
 ## 2026-12-14 · La Tanda C: «Cifrar o descifrar», y una relectura que encontró dos cosas
 

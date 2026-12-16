@@ -1088,6 +1088,10 @@ input[type="range"]::-webkit-slider-thumb {
 }
 
 .soltar .icono {
+  /* Es un carácter y no un dibujo: con los 16 px que mide cualquier icono, su caja se
+   * quedaba pegada a la izquierda y el «text-align» de la zona no tenía qué centrar. */
+  width: auto;
+  height: auto;
   font-size: 26px;
   line-height: 1;
   margin-bottom: var(--espacio-2);

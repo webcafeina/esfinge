@@ -196,3 +196,16 @@ Las tres primeras sólo en la hoja de macOS.
 los cuatro sistemas y la base. Diez mutaciones: nueve rojas a la primera; la décima salió verde
 porque la prueba no miraba la separación con el botón armado, y se le añadió. **Visto en capturas, no
 en un Mac.**
+
+## Ampliación · 2026-12-16 · un tercio y dos tercios
+
+Con la 2.89.0 en su Mac, el cliente pidió **más sitio para la lista**: «algo similar a 1/3-2/3». La
+columna deja de medir 232 fijos y es **un tercio**, con 232 de mínimo, y buscar la sigue. La ficha
+pierde el tope de 720, que es de las pantallas de una columna: con él, en una ventana grande crecía la
+lista, la ficha no, y sobraba un hueco. El formulario de editar conserva el suyo.
+
+«Borrar» armado se queda como está: se le planteó y dio la pantalla por buena sin tocarlo.
+
+**Verificación.** La prueba mide el reparto a 1180 y a 1600, y la de Go comprueba que a la ficha le
+quedan los 560 de siempre y que el hueco es el mismo en la rejilla y en la cuenta. Tres mutaciones,
+rojas. Visto en capturas a 1180, 1600 y 1920; **no en un Mac**.

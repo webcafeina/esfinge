@@ -1446,6 +1446,30 @@ async function conLaBovedaAbierta(page: Page) {
   await expect(page.locator("#boveda-buscar")).toBeVisible({ timeout: 20_000 });
 }
 
+/**
+ * La flecha de la zona de soltar va en el centro, en los cuatro sistemas.
+ *
+ * Es un carácter, así que se mide **lo que se pinta** y no su caja: la caja estaba a la
+ * izquierda y el carácter se salía de ella.
+ */
+test("en la zona de soltar, la flecha va centrada", async ({ page }) => {
+  for (const sistema of ["base", "darwin", "windows", "linux", "linux&escritorio=kde"]) {
+    await page.goto(`/?sistema=${sistema}`);
+    await aCifrar(page);
+    await page.getByRole("tab", { name: "Ficheros" }).click();
+    const zona = page.locator(".soltar:visible");
+    await expect(zona).toBeVisible();
+    const desvio = await zona.evaluate((z) => {
+      const r = document.createRange();
+      r.selectNodeContents(z.querySelector(".icono")!);
+      const glifo = r.getBoundingClientRect();
+      const caja = z.getBoundingClientRect();
+      return Math.abs((glifo.left + glifo.right) / 2 - (caja.left + caja.right) / 2);
+    });
+    expect(desvio, `en ${sistema} la flecha se va del centro`).toBeLessThan(1);
+  }
+});
+
 /** La contraseña maestra, que desde el 2026-12-16 está en Ajustes → Bóveda. */
 async function irALaMaestra(page: Page) {
   await seccion(page, "Ajustes").click();
@@ -2795,8 +2819,10 @@ test("una red wifi guarda su nombre y la ficha dibuja su código", async ({ page
   await page.locator("#boveda-oculta").check();
   await dentro.getByRole("button", { name: "Guardar", exact: true }).click();
 
+  // Por su nombre y no «la primera»: buscando esto sale también cualquier cuenta de
+  // `@webcafeina.com` que haya dejado otra prueba.
   await page.locator("#boveda-buscar").fill("WEBCAFEINA");
-  await page.locator(".panel:visible .lista-boveda li").first().locator("button").click();
+  await page.locator(".panel:visible .lista-boveda button", { hasText: "La oficina" }).first().click();
 
   const ficha = page.locator(".panel:visible");
   await expect(ficha.getByText("Nombre de la red", { exact: true })).toBeVisible();

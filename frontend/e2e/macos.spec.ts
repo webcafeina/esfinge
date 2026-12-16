@@ -500,6 +500,18 @@ test("al abrir una entrada, la lista se queda al lado y la abierta va marcada", 
     "la lista tiene que acabar antes de donde empieza la ficha",
   ).toBeLessThanOrEqual(cajaFicha!.x);
 
+  // Y se reparten **un tercio y dos tercios** (2026-12-16). La ficha lleva 4 px de margen
+  // por lado para el halo del foco, que no son reparto.
+  const ancha = page.viewportSize()!;
+  for (const ancho of [1180, 1600]) {
+    await page.setViewportSize({ width: ancho, height: ancha.height });
+    await expect(page.locator(".ventana")).toHaveAttribute("data-ventana", "ancha");
+    const lista = (await columna.boundingBox())!.width;
+    const ficha = (await dentro.locator(".con-ficha > .panel").boundingBox())!.width - 8;
+    expect(lista / (lista + ficha), `a ${ancho}: lista ${lista}, ficha ${ficha}`).toBeCloseTo(1 / 3, 2);
+  }
+  await page.setViewportSize(ancha);
+
   // 2. La abierta va marcada, y con el oro: es la misma pregunta que resuelve la fila
   // elegida de la barra lateral, y contestarla de dos formas en la misma ventana se
   // nota.
