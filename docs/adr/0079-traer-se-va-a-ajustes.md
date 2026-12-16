@@ -134,3 +134,26 @@ Se lee el número y no cuánto le queda.
   interfaz de importar o exportar, ni antes ni ahora. Queda en `deuda.md`.
 - **Y lo que no se ha tocado**: una bóveda compartida de solo lectura sigue enseñando el bloque
   igual que antes de la mudanza. No es una regresión, es el mismo comportamiento en otro sitio.
+
+## Ampliación · 2026-12-16 · la contraseña maestra, detrás
+
+**«Contraseña maestra y clave de recuperación» también se va a Ajustes → Bóveda**, con borrar la
+bóveda dentro, y al pie de la bóveda no queda nada. Lo eligió él sobre la galería de la ronda 9
+(candidata `k5`). Es una fila más, «Contraseña maestra · Cambiar…», que se despliega allí mismo.
+
+Dos cosas que arrastra la mudanza:
+
+- **La clave de recuperación recién hecha tapa Ajustes entero**, no sólo su pestaña: se ve una sola
+  vez, y dentro de la pestaña se perdería al pulsar la de al lado.
+- **Son de la bóveda personal, y con un proyecto abierto no se ofrecen.** Al mirarlo apareció un
+  fallo que llevaba publicado desde que hay proyectos (ADR 0050): los tres métodos trabajaban sobre
+  **la bóveda que estuviera abierta**. Sin cuenta, cambiar la maestra desde un proyecto **se la
+  ponía al proyecto** y decía «Contraseña maestra cambiada»; la clave de recuperación que se
+  enseñaba para apuntarla **era la del proyecto**; y «Borrar la bóveda», mirando la de un cliente,
+  **borraba la personal**. Ahora lo impide Go (`laPersonalPara`), y la ventana lo dice antes.
+
+**Verificación.** `TestConUnProyectoAbiertoNoSeTocaLaLlaveDeLaPersonal` compara los dos ficheros byte
+a byte y falló en los tres casos antes del arreglo. «la contraseña maestra se cambia en Ajustes, y no
+con un proyecto abierto», mutada dos veces, roja las dos. **No comprobado**: qué contestaba el
+servidor al cambiar la maestra desde un proyecto **con cuenta**. Por el código, la prueba de posesión
+salía de la clave del proyecto, así que lo esperable es un rechazo; no se ha ejecutado.

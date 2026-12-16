@@ -315,6 +315,62 @@ func TestNoSeActivaElDesbloqueoSobreUnProyecto(t *testing.T) {
 	}
 }
 
+// **La maestra, la clave de recuperación y borrar son de la bóveda personal**, y con un
+// proyecto abierto hacían otra cosa de la que decían.
+//
+// `a.boveda()` es la que esté abierta, así que «Contraseña maestra cambiada» le ponía una
+// maestra **al fichero del proyecto** y la personal seguía abriéndose con la de antes; la
+// clave de recuperación que se enseñaba —una sola vez, para apuntarla— era la del proyecto;
+// y borrar, mirando la bóveda de un cliente, se llevaba la personal. Salió el 2026-12-16 al
+// llevar ese formulario a Ajustes.
+func TestConUnProyectoAbiertoNoSeTocaLaLlaveDeLaPersonal(t *testing.T) {
+	a, _, ref := conUnProyecto(t)
+	if err := a.AbrirProyecto(ref); err != nil {
+		t.Fatal(err)
+	}
+	personal, err := os.ReadFile(rutaBovedaPrincipal())
+	if err != nil {
+		t.Fatal(err)
+	}
+	proyecto, err := os.ReadFile(rutaDeProyecto(ref))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	const otra = "otra contraseña maestra bien larga"
+	if err := a.CambiarMaestraDeBoveda(maestraDePrueba, otra); err == nil {
+		t.Error("con un proyecto abierto dice que ha cambiado la contraseña maestra")
+	}
+	if clave, err := a.RotarRecuperacionDeBoveda(); err == nil || clave != "" {
+		t.Error("con un proyecto abierto enseña una clave de recuperación, que es la del proyecto")
+	}
+	if err := a.BorrarBoveda(maestraDePrueba); err == nil {
+		t.Error("con un proyecto abierto se puede borrar la bóveda personal")
+	}
+
+	// Se miran **los ficheros**, que es donde estaría el daño.
+	if ahora, err := os.ReadFile(rutaBovedaPrincipal()); err != nil || !bytes.Equal(ahora, personal) {
+		t.Errorf("la bóveda personal ha cambiado (%v)", err)
+	}
+	if ahora, err := os.ReadFile(rutaDeProyecto(ref)); err != nil || !bytes.Equal(ahora, proyecto) {
+		t.Errorf("la bóveda del proyecto ha cambiado (%v)", err)
+	}
+
+	// Y de vuelta en la personal sí se puede, que es la otra mitad.
+	if err := a.VolverALaBovedaPersonal(); err != nil {
+		t.Fatal(err)
+	}
+	if err := a.CambiarMaestraDeBoveda(maestraDePrueba, otra); err != nil {
+		t.Fatalf("en la personal tiene que poder cambiarse: %v", err)
+	}
+	if _, err := boveda.Abrir(rutaBovedaPrincipal(), otra); err != nil {
+		t.Errorf("la personal no se abre con la contraseña nueva: %v", err)
+	}
+	if _, err := a.RotarRecuperacionDeBoveda(); err != nil {
+		t.Errorf("en la personal tiene que poder hacerse otra clave de recuperación: %v", err)
+	}
+}
+
 // El registro es una caché para encontrar ficheros, **y no lleva nombres**: un
 // `bovedas.json` con «Acme» dentro sería la lista de clientes de Webcafeína en
 // claro en el disco.

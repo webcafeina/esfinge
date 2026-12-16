@@ -1446,6 +1446,127 @@ async function conLaBovedaAbierta(page: Page) {
   await expect(page.locator("#boveda-buscar")).toBeVisible({ timeout: 20_000 });
 }
 
+/** La contraseña maestra, que desde el 2026-12-16 está en Ajustes → Bóveda. */
+async function irALaMaestra(page: Page) {
+  await seccion(page, "Ajustes").click();
+  await page.locator(".contenido").getByRole("tab", { name: "Bóveda", exact: true }).click();
+  await accion(page, "Cambiar la contraseña maestra").click();
+}
+
+/**
+ * **La contraseña maestra vive en Ajustes, y es la de la bóveda personal** (2026-12-16).
+ *
+ * Tres cosas que se perderían sin que nada se quejara: que al pie de la bóveda ya no
+ * está; que la clave de recuperación recién hecha **tapa Ajustes entero** —se ve una sola
+ * vez, y dentro de la pestaña se iría al pulsar la de al lado—; y que con un proyecto
+ * abierto no se ofrece, que hasta ese día se la cambiaba al proyecto.
+ */
+test("la contraseña maestra se cambia en Ajustes, y no con un proyecto abierto", async ({ page }) => {
+  const errores = vigilarConsola(page);
+  await page.goto("/");
+  await conLaBovedaAbierta(page);
+  const dentro = page.locator(".contenido");
+  await expect(dentro.getByText(/en total/).first()).toBeVisible();
+  await expect(dentro.getByRole("button", { name: /maestra/i })).toHaveCount(0);
+
+  await irALaMaestra(page);
+  await expect(page.locator("#boveda-vieja")).toBeVisible();
+  await accion(page, "Generar otra…").click();
+  await expect(page.locator(".clave-recuperacion:visible")).toHaveText(/^ESF(-[0-9A-HJKMNP-TV-Z]{4})+$/);
+  await expect(
+    dentro.getByRole("tab", { name: "Cuenta", exact: true }),
+    "con la clave a la vista se puede pulsar otra pestaña y perderla",
+  ).toHaveCount(0);
+  // Ni yéndose a otra sección: se esconde, no se tira.
+  await seccion(page, "Generar").click();
+  await seccion(page, "Ajustes").click();
+  await expect(page.locator(".clave-recuperacion:visible")).toHaveCount(1);
+  await page.getByText("La he apuntado en un sitio seguro").click();
+  await accion(page, "Continuar").click();
+  await expect(accion(page, "Cambiar la contraseña maestra")).toBeEnabled();
+
+  const crear = await page.request.post("/api/CrearProyecto", { data: [`Maestra ${Date.now()}`] });
+  expect(crear.ok(), await crear.text()).toBe(true);
+  const abrir = await page.request.post("/api/AbrirProyecto", { data: [await crear.json()] });
+  expect(abrir.ok(), await abrir.text()).toBe(true);
+  try {
+    await expect(accion(page, "Cambiar la contraseña maestra")).toBeDisabled();
+    await expect(dentro).toContainText("sal del proyecto para cambiarla");
+  } finally {
+    await page.request.post("/api/VolverALaBovedaPersonal", { data: [] });
+  }
+  await expect(accion(page, "Cambiar la contraseña maestra")).toBeEnabled();
+
+  expect(errores, errores.join(" | ")).toEqual([]);
+});
+
+/**
+ * **Ver y copiar son iconos dentro de la línea del dato** (2026-12-16), en los cuatro
+ * sistemas. Se mide que el icono se pinta —un `svg` sin ancho sale de cero o de
+ * doscientos—, que va en la línea del dato y no en la del rótulo, y que su nombre sigue
+ * siendo el verbo, colgado del rótulo: en una tarjeta hay varios «Copiar».
+ */
+for (const sistema of ["base", "darwin", "windows", "linux", "kde"]) {
+  test(`ver y copiar van con el dato y son iconos en ${sistema}`, async ({ page }) => {
+    await page.goto(sistema === "kde" ? "/?sistema=linux&escritorio=kde" : `/?sistema=${sistema}`);
+    await conLaBovedaAbierta(page);
+    const titulo = `Iconos ${sistema} ${Date.now()}`;
+    const r = await page.request.post("/api/GuardarEnBoveda", {
+      data: [{ tipo: "credencial", titulo, usuario: "yo", secreto: "la-clave", totp: "JBSWY3DPEHPK3PXP" }],
+    });
+    expect(r.ok(), await r.text()).toBe(true);
+    await page.reload();
+    await conLaBovedaAbierta(page);
+    await page.locator(".lista-boveda:visible").getByRole("button", { name: titulo }).click();
+
+    const filas = page.locator(".dato-fila:visible", { has: page.locator(".dato-linea") });
+    await expect(page.locator(".codigo-unico:visible")).toBeVisible();
+    await expect(filas).toHaveCount(2);
+    for (const fila of await filas.all()) {
+      const medidas = await fila.evaluate((f) => {
+        const caja = (e: Element) => e.getBoundingClientRect();
+        const dato = caja(f.querySelector(".dato")!);
+        const rotulo = caja(f.querySelector("label")!);
+        return [...f.querySelectorAll("button")].map((b) => {
+          const c = caja(b);
+          const centro = (c.top + c.bottom) / 2;
+          return {
+            nombre: b.getAttribute("aria-label"),
+            texto: b.textContent,
+            de: document.getElementById(b.getAttribute("aria-describedby") ?? "")?.textContent,
+            boton: [c.width, c.height],
+            icono: caja(b.querySelector("svg")!).width,
+            enSuLinea: Math.abs(centro - (dato.top + dato.bottom) / 2) <= 1 && centro > rotulo.bottom,
+            aLaDerecha: c.left >= dato.right - 1,
+            fondo: getComputedStyle(b).backgroundColor,
+          };
+        });
+      });
+      const de = await fila.locator("label").innerText();
+      expect(medidas.length).toBeGreaterThan(0);
+      for (const m of medidas) {
+        expect(m, JSON.stringify(m)).toMatchObject({
+          texto: "",
+          de,
+          boton: [24, 24],
+          icono: 17,
+          enSuLinea: true,
+          aLaDerecha: true,
+          fondo: "rgba(0, 0, 0, 0)",
+        });
+      }
+    }
+
+    const clave = filas.first();
+    await clave.getByRole("button", { name: "Ver", exact: true }).click();
+    await expect(clave.locator(".dato")).toHaveText("la-clave");
+    await clave.getByRole("button", { name: "Ocultar", exact: true }).click();
+    await expect(clave.locator(".dato")).toHaveText("••••••••••••");
+    await clave.getByRole("button", { name: "Copiar", exact: true }).click();
+    await expect(clave.locator(".exito")).toContainText("Copiado");
+  });
+}
+
 test("guarda una entrada y no enseña la contraseña hasta que se pide", async ({ page }) => {
   const errores = vigilarConsola(page);
   await page.goto("/");
@@ -2223,7 +2344,7 @@ test("borrar la bóveda pide la contraseña maestra y no perdona", async ({ page
   await page.goto("/");
   await conLaBovedaAbierta(page);
 
-  await page.getByRole("button", { name: "Contraseña maestra y clave de recuperación" }).click();
+  await irALaMaestra(page);
 
   const borrar = accion(page, "Borrar la bóveda…");
   await expect(borrar).toBeDisabled(); // sin contraseña no se puede ni empezar
@@ -2235,7 +2356,7 @@ test("borrar la bóveda pide la contraseña maestra y no perdona", async ({ page
   // principio y no se notó mientras todos los avisos fueron texto pelado; se vio
   // mirando una captura, no en una prueba en verde.
   const comoSePinta = await page
-    .locator(".peligro .aviso")
+    .locator(".peligro:has(#boveda-borrar) .aviso")
     .evaluate((el) => getComputedStyle(el).display);
   expect(comoSePinta).not.toBe("flex");
 
@@ -2245,15 +2366,23 @@ test("borrar la bóveda pide la contraseña maestra y no perdona", async ({ page
   await borrar.click();
   await accion(page, "Sí, borrarla para siempre").click();
   await expect(page.locator(".error:visible")).toContainText("no es la contraseña");
-  await expect(page.locator("#boveda-buscar")).toBeVisible();
+  const hayBoveda = async () =>
+    (await (await page.request.post("/api/EstadoBoveda", { data: [] })).json()).existe;
+  expect(await hayBoveda()).toBe(true);
 
   // Y con la buena hacen falta dos pulsaciones: la primera solo cambia el rótulo.
   await page.locator("#boveda-borrar").fill(MAESTRA);
   await accion(page, "Borrar la bóveda…").click();
-  await expect(page.locator("#boveda-buscar")).toBeVisible();
+  await expect(accion(page, "Sí, borrarla para siempre")).toBeVisible();
+  expect(await hayBoveda()).toBe(true);
   await accion(page, "Sí, borrarla para siempre").click();
 
+  // Sin bóveda, Ajustes deja de ofrecer su contraseña.
+  await expect(page.locator("#maestra")).toHaveCount(0, { timeout: 20_000 });
+  expect(await hayBoveda()).toBe(false);
+
   // Y se vuelve al principio de todo, que es lo que significa haberla borrado.
+  await seccion(page, "Personal").click();
   await expect(accion(page, "Crear la bóveda")).toBeVisible({ timeout: 20_000 });
 
   expect(errores.filter((e) => !e.includes("400")), errores.join(" | ")).toEqual([]);

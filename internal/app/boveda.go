@@ -335,6 +335,23 @@ func (a *App) VaciarPapeleraDeBoveda() (int, error) {
 	return b.VaciarPapelera()
 }
 
+// laPersonalPara da la bóveda personal, o dice que hay que volver a ella.
+//
+// **`boveda()` no vale para lo que es de la personal**: devuelve la que esté abierta, y con
+// un proyecto delante la contraseña maestra se le ponía a él. Se le pregunta **al fichero**
+// y no a `bovedaActiva()`: al conmutar se apunta primero cuál es la activa y se cambia
+// después, y en medio las dos no dicen lo mismo.
+func (a *App) laPersonalPara(que string) (*boveda.Boveda, error) {
+	b := a.boveda()
+	if b == nil {
+		return nil, boveda.ErrCerrada
+	}
+	if b.Ruta() != rutaBovedaPrincipal() {
+		return nil, errors.New("Vuelve a tu bóveda para " + que)
+	}
+	return b, nil
+}
+
 // CambiarMaestraDeBoveda pide la vieja aunque la bóveda ya esté abierta.
 //
 // **No es un trámite**: una bóveda abierta encima de una mesa es una bóveda a la
@@ -344,9 +361,9 @@ func (a *App) VaciarPapeleraDeBoveda() (int, error) {
 // **Con cuenta, cambia también en el servidor**, y primero allí: ver
 // cambiarMaestraEnLaCuenta.
 func (a *App) CambiarMaestraDeBoveda(vieja, nueva string) error {
-	b := a.boveda()
-	if b == nil {
-		return boveda.ErrCerrada
+	b, err := a.laPersonalPara("cambiar la contraseña maestra")
+	if err != nil {
+		return err
 	}
 
 	if _, err := boveda.Abrir(rutaBovedaPrincipal(), vieja); err != nil {
@@ -407,6 +424,11 @@ func comprobarLaMaestra(ruta, maestra, donde string) error {
 }
 
 func (a *App) BorrarBoveda(maestra string) error {
+	// Cerrada sí se puede —la maestra se pide igual—; con un proyecto abierto, no: lo que
+	// se borra es la personal y lo que hay delante es la de otro.
+	if a.bovedaActiva() != "" {
+		return errors.New("Vuelve a tu bóveda para borrarla")
+	}
 	ruta := rutaBovedaPrincipal()
 	if _, err := os.Stat(ruta); err != nil {
 		return errors.New("Aquí no hay ninguna bóveda que borrar")
@@ -426,9 +448,12 @@ func (a *App) BorrarBoveda(maestra string) error {
 	if abierta != nil {
 		abierta.Cerrar()
 	}
-	a.avisarDeLaBoveda()
 
-	if err := os.Remove(ruta); err != nil {
+	// Se avisa **con el fichero ya borrado**: la ventana contesta al aviso preguntando si
+	// hay bóveda, y antes de borrarlo la respuesta es que sí.
+	err := os.Remove(ruta)
+	a.avisarDeLaBoveda()
+	if err != nil {
 		return err
 	}
 	// El resto es limpieza: que falte alguno no invalida el borrado, que ya está
@@ -451,9 +476,9 @@ func (a *App) BorrarBoveda(maestra string) error {
 // RotarRecuperacionDeBoveda genera una clave de recuperación nueva y deja la
 // anterior inservible. También se devuelve **una sola vez**.
 func (a *App) RotarRecuperacionDeBoveda() (string, error) {
-	b := a.boveda()
-	if b == nil {
-		return "", boveda.ErrCerrada
+	b, err := a.laPersonalPara("hacer otra clave de recuperación")
+	if err != nil {
+		return "", err
 	}
 	a.Actividad()
 	return b.RotarRecuperacion()

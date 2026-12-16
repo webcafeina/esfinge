@@ -1,6 +1,6 @@
 # Deuda y cabos sueltos
 
-Última actualización: **2026-12-11**
+Última actualización: **2026-12-16**
 
 Lo que sabemos que está a medias, mal o sin comprobar. Los bloqueantes primero. Lo saldado se tacha
 y se queda.
@@ -11,6 +11,8 @@ Lo más caro de esta lista no es lo que está mal, es lo que no sabemos si lo es
 
 | Elemento | Severidad | Impacto | Estado |
 |---|---|---|---|
+| **El ojo y el de copiar son dibujos nuestros en los cuatro sistemas** | Baja | Van en la ficha y en los campos de clave. Fluent, Yaru y Breeze traen los suyos, y el resto de los iconos ya sale de ahí. Se dibujaron para que los dos fueran pareja; cosecharlos es una entrada por juego en `herramientas/iconos/`. | Apuntada el 2026-12-16 |
+| **En macOS, «Borrar» armado se va al otro extremo de la fila** | Baja | En la ventana ancha va a la izquierda por `order` sobre `.peligro`, y al armarse pierde esa clase: «Sí, a la papelera» sale a la derecha. Está así desde la 2.88.0. Evita el doble clic sin querer y obliga a cruzar la ficha: **lo decide él**. En la estrecha ya no pasa. | Apuntada el 2026-12-16 |
 | **El camino que baja NSIS sólo corre cuando la imagen no lo trae, y las dos arquitecturas no usan el mismo** | Media | `herramientas/nsis.sh` usa el NSIS de la máquina si lo encuentra y sólo baja el 3.10 si no. Resultado el 2026-12-11: **amd64 bajó y arm64 no**, porque `windows-latest` ya no trae NSIS y la imagen de ARM sí. Dos cosas salen de ahí. Una, que **ese camino lo estrenó una publicación**: existe desde que Chocolatey devolvió un 503, nunca había corrido, y murió con `unzip: command not found` **con la suma ya comprobada** — tiró la 2.88.0 con todo lo demás en verde. Y dos, que mientras la asimetría siga, **los dos instaladores de Windows se arman con NSIS distintos**: el de amd64 con el 3.10 fijado y el de arm64 con lo que traiga la imagen ese mes, que es justo lo que la regla de «una dependencia de la compilación no puede colgar de un intermediario» viene a evitar. | Abierto · 2026-12-11. El `unzip` ya está arreglado —lo saca Go, como el `.mcpb`—. Lo que lo cerraría es **bajar NSIS siempre**, en las dos, y dejar de mirar la máquina: fija la versión y hace que el camino corra en cada publicación en vez de una vez al año. No se hizo hoy para no cambiar la pata de ARM, que funciona, en medio de una publicación que el cliente esperaba |
 | **Importar y exportar no los prueba ninguna prueba de interfaz** | Media | Ninguna recorre el camino de verdad, ni antes ni después de llevárselos a Ajustes (ADR 0079). Lo que sí se prueba es que Go manda `EventoBovedaCambiada` al importar y que la lista escucha ese evento; lo que **nadie recorre** es el camino entero: pulsar en Ajustes → Bóveda, elegir el CSV y ver las entradas nuevas al volver a la bóveda. Y ahora ese camino cruza dos paneles, así que es más largo que antes. | Apuntada el 2026-12-11 |
 | **La fila de campos cortos no se ha retratado a 760 px** | Baja | La regla está escrita con `auto-fit` y un mínimo de 120 para que la fila se parta sola cuando la columna se estrecha (ADR 0080), y **eso no lo ha visto nadie**: las capturas van a 980. En `data-panel="compacto"` caben tres campos justos. | Apuntada el 2026-12-11 |

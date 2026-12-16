@@ -28,6 +28,11 @@ Plantilla al final.
 - **Dos fallos del arnés**: la guarda daba por no aplicada una hoja que ya estaba puesta de la
   pantalla anterior, y el «hoy» salía con la tarjeta de Touch ID que las candidatas no llevaban. El
   segundo lo dijo mirar las capturas, con todo en verde.
+- **Eligió 1b, 2, 3, 4 y 5**, y pidió iconos en vez de «Ver» y «Copiar». Escrito en el día.
+- **Un tercer fallo publicado, y salió de mover una pieza de sitio.** Al llevar la contraseña maestra
+  a Ajustes hubo que preguntarse de qué bóveda es, y con un proyecto abierto cambiaba la del
+  proyecto; «Borrar la bóveda» borraba la personal. Cada método se había probado sólo con la
+  personal abierta.
 
 ## 2026-12-14 · La Tanda C: «Cifrar o descifrar», y una relectura que encontró dos cosas
 

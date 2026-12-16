@@ -73,7 +73,9 @@ test("la clave de recuperación abre la bóveda", async ({ page }) => {
   // Se genera una nueva en vez de usar la del principio, porque la del principio
   // solo se ve si esta pasada fue la que creó la bóveda. Y de paso se comprueba
   // lo que hace rotar: que la de antes deja de valer y sale otra.
-  await page.getByRole("button", { name: "Contraseña maestra y clave de recuperación" }).click();
+  await page.locator(".lateral").getByRole("button", { name: "Ajustes", exact: true }).click();
+  await page.getByRole("tab", { name: "Bóveda", exact: true }).click();
+  await accion(page, "Cambiar la contraseña maestra").click();
   await page.getByRole("button", { name: "Generar otra…" }).click();
 
   const clave = page.locator(".clave-recuperacion");
@@ -83,6 +85,7 @@ test("la clave de recuperación abre la bóveda", async ({ page }) => {
   await page.getByText("La he apuntado en un sitio seguro").click();
   await accion(page, "Continuar").click();
 
+  await page.locator(".lateral").getByRole("button", { name: "Personal", exact: true }).click();
   await accion(page, "Cerrar la bóveda").click();
   await expect(accion(page, "Abrir la bóveda")).toBeVisible();
 

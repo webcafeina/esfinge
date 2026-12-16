@@ -33,6 +33,7 @@ import {
   CARACTERES_MAXIMO,
   NUNCA,
   alCambiarLaBoveda,
+  alBloquearseLaBoveda,
   alCambiarElEstadoDeLaBoveda,
 } from "./puente";
 import {
@@ -54,7 +55,14 @@ import {
   ZonaFicheros,
   MenuPrincipal,
 } from "./componentes";
-import { avisoDelSistemaAlGuardar, Boveda, Traer } from "./boveda";
+import {
+  avisoDelSistemaAlGuardar,
+  Boveda,
+  Ceremonia,
+  Seguridad,
+  Traer,
+  usaLatidoDeActividad,
+} from "./boveda";
 import { Proyectos } from "./proyectos";
 import { Asistente, Bienvenida, GrupoCuenta, usaCuenta, usaSincroAlVolver, type TipoAsistente } from "./cuenta";
 
@@ -2164,6 +2172,15 @@ function Ajustes({
     if (verLaCuenta > 0) setSeccion("cuenta");
   }, [verLaCuenta]);
 
+  // La clave de recuperación recién hecha, **tapando Ajustes entero**: se ve una sola vez,
+  // y dentro de su pestaña se perdería al pulsar la de al lado. Con la bóveda cerrada se
+  // va, como se iba cuando vivía allí.
+  const [ceremonia, setCeremonia] = useState("");
+  useEffect(() => alBloquearseLaBoveda(() => setCeremonia("")), []);
+  usaLatidoDeActividad(ceremonia !== "");
+  if (ceremonia) {
+    return <Ceremonia clave={ceremonia} nueva={false} alSeguir={() => setCeremonia("")} />;
+  }
 
   return (
     <div className="panel">
@@ -2468,6 +2485,10 @@ function Ajustes({
             }
             nota="Después vuelve a pedir la maestra."
           />
+
+          {/* Se pliega y se despliega aquí mismo. Estuvo al pie de la bóveda hasta el
+              2026-12-16 (ADR 0079, ampliada). */}
+          <Seguridad alRotar={setCeremonia} />
 
           <DesbloqueoDelSistema />
 

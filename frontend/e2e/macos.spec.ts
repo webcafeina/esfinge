@@ -647,6 +647,82 @@ test("en macOS «Borrar» va al otro extremo de la fila, y en Windows sigue al f
   ).toBeGreaterThan(win.editar.x);
 });
 
+/**
+ * Lo que se eligió en la ronda 9 (2026-12-16), comparando cada pieza con su vecina.
+ */
+test("en la ficha, el rótulo pesa menos que el dato y la clase es el subtítulo", async ({ page }) => {
+  await enMacos(page);
+  await pasarLaBienvenida(page);
+  await abrirLaBoveda(page);
+  const dentro = await conUnaEntrada(page, "Brevo macOS");
+  const ficha = dentro.locator(".con-ficha > .panel");
+
+  const filas = await ficha.locator(".grupo > .dato-fila").evaluateAll((todas) =>
+    todas.map((f) => {
+      const de = (e: Element) => {
+        const s = getComputedStyle(e);
+        return { letra: parseFloat(s.fontSize), color: s.color };
+      };
+      return { rotulo: de(f.querySelector("label")!), dato: de(f.querySelector(".dato")!) };
+    }),
+  );
+  expect(filas.length).toBeGreaterThan(1);
+  for (const f of filas) {
+    expect(f.rotulo.letra, "el rótulo tiene que ir más pequeño que el dato").toBeLessThan(f.dato.letra);
+    expect(f.rotulo.color, "y de otro color").not.toBe(f.dato.color);
+  }
+
+  const nombre = await cajaDe(ficha.locator("h2").first());
+  const clase = await cajaDe(ficha.locator("h2 + .nota"));
+  const tarjeta = await cajaDe(ficha.locator(".grupo").first());
+  expect(clase.arriba, "la clase no puede montarse sobre el nombre").toBeGreaterThanOrEqual(nombre.abajo);
+  expect(
+    (clase.arriba - nombre.abajo) * 3,
+    "la clase tiene que quedar mucho más cerca de su nombre que de la tarjeta",
+  ).toBeLessThan(tarjeta.arriba - clase.abajo);
+});
+
+test("la nota de un campo ni va pegada a él ni pesa lo que lo escrito", async ({ page }) => {
+  await enMacos(page);
+  await pasarLaBienvenida(page);
+  await abrirLaBoveda(page);
+  const dentro = page.locator(".contenido");
+  await dentro.getByRole("button", { name: "Nueva", exact: true }).click();
+  await dentro.getByRole("tab", { name: "Dato personal", exact: true }).click();
+  const campo = page.locator("#boveda-nacimiento");
+  const nota = dentro.locator("#boveda-nacimiento + .nota");
+  await expect(nota).toHaveText("AAAA-MM-DD");
+
+  const hueco = (await cajaDe(nota)).arriba - (await cajaDe(campo)).abajo;
+  expect(hueco, "la nota va pegada al borde del campo").toBeGreaterThanOrEqual(4);
+  const letra = (l: Locator) => l.evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+  expect(await letra(nota)).toBeLessThan(await letra(campo));
+});
+
+test("con la ventana estrecha, «Borrar» se aparta de «Volver» y no se mueve al armarse", async ({
+  page,
+}) => {
+  await enMacos(page);
+  await pasarLaBienvenida(page);
+  await abrirLaBoveda(page);
+  const dentro = await conUnaEntrada(page, "Brevo macOS");
+  await page.setViewportSize({ width: 760, height: 680 });
+  await expect(page.locator(".ventana")).toHaveAttribute("data-ventana", "estrecha");
+
+  const caja = (nombre: string) => cajaDe(dentro.getByRole("button", { name: nombre, exact: true }));
+  const volver = await caja("← Volver");
+  const editar = await caja("Editar");
+  const borrar = await caja("Borrar");
+  expect(borrar.x, "«Borrar» tiene que ir detrás de «Editar»").toBeGreaterThan(editar.derecha);
+  expect(volver.derecha, "y «Volver» sigue siendo lo primero").toBeLessThan(editar.x);
+  expect(borrar.x - editar.derecha, "y separado de «Editar»").toBeGreaterThanOrEqual(16);
+
+  await dentro.getByRole("button", { name: "Borrar", exact: true }).click();
+  const armado = await caja("Sí, a la papelera");
+  expect(Math.abs(armado.derecha - borrar.derecha), "armado se va a otro sitio").toBeLessThan(1);
+  expect(armado.x - (await caja("Editar")).derecha, "armado se pega a «Editar»").toBeGreaterThanOrEqual(16);
+});
+
 // ------------------------------------------------------------------ la Tanda C
 //
 // Cifrar, descifrar y generar (ADR 0081, 2026-12-14). Lo que es marcado —una sola

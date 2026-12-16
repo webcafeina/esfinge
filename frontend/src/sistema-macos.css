@@ -966,6 +966,17 @@
   background-position: 0 0;
 }
 
+/* **El rótulo, pequeño y en gris** (ronda 9, 2026-12-16). Rótulo y dato iban a 13 y en el
+ * mismo color, así que había que leerlos para saber cuál era cuál. Once es la letra del
+ * texto secundario, la misma que las notas de Ajustes. */
+:root[data-sistema="darwin"] .dato-fila > label {
+  margin-bottom: 2px;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 400;
+  color: var(--apagado);
+}
+
 /* Y el grupo pierde el hueco entre hijos: lo que separa ahora es el filete. */
 :root[data-sistema="darwin"] .grupo:has(> .dato-fila) {
   gap: 0;
@@ -1174,6 +1185,28 @@
  * último. */
 :root[data-sistema="darwin"] .boveda-barra button.peligro {
   order: -1;
+}
+
+/* **En la estrecha se va al final**, que a la izquierda está «← Volver» y quedaban uno al
+ * lado del otro: lo que más se pulsa y lo que borra (ronda 9, 2026-12-16). Separado de
+ * «Editar» por más del doble que los demás, y armado se queda donde estaba. */
+:root[data-sistema="darwin"] .ventana[data-ventana="estrecha"] .con-ficha .boveda-barra > .volver ~ button:last-child {
+  order: 1;
+  margin-left: 16px;
+}
+
+/* **«Credencial» es el subtítulo del nombre, no otro bloque**: entre los dos había los 20
+ * que separan cualquier pareja de bloques (ronda 9, 2026-12-16). */
+:root[data-sistema="darwin"] .con-ficha > .panel > h2 + .nota {
+  margin-top: -18px;
+}
+
+/* **La nota de un campo, con su hueco y en la letra de las notas de Ajustes.** Iba pegada
+ * al borde del campo y con el mismo cuerpo que lo escrito (ronda 9, 2026-12-16). */
+:root[data-sistema="darwin"] .contenido .grupo div > :is(input, textarea, .campo-con-ojo) + .nota {
+  margin-top: 5px;
+  font-size: 11px;
+  line-height: 14px;
 }
 
 /* **Y el panel deja de topar cuando lleva las dos columnas.**

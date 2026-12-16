@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import {
   alBloquearseLaBoveda,
   alCambiarElPortapapeles,
@@ -14,7 +14,16 @@ import {
   alCambiarLaSincro,
   alCambiarElEstadoDeLaBoveda,
 } from "./puente";
-import { CampoClave, dominioDe, Icono, Monograma, Segmentado } from "./componentes";
+import {
+  CampoClave,
+  dominioDe,
+  GlifoDeCopiar,
+  Icono,
+  Monograma,
+  Ojo,
+  Segmentado,
+  TarjetaAjuste,
+} from "./componentes";
 import { Buzon, Compartir } from "./compartir";
 import { LineaSincro, usaCuenta } from "./cuenta";
 import { LlevarEntrada } from "./proyectos";
@@ -56,7 +65,8 @@ export function Boveda({
   // La clave de recuperación, cuando toca enseñarla. **Es la única vez que se
   // ve**, así que mientras esté puesta tapa todo lo demás: nada de que se pierda
   // por un clic en otro sitio.
-  const [ceremonia, setCeremonia] = useState<{ clave: string; nueva: boolean } | null>(null);
+  // Rotarla se hace en Ajustes y se enseña allí; aquí sólo la del día que se crea.
+  const [ceremonia, setCeremonia] = useState("");
   // Si se marcó «Abrir con Touch ID a partir de ahora» en la pantalla de
   // desbloquear. Se decide allí y **se ejecuta dentro**, que es donde hay sitio
   // para decir que no se ha podido.
@@ -78,7 +88,7 @@ export function Boveda({
   // nadie esté mirando esta sección: si no, se vuelve y se ve la lista de antes,
   // que ya no se puede pedir.
   useEffect(() => alBloquearseLaBoveda(() => {
-    setCeremonia(null);
+    setCeremonia("");
     refrescar();
   }), [refrescar]);
 
@@ -95,10 +105,10 @@ export function Boveda({
   if (ceremonia) {
     return (
       <Ceremonia
-        clave={ceremonia.clave}
-        nueva={ceremonia.nueva}
+        clave={ceremonia}
+        nueva
         alSeguir={() => {
-          setCeremonia(null);
+          setCeremonia("");
           refrescar();
         }}
       />
@@ -108,9 +118,7 @@ export function Boveda({
   if (!estado.existe) {
     return (
       <Crear
-        alCrear={(clave) => {
-          setCeremonia({ clave, nueva: true });
-        }}
+        alCrear={setCeremonia}
       />
     );
   }
@@ -135,7 +143,6 @@ export function Boveda({
       activarDesbloqueo={activarDesbloqueo}
       alVolverAEntrar={alVolverAEntrar}
       alCambiar={refrescar}
-      alRotar={(clave) => setCeremonia({ clave, nueva: false })}
     />
   );
 }
@@ -147,7 +154,7 @@ export function Boveda({
  * tocado algo. Cruzar el puente en cada movimiento del ratón sería gastar por
  * gastar, y lo que hay que aplazar es un plazo de minutos.
  */
-function usaLatidoDeActividad(encendido: boolean) {
+export function usaLatidoDeActividad(encendido: boolean) {
   const ultimo = useRef(0);
 
   useEffect(() => {
@@ -864,14 +871,12 @@ function Dentro({
   estado,
   activarDesbloqueo,
   alCambiar,
-  alRotar,
   alVolverAEntrar,
 }: {
   estado: EstadoBoveda;
   /** Se marcó la casilla al abrir: la tarjeta lo activa nada más montarse. */
   activarDesbloqueo: boolean;
   alCambiar: () => void;
-  alRotar: (clave: string) => void;
   alVolverAEntrar: (correo: string) => void;
 }) {
   const [cuenta] = usaCuenta();
@@ -1426,8 +1431,9 @@ function Dentro({
           dejar nota**. Se decidió sobre la galería de la ronda 6, y la segunda
           mitad la dijo el cliente: una nota diciendo dónde está sería una pieza
           más que leer en la pantalla donde se vive, para algo que se hace el
-          primer día. */}
-      <Seguridad alRotar={alRotar} alBorrarse={alCambiar} />
+          primer día. **Y el 2026-12-16 se fue detrás la contraseña maestra**, con
+          la clave de recuperación y borrar la bóveda: era un enlace suelto y
+          desalineado al pie. */}
     </div>
   );
 }
@@ -2019,6 +2025,41 @@ function Detalle({
   );
 }
 
+/**
+ * Lo que se puede hacer con un dato, **dentro de su línea y con iconos** (2026-12-16).
+ *
+ * Eran dos verbos subrayados al lado del rótulo, y pesaban más que el dato. El nombre
+ * sigue siendo el verbo, en `aria-label` y en el `title`: un dibujo solo no dice qué
+ * hace. Y como en una tarjeta hay varios «Copiar», cada uno cuelga de su rótulo.
+ */
+function AccionDeDato({
+  nombre,
+  de,
+  pulsado,
+  alPulsar,
+  children,
+}: {
+  nombre: string;
+  /** El `id` del rótulo del dato. */
+  de: string;
+  pulsado?: boolean;
+  alPulsar: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      className="accion-dato"
+      aria-label={nombre}
+      aria-describedby={de}
+      aria-pressed={pulsado}
+      title={nombre}
+      onClick={alPulsar}
+    >
+      {children}
+    </button>
+  );
+}
+
 /** Un dato que no es un secreto: se ve y se puede seleccionar. */
 function Dato({ etiqueta, valor }: { etiqueta: string; valor?: string }) {
   if (!valor) return null;
@@ -2045,6 +2086,7 @@ function Dato({ etiqueta, valor }: { etiqueta: string; valor?: string }) {
  * ninguna semilla con la que hacerlo.
  */
 function CodigoDeUnSoloUso({ id }: { id: string }) {
+  const rotulo = useId();
   const [codigo, setCodigo] = useState("");
   const [periodo, setPeriodo] = useState(30);
   const [quedan, setQuedan] = useState(0);
@@ -2095,14 +2137,7 @@ function CodigoDeUnSoloUso({ id }: { id: string }) {
 
   return (
     <div className="dato-fila">
-      <div className="fila">
-        <label style={{ marginBottom: 0 }}>Código de un solo uso</label>
-        {codigo && (
-          <button className="discreto" onClick={copiar}>
-            Copiar
-          </button>
-        )}
-      </div>
+      <label id={rotulo}>Código de un solo uso</label>
 
       {error ? (
         // Se dice lo que pasa en vez de no enseñar nada: una semilla que no se
@@ -2111,7 +2146,14 @@ function CodigoDeUnSoloUso({ id }: { id: string }) {
         <p className="aviso">{error}</p>
       ) : (
         <>
-          <p className="dato codigo-unico">{enGrupos(codigo)}</p>
+          <div className="dato-linea">
+            <p className="dato codigo-unico">{enGrupos(codigo)}</p>
+            {codigo && (
+              <AccionDeDato nombre="Copiar" de={rotulo} alPulsar={copiar}>
+                <GlifoDeCopiar />
+              </AccionDeDato>
+            )}
+          </div>
           <div
             className="barra-progreso codigo-restante"
             aria-hidden="true"
@@ -2155,6 +2197,7 @@ function enGrupos(codigo: string) {
  * el borrado pasado el plazo.
  */
 function Secreto({ etiqueta, valor }: { etiqueta: string; valor?: string }) {
+  const rotulo = useId();
   const [visible, setVisible] = useState(false);
   const [dicho, setDicho] = useState("");
   const [quedan, setQuedan] = useState(0);
@@ -2181,20 +2224,23 @@ function Secreto({ etiqueta, valor }: { etiqueta: string; valor?: string }) {
 
   return (
     <div className="dato-fila">
-      <div className="fila">
-        <label style={{ marginBottom: 0 }}>{etiqueta}</label>
-        <span>
-          <button className="discreto" onClick={() => setVisible(!visible)}>
-            {visible ? "Ocultar" : "Ver"}
-          </button>
-          <button className="discreto" onClick={copiar}>
-            Copiar
-          </button>
-        </span>
+      <label id={rotulo}>{etiqueta}</label>
+      <div className="dato-linea">
+        <p className={visible ? "dato secreto seleccionable" : "dato secreto"}>
+          {visible ? valor : "••••••••••••"}
+        </p>
+        <AccionDeDato
+          nombre={visible ? "Ocultar" : "Ver"}
+          de={rotulo}
+          pulsado={visible}
+          alPulsar={() => setVisible(!visible)}
+        >
+          <Ojo tachado={visible} />
+        </AccionDeDato>
+        <AccionDeDato nombre="Copiar" de={rotulo} alPulsar={copiar}>
+          <GlifoDeCopiar />
+        </AccionDeDato>
       </div>
-      <p className={visible ? "dato secreto seleccionable" : "dato secreto"}>
-        {visible ? valor : "••••••••••••"}
-      </p>
       {dicho && (
         <p className="exito">
           {dicho}
@@ -2835,20 +2881,54 @@ function ElTraer({ llaves }: { llaves: number }) {
 
 // -------------------------------------------------------------------- llaves
 
-function Seguridad({
-  alRotar,
-  alBorrarse,
-}: {
-  alRotar: (clave: string) => void;
-  alBorrarse: () => void;
-}) {
-  const [abierto, setAbierto] = useState(false);
+/**
+ * La contraseña maestra, la clave de recuperación y borrar la bóveda.
+ *
+ * **Vive en Ajustes → Bóveda** (2026-12-16), que es donde ya estaban traer y exportar
+ * (ADR 0079): las tres se hacen una vez al año y ocupaban un enlace suelto al pie de la
+ * pantalla donde se trabaja.
+ *
+ * **Las tres son de la bóveda personal**, así que con un proyecto abierto el botón no se
+ * ofrece y la nota dice por qué. Lo que de verdad lo impide está en Go: hasta ese día,
+ * cambiarla desde un proyecto se la cambiaba a él.
+ *
+ * Y la clave nueva no se enseña aquí sino arriba, en la pantalla de Ajustes entera: se ve
+ * una sola vez, y dentro de una pestaña se perdería al pulsar la de al lado.
+ */
+export function Seguridad({ alRotar }: { alRotar: (clave: string) => void }) {
+  const [estado, setEstado] = useState<EstadoBoveda | null>(null);
+  const [desplegado, setDesplegado] = useState(false);
   const [vieja, setVieja] = useState("");
   const [nueva, setNueva] = useState("");
   const [repetida, setRepetida] = useState("");
   const [dicho, setDicho] = useState("");
   const [error, setError] = useState("");
   const [trabajando, setTrabajando] = useState(false);
+
+  useEffect(() => {
+    const mirar = () => void esfinge.estadoBoveda().then(setEstado).catch(() => {});
+    mirar();
+    return alCambiarElEstadoDeLaBoveda(mirar);
+  }, []);
+
+  const plegar = useCallback(() => {
+    setDesplegado(false);
+    setVieja("");
+    setNueva("");
+    setRepetida("");
+    setDicho("");
+    setError("");
+  }, []);
+
+  // Con la bóveda cerrada, lo tecleado no se queda esperando: son contraseñas. Con un
+  // proyecto delante sí, que un agente conmuta diez segundos y vuelve (ADR 0055); si se
+  // pulsa en medio, quien dice que no es Go.
+  useEffect(() => {
+    if (estado && !estado.abierta) plegar();
+  }, [estado, plegar]);
+
+  // Rellenar esto es estar delante, y el latido de la pantalla de la bóveda no llega aquí.
+  usaLatidoDeActividad(desplegado);
 
   const listo = vieja !== "" && nueva.length >= MINIMO_MAESTRA && nueva === repetida;
 
@@ -2869,25 +2949,41 @@ function Seguridad({
     }
   }
 
-  if (!abierto) {
-    return (
-      <div className="botones">
-        <button className="discreto" onClick={() => setAbierto(true)}>
-          Contraseña maestra y clave de recuperación
+  // Sin bóveda no hay nada de esto, y mientras no se sepa no se ofrece.
+  if (!estado?.existe) return null;
+  const enUnProyecto = estado.proyecto !== "";
+
+  const fila = (
+    <TarjetaAjuste
+      id="maestra"
+      titulo="Contraseña maestra"
+      control={
+        <button
+          id="maestra"
+          aria-expanded={desplegado}
+          aria-label={desplegado ? "Cerrar el cambio de contraseña maestra" : "Cambiar la contraseña maestra"}
+          disabled={!desplegado && (!estado.abierta || enUnProyecto)}
+          onClick={() => (desplegado ? plegar() : setDesplegado(true))}
+        >
+          {desplegado ? "Cerrar" : "Cambiar…"}
         </button>
-      </div>
-    );
-  }
+      }
+      nota={
+        enUnProyecto
+          ? "Es la de tu bóveda: sal del proyecto para cambiarla."
+          : estado.abierta
+            ? "También la clave de recuperación y borrar la bóveda."
+            : "Abre la bóveda para cambiarla."
+      }
+    />
+  );
+
+  if (!desplegado) return fila;
 
   return (
+    <>
+    {fila}
     <div className="grupo">
-      <div className="fila">
-        <label style={{ marginBottom: 0 }}>Contraseña maestra</label>
-        <button className="discreto" onClick={() => setAbierto(false)}>
-          Cerrar
-        </button>
-      </div>
-
       <div>
         <label htmlFor="boveda-vieja">La de ahora</label>
         <input
@@ -2944,9 +3040,11 @@ function Seguridad({
           Generar otra…
         </button>
       </div>
-
-      <Borrar alBorrarse={alBorrarse} />
     </div>
+
+    {/* Al lado y no dentro: lo destructivo en su propia tarjeta, sin sangrarlo. */}
+    <Borrar />
+    </>
   );
 }
 
@@ -2962,7 +3060,7 @@ function Seguridad({
  * puede borrar el fichero desde el Finder— sino de un clic mal dado, y de que lo
  * haga quien no es el dueño con la bóveda abierta encima de una mesa.
  */
-function Borrar({ alBorrarse }: { alBorrarse: () => void }) {
+function Borrar() {
   const [maestra, setMaestra] = useState("");
   const [seguro, setSeguro] = useState(false);
   const [copia, setCopia] = useState("");
@@ -2984,8 +3082,8 @@ function Borrar({ alBorrarse }: { alBorrarse: () => void }) {
     setError("");
     try {
       await esfinge.borrarBoveda(maestra);
+      // Que ya no hay bóveda lo cuenta Go con su aviso, y con él se pliega esto.
       setMaestra("");
-      alBorrarse();
     } catch (e) {
       setError(mensaje(e));
       setSeguro(false);

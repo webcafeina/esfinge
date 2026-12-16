@@ -33,20 +33,18 @@ abre.»). Con eso no queda ningún sistema sin ver.
 
 **Por dónde se sigue, en este orden:**
 
-1. **Que elija sobre la galería de la ronda 9**
-   ([artefacto](https://claude.ai/artifact/1quFBNm1rD1N5nMTjG2spu)): los cinco puntos de la
-   relectura, que pidió ver **antes de publicar**. Son `k1` a `k7` en
-   `frontend/herramientas/variantes-macos/`; `1a` y `1b` se excluyen y el resto se suma. Lo que
-   elija se escribe en `sistema-macos.css` y en el marcado, con sus pruebas.
-2. **Publicar la 2.89.0 y actualizar el VPS**, con su sí delante. Corre prisa: la 2.88.0 lleva dos
-   fallos de la bóveda en macOS ya arreglados en `main` —**«Borrar» a medio confirmar y la
-   contraseña destapada pasaban a la entrada siguiente**, y **con muchas entradas la ficha se abría
-   fuera de la vista**—. Lleva también la Tanda C, que él no ha visto en su Mac.
+1. ~~Que elija sobre la galería de la ronda 9.~~ **Elegido y escrito el mismo día**: 1b, 2, 3, 4 y 5,
+   y además «Ver» y «Copiar» como iconos (ampliaciones de las ADR 0078, 0079 y 0080).
+2. **Publicar la 2.89.0 y actualizar el VPS**, con su sí delante. La 2.88.0 lleva tres fallos ya
+   arreglados en `main`: **«Borrar» a medio confirmar y la contraseña destapada pasaban a la entrada
+   siguiente**; con muchas entradas la ficha se abría fuera de la vista; y **con un proyecto abierto,
+   la maestra, la clave de recuperación y «Borrar la bóveda» no hacían lo que decían** —la última se
+   llevaba la bóveda personal—. Lleva también la Tanda C, que él no ha visto en su Mac.
 3. **Que vea en su Mac la Tanda C** —sobre todo cómo se desliza el conmutador— y, con su visto bueno,
    **la Tanda D, Ajustes**, empezando por su auditoría.
 
 **Las tres puertas, en verde** sobre el árbol final: `make comprobar`, la extensión (218) y
-`make e2e` (**342, ninguna roja**). La banda de Linux está cerrada, con su causa probada.
+`make e2e` (**360, ninguna roja**). La banda de Linux está cerrada, con su causa probada.
 
 **Las capturas de `frontend/capturas/` son del 14**, o sea de antes de esto: `make capturas-macos`
 las rehace.

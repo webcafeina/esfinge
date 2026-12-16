@@ -605,7 +605,10 @@ test.describe("Capturas", () => {
     // abierta. Es el mismo camino que usa la escena del dato personal.
     await page.reload();
     await abrirLaBoveda(page);
-    await dentro.getByRole("button", { name: /^Contraseña maestra/ }).click();
+    // Desde el 2026-12-16 se cambia en Ajustes → Bóveda.
+    await page.locator(".lateral").getByRole("button", { name: "Ajustes", exact: true }).click();
+    await dentro.getByRole("tab", { name: "Bóveda", exact: true }).click();
+    await boton("Cambiar la contraseña maestra").click();
     await page.waitForTimeout(400);
     await foto("b-seguridad");
 

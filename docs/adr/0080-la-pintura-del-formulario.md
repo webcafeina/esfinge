@@ -104,3 +104,9 @@ Tres agujeros, los tres en verde hasta hoy:
 
 Y una de método: **la escena retrataba el formulario vacío**, que es el mejor caso de la anatomía de
 hoy y donde no se puede juzgar ni el ancho ni la agrupación. Ahora va relleno.
+
+## Ampliación · 2026-12-16
+
+**Las notas de un campo llevan su hueco**: 5 px y la letra de 11 de las notas de Ajustes, en vez de
+ir pegadas al borde y con el cuerpo de lo escrito. Candidata `k4` de la ronda 9, sólo en macOS. La
+prueba mide el hueco y compara las dos letras; mutada, roja.

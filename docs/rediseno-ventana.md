@@ -220,7 +220,10 @@ quedaba huérfano, y que el error «pegado» de una candidata hecha con CSS no e
 un párrafo dentro de un grupo con hueco. **Para la Tanda D: cuando elija más de una candidata, se
 retrata la combinación antes de escribirla**, con sus `.css` y `.js` cargados a la vez.
 
-## La relectura de las Tandas A y B (2026-12-16) — opiniones, sin tocar
+## ~~La relectura de las Tandas A y B (2026-12-16)~~ — elegida y escrita el mismo día
+
+**Eligió 1b, 2, 3, 4 y 5** sobre la galería de la ronda 9, y pidió que «Ver» y «Copiar» fueran
+iconos. Está en las ampliaciones de las ADR 0078, 0079 y 0080. Lo de abajo es cómo se planteó.
 
 Lo que no había quedado como se aprobó está arreglado (ADR 0078). Esto es lo otro: **gusto, y lo
 decide él**.

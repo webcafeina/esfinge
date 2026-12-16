@@ -177,3 +177,22 @@ ninguno de los dos.
 
 Dos pruebas nuevas, mutadas cinco veces y las cinco rojas. Una salió verde a la primera
 **porque la mutación había caído en otra regla con la misma línea**; repetida en la buena, roja.
+
+## Ampliación · 2026-12-16 · la ronda 9
+
+Elegido por él sobre la galería, antes de publicar:
+
+- **El rótulo, pequeño y en gris** (`k2`): 11 px frente a los 13 del dato, y todo sigue apilado. La
+  otra candidata, rótulo a la izquierda y dato a la derecha como en Contraseñas, quedó descartada.
+- **«Credencial», de subtítulo**: a 2 px de su nombre y no a los 20 de cualquier bloque.
+- **En la estrecha, «Borrar» va al final**, separado de «Editar», y armado se queda en su sitio.
+- **«Ver» y «Copiar» son iconos dentro de la línea del dato.** Esto lo pidió al elegir y no estaba en
+  la galería. Es marcado, así que va en los cuatro sistemas. El nombre accesible sigue siendo el
+  verbo y cuelga del rótulo del dato, que en una tarjeta hay varios «Copiar».
+
+Las tres primeras sólo en la hoja de macOS.
+
+**Verificación.** Una prueba por punto, comparando cada pieza con su vecina, y la de los iconos en
+los cuatro sistemas y la base. Diez mutaciones: nueve rojas a la primera; la décima salió verde
+porque la prueba no miraba la separación con el botón armado, y se le añadió. **Visto en capturas, no
+en un Mac.**

@@ -277,7 +277,7 @@ export const CATALOGO: Pantalla[] = [
   {
     id: "b-seguridad",
     tanda: "B",
-    pantalla: "La bóveda · cambiar la maestra",
+    pantalla: "Ajustes · Bóveda · cambiar la maestra",
     estado: "con el medidor de fortaleza",
     retratada: true,
     nota: "El medidor pide aire vertical, que es una de las correcciones que trajo Windows.",

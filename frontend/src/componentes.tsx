@@ -940,7 +940,7 @@ export function CampoClave({
  * campo: sin esa línea, la barra oblicua se confunde con el contorno del ojo y a
  * 18 px los dos estados se parecen demasiado.
  */
-function Ojo({ tachado }: { tachado: boolean }) {
+export function Ojo({ tachado }: { tachado: boolean }) {
   return (
     <svg
       className="icono"
@@ -956,10 +956,29 @@ function Ojo({ tachado }: { tachado: boolean }) {
       <circle cx="9" cy="9" r="2.2" />
       {tachado && (
         <>
-          <path d="M3.4 15.2 14.6 2.8" stroke="var(--campo)" strokeWidth="3.2" />
+          <path d="M3.4 15.2 14.6 2.8" stroke="var(--corte, var(--campo))" strokeWidth="3.2" />
           <path d="M3.4 15.2 14.6 2.8" />
         </>
       )}
+    </svg>
+  );
+}
+
+/** Copiar: dos hojas, una detrás de otra. Va al lado del ojo, así que lleva su trazo. */
+export function GlifoDeCopiar() {
+  return (
+    <svg
+      className="icono"
+      viewBox="0 0 18 18"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="6.6" y="6.6" width="8.6" height="8.6" rx="2" />
+      <path d="M11.4 3.9a2 2 0 0 0-1.9-1.4H4.5a2 2 0 0 0-2 2v5a2 2 0 0 0 1.4 1.9" />
     </svg>
   );
 }
