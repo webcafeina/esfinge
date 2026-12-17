@@ -84,6 +84,7 @@ export async function irAPuertas(page: Page, escena: EscenaDePuertas, extra = ""
     abierta: !sinBoveda && !cerrada,
     ruta: "~/Library/Application Support/Esfinge/boveda.esfinge",
     minutosParaBloquear: 15,
+    cuantas: 4,
     proyecto: "",
     nombreDelProyecto: "",
   });
@@ -100,6 +101,17 @@ export async function irAPuertas(page: Page, escena: EscenaDePuertas, extra = ""
       r.fulfill({ status: 400, json: { error: "No he podido comprobar quién eres" } }),
     );
   await fijo("CrearBoveda", RECUPERACION);
+  // La bóveda abierta también es de mentira: sin esto, Go contesta que está cerrada y la
+  // foto sale con un error que no es de la ventana.
+  const entrada = (id: string, titulo: string, usuario: string, sitio: string) => ({
+    id, tipo: "credencial", titulo, usuario, sitios: [sitio], creada: HACE(9000), cambiada: HACE(9000),
+  });
+  await fijo("BuscarEnBoveda", [
+    entrada("1", "Brevo", CORREO, "brevo.com"),
+    entrada("2", "Correos", CORREO, "correos.es"),
+    entrada("3", "Hacienda", "12345678Z", "agenciatributaria.gob.es"),
+    entrada("4", "Holded", CORREO, "holded.com"),
+  ]);
   await fijo("EmpezarRegistro", null);
   await fijo("EmpezarRecuperacion", null);
   await fijo("EntrarEnCuenta", { necesitaCodigo: true, hayOtraBoveda: false, listo: false });

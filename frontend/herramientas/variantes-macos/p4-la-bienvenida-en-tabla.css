@@ -1,0 +1,7 @@
+:root[data-sistema="darwin"] .comparar { display: grid; grid-template-columns: 150px 1fr 1fr; background: var(--tarjeta); border-radius: 12px; padding: 6px 18px 18px; --wails-draggable: no-drag; }
+:root[data-sistema="darwin"] .comparar > * { padding: 11px 14px 11px 0; border-bottom: 0.5px solid var(--filete); margin: 0; }
+:root[data-sistema="darwin"] .comparar > :nth-last-child(-n + 3) { border-bottom: 0; padding-bottom: 0; padding-top: 16px; }
+:root[data-sistema="darwin"] .comparar h2 { color: var(--tinta); font-size: 14px; }
+:root[data-sistema="darwin"] .comparar p { color: var(--cuerpo); }
+:root[data-sistema="darwin"] .comparar .pregunta { color: var(--apagado); }
+:root[data-sistema="darwin"] .comparar .botones { flex-wrap: wrap; }

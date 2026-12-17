@@ -1,0 +1,10 @@
+:root[data-sistema="darwin"] .puerta { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 320px; margin: 72px auto 0; text-align: center; }
+:root[data-sistema="darwin"] .panel:has(> .puerta) { margin-inline: auto; }
+:root[data-sistema="darwin"] .puerta-marca { color: var(--tinta); height: 64px; }
+:root[data-sistema="darwin"] .puerta-marca svg { width: 64px; height: 64px; }
+:root[data-sistema="darwin"] .puerta h2 { font-size: 17px; line-height: 22px; }
+:root[data-sistema="darwin"] .puerta-campo { display: flex; gap: 8px; width: 100%; }
+:root[data-sistema="darwin"] .puerta-campo input { flex: 1; height: 28px; }
+:root[data-sistema="darwin"] .puerta-campo button { height: 28px; }
+:root[data-sistema="darwin"] .puerta .o-bien { width: 100%; }
+:root[data-sistema="darwin"] .puerta-pie { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; }

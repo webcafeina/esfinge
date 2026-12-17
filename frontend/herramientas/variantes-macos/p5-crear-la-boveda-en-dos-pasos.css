@@ -1,0 +1,5 @@
+:root[data-sistema="darwin"] .panel.centrada { width: 460px; margin: 24px auto 0; }
+:root[data-sistema="darwin"] .cabeza-de-paso { display: grid; gap: 4px; }
+:root[data-sistema="darwin"] .cabeza-de-paso h2 { font-size: 20px; line-height: 25px; }
+:root[data-sistema="darwin"] .clave-recuperacion.en-grande { display: grid; grid-template-columns: repeat(3, auto); justify-content: center; gap: 6px 26px; font-size: 20px; line-height: 28px; font-weight: 600; }
+:root[data-sistema="darwin"] .clave-recuperacion.en-grande .prefijo { grid-column: 1 / -1; font-size: 13px; line-height: 18px; color: var(--apagado); }

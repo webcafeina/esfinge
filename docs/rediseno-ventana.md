@@ -333,7 +333,8 @@ del navegador, que en oscuro no se lee.
 5. Bajada la versión nueva, **la banda no se puede cerrar**: solo queda «Instalar y reiniciar».
 6. Mientras espera la huella, el botón de la contraseña dice «Abriendo…».
 
-**Lo que se elige**, en la galería de la ronda 12:
+**Lo que se elige**, en la galería de la ronda 12 ([enseñada el 2026-12-17](https://claude.ai/artifact/5UTqnEUvWKkkMeWpW8sJzH),
+`GALERIA_RONDA=12 make candidatas-macos`; una candidata por pregunta, ficheros `p1`…`p7`):
 
 - La puerta de cada día va arriba a la izquierda, con tres notas que no son de ese momento.
 - Crear la cuenta pide el código, la contraseña y repetirla a la vez; con una contraseña floja, el botón se sale

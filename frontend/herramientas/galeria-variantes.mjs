@@ -131,7 +131,7 @@ const ALTO = { marco: 300, lista: 540, ficha: 400, editor: 540 };
 const pareja = (v, pantalla, tema) => {
   const foto = (id, titulo) => `<figure>
           <figcaption>${esc(titulo)}</figcaption>
-          <a class="recorte" style="--alto:${RECORTES[pantalla] ? "auto" : `${ALTO[pantalla] ?? 460}px`}" href="img/${id}-${pantalla}-${tema}.png" target="_blank" rel="noopener">
+          <a class="recorte" style="--alto:${RECORTES[pantalla] || RONDAS[RONDA]?.enteras ? "auto" : `${ALTO[pantalla] ?? 460}px`}" href="img/${id}-${pantalla}-${tema}.png" target="_blank" rel="noopener">
             <img loading="lazy" src="img/${id}-${pantalla}-${tema}.png" alt="${esc(titulo)} · ${esc(pantalla)} · tema ${tema}">
           </a>
         </figure>`;

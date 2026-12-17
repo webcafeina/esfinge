@@ -840,6 +840,110 @@ export const VARIANTES = [
       ),
     ),
   },
+  {
+    id: "p1-lo-torcido",
+    ronda: 12,
+    titulo: "1 · Enderezar lo torcido",
+    pregunta: "Ninguna: son fallos, y van salvo que digas lo contrario.",
+    porque:
+      "Las notas tocan el campo, la contraseña de la bóveda no tiene ojo ni el cursor puesto, vaciar el historial es un solo clic y el aviso de versión descargada no se puede cerrar.",
+    mirar: {
+      "pu-cerrada": "El ojo, y el campo listo para escribir.",
+      "pu-crear-correo": "La nota, separada del campo.",
+      "hi-lleno": "Vaciar pide un segundo clic.",
+      "nv-lista": "«Luego», al lado de instalar.",
+    },
+  },
+  {
+    id: "p2-la-puerta-de-cada-dia",
+    ronda: 12,
+    titulo: "2 · La bóveda cerrada, como una puerta",
+    pregunta: "¿Un formulario arriba, o sólo lo que hace falta para entrar?",
+    porque:
+      "Es la pantalla que más se ve. Queda centrada, sin la ruta del fichero ni los minutos. Con Touch ID, la huella sigue primero y la contraseña debajo.",
+    pega: "La ruta de la bóveda habría que llevarla a Ajustes.",
+    mirar: {
+      "pu-cerrada": "Sin huella.",
+      "pu-huella": "Con Touch ID puesto.",
+      "pu-casilla": "Con la casilla para activarlo.",
+      "pu-olvidada": "Después de pulsar «¿La has olvidado?».",
+      "pu-sugerencia": "El ofrecimiento de Touch ID, en dos frases.",
+    },
+  },
+  {
+    id: "p3-la-cuenta-paso-a-paso",
+    ronda: 12,
+    titulo: "3 · La cuenta, paso a paso",
+    pregunta: "¿Todo en una pantalla, o una cosa cada vez?",
+    porque:
+      "Hoy se pide el código, la contraseña y repetirla a la vez, y en Windows el botón puede quedar fuera de la ventana.",
+    pega: "Es una pantalla más.",
+    mirar: {
+      "pu-crear-correo": "El primer paso.",
+      "pu-crear-clave": "El último: sólo la contraseña.",
+      "pu-crear-floja": "Con una contraseña que no llega.",
+      "pu-recuperar": "Recuperar, con los mismos pasos.",
+    },
+  },
+  {
+    id: "p4-la-bienvenida-en-tabla",
+    ronda: 12,
+    titulo: "4 · La bienvenida, comparando",
+    pregunta: "¿Dos listas, o las mismas preguntas contestadas en dos columnas?",
+    porque:
+      "Con ocho viñetas hay que buscar las diferencias. En filas se leen de una vez.",
+    mirar: {
+      "pu-bienvenida": "Cada fila, una pregunta.",
+    },
+  },
+  {
+    id: "p5-crear-la-boveda-en-dos-pasos",
+    ronda: 12,
+    titulo: "5 · Crear la bóveda, en dos pasos",
+    pregunta: "¿Se entiende qué contraseña es cada una?",
+    porque:
+      "La clave de recuperación se enseña una sola vez, y hoy va en una línea pequeña. Queda grande, en grupos, y sólo hay un botón principal.",
+    mirar: {
+      "pu-estrenar": "Paso 1.",
+      "pu-ceremonia": "Paso 2.",
+    },
+  },
+  {
+    id: "p6-el-historial-por-dias",
+    ronda: 12,
+    titulo: "6 · El historial, por días",
+    pregunta: "¿Una lista seguida, o agrupada?",
+    porque:
+      "«Cifrado» se repite en cada fila y las fechas no dicen el año. Agrupado, lo primero que se lee es el nombre del fichero.",
+    mirar: {
+      "hi-lleno": "Hoy, ayer y los demás días.",
+    },
+  },
+  {
+    id: "p7-la-version-nueva",
+    ronda: 12,
+    titulo: "7 · El aviso de versión nueva",
+    pregunta: "¿Se ve lo bastante?",
+    porque:
+      "Hoy va en la letra más pequeña de la ventana. Sube al tamaño normal, con un fondo suave y «Qué cambia».",
+    pega: "Llama más la atención.",
+    mirar: {
+      "nv-hay": "Hay versión.",
+      "nv-bajando": "Descargando.",
+      "nv-lista": "Lista para instalar.",
+    },
+  },
+  {
+    id: "p8-las-siete",
+    juntas: ["p1-lo-torcido", "p2-la-puerta-de-cada-dia", "p3-la-cuenta-paso-a-paso", "p4-la-bienvenida-en-tabla", "p5-crear-la-boveda-en-dos-pasos", "p6-el-historial-por-dias", "p7-la-version-nueva"],
+    ronda: 12,
+    titulo: "Las siete juntas",
+    pregunta: "Cómo quedaría si las eliges todas.",
+    porque: "Para comprobar que no se estorban.",
+    mirar: Object.fromEntries(
+      ["pu-cerrada", "pu-huella", "pu-casilla", "pu-olvidada", "pu-sugerencia", "pu-bienvenida", "pu-crear-correo", "pu-crear-clave", "pu-crear-floja", "pu-recuperar", "pu-estrenar", "pu-ceremonia", "hi-lleno", "nv-hay", "nv-bajando", "nv-lista"].map((id) => [id, "Todas a la vez."]),
+    ),
+  },
 ];
 
 export const RESERVA = {
@@ -1025,6 +1129,30 @@ export const RONDAS = {
       ["co-llevar", "Llevar una contraseña a otra bóveda", "Propuesta 7."],
       ["co-enviar", "Mandar una copia a otra persona", "Propuestas 1 y 8."],
       ["co-buzon", "Te han mandado", "Una copia, un acceso y un envío que no se abre. Propuestas 1 y 8."],
+    ],
+  },
+  12: {
+    enteras: true,
+    titulo: "Tanda F · Entrar, la cuenta y el historial: siete propuestas",
+    entradilla:
+      "La primera son fallos. Las otras seis son <strong>preguntas sueltas</strong>: puedes elegir una, varias o ninguna, y al final de cada pantalla van todas juntas. Las cuentas y los ficheros son <strong>datos de ejemplo</strong>.",
+    pantallas: [
+      ["pu-cerrada", "La bóveda cerrada", "La pantalla de cada día. Propuestas 1 y 2."],
+      ["pu-huella", "Cerrada, con Touch ID", "Propuesta 2."],
+      ["pu-casilla", "Cerrada, con Touch ID sin activar", "Propuesta 2."],
+      ["pu-olvidada", "«¿La has olvidado?»", "Propuesta 2."],
+      ["pu-sugerencia", "El ofrecimiento de Touch ID", "Propuesta 2."],
+      ["pu-bienvenida", "La bienvenida", "Propuesta 4."],
+      ["pu-crear-correo", "Crear la cuenta: el correo", "Propuestas 1 y 3."],
+      ["pu-crear-clave", "Crear la cuenta: la contraseña", "Propuesta 3."],
+      ["pu-crear-floja", "Crear la cuenta con una contraseña floja", "Propuesta 3."],
+      ["pu-recuperar", "Recuperar la cuenta", "Propuesta 3."],
+      ["pu-estrenar", "Crear la bóveda en este ordenador", "Propuesta 5."],
+      ["pu-ceremonia", "La clave de recuperación", "Propuesta 5."],
+      ["hi-lleno", "El historial", "Propuestas 1 y 6."],
+      ["nv-hay", "Hay una versión nueva", "Propuesta 7."],
+      ["nv-bajando", "Descargándola", "Propuesta 7."],
+      ["nv-lista", "Lista para instalar", "Propuestas 1 y 7."],
     ],
   },
 };

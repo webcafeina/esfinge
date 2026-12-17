@@ -6,6 +6,7 @@ import { expect, test } from "@playwright/test";
 
 import { ESCENAS_DE_AJUSTES, conDatosDeEjemplo, irAAjustes } from "./escenas-de-ajustes";
 import { ESCENAS_DE_PROYECTOS, entradasDeEjemplo, irAProyectos } from "./escenas-de-proyectos";
+import { ESCENAS_DE_PUERTAS, irAPuertas } from "./escenas-de-puertas";
 import { MAESTRA, abrirLaBoveda, laVentana, pasarLaBienvenida, raiz } from "./ayuda-capturas";
 // El catálogo dice de qué ronda es cada candidata, y es el mismo que lee la galería:
 // dos listas de rondas se desalinearían solas, que aquí ya ha costado nueve veces.
@@ -147,7 +148,7 @@ test.describe("Variantes", () => {
       const firma = () =>
         page.evaluate(() => {
           const piezas: string[] = [];
-          for (const zona of [".lateral", ".herramientas", ".contenido"]) {
+          for (const zona of [".lateral", ".herramientas", ".contenido", ".portada", ".novedad"]) {
             for (const e of Array.from(document.querySelectorAll(`${zona}, ${zona} *`))) {
               const clase = (e.className || "").toString().trim().replace(/\s+/g, ".");
               const marca = [
@@ -194,7 +195,7 @@ test.describe("Variantes", () => {
       const firmaEstilo = () =>
         page.evaluate(() => {
           const piezas: string[] = [];
-          for (const e of Array.from(document.querySelectorAll(".contenido *"))) {
+          for (const e of Array.from(document.querySelectorAll(".contenido *, .portada *, .novedad, .novedad *"))) {
             const c = getComputedStyle(e);
             piezas.push(
               [
@@ -303,6 +304,19 @@ test.describe("Variantes", () => {
       await page.setViewportSize(laVentana());
       await page.goto(raiz());
       await pasarLaBienvenida(page);
+
+      // La Tanda F: las puertas, el historial y la banda, con Go contestado de mentira. Van
+      // a la ventana de verdad, que es lo que se discute: qué cabe y dónde cae.
+      const dePuertas = ESCENAS_DE_PUERTAS.filter((id) => ESCENAS.has(id));
+      if (dePuertas.length) {
+        for (const id of dePuertas) {
+          await irAPuertas(page, id);
+          await page.mouse.move(1, 1);
+          await aplicar();
+          await foto(id);
+        }
+        return queHayaHechoAlgo();
+      }
 
       // La Tanda D sólo mira Ajustes, así que no recorre la bóveda. Más alta que la de
       // verdad, para que la pestaña entera quepa en la foto.

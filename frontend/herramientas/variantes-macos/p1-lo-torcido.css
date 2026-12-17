@@ -1,0 +1,3 @@
+:root[data-sistema="darwin"] .portada .grupo input + .nota { margin-top: 6px; }
+:root[data-sistema="darwin"] .medidor + .nota { margin-top: 6px !important; }
+:root[data-sistema="darwin"] .contenido button.armado { color: var(--error); }

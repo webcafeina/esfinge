@@ -1,0 +1,2 @@
+:root[data-sistema="darwin"] .novedad.clara { font-size: 13px; line-height: 16px; padding: 10px 20px; background: var(--relleno-tenue, var(--suave)); }
+:root[data-sistema="darwin"] .novedad.clara .dice { color: var(--tinta); }

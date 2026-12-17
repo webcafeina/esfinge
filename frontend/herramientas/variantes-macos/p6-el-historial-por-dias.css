@@ -1,0 +1,10 @@
+:root[data-sistema="darwin"] .por-dias { display: grid; gap: 8px; }
+:root[data-sistema="darwin"] .barra-historial { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+:root[data-sistema="darwin"] .por-dias h3 { margin: 10px 0 0; font-size: 13px; font-weight: 600; color: var(--tinta); }
+:root[data-sistema="darwin"] .por-dias .historial { background: var(--tarjeta); border: 0; border-radius: 10px; }
+:root[data-sistema="darwin"] .por-dias li { align-items: center; padding: 10px 14px; }
+:root[data-sistema="darwin"] .por-dias .que { width: 16px; height: 16px; color: var(--apagado); flex: none; }
+:root[data-sistema="darwin"] .por-dias .que svg { width: 16px; height: 16px; display: block; }
+:root[data-sistema="darwin"] .por-dias .nombre { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--tinta); }
+:root[data-sistema="darwin"] .por-dias .cuando { white-space: nowrap; }
+:root[data-sistema="darwin"] .por-dias > .nota:last-child { margin-top: 10px; }
