@@ -1626,6 +1626,12 @@ Como Go deja la bóveda abierta entre pruebas, cuarenta y cinco no se enteraban 
 vuelven a teclear la maestra**. Tiró una publicación. Al añadir una prueba a un fichero, mirar dónde cierra
 el bloque, no dónde acaba el fichero.
 
+**Lo que la ventana devuelve antes de montarse se queda sin marco.** La bienvenida y los asistentes son un
+`return` anterior al de la ventana, así que al pasar la barra de título a dibujarla Esfinge (ADR 0066 y
+0073) **se quedaron sin botones de cerrar** en Windows, GNOME y KDE, y en Windows sin poder moverse. Duró de
+la 2.70.0 a la 2.91.0: quien ya tiene bóveda no vuelve a pasar por ahí. Cualquier pantalla a ventana entera
+va dentro de `.ventana` con su `BarraDeTitulo`, y lo vigila `puertas.spec.ts`.
+
 **En las pruebas, «Cifrar» es dos cosas.** Nombra la sección de la barra lateral y el botón que
 cifra, así que los selectores se acotan: `seccion()` mira dentro de `.lateral` y `accion()` dentro de
 `.contenido`. Sin acotar, Playwright encuentra dos y falla por modo estricto.

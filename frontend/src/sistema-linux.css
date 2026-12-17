@@ -1309,6 +1309,23 @@
   display: none;
 }
 
+/* **En la bienvenida y los asistentes no hay barra lateral ni cabecera debajo**, así que
+ * esta capa es la barra entera: el nombre va centrado en la ventana, y es ella la que
+ * recibe el ratón para mover y maximizar. */
+:root[data-sistema="linux"][data-barra="propia"] .sin-panel .barra-titulo {
+  pointer-events: auto;
+}
+
+:root[data-sistema="linux"][data-barra="propia"] .sin-panel .titulo-ventana {
+  width: 100%;
+}
+
+:root[data-sistema="linux"][data-barra="propia"] .sin-panel > .portada {
+  height: auto;
+  margin-top: var(--alto-barra-titulo);
+  padding-top: var(--espacio-3);
+}
+
 /* Los botones de ventana, al final de la cabecera: **círculos**, que es lo que
  * son en Yaru, y no las zonas de clic cuadradas de Windows. Recuperan el puntero
  * y no arrastran la ventana. */

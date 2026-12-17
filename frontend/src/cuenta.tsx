@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Ceremonia } from "./boveda";
-import { CampoClave, Firma, Marca, Segmentado, TarjetaAjuste } from "./componentes";
+import { BarraDeTitulo, CampoClave, Firma, Marca, Segmentado, TarjetaAjuste } from "./componentes";
 import {
   alCambiarLaSincro,
   esfinge,
@@ -110,9 +110,15 @@ export function Bienvenida({
  */
 function Portada({ version, children }: { version: string; children: React.ReactNode }) {
   return (
-    <div className="portada">
-      <div className="portada-cuerpo">{children}</div>
-      <Firma version={version} />
+    <div className="ventana sin-panel">
+      {/* **También aquí, o no hay con qué cerrar la ventana**: donde el marco lo dibuja
+          Esfinge (ADR 0066 y 0073), esta barra es la única que hay. Faltó desde la 2.70.0,
+          y es lo primero que ve quien estrena Esfinge en Windows o en Linux. */}
+      <BarraDeTitulo />
+      <div className="portada">
+        <div className="portada-cuerpo">{children}</div>
+        <Firma version={version} />
+      </div>
     </div>
   );
 }

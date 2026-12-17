@@ -316,11 +316,30 @@ mover; y la huella, que es lo que hay que comparar y es la letra más pequeña.
 
 ## Tanda F · Cuenta, puertas e historial
 
-**Sin empezar** (2026-12-17). Por dónde:
+Auditada el 2026-12-17 con las veintidós escenas de `frontend/e2e/escenas-de-puertas.ts`, en los cuatro
+sistemas y los dos temas.
 
-1. **Auditar con datos dentro**: la bienvenida, los asistentes de crear, entrar y recuperar, crear la bóveda y
-   su clave de recuperación, abrirla con la huella y con la maestra, la banda de versión nueva y el historial
-   lleno y vacío. Las escenas, en un fichero como `frontend/e2e/escenas-de-proyectos.ts`.
-2. **Galería de la ronda 12**, con una candidata por pregunta, y que elija.
-3. Escribirla en los cuatro sistemas, con sus pruebas mutadas, su ADR (la 0084) y la página de resultado.
-   **Publicar se pregunta.**
+**Un fallo de verdad, ya arreglado aparte**: donde el marco lo dibuja Esfinge, la bienvenida y los asistentes
+salían **sin botones de ventana**, y en Windows tampoco se podía mover. Y los enlaces legales iban en el azul
+del navegador, que en oscuro no se lee.
+
+**Lo que está torcido y no hace falta elegir:**
+
+1. **Las notas tocan el campo** en los tres asistentes (0 px medidos), y el nivel de la contraseña, su barra.
+2. **Con la bóveda cerrada, el cursor no está en el campo**: hay que pulsarlo antes de teclear la maestra. Es
+   la pantalla que se ve cada día.
+3. Ese campo es **el único de contraseña sin ojo** para destaparla.
+4. **«Vaciar historial» borra todo con un clic**, sin segundo paso. Es lo único de la ventana que lo hace.
+5. Bajada la versión nueva, **la banda no se puede cerrar**: solo queda «Instalar y reiniciar».
+6. Mientras espera la huella, el botón de la contraseña dice «Abriendo…».
+
+**Lo que se elige**, en la galería de la ronda 12:
+
+- La puerta de cada día va arriba a la izquierda, con tres notas que no son de ese momento.
+- Crear la cuenta pide el código, la contraseña y repetirla a la vez; con una contraseña floja, el botón se sale
+  de la ventana (790 px de 680 en Windows).
+- La bienvenida tiene dos botones principales iguales y ocho viñetas.
+- Crear la bóveda y apuntar la clave de recuperación son un formulario más, sin decir en qué paso se está.
+- La clave de recuperación sale en una línea pequeña, y hay dos botones principales seguidos.
+- El historial repite «Cifrado ·» en cada fila, con fechas sin agrupar y sin año.
+- La banda de versión nueva va en la letra más pequeña de la ventana.

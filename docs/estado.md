@@ -43,8 +43,9 @@ abre.»). Con eso no queda ningún sistema sin ver.
    su Mac**, y aceptar un acceso entre dos cuentas de verdad con la pantalla nueva.
 4. ~~Decidir si quien puede editar un proyecto compartido puede dar acceso a otros.~~ **No** (2026-12-17):
    solo quien lo creó. Se quitó el aviso que decía lo contrario.
-5. **Lo siguiente, la Tanda F**: cuenta, puertas e historial. Sin empezar; los pasos están al final de
-   [`rediseno-ventana.md`](rediseno-ventana.md). Después, la G —el vidrio de verdad— y el inglés (ADR 0069).
+5. **Lo siguiente, la Tanda F**: cuenta, puertas e historial. **Auditada** (al final de
+   [`rediseno-ventana.md`](rediseno-ventana.md)); de ahí salió un arreglo sin publicar —los botones de ventana
+   que faltaban en la bienvenida— y toca la galería de la ronda 12. Después, la G —el vidrio de verdad— y el inglés (ADR 0069).
 
 ## La Tanda D, publicada en la 2.90.0 (2026-12-17)
 

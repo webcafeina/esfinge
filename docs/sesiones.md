@@ -5,6 +5,13 @@ dejó aunque se pierda la conversación.
 
 Plantilla al final.
 
+## 2026-12-17 (noche) — La Tanda F: la auditoría, y la puerta que no se podía cerrar
+
+- **Auditadas la cuenta, las puertas y el historial** con veintidós escenas de mentira, sin crear ninguna
+  bóveda. Lo visto está en `rediseno-ventana.md`.
+- **Arreglado un fallo de la 2.70.0**: la bienvenida y los asistentes no tenían botones de ventana en Windows,
+  GNOME ni KDE. Y los enlaces legales, que en oscuro no se leían.
+
 ## 2026-12-17 (tarde) · La 2.90.1 y la Tanda E escrita
 
 - **Publicada la 2.90.1** y el VPS al día, leyendo Tempero. La primera pasada no salió: GitHub no tenía Mac

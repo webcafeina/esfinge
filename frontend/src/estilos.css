@@ -2663,6 +2663,19 @@ select {
   --wails-draggable: drag;
 }
 
+/* Sin barra lateral, ocupa todas las columnas que tenga la ventana en ese sistema. */
+.ventana > .portada {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  min-height: 0;
+}
+
+/* Los enlaces legales, en el color del texto: el azul del navegador no se lee sobre el
+ * fondo oscuro, y son justo lo que hay que poder leer antes de aceptar. */
+.portada .nota a {
+  color: var(--tinta);
+}
+
 .portada button,
 .portada input,
 .portada select,
@@ -2675,6 +2688,8 @@ select {
 
 :root[data-sistema="windows"] .portada {
   --wails-draggable: no-drag;
+  /* El hueco de arriba ya lo pone la barra de título. */
+  padding-top: var(--espacio-3);
 }
 
 .portada-cuerpo {
