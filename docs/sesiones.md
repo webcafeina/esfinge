@@ -9,6 +9,12 @@ Plantilla al final.
 
 - **Auditadas la cuenta, las puertas y el historial** con veintidós escenas de mentira, sin crear ninguna
   bóveda. Lo visto está en `rediseno-ventana.md`.
+- **Eligió las siete de la ronda 12** y están escritas (ADR 0084), en los cuatro sistemas.
+- **Lo que solo se vio en las capturas**: en GNOME y KDE la puerta salía estirada a todo el panel, y la
+  bienvenida no cabía entera en Windows ni en GNOME. Las dos tienen su prueba.
+- **La clave de recuperación en rejilla se copiaba partida en ocho líneas** al seleccionarla con el ratón. Se
+  vio pensando en quién la copia, no en la captura, donde se veía perfecta.
+- **Publicada la 2.91.1** con el arreglo de abajo, y el VPS al día.
 - **Arreglado un fallo de la 2.70.0**: la bienvenida y los asistentes no tenían botones de ventana en Windows,
   GNOME ni KDE. Y los enlaces legales, que en oscuro no se leían.
 

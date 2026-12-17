@@ -97,6 +97,7 @@ Cada ficha lleva Contexto, Decisión, Alternativas descartadas, Consecuencias y 
 | [0081](adr/0081-cifrar-o-descifrar.md) | «Cifrar o descifrar», una sección; y la tarjeta contiene la pantalla | 2026-12-14 | Una fila en vez de dos, con **un solo conmutador** dentro de la tarjeta —uno, para que la selección se deslice— y **dos mitades montadas**, para que el secreto no cambie de campo al conmutar. El botón pasa a ser el pie de la tarjeta, el error va **pegado al campo de la clave**, al descifrar **no se mide** la clave y cada control mide lo suyo. El marcado es de los cuatro sistemas; la pintura, de macOS. |
 | [0082](adr/0082-ajustes-por-filas.md) | Ajustes, por filas: General, la bóveda en tres tarjetas y los canales sin tripas | 2026-12-16 | «General» sustituye a Apariencia y Actualizaciones y es donde se abre; la bóveda se parte en **lo que se ajusta, lo que se hace una vez y borrarla**; lo que se lee una vez va detrás de un botón y **lo que va mal, no**; la cuenta y el registro, en filas. La marca se va de Ajustes. |
 | [0083](adr/0083-proyectos-y-compartir.md) | Proyectos y compartir: un «•••» por fila, el acceso en su pantalla y la huella en grande | 2026-12-17 | aceptada · matiza la 0050 |
+| [0084](adr/0084-cuenta-puertas-e-historial.md) | La cuenta por pasos, la bóveda cerrada como puerta y el historial por días | 2026-12-17 | aceptada |
 
 ## Cuándo escribir una
 

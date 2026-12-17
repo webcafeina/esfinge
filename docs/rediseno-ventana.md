@@ -323,6 +323,9 @@ sistemas y los dos temas.
 salían **sin botones de ventana**, y en Windows tampoco se podía mover. Y los enlaces legales iban en el azul
 del navegador, que en oscuro no se lee.
 
+**Eligió las siete propuestas y están escritas** ([ADR 0084](adr/0084-cuenta-puertas-e-historial.md)), con lo
+torcido arreglado. Lo que sigue es cómo estaba.
+
 **Lo que está torcido y no hace falta elegir:**
 
 1. **Las notas tocan el campo** en los tres asistentes (0 px medidos), y el nivel de la contraseña, su barra.

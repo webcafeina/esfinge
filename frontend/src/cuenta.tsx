@@ -771,7 +771,11 @@ function RecuperarCuenta({
       ) : (
         <Cabecera
           titulo="Recuperar tu cuenta"
-          texto="Con el código que te mandaremos y tu clave de recuperación, pondrás una contraseña nueva."
+          texto={
+            paso === "correo"
+              ? "Con el código que te mandaremos y tu clave de recuperación, pondrás una contraseña nueva."
+              : "Con las dos cosas podrás poner una contraseña nueva."
+          }
         />
       )}
       <Pasos nombres={["Correo", "Clave", "Contraseña"]} en={{ correo: 0, clave: 1, nueva: 2 }[paso]} />

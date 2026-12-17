@@ -43,9 +43,13 @@ abre.»). Con eso no queda ningún sistema sin ver.
    Mac: «todo correcto»**. Falta aceptar un acceso entre dos cuentas de verdad con la pantalla nueva.
 4. ~~Decidir si quien puede editar un proyecto compartido puede dar acceso a otros.~~ **No** (2026-12-17):
    solo quien lo creó. Se quitó el aviso que decía lo contrario.
-5. **Lo siguiente, la Tanda F**: cuenta, puertas e historial. **Auditada** (al final de
-   [`rediseno-ventana.md`](rediseno-ventana.md)); de ahí salió un arreglo sin publicar —los botones de ventana
-   que faltaban en la bienvenida— y toca la galería de la ronda 12. Después, la G —el vidrio de verdad— y el inglés (ADR 0069).
+5. ~~Los botones de ventana que faltaban en la bienvenida.~~ **Publicado en la 2.91.1 el 2026-12-17**, con su
+   sí: todos los trabajos en verde, el VPS al día leyendo Tempero, Chrome y Chocolatey la admitieron y la
+   revisan, y winget es el PR 509712.
+6. ~~Que elija sobre la galería de la ronda 12.~~ **Eligió las siete** («me quedo con todo»).
+7. **La Tanda F está escrita** ([ADR 0084](adr/0084-cuenta-puertas-e-historial.md)) **y sin publicar**: falta
+   que vea la página de resultado y diga si sale. Sería la 2.92.0.
+8. Después, la Tanda G —el vidrio de verdad— y el inglés (ADR 0069).
 
 ## La Tanda D, publicada en la 2.90.0 (2026-12-17)
 
