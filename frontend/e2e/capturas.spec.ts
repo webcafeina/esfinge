@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { enElMenu } from "./escenas-de-proyectos";
 
 import {
   CARPETA,
@@ -380,7 +381,7 @@ test.describe("Capturas", () => {
     await page.locator(".lateral").getByRole("button", { name: "Proyectos", exact: true }).click();
     await page.waitForTimeout(300);
     await foto("9a-proyectos-vacio");
-    await boton("Nueva bóveda de proyecto").click();
+    await boton("Nuevo proyecto").click();
     // **El nombre lleva el tema dentro.** El Go es uno y los proyectos se quedan
     // entre tandas y **entre temas**, así que con «Acme» a secas el segundo tema
     // creaba un segundo proyecto con el mismo nombre y el clic de abajo fallaba por
@@ -395,10 +396,10 @@ test.describe("Capturas", () => {
     await foto("9c-proyectos-con-uno");
 
     // Lo que se hace con un proyecto al acabarlo (ADR 0051).
-    await page.locator(".panel:visible .proyectos li").first().getByRole("button", { name: "Al acabar…" }).click();
+    await enElMenu(page, proyecto, "Al acabar…");
     await page.waitForTimeout(250);
     await foto("9e-al-acabar");
-    await boton("Entregársela al cliente").click();
+    await boton("Entregársela al cliente…").click();
     await page.locator('.panel:visible input[type="password"]').first().fill("la del cliente");
     await page.waitForTimeout(250);
     await foto("9f-entregar");
@@ -416,7 +417,7 @@ test.describe("Capturas", () => {
     // otra acción del formulario. Nada de eso lo dice una aserción.
     await aLaLista();
     await page.locator(".lateral").getByRole("button", { name: "Proyectos", exact: true }).click();
-    await page.locator(".panel:visible .proyectos").getByRole("button", { name: new RegExp(proyecto) }).click();
+    await page.locator(".panel:visible .proyectos").getByRole("button", { name: new RegExp(`^${proyecto}`) }).click();
     await page.locator("#boveda-buscar").waitFor({ timeout: 20_000 });
     await page.waitForTimeout(400);
     await foto("9g-dentro-del-proyecto");

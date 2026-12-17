@@ -5,6 +5,19 @@ dejó aunque se pierda la conversación.
 
 Plantilla al final.
 
+## 2026-12-17 (tarde) · La 2.90.1 y la Tanda E escrita
+
+- **Publicada la 2.90.1** y el VPS al día, leyendo Tempero. La primera pasada no salió: GitHub no tenía Mac
+  libre para la imagen de disco. Se relanzó solo ese trabajo.
+- **Eligió las ocho de la ronda 11** y están escritas (ADR 0083), en los cuatro sistemas.
+- **Un fallo lo cazó una prueba nueva**: el menú «•••» no cogía el foco al abrirse, porque se le pedía
+  cuando aún estaba escondido. Y otro, la segunda pasada: la inercia del desplazamiento lo cerraba.
+- **Lo que solo se vio en las capturas** tiene ahora su prueba en los cinco aspectos: el proyecto dormido
+  apagado en GNOME, la segunda línea en negrita y la bóveda elegida que en oscuro no se distinguía.
+- **Dos tandas rojas enteras por servidores viejos** de una tanda cortada (`deuda.md`).
+- **Quien puede editar no puede dar acceso a otros**, y tres fichas y dos avisos decían que sí. Preguntado:
+  «prefiero que siga sin poder hacerlo». Corregido todo.
+
 ## 2026-12-17 (mediodía) · Archivar perdía la bóveda, y empieza la Tanda E
 
 - **Visto leyendo las pantallas de proyectos para la auditoría**: `ArchivarProyecto` borraba el fichero sin
@@ -16,7 +29,7 @@ Plantilla al final.
   en la ventana de ida y vuelta mirando **lo que hay dentro**.
 - **La prueba suelta que cae en `make e2e` ya tiene causa**: los cambios de red de Docker, reproducidos a
   propósito (`deuda.md`). Es lo que la entrada de esta mañana dejaba sin probar.
-- **Galería de la Tanda E enseñada** (ronda 11, ocho propuestas): <https://claude.ai/artifact/4HmG81QqL8PHf1zVkSMsu8>, privada. **Falta que elija.**
+- **Galería de la Tanda E enseñada** (ronda 11, ocho propuestas): <https://claude.ai/artifact/4HmG81QqL8PHf1zVkSMsu8>, privada. Eligió las ocho.
 - **Tanda E**: diez pantallas con datos dentro, auditoría en `rediseno-ventana.md` y ocho propuestas (ronda 11).
 
 ## 2026-12-17 · La Tanda D, comprobada

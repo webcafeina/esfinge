@@ -735,7 +735,7 @@ Cuatro cosas más que lo acotan:
   subir. Marcando el segundo interruptor de un proyecto pasa a poder **crear y cambiar** credenciales de esa
   bóveda —y solo de ésa— **sin que nadie lo apruebe**, porque allí no hay ventana donde aprobar nada; queda
   apuntado. Lo que eso cuesta, dicho entero: quien entre en ese equipo puede **cambiar lo que usan tus
-  clientes** y **dar acceso a otras cuentas**, que con solo ver no puede.
+  clientes**, que con solo ver no puede. Dar acceso a otras cuentas, no: eso es de quien creó el proyecto.
   **Y la consecuencia del registro se da la vuelta**: con solo ver, lo que `ejecutar` apunta **se queda en su
   copia y no llega al Mac**; con escritura, **sí llega**, porque el registro vive dentro del cuerpo cifrado y
   el cuerpo sube.

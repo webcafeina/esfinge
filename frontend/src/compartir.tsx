@@ -10,6 +10,7 @@
  */
 
 import { useEffect, useState } from "react";
+import { HuellaGrande } from "./componentes";
 import { esfinge, type EntradaBoveda, type EnvioEsperando, type EnvioRecibido } from "./puente";
 
 /**
@@ -24,7 +25,7 @@ const MANDADA =
   "Si ya tiene cuenta de Esfinge, la copia le espera en su buzón. Si no, le hemos mandado una invitación " +
   "y se le entregará sola en cuanto cree la suya.";
 
-/** La huella, en su tipografía y partida como se dicta. */
+/** La tuya, dentro de una frase. La que hay que comparar va en `HuellaGrande`. */
 function Huella({ valor }: { valor: string }) {
   return <code className="huella seleccionable">{valor}</code>;
 }
@@ -140,9 +141,7 @@ export function Compartir({
       {huella && (
         <>
           <p className="nota">Su huella es:</p>
-          <p>
-            <Huella valor={huella} />
-          </p>
+          <HuellaGrande valor={huella} />
           <p className="aviso">
             <strong>Compárala con quien va a recibirla</strong>, por teléfono o en persona. Si no
             coincide, no la mandes.
@@ -258,33 +257,31 @@ export function Buzon({
                     ? `Acceso a «${e.titulo || "un proyecto"}»`
                     : e.titulo || "Sin título"}
               </span>
-              <span className="nota">
-                {e.error ? (
-                  e.error
-                ) : (
-                  <>
-                    {/* **El correo primero, y dicho como lo que es.** Con solo la huella,
-                        quien recibe un acceso no sabe qué está aceptando —lo dijo el
-                        cliente al recibir el primero—. Pero el correo lo escribe quien
-                        manda y no lo comprueba nadie, así que **«dice ser»** no es una
-                        floritura: enseñarlo como un hecho sería enseñar a fiarse de un
-                        remitente, que es justo lo que un gestor de contraseñas tiene que
-                        desenseñar. Lo que prueba sigue siendo la huella, y va detrás. */}
-                    {e.diceSer ? (
+              {e.error ? (
+                <span className="nota">{e.error}</span>
+              ) : (
+                <>
+                  {/* **El correo, dicho como lo que es.** Lo escribe quien manda y no lo
+                      comprueba nadie, así que «dice ser» no es una floritura: enseñarlo
+                      como un hecho sería enseñar a fiarse de un remitente. Lo que prueba
+                      es la huella, y va detrás, en grande.
+
+                      **Y lo que se podrá hacer dentro, antes de aceptar**: entrar en una
+                      bóveda que solo se puede mirar no es lo mismo. */}
+                  <span className="nota">
+                    {e.diceSer && (
                       <>
-                        Dice ser <strong>{e.diceSer}</strong> ·{" "}
+                        Dice ser <strong>{e.diceSer}</strong>.{" "}
                       </>
-                    ) : (
-                      "De "
                     )}
-                    <Huella valor={e.huella} />
-                    {/* **Lo que se podrá hacer dentro, antes de aceptar.** Entrar en una
-                        bóveda que solo se puede mirar no es lo mismo que entrar en una
-                        donde se escribe, y enterarse después es tarde. */}
-                    {e.acceso && (e.permiso === "ver" ? " · Solo podrás verla" : " · Podrás editarla")}
-                  </>
-                )}
-              </span>
+                    {e.acceso
+                      ? `${e.permiso === "ver" ? "Solo podrás verla" : "Podrás editarla"}. `
+                      : "Es una copia. "}
+                    La huella de quien lo manda:
+                  </span>
+                  <HuellaGrande valor={e.huella} />
+                </>
+              )}
               <span className="acciones">
                 {!e.error && (
                   <button

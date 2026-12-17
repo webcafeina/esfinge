@@ -246,15 +246,26 @@ body {
   color: currentColor;
 }
 
-/* La fila de la bóveda, con el proyecto abierto debajo del rótulo.
- *
- * Dos cosas que este bloque tiene que decir porque son trampas de la casa: la fila
- * mide «--alto-fila» clavados y dos líneas no caben, así que aquí la altura es
- * automática; y la columna y su texto llevan «min-width: 0» y recorte, porque en un
- * contenedor flexible lo que no lo lleva empuja al candado fuera de la barra. */
-.lateral button.con-proyecto {
+/* **El proyecto abierto, colgando de «Proyectos»** (ADR 0083). El nombre es de otro y
+ * puede ser largo: se recorta, que si no empuja el candado fuera de la barra. */
+/* La sangría va en el icono y no en el relleno del botón: el relleno lo escribe cada
+ * sistema en su hoja, y entonces ahí se perdía. */
+.lateral button.proyecto-abierto > .icono {
+  margin-left: 16px;
+}
+
+.lateral .corto {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* «Personal» esperando el segundo clic para salir del proyecto: dos renglones, así que el
+ * alto es el suyo y no el de una fila. */
+.lateral button.armada {
   height: auto;
-  padding: 5px 10px;
+  padding-block: 5px;
 }
 
 /* **La cabecera de un grupo de la barra lateral** (2026-12-10, elegido por el cliente
@@ -289,22 +300,13 @@ body {
   line-height: 1.25;
 }
 
-/* **No hay color nuevo aquí.** En apagado sobre la barra —la pareja que ya mide
- * `contraste_test.go`— y, en la fila activa, en el color de la propia fila: el
- * fondo de ésa es el oro, donde el apagado no está medido y no se leería. Lo que
- * separa esta línea del rótulo es el tamaño, no el color. */
-.lateral .proyecto-activo {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
+/* En apagado sobre la barra, que es la pareja que ya mide `contraste_test.go`. */
+.lateral .pie-de-fila {
+  line-height: 1.1;
   white-space: nowrap;
   color: var(--apagado);
   font-size: var(--texto-chico);
   font-weight: 400;
-}
-
-.lateral button[aria-current="page"] .proyecto-activo {
-  color: currentColor;
 }
 
 /* El candado de la bóveda, a la derecha de su fila: más pequeño que el icono de
@@ -1954,39 +1956,64 @@ p {
   }
 }
 
-/* **La fila de una compartida retirada** (ADR 0053): donde iba el botón de abrir va
- * el aviso de que ya no está, así que tiene que ocupar su sitio —`flex: 1` con el
- * mismo suelo— o el botón de quitarla se le pega y la frase se parte por donde caiga.
- * Y `min-width` de verdad y no cero, que es la lección del nombre que se encogía
- * hasta desaparecer: aquí lo que desaparecería es la única explicación que hay. */
-.proyectos li.retirada .aviso {
-  /* **Línea propia, no media fila.** Compartiéndola con el botón de quitarla, el
-   * aviso se lee apretado: son dos frases y una lleva el nombre de la bóveda, así que
-   * en cuanto la tipografía del sistema es un poco más ancha que la de aquí se
-   * amontona. Lo vio el cliente en su Mac con la 2.42.0; en la captura de Chromium en
-   * Linux salía holgado, que es por lo que no se vio antes.
-   *
-   * Con `flex-basis: 100%` el botón baja debajo, que es lo que ya hace el bloque de
-   * acciones de un proyecto cuando no cabe. */
-  flex: 1 0 100%;
-}
-
-/* Y el botón se va a la derecha, como las acciones del resto de las listas. */
-.proyectos li.retirada .discreto {
-  margin-left: auto;
-}
-
-/* Los botones de un proyecto, **como un bloque**: o caben todos en la fila o bajan
- * todos juntos. Sueltos eran columnas del `flex` del `li` y la fila se partía por donde
- * cayera —con el proyecto abierto son tres y el último se iba solo a la segunda línea,
- * debajo del nombre—. Con `margin-left: auto` se van a la derecha, que es donde están
- * las acciones en el resto de las listas. */
-.acciones-proyecto {
+/* **El nombre entero arriba y el estado debajo** (ADR 0083). En una línea, los tres
+ * enlaces de la fila ocupaban más que el nombre y lo cortaban. */
+.dos-lineas {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.dos-lineas .estado {
+  display: flex;
   align-items: center;
-  gap: var(--espacio-2);
+  gap: 5px;
+  font-size: var(--texto-chico);
+  line-height: 1.3;
+  font-weight: 400;
+  color: var(--apagado);
+}
+
+/* Lo que se le puede hacer a una fila va a la derecha, también si no cabe y baja. */
+.proyectos li > .discreto {
   margin-left: auto;
+}
+
+/* El «•••». Plano hasta que se pasa por encima, como el de la ventana. */
+.menu-de-fila {
+  flex: none;
+}
+
+.mas-acciones {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--apagado);
+}
+
+.mas-acciones:hover:not(:disabled),
+.mas-acciones[aria-expanded="true"] {
+  background: var(--barra-encima);
+  color: var(--tinta);
+}
+
+.mas-acciones svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+/* Lo coloca el componente, en coordenadas de la ventana. */
+.menu-de-fila .emergente-menu {
+  inset: auto;
+  min-width: 190px;
 }
 
 .abrir-proyecto {
@@ -2053,16 +2080,14 @@ p {
 /* Lo que se hace con un proyecto al acabarlo (ADR 0051). Va **dentro de su fila**,
  * en una segunda línea, para que se vea de qué proyecto se está hablando: una
  * tarjeta flotante con tres botones destructivos y sin nombre delante es justo lo
- * que no hay que hacer. Colores de siempre: la superficie suave y el aviso con su
- * par ya medido. */
+ * que no hay que hacer. */
 .al-acabar {
   flex-basis: 100%;
   display: flex;
   flex-direction: column;
   gap: var(--espacio-2);
-  padding: var(--espacio-3);
-  border-top: 0.5px solid var(--filete);
-  background: var(--suave);
+  /* Alineado con el nombre del proyecto, que es de quien se habla: el icono y su hueco. */
+  padding: 0 0 var(--espacio-3) calc(var(--espacio-3) * 2 + 16px);
 }
 
 .al-acabar h3 {
@@ -2074,47 +2099,69 @@ p {
   margin: 0;
 }
 
-/* **El bloque de quién tiene acceso, igual que el de «Al acabar…»** (ADR 0052): los
- * dos se despliegan dentro de una fila y los dos tienen que irse a una segunda línea,
- * que es lo que hace el `flex-basis: 100%` con el `flex-wrap` del `li`. Sin eso
- * entrarían como una columna más y aplastarían el nombre, que ya pasó una vez y se
- * vio en una captura. */
-.el-acceso {
-  flex-basis: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: var(--espacio-2);
-  padding: var(--espacio-3);
-  border-top: 0.5px solid var(--filete);
-  background: var(--suave);
+/* El permiso de una persona, al lado de lo que se le puede hacer. */
+.personas .permiso {
+  color: var(--apagado);
 }
 
-.el-acceso .botones {
+.dar-acceso .botones {
   margin: 0;
 }
 
-.titulares {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--espacio-2);
+.dar-acceso select + .nota {
+  margin-top: var(--espacio-1);
 }
 
-.titulares li {
+/* A qué bóveda se lleva una entrada: se elige la fila y luego se decide qué hacer. El
+ * botón de opción es de verdad y va escondido; lo que se ve es la marca. */
+.elegible {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--espacio-2);
+  gap: var(--espacio-3);
+  flex: 1;
+  min-width: 0;
+  min-height: var(--alto-fila);
+  margin: 0;
+  padding: var(--espacio-2) var(--espacio-3);
+  cursor: default;
 }
 
-.titulares .nombre {
+.elegible input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.elegible .icono {
+  color: var(--apagado);
+}
+
+.elegible .nombre {
   flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.elegible .marca-elegida {
+  visibility: hidden;
+}
+
+.elegible input:checked ~ .marca-elegida {
+  visibility: visible;
+}
+
+.elegible:has(input:focus-visible) {
+  outline: 2px solid var(--acento);
+  outline-offset: -2px;
+}
+
+/* Con la tinta y no con `--barra-encima`: en oscuro, ésa es casi la de la tarjeta y la
+ * fila elegida no se distinguía. */
+.proyectos li[data-elegida="si"] {
+  background-color: color-mix(in srgb, var(--tinta) 10%, transparent);
 }
 
 /* Lo que me han compartido, en su propio grupo y no mezclado con lo mío. */
@@ -2190,15 +2237,46 @@ p {
   white-space: nowrap;
 }
 
-/* **En el buzón la nota no es un plazo corto, es una huella.** «De
- * DRD8-…-… · Podrás editarla» son treinta y pico caracteres que con `nowrap` no se
- * pueden partir, así que empujaban las acciones fuera de la fila y **el botón salía
- * cortado por el margen derecho** —lo vio el cliente al aceptar un acceso
- * (2026-10-06)—. Aquí la nota se parte y cede sitio; en la papelera sigue en una línea,
- * que es lo que se compara de un vistazo al bajar por la lista. */
-.lista-papelera.buzon .nota {
+/* **El buzón son tarjetas y no una lista** (ADR 0083): cada envío es una decisión, y lo que
+ * hay que leer antes de tomarla —quién dice ser y su huella— no cabe en una fila. */
+.lista-papelera.buzon {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  background: none;
+}
+
+.lista-papelera.buzon li {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espacio-1);
+  padding: var(--espacio-3);
+  border: 0;
+  border-radius: var(--radio-grande);
+  background: var(--tarjeta);
+}
+
+.lista-papelera.buzon .nombre {
+  font-weight: 600;
   white-space: normal;
-  min-width: 0;
+}
+
+.lista-papelera.buzon .nota {
+  margin: 0;
+  white-space: normal;
+}
+
+.lista-papelera.buzon .huella-grande {
+  padding: var(--espacio-1) 0;
+  background: none;
+  font-size: var(--texto);
+}
+
+.lista-papelera.buzon .acciones {
+  margin: var(--espacio-1) 0 0;
 }
 
 .lista-papelera .acciones {
@@ -2222,6 +2300,22 @@ p {
   font-size: var(--texto-chico);
   letter-spacing: 0.04em;
   word-break: break-all;
+}
+
+/* La que hay que comparar: entera, en grupos y en columnas fijas, para no perder el sitio
+ * leyéndola por teléfono. Son siete grupos, así que cuatro y tres. */
+.huella-grande {
+  display: grid;
+  grid-template-columns: repeat(4, max-content);
+  gap: var(--espacio-1) var(--espacio-4);
+  padding: var(--espacio-3);
+  border-radius: var(--radio);
+  background: var(--suave);
+  color: var(--cuerpo);
+  font-family: var(--fuente-mono);
+  font-size: calc(var(--texto) * 1.25);
+  font-weight: 600;
+  letter-spacing: 0.04em;
 }
 
 /* Un dato de una entrada. No es un campo: no se edita aquí, se lee. Por eso no

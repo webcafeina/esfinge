@@ -24,8 +24,8 @@ export const ESCENAS_DE_PROYECTOS = [
 export type EscenaDeProyectos = (typeof ESCENAS_DE_PROYECTOS)[number];
 
 const HACE = (dias: number) => new Date(Date.now() - dias * 86_400_000).toISOString();
-const HUELLA = "7F3K-9QXM-2B8D-HT4W-5NRC-J6VP";
-const OTRA = "K2WD-84TN-QX7B-3MHF-9CJR-V5PA";
+const HUELLA = "7F3K-9QXM-2B8D-HT4W-5NRC-J6VP-80GE";
+const OTRA = "K2WD-84TN-QX7B-3MHF-9CJR-V5PA-1SZ6";
 
 const proyecto = (ref: string, nombre: string, dias: number, mas = {}) => ({
   ref, nombre, creado: HACE(90), usado: dias < 0 ? "" : HACE(dias),
@@ -122,6 +122,13 @@ export async function entradasDeEjemplo(page: Page) {
   });
 }
 
+/** Pide algo del «•••» de una fila. */
+export async function enElMenu(page: Page, nombre: string, orden: string) {
+  const fila = page.locator(".contenido .panel:visible .proyectos li").filter({ hasText: nombre }).first();
+  await fila.getByRole("button", { name: /^Más acciones/ }).click();
+  await fila.getByRole("menuitem", { name: orden, exact: true }).click();
+}
+
 const ABIERTO = "Panadería Horno Viejo";
 
 /** Deja esa pantalla delante, **recargando antes**: las maquetas cuelgan nodos que no son de React. */
@@ -140,24 +147,26 @@ export async function irAProyectos(page: Page, escena: EscenaDeProyectos, extra 
     await filas.nth(3).waitFor({ timeout: 20_000 });
     if (escena === "pr-lista") return;
     if (dentroDeUno) {
-      await boton("Quién tiene acceso…").click();
-      await panel.locator(".titulares li").nth(2).waitFor();
+      await enElMenu(page, ABIERTO, "Quién tiene acceso…");
+      await panel.locator(".personas .ajuste").nth(2).waitFor();
       if (escena === "pr-dar") {
+        await boton("Dar acceso a otra persona…").click();
         await page.locator("#acceso-correo").fill("nuria@ejemplo.com");
         await boton("Ver su huella").click();
         await page.locator("#acceso-permiso").waitFor();
       }
       return;
     }
-    await filas.nth(1).getByRole("button", { name: "Al acabar…" }).click();
+    await enElMenu(page, "Clínica Dental Sonría", "Al acabar…");
     await panel.locator(".al-acabar").waitFor();
-    if (escena === "pr-entregar") await boton("Entregársela al cliente").click();
-    if (escena === "pr-borrar") await boton("Borrarla").click();
+    if (escena === "pr-entregar") await boton("Entregársela al cliente…").click();
+    if (escena === "pr-borrar") await boton("Borrarla…").click();
     if (escena !== "pr-acabar") await panel.locator(".al-acabar input").waitFor();
     return;
   }
 
-  await lateral("Personal").click();
+  // Con un proyecto abierto se entra por su fila: «Personal» es salir de él.
+  await (dentroDeUno ? page.locator(".lateral .proyecto-abierto") : lateral("Personal")).click();
   await page.locator(".lista-boveda li, .lista-boveda button").first().waitFor({ timeout: 20_000 });
   if (escena === "pr-dentro") return;
   if (escena === "co-buzon") {
@@ -168,7 +177,8 @@ export async function irAProyectos(page: Page, escena: EscenaDeProyectos, extra 
   await page.locator(".lista-boveda").getByText("Brevo").first().click();
   if (escena === "co-llevar") {
     await boton("Llevar a otra bóveda").click();
-    await panel.locator(".proyectos li").first().waitFor();
+    await panel.locator(".elegible").filter({ hasText: "Clínica" }).click();
+    await boton("Mover a Clínica Dental Sonría").waitFor();
     return;
   }
   await boton("Compartir").click();

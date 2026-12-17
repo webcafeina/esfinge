@@ -981,3 +981,23 @@
 :root[data-sistema="windows"] .panel:has(> .con-ficha) > *:not(.con-ficha) {
   display: none;
 }
+
+/* ------------------------------------------------- lo que cuelga de una fila
+ *
+ * «Al acabar…» (ADR 0083) se despliega dentro de la fila de su proyecto, así que sus tres
+ * filas son parte de ella y no tarjetas de ajuste. */
+:root[data-sistema="windows"] .al-acabar > .ajuste {
+  padding-inline: 0;
+  border: 0;
+  background: none;
+}
+
+:root[data-sistema="windows"] .al-acabar > .ajuste + .ajuste {
+  border-top: 1px solid var(--filete);
+  border-radius: 0;
+}
+
+/* Y cada envío del buzón es una tarjeta de las de aquí, con su trazo. */
+:root[data-sistema="windows"] .buzon li {
+  border: 1px solid var(--filete);
+}

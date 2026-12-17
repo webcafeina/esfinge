@@ -602,8 +602,8 @@ func TestLaClaveDeBovedaNoSeUsaComoPruebaDeQueEstaAbierta(t *testing.T) {
 // que recorre quien da el acceso—. Sin esto, migrar una bóveda arreglaría las ranuras
 // que ya estaban y el siguiente acceso volvería a regalar la clave de bóveda.
 //
-// Y con ello lo que la ADR 0052 dice y hasta hoy el código no permitía: **un titular con
-// permiso de editar puede dar acceso a otra persona**. Antes `PonerAcceso` exigía la
+// Y con ello, que **el formato** deja a un titular con permiso de editar dar acceso a otra
+// persona. La ventana y el servidor no, a propósito (2026-12-17). Antes `PonerAcceso` exigía la
 // clave de bóveda, que es precisamente lo que un titular no tiene.
 func TestDarAccesoEnElFormato2SellaLaCadena(t *testing.T) {
 	_, ruta, llave := personalYProyecto(t)

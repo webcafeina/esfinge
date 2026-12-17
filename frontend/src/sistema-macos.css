@@ -1005,14 +1005,85 @@
   margin-top: 8px;
 }
 
-/* --------------------------------------------- la fila de un proyecto que parte
+/* ------------------------------------------- lo que se despliega en una fila
  *
- * Con la bóveda abierta la fila lleva el nombre, el estado y tres botones, y salta
- * de línea. Los botones se iban **a la derecha**, descolgados del nombre: en macOS
- * lo que cuelga de una fila se alinea con ella. */
+ * Las tres cosas que se hacen al acabar un proyecto (ADR 0083). Van en la misma
+ * superficie que la fila y alineadas con su nombre, sin otra tarjeta dentro. */
 :root[data-sistema="darwin"] .proyectos li > .al-acabar {
-  margin-left: 0;
-  justify-content: flex-start;
+  padding: 0 0 10px 36px;
+}
+
+:root[data-sistema="darwin"] .al-acabar > .ajuste {
+  padding-inline: 0;
+  background-color: transparent;
+}
+
+:root[data-sistema="darwin"] .al-acabar > .ajuste + .ajuste {
+  margin-top: calc(-1 * var(--espacio-2));
+  background-size: 100% 1px;
+  background-position: 0 0;
+}
+
+/* El renglón del estado es texto secundario: once, como las notas de Ajustes. */
+:root[data-sistema="darwin"] .dos-lineas .estado {
+  font-size: 11px;
+  line-height: 14px;
+}
+
+/* Y la huella, en la superficie de un grupo; dentro de uno, sobre el lienzo. */
+:root[data-sistema="darwin"] .huella-grande {
+  padding: 12px 14px;
+  border-radius: var(--radio-grande);
+  background: var(--tarjeta);
+  font-size: 17px;
+  line-height: 24px;
+}
+
+:root[data-sistema="darwin"] .buzon .huella-grande {
+  padding: 4px 0;
+  background: none;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+/* El menú de una fila, como cualquiera de macOS: un escalón por encima de la lista, con su sombra, y la
+ * orden que se va a dar rellena del acento. */
+:root[data-sistema="darwin"] .emergente-menu {
+  gap: 0;
+  padding: 5px;
+  border-radius: 10px;
+  background: var(--boton);
+  box-shadow: 0 0 0 0.5px var(--filete), 0 8px 24px rgb(0 0 0 / 0.22);
+}
+
+:root[data-sistema="darwin"] .emergente-menu button {
+  padding: 4px 9px;
+  border-radius: 5px;
+}
+
+:root[data-sistema="darwin"] .emergente-menu button:is(:hover, :focus-visible) {
+  background: var(--relleno);
+  color: var(--sobre-acento);
+  outline: none;
+}
+
+/* Las listas que no son la de la bóveda —la papelera, lo que espera para salir— llevan
+ * la misma superficie que las demás. */
+:root[data-sistema="darwin"] .lista-papelera:not(.buzon) {
+  border: 0;
+  border-radius: var(--radio-grande);
+  background: var(--tarjeta);
+}
+
+:root[data-sistema="darwin"] .panel > h3 {
+  margin-bottom: -12px;
+  font-size: var(--texto);
+  line-height: 16px;
+}
+
+:root[data-sistema="darwin"] .bloque .huella-grande {
+  margin-block: 5px 8px;
+  background: var(--lienzo);
 }
 
 /* Y un discreto **deshabilitado no se subraya**: el subrayado dice «esto se pulsa» y

@@ -29,7 +29,21 @@ corrección en la [ADR 0066](adr/0066-el-marco-en-windows.md).
 **Y confirmado: la 2.86.0 abre en su Windows** (2026-12-04, con sus palabras: «Perfecto. Se
 abre.»). Con eso no queda ningún sistema sin ver.
 
-## Lo último: la Tanda D, publicada en la 2.90.0 (2026-12-17)
+## Lo último: la Tanda E, escrita y sin publicar (2026-12-17)
+
+**Por dónde se sigue, en este orden:**
+
+1. ~~Publicar la 2.90.1~~, con el arreglo de archivar, que podía borrar la única copia de un proyecto.
+   **Publicada el 2026-12-17**, con su sí: el VPS al día leyendo Tempero, las dos tiendas de la extensión
+   y Chocolatey la admitieron, y winget es el PR 509383, sin que el bot haya pedido el CLA todavía.
+2. ~~Que elija sobre la galería de la ronda 11.~~ **Eligió las ocho.**
+3. **La Tanda E, proyectos y compartir** ([ADR 0083](adr/0083-proyectos-y-compartir.md)), escrita en los
+   cuatro sistemas. **Falta que la vea y diga si se publica**: publicar este rediseño no está autorizado.
+4. ~~Decidir si quien puede editar un proyecto compartido puede dar acceso a otros.~~ **No** (2026-12-17):
+   solo quien lo creó. Se quitó el aviso que decía lo contrario.
+5. **La Tanda F**: cuenta, puertas e historial. Después, la G —el vidrio de verdad— y el inglés (ADR 0069).
+
+## La Tanda D, publicada en la 2.90.0 (2026-12-17)
 
 **Por dónde se sigue, en este orden:**
 

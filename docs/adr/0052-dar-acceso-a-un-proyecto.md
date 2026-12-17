@@ -37,7 +37,7 @@ proyecto**: cualquiera puede recibir acceso el día que haga falta.
 | **Qué es «en vivo»** | **Al abrirlo, y cada minuto mientras esté abierto** — el sondeo que ya existe. **Sin push** |
 | **Permiso** | **Por persona: ver o editar** |
 | **Hace falta cuenta** | **Sí**; a quien no la tiene se le invita, como hoy |
-| **Recompartir** | **Sí, quien puede editar** |
+| **Recompartir** | ~~Sí, quien puede editar~~ **No, solo quien creó el proyecto** (2026-12-17). Nunca llegó a funcionar: lo impiden la ventana y el servidor, y el cliente prefirió que siguiera así |
 | **La lista de quién tiene acceso** | **La ven todos los que la tienen** |
 | **Última mano** | **«Nombre (correo)»**, y **no a la vista todo el rato** |
 | **Al quitar el acceso** | ~~**Se rota la clave** y se vuelve a envolver para los que quedan~~ · **No se hizo, y no por descuido: ver abajo (2026-10-21)** |

@@ -937,6 +937,25 @@ func TestConUnaCompartidaDeEditarElNavegadorEscribe(t *testing.T) {
 	}
 }
 
+// **Y editar no es repartir**: en la bóveda de otra persona no se da acceso, ni se quita, ni
+// se cambia la clave, aunque se pueda escribir en ella. Lo decidió el cliente el 2026-12-17.
+//
+// Se mira **el motivo** y no solo que falle: sin cuenta estas órdenes fallan igual un poco
+// más adelante, y entonces quitar la guarda dejaría la prueba en verde.
+func TestConUnaCompartidaDeEditarNoSeReparteElAcceso(t *testing.T) {
+	a, _ := conUnaCompartida(t, "editar")
+	for que, err := range map[string]error{
+		"dar acceso":       a.DarAcceso("otra@ejemplo.es", "ver"),
+		"quitar un acceso": a.QuitarAcceso("1111222233334444"),
+		"cambiar permiso":  a.CambiarPermiso("1111222233334444", "ver"),
+		"cambiar la clave": a.RotarLaClave(),
+	} {
+		if err == nil || !strings.HasPrefix(err.Error(), "Entra en el proyecto") {
+			t.Errorf("en la bóveda de otra persona, %s contesta: %v", que, err)
+		}
+	}
+}
+
 // **Y al salir de la compartida se olvida el permiso.** Si se quedara puesto, volver a
 // la bóveda personal dejaría el navegador sin ofrecer guardar en ella **y sin que nada
 // lo dijera**: el fallo sería «Esfinge ha dejado de ofrecerse» y la causa estaría tres

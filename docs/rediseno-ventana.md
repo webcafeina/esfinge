@@ -308,3 +308,7 @@ mover; y la huella, que es lo que hay que comparar y es la letra más pequeña.
 
 - El botón de confirmar la salida dice «Sí, salir y cerrar» y lo que hace es volver a la personal abierta.
 - «Cerrar todo» y «Salir del proyecto» conviven dentro de un proyecto, uno en cada barra.
+
+### Lo que eligió (2026-12-17)
+
+**Las ocho** («me quedo con todas»). Escritas en la [ADR 0083](adr/0083-proyectos-y-compartir.md).

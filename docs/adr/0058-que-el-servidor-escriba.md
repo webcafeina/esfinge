@@ -153,8 +153,9 @@ personal del equipo quedara fuera. Lo eligió el cliente al revés, con el coste
 - **Con una ventana de Esfinge abierta en el mismo equipo, su lista se queda con lo de antes** hasta que algo
   la refresque: la línea de comandos no puede mandar `EventoBovedaCambiada`. Lo guardado está guardado y sube
   igual; lo que no se entera es la pantalla. Está en la ayuda de los dos verbos.
-- **Quien tenga el permiso de escribir en una bóveda de proyecto puede dar acceso a otras cuentas**, que con
-  solo ver no puede. Lo dice la pantalla del interruptor.
+- ~~**Quien tenga el permiso de escribir en una bóveda de proyecto puede dar acceso a otras cuentas**, que con
+  solo ver no puede. Lo dice la pantalla del interruptor.~~ **Falso, y quitado de la pantalla el 2026-12-17**:
+  solo puede quien creó el proyecto.
 - **El Worker cambia**, así que esto no funcionaba entero hasta desplegarlo — **desplegado el 2026-11-05**,
   pruebas y producción. Conviene saber qué pasa con un Worker viejo, porque es lo que hay mientras se
   despliega: el permiso no llega, y entonces el segundo interruptor lo cambia en el servidor **sin que el

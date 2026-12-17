@@ -26,13 +26,15 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { esfinge, type CompartidaEnLaLista, type Proyecto, type QuienTieneAcceso } from "./puente";
-import { Icono, TarjetaAjuste } from "./componentes";
+import { HuellaGrande, Icono, MenuDeFila, TarjetaAjuste, type OrdenDeFila } from "./componentes";
 import { Ceremonia } from "./boveda";
 
 export function Proyectos({
   activo,
   alEntrar,
-  verAcceso = 0,
+  proyectoAbierto,
+  mirandoElAcceso,
+  alMirarElAcceso,
   alPedirLaCuenta,
 }: {
   /** Si la sección está a la vista: se recarga al entrar, como el historial. */
@@ -48,15 +50,11 @@ export function Proyectos({
    * el cliente recorrió esto entero el 2026-11-09 y dijo que no era nada intuitivo.
    */
   alPedirLaCuenta: () => void;
-  /**
-   * Sube cada vez que alguien pide ver quién tiene acceso **desde dentro del
-   * proyecto**, y entonces esta pantalla despliega ese bloque en la fila del proyecto
-   * abierto.
-   *
-   * Es un contador y no un booleano porque lo que llega es **un gesto**, no un estado:
-   * con un booleano habría que apagarlo después y el segundo clic no haría nada.
-   */
-  verAcceso?: number;
+  /** El nombre del proyecto abierto, o vacío si lo abierto es la bóveda personal. */
+  proyectoAbierto: string;
+  /** Se está mirando quién tiene acceso a él, que es una pantalla y no un desplegable. */
+  mirandoElAcceso: boolean;
+  alMirarElAcceso: (v: boolean) => void;
 }) {
   const [lista, setLista] = useState<Proyecto[] | null>(null);
   const [cerrada, setCerrada] = useState(false);
@@ -69,8 +67,6 @@ export function Proyectos({
   const [otroNombre, setOtroNombre] = useState("");
   const [verArchivados, setVerArchivados] = useState(false);
   const [bajando, setBajando] = useState("");
-  // Y cuál tiene desplegado «Quién tiene acceso…».
-  const [elAcceso, setElAcceso] = useState("");
   // Qué proyecto tiene desplegado «Al acabar…». Lo de terminar un proyecto se usa
   // una vez en su vida, así que no ocupa sitio en la fila del día a día.
   const [alAcabar, setAlAcabar] = useState("");
@@ -116,18 +112,6 @@ export function Proyectos({
     if (activo) void recargar();
   }, [activo, recargar]);
 
-  // **Y si se ha pedido desde dentro del proyecto, se despliega al llegar aquí.**
-  //
-  // Se espera a tener la lista, no se hace en el clic: la lista **se vuelve a pedir al
-  // entrar en la sección**, así que apuntar la referencia antes de que llegue es la
-  // misma carrera que ya costó un ayudante de pruebas. Con la lista en la mano, el
-  // proyecto abierto es el que viene marcado como activo.
-  useEffect(() => {
-    if (verAcceso === 0 || lista === null) return;
-    const abierto = lista.find((p) => p.activo);
-    if (abierto) setElAcceso(abierto.ref);
-  }, [verAcceso, lista]);
-
   // **La clave de recuperación de lo entregado, a pantalla completa y una sola
   // vez.** Es la misma ceremonia que al crear una bóveda, sin tocarla: quien reciba
   // el fichero la necesita tanto como su contraseña, y aquí no hay «vuélvemela a
@@ -143,6 +127,22 @@ export function Proyectos({
           Abre tu bóveda: sus nombres viven dentro, cifrados.
         </p>
       </div>
+    );
+  }
+
+  // **Solo con un proyecto abierto**, y no es una limitación de la pantalla: dar acceso
+  // escribe una ranura en el fichero de ese proyecto, y lo que lo sube es la
+  // sincronización de la bóveda abierta. Al salir del proyecto, esto se va con él.
+  if (mirandoElAcceso && proyectoAbierto !== "") {
+    return (
+      <ElAcceso
+        key={proyectoAbierto}
+        nombre={proyectoAbierto}
+        esMia={(lista ?? []).some((p) => p.activo)}
+        activo={activo}
+        alVolver={() => alMirarElAcceso(false)}
+        alPedirLaCuenta={alPedirLaCuenta}
+      />
     );
   }
 
@@ -233,21 +233,45 @@ export function Proyectos({
     }
   }
 
+  // Lo que hay detrás de «•••». Solo sale lo que se puede hacer con ésa.
+  const ordenesDe = (p: Proyecto): OrdenDeFila[] => [
+    ...(p.activo
+      ? [{ rotulo: "Quién tiene acceso…", hacer: () => alMirarElAcceso(true) }]
+      : [{ rotulo: "Abrir", hacer: () => void entrar(p.ref) }]),
+    {
+      rotulo: "Cambiar el nombre…",
+      hacer: () => {
+        setRenombrando(p.ref);
+        setOtroNombre(p.nombre);
+      },
+    },
+    { rotulo: "Al acabar…", hacer: () => setAlAcabar(p.ref) },
+  ];
+
   return (
     <div className="panel">
-      <p className="entradilla">
-        Una por proyecto o por cliente, con lo mismo dentro y tu misma maestra. <strong>solo una está abierta a la vez</strong>.
-      </p>
-
-      {error && <p className="error">{error}</p>}
-
-      <div className="botones">
+      {/* Buscar y crear en una línea, como en la bóveda. La explicación de qué es esto
+          sale solo cuando no hay ninguno, que es cuando hace falta. */}
+      <div className="boveda-barra">
+        {vivos.length > 2 && (
+          <input
+            id="proyecto-buscar"
+            type="text"
+            value={busca}
+            placeholder="Buscar"
+            aria-label="Buscar un proyecto"
+            onChange={(e) => setBusca(e.target.value)}
+          />
+        )}
+        <span className="crece" />
         {!creando && (
-          <button className="principal" onClick={() => setCreando(true)}>
-            Nueva bóveda de proyecto
+          <button className={vivos.length === 0 ? "principal" : undefined} onClick={() => setCreando(true)}>
+            Nuevo proyecto
           </button>
         )}
       </div>
+
+      {error && <p className="error">{error}</p>}
 
       {creando && (
         <div className="grupo">
@@ -288,23 +312,15 @@ export function Proyectos({
         </div>
       )}
 
-      {vivos.length > 2 && (
-        <div>
-          <label htmlFor="proyecto-buscar">Buscar</label>
-          <input
-            id="proyecto-buscar"
-            type="search"
-            value={busca}
-            onChange={(e) => setBusca(e.target.value)}
-            placeholder="Nombre del proyecto"
-          />
-        </div>
-      )}
-
       {lista != null && vivos.length === 0 && !creando && (
         <p className="nota">
-          Guardan lo mismo que la tuya y se entregan enteras al acabar.
+          Una bóveda por proyecto o por cliente: guarda lo mismo que la tuya y se entrega entera al
+          acabar.
         </p>
+      )}
+
+      {vivos.length > 0 && visibles.length === 0 && (
+        <p className="nota">Ningún proyecto se llama así.</p>
       )}
 
       {visibles.length > 0 && (
@@ -343,15 +359,8 @@ export function Proyectos({
                     title={p.activo ? "Es la bóveda que estás usando" : undefined}
                   >
                     <Icono nombre="proyectos" />
-                    <span className="nombre">{p.nombre}</span>
-                    {/* **El punto dice de un vistazo cuál está abierta.** Lo pidió el
-                        cliente (2026-10-07): el fondo y el rótulo se leían poco entre
-                        varias filas. Va `aria-hidden` porque **el rótulo de al lado ya
-                        lo dice** —«La estás usando»—, y repetirlo sería ruido; y por eso
-                        mismo el rótulo se queda: quien no distinga el verde o tenga el
-                        movimiento apagado tiene que poder saberlo igual. */}
-                    {p.activo && <span className="punto-activa" aria-hidden="true" />}
-                    <span className="aparte">{segundaLinea(p)}</span>
+                    {/* El punto va `aria-hidden`: lo que dice ya lo dice su renglón. */}
+                    <DosLineas nombre={p.nombre} estado={segundaLinea(p)} activo={p.activo} />
                   </button>
                   {/* **Un proyecto dormido se baja desde aquí.** Sin este botón, un
                       equipo nuevo ve sus proyectos en la lista y no puede abrir
@@ -361,64 +370,15 @@ export function Proyectos({
                       {bajando === p.ref ? "Bajando…" : "Bajar a este equipo"}
                     </button>
                   ) : (
-                    /* **Los botones van juntos en un grupo, y no sueltos en la fila.**
-                       Sueltos, cada uno es una columna más del `flex` del `li` y la fila
-                       se parte por donde toque: con el proyecto abierto son tres, y «Al
-                       acabar…» se caía solo a una segunda línea pegado a la izquierda,
-                       debajo del nombre, como si fuera de otra cosa. Agrupados, o caben
-                       los tres o bajan los tres, y bajan alineados con los de arriba.
-                       Lo vio el cliente; aquí se vio en la captura (2026-10-06). */
-                    <div className="acciones-proyecto">
-                      <button
-                        className="discreto"
-                        onClick={() => {
-                          setRenombrando(p.ref);
-                          setOtroNombre(p.nombre);
-                        }}
-                      >
-                        Cambiar el nombre
-                      </button>
-                      {/* **Quién tiene acceso solo sale en el proyecto abierto**, y
-                          no es una limitación de la pantalla: dar acceso escribe una
-                          ranura en el fichero de ese proyecto, y lo que sube ese
-                          fichero es la sincronización de la bóveda abierta. Desde
-                          aquí, la ranura se quedaría en este equipo y quien recibiera
-                          el acceso se bajaría una bóveda que no puede abrir. */}
-                      {p.activo && (
-                        <button
-                          className="discreto"
-                          onClick={() => setElAcceso(elAcceso === p.ref ? "" : p.ref)}
-                          aria-expanded={elAcceso === p.ref}
-                        >
-                          Quién tiene acceso…
-                        </button>
-                      )}
-                      <button
-                        className="discreto"
-                        onClick={() => setAlAcabar(alAcabar === p.ref ? "" : p.ref)}
-                        aria-expanded={alAcabar === p.ref}
-                      >
-                        Al acabar…
-                      </button>
-                    </div>
+                    <MenuDeFila nombre={p.nombre} ordenes={ordenesDe(p)} />
                   )}
                 </>
-              )}
-              {/* **Y se cierra solo al salir del proyecto.** `elAcceso` guarda una
-                  referencia, no «lo que está abierto», así que al salir el bloque se
-                  quedaba desplegado con su campo de correo **y sin forma de cerrarlo**:
-                  el botón que lo cierra es «Quién tiene acceso…», y ése solo sale con el
-                  proyecto abierto. Lo vio el cliente al salir (2026-10-06). Se mira
-                  `p.activo` aquí y no se limpia al salir porque esto no se entera de que
-                  alguien salió: lo que cambia es la lista, y la lista llega con `activo`
-                  ya puesto. */}
-              {p.activo && elAcceso === p.ref && (
-                <ElAcceso alFallar={setError} activo={activo} alPedirLaCuenta={alPedirLaCuenta} />
               )}
               {alAcabar === p.ref && (
                 <AlAcabarElProyecto
                   proyecto={p}
                   conCuenta={conCuenta}
+                  alCerrar={() => setAlAcabar("")}
                   alEntregar={(clave) => {
                     setAlAcabar("");
                     setEntregada(clave);
@@ -457,8 +417,7 @@ export function Proyectos({
                     disabled={!p.enEsteEquipo}
                   >
                     <Icono nombre="proyectos" />
-                    <span className="nombre">{p.nombre}</span>
-                    <span className="aparte">{segundaLinea(p)}</span>
+                    <DosLineas nombre={p.nombre} estado={segundaLinea(p)} />
                   </button>
                   <button className="discreto" onClick={() => recuperar(p.ref)} disabled={bajando === p.ref}>
                     {bajando === p.ref ? "Recuperando…" : "Recuperar"}
@@ -470,6 +429,19 @@ export function Proyectos({
         </div>
       )}
     </div>
+  );
+}
+
+/** El nombre entero arriba y su estado debajo (ADR 0083). */
+function DosLineas({ nombre, estado, activo = false }: { nombre: string; estado: string; activo?: boolean }) {
+  return (
+    <span className="dos-lineas">
+      <span className="nombre">{nombre}</span>
+      <span className="estado">
+        {activo && <span className="punto-activa" aria-hidden="true" />}
+        {estado}
+      </span>
+    </span>
   );
 }
 
@@ -531,6 +503,8 @@ export function LlevarEntrada({
   const [activa, setActiva] = useState("");
   const [error, setError] = useState("");
   const [trabajando, setTrabajando] = useState(false);
+  // A cuál va. `null` es que no se ha elegido; la personal es la cadena vacía.
+  const [elegido, setElegido] = useState<string | null>(null);
 
   useEffect(() => {
     void (async () => {
@@ -553,7 +527,12 @@ export function LlevarEntrada({
       .map((p) => ({ ref: p.ref, nombre: p.nombre })),
   ];
 
-  async function llevar(ref: string, nombre: string, copiar: boolean) {
+  // Con un solo sitio adonde ir no hay nada que elegir.
+  const destino = destinos.length === 1 ? destinos[0] : destinos.find((d) => d.ref === elegido);
+
+  async function llevar(copiar: boolean) {
+    if (!destino) return;
+    const { ref, nombre } = destino;
     setTrabajando(true);
     setError("");
     try {
@@ -576,9 +555,7 @@ export function LlevarEntrada({
       </div>
 
       <h2>Llevar «{titulo}» a otra bóveda</h2>
-      <p className="nota">
-        Aquí queda en la papelera 30 días. La contraseña no sale de Esfinge.
-      </p>
+      <p className="nota">La contraseña no sale de Esfinge.</p>
 
       {error && <p className="error">{error}</p>}
 
@@ -589,22 +566,39 @@ export function LlevarEntrada({
       )}
 
       {destinos.length > 0 && (
-        <ul className="proyectos">
-          {destinos.map((d) => (
-            <li key={d.ref || "personal"}>
-              <span className="abrir-proyecto">
-                <Icono nombre={d.ref === "" ? "boveda" : "proyectos"} />
-                <span className="nombre">{d.nombre}</span>
-              </span>
-              <button className="discreto" onClick={() => llevar(d.ref, d.nombre, true)} disabled={trabajando}>
-                Copiar
-              </button>
-              <button className="principal" onClick={() => llevar(d.ref, d.nombre, false)} disabled={trabajando}>
-                Mover
-              </button>
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul className="proyectos" role="radiogroup" aria-label="A qué bóveda">
+            {destinos.map((d) => (
+              <li key={d.ref || "personal"} role="none" data-elegida={destino === d ? "si" : undefined}>
+                {/* Un botón de opción de verdad, escondido: trae las flechas y el
+                    espacio sin escribirlos. Lo que se ve es la marca. */}
+                <label className="elegible">
+                  <input
+                    type="radio"
+                    name="destino"
+                    checked={destino === d}
+                    disabled={trabajando}
+                    onChange={() => setElegido(d.ref)}
+                  />
+                  <Icono nombre={d.ref === "" ? "boveda" : "proyectos"} />
+                  <span className="nombre">{d.nombre}</span>
+                  <span className="marca-elegida" aria-hidden="true">
+                    ✓
+                  </span>
+                </label>
+              </li>
+            ))}
+          </ul>
+          <div className="botones">
+            <button className="principal" onClick={() => llevar(false)} disabled={!destino || trabajando}>
+              {destino ? `Mover a ${destino.nombre}` : "Mover"}
+            </button>
+            <button onClick={() => llevar(true)} disabled={!destino || trabajando}>
+              Dejar una copia
+            </button>
+          </div>
+          <p className="nota">Al moverla, aquí queda en la papelera 30 días.</p>
+        </>
       )}
     </div>
   );
@@ -614,7 +608,7 @@ export function LlevarEntrada({
  * Lo que se hace con un proyecto **cuando se acaba** (ADR 0051): entregárselo al
  * cliente, archivarlo o borrarlo.
  *
- * Va detrás de un botón y no en la fila porque esto se usa una vez en la vida de
+ * Va detrás del «•••» y no en la fila porque esto se usa una vez en la vida de
  * un proyecto, y porque las tres son decisiones: una entrega una copia de todas
  * sus contraseñas, otra se lleva el fichero de este equipo y la tercera no tiene
  * vuelta atrás.
@@ -622,6 +616,7 @@ export function LlevarEntrada({
 function AlAcabarElProyecto({
   proyecto,
   conCuenta,
+  alCerrar,
   alEntregar,
   alArchivar,
   alBorrar,
@@ -630,6 +625,7 @@ function AlAcabarElProyecto({
   proyecto: Proyecto;
   /** Sin cuenta no se puede archivar: la copia de aquí es la única. */
   conCuenta: boolean;
+  alCerrar: () => void;
   /** Recibe la clave de recuperación de lo entregado, para la ceremonia. */
   alEntregar: (clave: string) => void;
   alArchivar: () => void;
@@ -718,7 +714,7 @@ function AlAcabarElProyecto({
           onChange={(e) => setClave(e.target.value)}
         />
         <div className="botones">
-          <button className="principal" onClick={borrar} disabled={clave === "" || trabajando}>
+          <button className="peligro" onClick={borrar} disabled={clave === "" || trabajando}>
             {trabajando ? "Borrando…" : "Borrarla para siempre"}
           </button>
           <button className="discreto" onClick={() => setQue("")}>
@@ -729,29 +725,56 @@ function AlAcabarElProyecto({
     );
   }
 
+  // Las tres, cada una con lo que hace al lado: las tres tienen consecuencias y antes solo
+  // se explicaba archivar.
   return (
     <div className="al-acabar">
+      <TarjetaAjuste
+        elemento
+        titulo="Entregársela al cliente"
+        nota="Un fichero con la contraseña que le pongas. La tuya se queda."
+        control={
+          <button aria-label="Entregársela al cliente…" onClick={() => setQue("entregar")}>
+            Entregar…
+          </button>
+        }
+      />
+      <TarjetaAjuste
+        elemento
+        titulo="Archivarla"
+        nota={
+          conCuenta ? (
+            <>
+              Sale de la lista y <strong>se borra de este ordenador</strong>. Sigue en tu cuenta y se
+              recupera cuando quieras.
+            </>
+          ) : (
+            <>
+              Necesita una cuenta: <strong>aquí está la única copia</strong>.
+            </>
+          )
+        }
+        control={
+          <button aria-label="Archivarla" onClick={alArchivar} disabled={!conCuenta}>
+            Archivar
+          </button>
+        }
+      />
+      <TarjetaAjuste
+        elemento
+        titulo="Borrarla"
+        nota="Se borra de todas partes y no se puede deshacer."
+        control={
+          <button className="peligro" aria-label="Borrarla…" onClick={() => setQue("borrar")}>
+            Borrar…
+          </button>
+        }
+      />
       <div className="botones">
-        <button onClick={() => setQue("entregar")}>Entregársela al cliente</button>
-        <button onClick={alArchivar} disabled={!conCuenta}>
-          Archivarla
-        </button>
-        <button className="discreto" onClick={() => setQue("borrar")}>
-          Borrarla
+        <button className="discreto" onClick={alCerrar}>
+          Cerrar
         </button>
       </div>
-      <p className="nota">
-        {conCuenta ? (
-          <>
-            Archivarla la saca de la lista y <strong>borra su copia de este ordenador</strong>; sigue en tu
-            cuenta y se puede recuperar cuando haga falta.
-          </>
-        ) : (
-          <>
-            Archivar necesita una cuenta: <strong>aquí está la única copia</strong>.
-          </>
-        )}
-      </p>
     </div>
   );
 }
@@ -802,6 +825,15 @@ function CompartidasConmigo({
     }
   }
 
+  async function quitar(c: CompartidaEnLaLista) {
+    try {
+      await esfinge.dejarDeVerCompartida(c.dueno, c.ref);
+      await alCambiar();
+    } catch (e) {
+      alFallar(mensaje(e));
+    }
+  }
+
   return (
     <div className="compartidas">
       <h3>Compartido conmigo</h3>
@@ -809,48 +841,49 @@ function CompartidasConmigo({
         {lista.map((c) => (
           <li key={c.dueno + c.ref} className={c.retirada ? "retirada" : undefined}>
             {/* **Una retirada ya no es una bóveda: es el aviso de una que se fue**
-                (ADR 0053). Así que no se puede pulsar — el fichero no está—, y lo que
-                dice es qué pasó y cuándo. La fila se queda, tachada, porque sin ella
-                no hay forma de contar cuál era: es lo que hace el resto del proyecto
-                al cerrar algo. */}
+                (ADR 0053). No se puede pulsar —el fichero no está— y dice qué pasó y
+                cuándo. Sin la fila no habría forma de contar cuál era. */}
             {c.retirada ? (
-              <p className="aviso">
-                <strong>{c.nombre}</strong> ya no está: quien te la compartió te quitó el acceso{" "}
-                {cuando(c.retirada)}. Se ha borrado de este equipo.
-              </p>
-            ) : (
-              <button className="abrir-proyecto" onClick={() => entrar(c)} disabled={trabajando !== ""}>
-                {/* El mismo glifo que un proyecto propio, **a propósito**: es un
-                    proyecto, de otra persona. Lo que lo distingue va en el texto —de
-                    quién es y si solo se puede mirar—, que es lo que de verdad hay que
-                    leer antes de entrar. Un glifo nuevo aquí sería una cosa más que
-                    aprender para decir lo mismo peor. */}
-                <Icono nombre="proyectos" />
-                <span className="nombre">{c.nombre}</span>
-                <span className="aparte">
-                  {trabajando === c.dueno + c.ref
-                    ? "Abriendo…"
-                    : !c.enEsteEquipo
-                      ? "Se traerá a este equipo"
-                      : c.permiso === "ver"
-                        ? "Solo puedes ver"
-                        : "Puedes editar"}
+              <>
+                <span className="abrir-proyecto">
+                  <Icono nombre="proyectos" />
+                  <DosLineas
+                    nombre={c.nombre}
+                    estado={`Te quitaron el acceso ${cuando(c.retirada)}. Su copia se ha borrado de este equipo.`}
+                  />
                 </span>
-              </button>
+                <button className="discreto" onClick={() => void quitar(c)}>
+                  Quitarla de la lista
+                </button>
+              </>
+            ) : (
+              <>
+                <button className="abrir-proyecto" onClick={() => entrar(c)} disabled={trabajando !== ""}>
+                  {/* El mismo glifo que un proyecto propio, **a propósito**: es un
+                      proyecto, de otra persona. Lo que lo distingue va en el texto. */}
+                  <Icono nombre="proyectos" />
+                  <DosLineas
+                    nombre={c.nombre}
+                    estado={
+                      trabajando === c.dueno + c.ref
+                        ? "Abriendo…"
+                        : !c.enEsteEquipo
+                          ? "Se traerá a este equipo"
+                          : c.permiso === "ver"
+                            ? "Solo puedes ver"
+                            : "Puedes editar"
+                    }
+                  />
+                </button>
+                <MenuDeFila
+                  nombre={c.nombre}
+                  ordenes={[
+                    { rotulo: "Abrir", hacer: () => void entrar(c) },
+                    { rotulo: "Dejar de verla", hacer: () => void quitar(c) },
+                  ]}
+                />
+              </>
             )}
-            <button
-              className="discreto"
-              onClick={async () => {
-                try {
-                  await esfinge.dejarDeVerCompartida(c.dueno, c.ref);
-                  await alCambiar();
-                } catch (e) {
-                  alFallar(mensaje(e));
-                }
-              }}
-            >
-              {c.retirada ? "Quitarla de la lista" : "Dejar de verla"}
-            </button>
           </li>
         ))}
       </ul>
@@ -883,15 +916,24 @@ function CompartidasConmigo({
  *     de que no lo vea si la lista se puede leer, así que se dice.
  */
 function ElAcceso({
-  alFallar,
+  nombre,
+  esMia,
   activo,
+  alVolver,
   alPedirLaCuenta,
 }: {
-  alFallar: (m: string) => void;
+  nombre: string;
+  /** Si el proyecto es mío. En uno compartido conmigo, quién entra lo cambia su dueño. */
+  esMia: boolean;
   activo: boolean;
+  alVolver: () => void;
   alPedirLaCuenta: () => void;
 }) {
   const [gente, setGente] = useState<QuienTieneAcceso[] | null>(null);
+  // El error se dice aquí: esta pantalla tapa la lista, que es donde salía.
+  const [error, alFallar] = useState("");
+  // Se está dando acceso a alguien: el formulario ocupa el sitio de la lista de personas.
+  const [dando, setDando] = useState(false);
   const [correo, setCorreo] = useState("");
   const [permiso, setPermiso] = useState<"ver" | "editar">("editar");
   const [huella, setHuella] = useState("");
@@ -918,7 +960,7 @@ function ElAcceso({
       alFallar(mensaje(e));
       setGente([]);
     }
-  }, [alFallar]);
+  }, []);
   useEffect(() => {
     void recargar();
   }, [recargar]);
@@ -939,6 +981,7 @@ function ElAcceso({
   }, [activo]);
 
   async function mirar() {
+    alFallar("");
     setTrabajando(true);
     try {
       setHuella((await esfinge.huellaDe(correo.trim())).huella);
@@ -949,12 +992,19 @@ function ElAcceso({
     }
   }
 
+  function dejarDeDar() {
+    setDando(false);
+    setCorreo("");
+    setHuella("");
+    alFallar("");
+  }
+
   async function dar() {
+    alFallar("");
     setTrabajando(true);
     try {
       await esfinge.darAcceso(correo.trim(), permiso);
-      setCorreo("");
-      setHuella("");
+      dejarDeDar();
       await recargar();
     } catch (e) {
       alFallar(mensaje(e));
@@ -1003,227 +1053,301 @@ function ElAcceso({
     }
   }
 
+  const hayServidor = servidor !== "" && huellaDelServidor !== "";
+  // El servidor tiene su tarjeta, así que no sale también entre las personas.
+  const personas = (gente ?? []).filter((t) => !(esMia && hayServidor && t === elDelServidor));
+
+  async function quitar(t: QuienTieneAcceso) {
+    if (quitando !== t.titular) {
+      setQuitando(t.titular);
+      return;
+    }
+    alFallar("");
+    setTrabajando(true);
+    try {
+      await esfinge.quitarAcceso(t.titular);
+      setQuitando("");
+      await recargar();
+    } catch (e) {
+      alFallar(mensaje(e));
+    } finally {
+      setTrabajando(false);
+    }
+  }
+
+  async function cambiarLaClave() {
+    if (!cambiando) {
+      setCambiando(true);
+      return;
+    }
+    alFallar("");
+    setTrabajando(true);
+    setCambiada(false);
+    try {
+      await esfinge.rotarLaClave();
+      setCambiando(false);
+      setCambiada(true);
+      await recargar();
+    } catch (e) {
+      alFallar(mensaje(e));
+    } finally {
+      setTrabajando(false);
+    }
+  }
+
   return (
-    <div className="el-acceso">
-      {/* **El selector del servidor** (ADR 0057), arriba y aparte de las personas.
-          Por debajo no hay nada nuevo: es «dar acceso de solo ver» a la cuenta del
-          servidor. Lo que añade son dos cosas, y la segunda es la que importa: no hay
-          que acordarse del correo, y **la pantalla dice lo que cuesta** — un servidor
-          tiene su llave en un fichero, y eso no se parece a dar acceso a una persona.
-          Sale solo si hay un servidor puesto en Ajustes. */}
-      {servidor !== "" && huellaDelServidor === "" && gente !== null && (
-        <>
-          <p className="aviso">
-            Tienes un servidor puesto —<strong>{servidor}</strong>— y{" "}
-            <strong>su huella sin comparar</strong>. Hasta que la compares no se le puede marcar
-            ninguna bóveda.
-          </p>
+    <div className="panel el-acceso">
+      <div className="boveda-barra">
+        <button onClick={alVolver}>← Proyectos</button>
+      </div>
+
+      <h2>Quién tiene acceso a «{nombre}»</h2>
+
+      {error !== "" && <p className="error">{error}</p>}
+
+      {dando ? (
+        <section className="bloque dar-acceso">
+          <div>
+            <label htmlFor="acceso-correo">Dar acceso a</label>
+            <input
+              id="acceso-correo"
+              type="email"
+              autoComplete="off"
+              autoFocus
+              spellCheck={false}
+              placeholder="correo@ejemplo.com"
+              value={correo}
+              onChange={(e) => {
+                setCorreo(e.target.value);
+                setHuella("");
+              }}
+              onKeyDown={(e) => e.key === "Enter" && correo.trim() !== "" && huella === "" && void mirar()}
+            />
+          </div>
+
+          {huella !== "" && (
+            <>
+              <div>
+                <p className="nota">Su huella:</p>
+                <HuellaGrande valor={huella} />
+                <p className="aviso">
+                  <strong>Compárala con esa persona por otro camino</strong> antes de darle acceso: es
+                  lo único que prueba a quién van las contraseñas.
+                </p>
+              </div>
+              <div>
+                <label htmlFor="acceso-permiso">Qué puede hacer</label>
+                <select
+                  id="acceso-permiso"
+                  value={permiso}
+                  onChange={(e) => setPermiso(e.target.value === "ver" ? "ver" : "editar")}
+                >
+                  <option value="editar">Ver y editar</option>
+                  <option value="ver">Solo ver</option>
+                </select>
+                <p className="nota">
+                  {permiso === "ver" ? (
+                    <>
+                      <strong>«Solo ver» lo decide el servidor, no el cifrado.</strong> Puede escribir en
+                      su copia, pero no subirla: nadie más lo verá.
+                    </>
+                  ) : (
+                    <>
+                      Puede <strong>cambiar y borrar</strong> lo de aquí.
+                    </>
+                  )}{" "}
+                  Verá también el correo de las demás personas con acceso.
+                </p>
+              </div>
+            </>
+          )}
+
           <div className="botones">
-            <button className="discreto" onClick={alPedirLaCuenta}>
-              Comparar su huella
+            {huella === "" ? (
+              <button className="principal" onClick={mirar} disabled={correo.trim() === "" || trabajando}>
+                {trabajando ? "Mirando…" : "Ver su huella"}
+              </button>
+            ) : (
+              <button className="principal" onClick={dar} disabled={trabajando}>
+                {trabajando ? "Dando acceso…" : "Dar acceso"}
+              </button>
+            )}
+            <button onClick={dejarDeDar} disabled={trabajando}>
+              Cancelar
             </button>
           </div>
-        </>
-      )}
-      {servidor !== "" && huellaDelServidor !== "" && gente !== null && (
-        <>
-          <TarjetaAjuste
-            id="boveda-en-el-servidor"
-            titulo="Trabajar con esta bóveda en el servidor"
-            puesto={elDelServidor !== undefined}
-            trabajando={trabajando}
-            alCambiar={(v) => void alternarElServidor(v)}
-            avisa={elDelServidor !== undefined}
-            nota={
-              elDelServidor !== undefined ? (
-              <>
-                Su llave está en un fichero de ese equipo, así que{" "}
-                <strong>quien entre en él abre esto</strong>. Al quitarlo,{" "}
-                <strong>su copia se borra</strong> la próxima vez que trabaje.
-              </>
+        </section>
+      ) : (
+        gente !== null && (
+          <section className="bloque personas">
+            {personas.map((t) => (
+              <TarjetaAjuste
+                key={t.titular}
+                elemento
+                titulo={t.correo}
+                avisa={quitando === t.titular || !t.enElServidor}
+                nota={
+                  quitando === t.titular ? (
+                    <>
+                      Dejará de recibir cambios, la bóveda <strong>se borrará de su ordenador</strong> y{" "}
+                      <strong>la clave cambia</strong>. Lo que se copió mientras tenía acceso sigue en
+                      sus manos.
+                    </>
+                  ) : !t.enElServidor ? (
+                    /* Las dos listas no cuadran, y eso se enseña: es lo que permite
+                       arreglarlo en vez de descubrirlo el día que esa persona no entra. */
+                    <strong>El servidor no le deja entrar</strong>
+                  ) : undefined
+                }
+                control={
+                  <span className="mandos">
+                    <span className="permiso">{t.permiso === "ver" ? "Solo puede ver" : "Puede editar"}</span>
+                    {esMia && (
+                      <button
+                        className={quitando === t.titular ? "peligro" : undefined}
+                        aria-label={
+                          quitando === t.titular
+                            ? `Sí, quitarle el acceso a ${t.correo}`
+                            : `Quitar el acceso a ${t.correo}…`
+                        }
+                        disabled={trabajando}
+                        onClick={() => void quitar(t)}
+                      >
+                        {quitando === t.titular ? "Sí, quitarlo" : "Quitar…"}
+                      </button>
+                    )}
+                  </span>
+                }
+              />
+            ))}
+            {esMia ? (
+              <TarjetaAjuste
+                elemento
+                titulo="Dar acceso a otra persona"
+                nota="Verá los cambios en cuanto los hagas."
+                control={
+                  <button
+                    aria-label="Dar acceso a otra persona…"
+                    onClick={() => {
+                      setQuitando("");
+                      setDando(true);
+                    }}
+                  >
+                    Añadir…
+                  </button>
+                }
+              />
             ) : (
-              <>
-                Le dará acceso de <strong>solo ver</strong> a <strong>{servidor}</strong>: podrá usar
-                estas contraseñas, no cambiarlas.
-              </>
-              )
-            }
-          />
+              <p className="nota">Es de otra persona, y desde aquí no se cambia quién entra.</p>
+            )}
+          </section>
+        )
+      )}
 
-          {/* **Y el segundo, debajo y solo si el primero está puesto** (ADR 0058).
-              Debajo porque es lo que es: una cosa más sobre un acceso que ya existe, no
-              otra forma de darlo. Lo pidió así el cliente. */}
-          {elDelServidor !== undefined && (
+      {/* **El servidor, aparte de las personas** (ADR 0057). Por debajo es «dar acceso de
+          solo ver» a su cuenta; lo que añade es que la pantalla dice lo que cuesta: un
+          servidor tiene su llave en un fichero. Sale solo si hay uno puesto en Ajustes. */}
+      {esMia && servidor !== "" && gente !== null && (
+        <section className="bloque titulada">
+          <header className="bloque-cabecera">
+            <div>
+              <h3>Servidor</h3>
+            </div>
+          </header>
+          {!hayServidor ? (
+            <TarjetaAjuste
+              titulo={servidor}
+              avisa
+              nota={
+                <>
+                  Tiene <strong>su huella sin comparar</strong>. Hasta que la compares no se le puede
+                  marcar ninguna bóveda.
+                </>
+              }
+              control={<button onClick={alPedirLaCuenta}>Comparar su huella</button>}
+            />
+          ) : (
             <>
               <TarjetaAjuste
-                id="boveda-en-el-servidor-escribe"
-                titulo="y puede escribir en ella"
-                sangrada
-                puesto={elDelServidor.permiso === "editar"}
+                id="boveda-en-el-servidor"
+                titulo="Trabajar con esta bóveda en el servidor"
+                puesto={elDelServidor !== undefined}
                 trabajando={trabajando}
-                alCambiar={(v) => void alternarLaEscritura(v)}
-                avisa={elDelServidor.permiso === "editar"}
+                alCambiar={(v) => void alternarElServidor(v)}
+                avisa={elDelServidor !== undefined}
                 nota={
-                  elDelServidor.permiso === "editar" ? (
-                  <>
-                    Puede <strong>crear y cambiar</strong> credenciales de esta bóveda{" "}
-                    <strong>sin que nadie lo apruebe</strong>, y queda apuntado. Quien entre en ese
-                    equipo puede <strong>cambiar lo que usan tus clientes</strong> y{" "}
-                    <strong>dar acceso a otras cuentas</strong>.
-                  </>
-                ) : (
-                  <>
-                    Hoy solo lee. Marcándolo podrá <strong>guardar y rotar</strong> contraseñas de esta
-                    bóveda por su cuenta, sin que nadie lo apruebe.
-                  </>
+                  elDelServidor !== undefined ? (
+                    <>
+                      {!elDelServidor.enElServidor && (
+                        <>
+                          <strong>El servidor no le deja entrar.</strong>{" "}
+                        </>
+                      )}
+                      Su llave está en un fichero de ese equipo, así que{" "}
+                      <strong>quien entre en él abre esto</strong>. Al quitarlo,{" "}
+                      <strong>su copia se borra</strong> la próxima vez que trabaje.
+                    </>
+                  ) : (
+                    <>
+                      Le dará acceso de <strong>solo ver</strong> a <strong>{servidor}</strong>: podrá
+                      usar estas contraseñas, no cambiarlas.
+                    </>
                   )
                 }
               />
+              {/* **Y el segundo, debajo y solo si el primero está puesto** (ADR 0058): es
+                  una cosa más sobre un acceso que ya existe, no otra forma de darlo. */}
+              {elDelServidor !== undefined && (
+                <TarjetaAjuste
+                  id="boveda-en-el-servidor-escribe"
+                  titulo="Y puede escribir en ella"
+                  puesto={elDelServidor.permiso === "editar"}
+                  trabajando={trabajando}
+                  alCambiar={(v) => void alternarLaEscritura(v)}
+                  avisa={elDelServidor.permiso === "editar"}
+                  nota={
+                    elDelServidor.permiso === "editar" ? (
+                      <>
+                        Puede <strong>crear y cambiar</strong> credenciales de esta bóveda{" "}
+                        <strong>sin que nadie lo apruebe</strong>, y queda apuntado. Quien entre en ese
+                        equipo puede <strong>cambiar lo que usan tus clientes</strong>.
+                      </>
+                    ) : (
+                      <>
+                        Hoy solo lee. Marcándolo podrá <strong>guardar y rotar</strong> contraseñas de
+                        esta bóveda por su cuenta, sin que nadie lo apruebe.
+                      </>
+                    )
+                  }
+                />
+              )}
             </>
           )}
-        </>
+        </section>
       )}
 
-      {gente !== null && gente.length > 0 && (
-        <ul className="titulares">
-          {gente.map((t) => (
-            <li key={t.titular}>
-              <span className="nombre">{t.correo}</span>
-              <span className="aparte">{t.permiso === "ver" ? "Solo puede ver" : "Puede editar"}</span>
-              {!t.enElServidor && (
-                /* Las dos listas no cuadran, y eso se enseña en vez de disimularlo:
-                   es lo que permite arreglarlo en vez de descubrirlo el día que esa
-                   persona no entra. */
-                <span className="aparte">
-                  <strong>El servidor no le deja entrar</strong>
-                </span>
-              )}
+      {esMia && gente !== null && (
+        <section className="bloque cambiar-la-clave">
+          <TarjetaAjuste
+            elemento
+            titulo="Cambiar la clave"
+            nota={
+              cambiada
+                ? "Clave cambiada. Quien tuvo acceso antes no puede abrir lo que escribas a partir de ahora."
+                : "Vuelve a cifrarla y la deja abierta solo para quien tiene acceso ahora."
+            }
+            control={
               <button
-                className={quitando === t.titular ? "principal" : "discreto"}
+                className={cambiando ? "principal" : undefined}
+                aria-label={cambiando ? "Sí, cambiar la clave" : "Cambiar la clave de esta bóveda…"}
                 disabled={trabajando}
-                onClick={async () => {
-                  if (quitando !== t.titular) {
-                    setQuitando(t.titular);
-                    return;
-                  }
-                  setTrabajando(true);
-                  try {
-                    await esfinge.quitarAcceso(t.titular);
-                    setQuitando("");
-                    await recargar();
-                  } catch (e) {
-                    alFallar(mensaje(e));
-                  } finally {
-                    setTrabajando(false);
-                  }
-                }}
+                onClick={() => void cambiarLaClave()}
               >
-                {quitando === t.titular ? "Sí, quitarle el acceso" : "Quitar"}
+                {cambiando ? "Sí, cambiarla" : "Cambiarla…"}
               </button>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {quitando !== "" && (
-        <p className="aviso">
-          Dejará de recibir cambios, la bóveda <strong>se borrará de su ordenador</strong> y{" "}
-          <strong>la clave cambia</strong>, así que lo que escribas ya no lo abre. Lo que se copió
-          mientras tenía acceso sigue en sus manos.
-        </p>
-      )}
-
-      {gente !== null && (
-        <div className="cambiar-la-clave">
-          <button
-            className={cambiando ? "principal" : "discreto"}
-            disabled={trabajando}
-            onClick={async () => {
-              if (!cambiando) {
-                setCambiando(true);
-                return;
-              }
-              setTrabajando(true);
-              setCambiada(false);
-              try {
-                await esfinge.rotarLaClave();
-                setCambiando(false);
-                setCambiada(true);
-                await recargar();
-              } catch (e) {
-                alFallar(mensaje(e));
-              } finally {
-                setTrabajando(false);
-              }
-            }}
-          >
-            {cambiando ? "Sí, cambiar la clave" : "Cambiar la clave de esta bóveda"}
-          </button>
-          <p className="nota">
-            {cambiada
-              ? "Clave cambiada. Quien tuvo acceso antes no puede abrir lo que escribas a partir de ahora."
-              : "Vuelve a cifrarla con una clave nueva y la deja abierta solo para quien tiene acceso ahora mismo."}
-          </p>
-        </div>
-      )}
-
-      <div>
-        <label htmlFor="acceso-correo">Dar acceso a</label>
-        <input
-          id="acceso-correo"
-          type="email"
-          autoComplete="off"
-          placeholder="correo@ejemplo.com"
-          value={correo}
-          onChange={(e) => {
-            setCorreo(e.target.value);
-            setHuella("");
-          }}
-        />
-      </div>
-
-      <div className="botones">
-        <button className="discreto" onClick={mirar} disabled={correo.trim() === "" || trabajando}>
-          {trabajando ? "Mirando…" : "Ver su huella"}
-        </button>
-      </div>
-
-      {huella !== "" && (
-        <>
-          <p className="nota">
-            Su huella es <code className="huella">{huella}</code>. Compárala con esa persona por
-            otro camino antes de darle acceso: es lo único que prueba a quién van las contraseñas.
-          </p>
-          <div>
-            <label htmlFor="acceso-permiso">Qué puede hacer</label>
-            <select
-              id="acceso-permiso"
-              value={permiso}
-              onChange={(e) => setPermiso(e.target.value === "ver" ? "ver" : "editar")}
-            >
-              <option value="editar">Ver y editar</option>
-              <option value="ver">Solo ver</option>
-            </select>
-          </div>
-          <p className="nota">
-            {permiso === "ver" ? (
-              <>
-                <strong>«Solo ver» lo decide el servidor, no el cifrado.</strong> Puede escribir en su copia, pero no subirla: nadie más lo verá.
-              </>
-            ) : (
-              <>
-                Quien pueda editar puede <strong>cambiar y borrar</strong> lo de aquí, y{" "}
-                <strong>dar acceso a más gente</strong>.
-              </>
-            )}{" "}
-            Verá también el correo de las demás personas con acceso.
-          </p>
-          <div className="botones">
-            <button className="principal" onClick={dar} disabled={trabajando}>
-              {trabajando ? "Dando acceso…" : "Dar acceso"}
-            </button>
-          </div>
-        </>
+            }
+          />
+        </section>
       )}
     </div>
   );

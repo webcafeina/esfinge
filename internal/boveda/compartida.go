@@ -183,9 +183,10 @@ func (b *Boveda) AbrirSellado(sellado string) ([]byte, error) {
 // un contenedor nuevo con la cadena nueva dentro.
 //
 // **No pide la clave de bóveda** (ADR 0059): lo que hace falta para dar acceso es lo
-// mismo que hace falta para leer el cuerpo, y desde la 0059 no son la misma cosa. Un
-// titular con permiso de editar puede dar acceso a otros, que es lo que dice la ADR
-// 0052, y lo hace sellando la cadena que a él le sellaron.
+// mismo que hace falta para leer el cuerpo, y desde la 0059 no son la misma cosa. O sea
+// que **el formato se lo permitiría a un titular** con permiso de editar. Que solo dé
+// acceso el dueño lo hacen cumplir la ventana (`App.DarAcceso`) y el servidor, que no
+// deja entrar a quien el dueño no haya apuntado: es decisión del cliente (2026-12-17).
 func (b *Boveda) PonerAcceso(id string, para Identidad) error {
 	if id == "" {
 		return errors.New("Falta decir a quién se le da el acceso")
@@ -680,9 +681,8 @@ func unaCompartida(l, r, b Compartida, hayBase bool) Compartida {
 // leer (ADR 0052).
 //
 // Vive dentro del cuerpo cifrado de la bóveda compartida, no en la personal de nadie,
-// porque **la ven todos los que tienen acceso**: lo eligió el cliente, y es lo
-// coherente con que quien puede editar pueda dar acceso a más gente — si la lista
-// fuera solo del dueño, entraría gente y nadie se enteraría.
+// porque **la ven todos los que tienen acceso**: lo eligió el cliente, para que quien
+// trabaja en un proyecto sepa con quién lo comparte.
 //
 // Y de ahí una consecuencia que la pantalla de dar acceso tiene que decir: **quien
 // recibe acceso ve el correo de los demás**. No hay forma de que no lo vea si la

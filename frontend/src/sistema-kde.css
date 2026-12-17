@@ -745,6 +745,16 @@
   box-shadow: none;
 }
 
+:root[data-sistema="linux"][data-escritorio="kde"] .abrir-proyecto:disabled {
+  opacity: 1;
+}
+
+:root[data-sistema="linux"][data-escritorio="kde"] .buzon li {
+  border: var(--linea) solid var(--filete);
+  border-radius: var(--radio);
+  box-shadow: none;
+}
+
 /* La zona de soltar, con el radio y el trazo de Breeze: GNOME la deja en 12 y
  * 2 px, que al lado de un campo de radio 5 se lee como otra cosa. */
 :root[data-sistema="linux"][data-escritorio="kde"] .soltar {

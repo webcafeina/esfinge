@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { enElMenu, entradasDeEjemplo, irAProyectos } from "./escenas-de-proyectos";
 
 const SECRETO = "postgres://usuario:secreto@host/db";
 const CLAVE = "una clave larga de prueba";
@@ -2898,7 +2899,7 @@ test("una bóveda de proyecto: se crea, se entra y lo de dentro es lo suyo", asy
   await expect(panel.getByText("no se sincronizan", { exact: false })).toHaveCount(0);
 
   const nombre = `Acme ${Date.now()}`;
-  await accion(page, "Nueva bóveda de proyecto").click();
+  await accion(page, "Nuevo proyecto").click();
 
   // **La ausencia de la ceremonia, explicada antes de crear.** Quien ha creado una
   // bóveda antes espera la clave de recuperación a pantalla entera.
@@ -2907,7 +2908,7 @@ test("una bóveda de proyecto: se crea, se entra y lo de dentro es lo suyo", asy
   await page.locator("#proyecto-nombre").fill(nombre);
   await accion(page, "Crear").click();
 
-  const fila = panel.locator(".proyectos").getByRole("button", { name: new RegExp(nombre) });
+  const fila = panel.locator(".proyectos").getByRole("button", { name: new RegExp(`^${nombre}`) });
   await expect(fila).toBeVisible({ timeout: 20_000 });
   // Recién creada no se ha abierto nunca, y la lista lo dice en vez de dejar el hueco.
   await expect(fila).toContainText("Sin abrir todavía");
@@ -2922,10 +2923,14 @@ test("una bóveda de proyecto: se crea, se entra y lo de dentro es lo suyo", asy
   await expect(page.locator(".herramientas h1")).toHaveText(nombre, { timeout: 20_000 });
   await expect(page.locator(".herramientas .antetitulo")).toHaveText("Proyecto");
 
-  // Y la barra lateral lo dice también, **sin dejar de llamarse «Bóveda»**: el nombre
-  // accesible es por lo que localizan las pruebas, y el proyecto va en un rótulo oculto
-  // para quien lee la pantalla y en el `title` para quien la escucha.
-  await expect(seccion(page, "Personal")).toContainText(nombre);
+  // Y en la barra lateral tiene **su fila**, debajo de «Proyectos» y marcada (ADR 0083).
+  // «Personal» deja de estarlo: marcarla decía que lo que se mira es tu bóveda.
+  const suFila = page.locator(".lateral .proyecto-abierto");
+  await expect(suFila).toContainText(nombre);
+  await expect(suFila).toHaveAttribute("aria-current", "page");
+  await expect(suFila.locator('.estado-boveda[data-abierta="si"]')).toHaveCount(1);
+  await expect(seccion(page, "Personal")).not.toHaveAttribute("aria-current", "page");
+  await expect(seccion(page, "Personal").locator(".estado-boveda")).toHaveCount(0);
 
   // **Lo de la bóveda personal no está aquí.** Es la comprobación que importa: sin
   // ella, «se ha abierto otra bóveda» podría ser la misma con otro rótulo.
@@ -2944,15 +2949,12 @@ test("una bóveda de proyecto: se crea, se entra y lo de dentro es lo suyo", asy
   });
 
   await seccion(page, "Proyectos").click();
-  await expect(panel.locator(".proyectos").getByRole("button", { name: new RegExp(nombre) })).toContainText(
+  await expect(panel.locator(".proyectos").getByRole("button", { name: new RegExp(`^${nombre}`) })).toContainText(
     "La estás usando",
   );
 
-  // **Se sale desde donde se trabaja, y el segundo clic dice lo que va a pasar.** Lo
-  // que la etiqueta no cuenta es que volver **pide la maestra otra vez** —la personal
-  // no se queda abierta por detrás, que son dos bóvedas abiertas a la vez—, y eso sin
-  // avisar se vive como que Esfinge se ha bloqueado solo.
-  await seccion(page, "Personal").click();
+  // **Se sale desde donde se trabaja, y el segundo clic dice lo que va a pasar.**
+  await suFila.click();
   const salir = page.locator(".herramientas .salir-proyecto");
   await expect(salir).toHaveText("Salir del proyecto");
   await salir.click();
@@ -2963,6 +2965,7 @@ test("una bóveda de proyecto: se crea, se entra y lo de dentro es lo suyo", asy
   // desaparece porque ya no hay ninguno abierto.
   await expect(page.locator(".herramientas h1")).toHaveText("Proyectos", { timeout: 20_000 });
   await expect(page.locator(".herramientas .salir-proyecto")).toHaveCount(0);
+  await expect(suFila).toHaveCount(0);
 
   // Y lo que de verdad lo separa de «Cerrar todo», que es lo que preguntó el cliente:
   // **la bóveda personal vuelve abierta**. Se va a ella sin teclear nada y lo suyo
@@ -3018,116 +3021,213 @@ async function volverALaPersonal(page: Page) {
 /**
  * **Quién tiene acceso a un proyecto** (ADR 0052).
  *
- * Lo que de verdad protege esta prueba son dos cosas que no son «los botones están»:
+ * Desde la ADR 0083 la fila dice el nombre entero y su estado debajo, y lo que se le
+ * puede hacer va detrás de «•••». Lo que se vigila:
  *
- *   - que **el nombre del proyecto sobreviva** a los tres botones de la fila. Con
- *     `flex: 1` el nombre tiene base cero, así que es lo primero que se encoge, y al
- *     añadir «Quién tiene acceso…» **desapareció del todo**: se veía un icono, «La
- *     estás usando» y los botones, sin saber de qué proyecto. Se vio en una captura y
- *     no lo miraba ninguna aserción;
- *   - y que **la huella se enseñe antes** de poder dar el acceso, que es lo único que
- *     protege del servidor en el primer envío (ADR 0043).
+ *   - que **el nombre y el punto de la abierta midan**, también con la ventana estrecha:
+ *     el nombre llegó a desaparecer del todo con tres botones al lado, y encogido a cero
+ *     sigue estando en el DOM;
+ *   - que **se llega por los dos caminos** —la fila y la barra de dentro del proyecto, que
+ *     es donde el cliente lo buscó— y que «Proyectos» vuelve a la lista;
+ *   - y que **la huella va antes** de poder dar el acceso, que es lo único que protege del
+ *     servidor en el primer envío (ADR 0043).
  */
 test("quién tiene acceso: la fila no pierde el nombre y la huella va antes", async ({ page }) => {
   const errores = vigilarConsola(page);
   await page.goto("/");
   await conLaBovedaAbierta(page);
 
-  const nombre = `Delta ${Date.now()}`;
+  const nombre = `Delta con un nombre largo de verdad ${Date.now()}`;
   await seccion(page, "Proyectos").click();
-  await accion(page, "Nueva bóveda de proyecto").click();
+  await accion(page, "Nuevo proyecto").click();
   await page.locator("#proyecto-nombre").fill(nombre);
   await accion(page, "Crear").click();
-  const fila = page.locator(".panel:visible .proyectos").getByRole("button", { name: new RegExp(nombre) });
+  const fila = page.locator(".panel:visible .proyectos").getByRole("button", { name: new RegExp(`^${nombre}`) });
   await expect(fila).toBeVisible({ timeout: 20_000 });
   await fila.click();
   await expect(page.locator("#boveda-buscar")).toBeVisible({ timeout: 20_000 });
 
-  // De vuelta a la lista, con el proyecto abierto: ahí sale el botón.
   await seccion(page, "Proyectos").click();
   const activa = page.locator('.panel:visible .proyectos li[data-activo="si"]');
   await expect(activa).toBeVisible({ timeout: 20_000 });
-  await activa.getByRole("button", { name: "Quién tiene acceso…" }).click();
-
-  // **Y el punto que dice cuál está abierta** (deuda del 2026-10-07), que el cliente
-  // pidió porque entre varias filas el fondo y el rótulo se leían poco. Se **mide**, por
-  // lo mismo que el nombre de aquí al lado: es un elemento flex más dentro del botón, y
-  // sin `flex: none` lo primero que se encoge cuando la fila se queda sin sitio es él.
-  const punto = activa.locator(".punto-activa");
-  await expect(punto).toBeVisible();
-  const cajaDelPunto = await punto.boundingBox();
-  expect(cajaDelPunto?.width ?? 0, "el punto de la bóveda abierta se ha encogido").toBeGreaterThan(4);
-  expect(cajaDelPunto?.height ?? 0, "el punto de la bóveda abierta se ha encogido de alto").toBeGreaterThan(4);
-  // **Y el rótulo se queda**: quien no distinga el verde, o tenga el movimiento apagado,
-  // tiene que poder saber cuál está abierta igual. El punto es un refuerzo, no la señal.
-  await expect(activa.locator(".aparte")).toHaveText("La estás usando");
-  await activa.screenshot({ path: `test-results/proyecto-activo-${test.info().project.name}.png` });
-
-  // **Y se mide otra vez con la ventana estrecha**, que es donde `flex: none` significa
-  // algo: con sitio de sobra el punto no se encoge aunque se le quite, así que medirlo
-  // solo aquí ancho dejaba esa mitad sin vigilar — comprobado quitándolo y viendo que la
-  // prueba seguía verde. Estrecha, la fila se queda sin hueco y lo primero que cede es él.
+  // El rótulo es la señal y el punto, el refuerzo: quien no distinga el verde tiene que
+  // poder saberlo igual.
+  await expect(activa.locator(".estado")).toHaveText("La estás usando");
+  const elNombre = activa.locator(".nombre");
+  await expect(elNombre).toHaveText(nombre);
   const anchoDeAntes = page.viewportSize();
-  await page.setViewportSize({ width: 420, height: anchoDeAntes?.height ?? 680 });
-  const estrecho = await activa.locator(".punto-activa").boundingBox();
-  expect(estrecho?.width ?? 0, "con la ventana estrecha, el punto se encoge").toBeGreaterThan(4);
+  for (const ancho of [anchoDeAntes?.width ?? 980, 420]) {
+    await page.setViewportSize({ width: ancho, height: anchoDeAntes?.height ?? 680 });
+    const cajas = await activa.evaluate((li) => {
+      const caja = (s: string) => li.querySelector(s)!.getBoundingClientRect();
+      return { nombre: caja(".nombre").width, punto: caja(".punto-activa").width, mas: caja(".mas-acciones").width };
+    });
+    expect(cajas.nombre, `a ${ancho}, el nombre del proyecto se ha encogido`).toBeGreaterThan(80);
+    expect(cajas.punto, `a ${ancho}, el punto de la abierta se ha encogido`).toBeGreaterThan(4);
+    expect(cajas.mas, `a ${ancho}, el «•••» se ha encogido`).toBeGreaterThan(18);
+  }
   if (anchoDeAntes) await page.setViewportSize(anchoDeAntes);
 
-  // **El nombre sigue ahí.** No se mira que el texto exista: se mira que **mida**,
-  // porque encogido a cero el texto está en el DOM y no se ve.
-  const elNombre = activa.locator(".abrir-proyecto .nombre");
-  await expect(elNombre).toHaveText(nombre);
-  const caja = await elNombre.boundingBox();
-  expect(caja?.width ?? 0, "el nombre del proyecto se ha encogido a cero").toBeGreaterThan(40);
+  // Por la fila.
+  const pantalla = page.locator(".panel:visible.el-acceso");
+  await enElMenu(page, nombre, "Quién tiene acceso…");
+  await expect(pantalla.getByRole("heading", { name: `Quién tiene acceso a «${nombre}»` })).toBeVisible();
 
-  // **Y los tres botones van en la misma línea entre ellos.**
-  //
-  // Sueltos en la fila, cada uno era una columna del `flex` del `li` y «Al acabar…» se
-  // caía solo a una segunda línea, pegado a la izquierda y debajo del nombre, como si
-  // fuera de otra cosa. Lo vio el cliente (2026-10-06) y aquí se vio en la captura.
-  //
-  // Lo que se mira es que **compartan fila**, no que quepan: si la ventana se estrecha es
-  // correcto que bajen, y lo que no puede pasar es que bajen **a trozos**. Por eso se
-  // comparan entre sí y no contra el nombre.
-  const botones = activa.locator(".acciones-proyecto > button");
-  await expect(botones).toHaveCount(3);
-  const altos: number[] = [];
-  for (let i = 0; i < 3; i++) {
-    const c = await botones.nth(i).boundingBox();
-    altos.push(Math.round(c?.y ?? -1));
-  }
-  expect(new Set(altos).size, `los botones del proyecto están en ${new Set(altos).size} líneas: ${altos}`).toBe(1);
+  // «Proyectos» de la izquierda es la lista, y no se queda en la pantalla del acceso.
+  await seccion(page, "Proyectos").click();
+  await expect(pantalla).toHaveCount(0);
+  await expect(activa).toBeVisible();
 
-  // **Y no se puede dar acceso sin haber mirado la huella.**
-  await expect(page.locator(".panel:visible .el-acceso")).toBeVisible();
-  await expect(page.locator(".panel:visible").getByRole("button", { name: "Dar acceso" })).toHaveCount(0);
-
-  // **Y desde dentro del proyecto hay un camino hasta aquí**, que es donde el cliente
-  // lo buscó (2026-10-06). No es otra pantalla: lleva a la lista y despliega el bloque
-  // del proyecto abierto.
-  //
-  // Se cierra primero —el botón de la fila es un interruptor— para que lo que se
-  // compruebe sea que **el camino nuevo lo abre**, y no que ya estaba abierto.
-  await activa.getByRole("button", { name: "Quién tiene acceso…" }).click();
-  await expect(page.locator(".panel:visible .el-acceso")).toHaveCount(0);
-  await seccion(page, "Personal").click();
+  // Y por la barra, desde dentro.
+  await page.locator(".lateral .proyecto-abierto").click();
   await page.locator(".herramientas").getByRole("button", { name: "Quién tiene acceso…" }).click();
-  await expect(page.locator(".panel:visible .el-acceso")).toBeVisible({ timeout: 20_000 });
-  await expect(page.locator("#acceso-correo")).toBeVisible();
+  await expect(pantalla).toBeVisible({ timeout: 20_000 });
 
-  // **Y al salir del proyecto, el bloque se cierra solo.**
-  //
-  // `elAcceso` guarda una referencia, no «lo que está abierto», así que al salir se
-  // quedaba desplegado con su campo de correo **y sin forma de cerrarlo**: el botón que
-  // lo cierra es «Quién tiene acceso…» y ése solo sale con el proyecto abierto. Lo vio
-  // el cliente al salir (2026-10-06).
+  // **No se puede dar acceso sin haber mirado la huella.**
+  await accion(page, "Dar acceso a otra persona…").click();
+  await page.locator("#acceso-correo").fill("alguien@ejemplo.com");
+  await expect(accion(page, "Ver su huella")).toBeEnabled();
+  await expect(accion(page, "Dar acceso")).toHaveCount(0);
+
+  // **Y al salir del proyecto, esto se cierra solo**: se quedaba desplegado y sin forma de
+  // cerrarlo. Lo vio el cliente (2026-10-06).
   await volverALaPersonal(page);
   await seccion(page, "Proyectos").click();
   await expect(page.locator(".panel:visible .proyectos li").first()).toBeVisible({ timeout: 20_000 });
-  await expect(
-    page.locator(".panel:visible .el-acceso"),
-    "«Quién tiene acceso» se ha quedado abierto tras salir del proyecto",
-  ).toHaveCount(0);
+  await expect(pantalla, "«Quién tiene acceso» sigue ahí tras salir del proyecto").toHaveCount(0);
+
+  expect(errores, errores.join(" | ")).toEqual([]);
+});
+
+/**
+ * **El «•••» de una fila** (ADR 0083): solo ofrece lo que se puede hacer con ésa, se maneja
+ * con el teclado y **cae en la pantalla**. Lo último se mide con la fila de abajo del todo,
+ * que es donde un menú que siempre abre hacia abajo se sale.
+ */
+test("el menú de un proyecto se maneja con el teclado y no se sale de la ventana", async ({ page }) => {
+  const errores = vigilarConsola(page);
+  await page.route("**/api/Proyectos", (ruta) =>
+    ruta.fulfill({
+      json: Array.from({ length: 5 }, (_, i) => ({
+        ref: `p${i}`,
+        nombre: `Cliente ${i}`,
+        creado: "2026-01-01T10:00:00Z",
+        usado: "",
+        archivado: false,
+        activo: false,
+        enEsteEquipo: i !== 1,
+      })),
+    }),
+  );
+  await page.goto("/");
+  await conLaBovedaAbierta(page);
+  await seccion(page, "Proyectos").click();
+  const filas = page.locator(".panel:visible .proyectos li");
+  await expect(filas).toHaveCount(5, { timeout: 20_000 });
+
+  // Uno que no está en este equipo solo se puede bajar.
+  await expect(filas.nth(1).getByRole("button", { name: "Bajar a este equipo" })).toBeVisible();
+  await expect(filas.nth(1).getByRole("button", { name: /^Más acciones/ })).toHaveCount(0);
+
+  // La ventana se deja justo por debajo de la última fila.
+  const ultima = filas.nth(4);
+  const abajo = await ultima.evaluate((li) => li.getBoundingClientRect().bottom);
+  const tamano = page.viewportSize()!;
+  await page.setViewportSize({ width: tamano.width, height: Math.ceil(abajo) + 20 });
+  const mas = ultima.getByRole("button", { name: "Más acciones de «Cliente 4»" });
+  await mas.focus();
+  await page.keyboard.press("Enter");
+  const menu = ultima.getByRole("menu");
+  await expect(menu.getByRole("menuitem")).toHaveText(["Abrir", "Cambiar el nombre…", "Al acabar…"]);
+  await expect(menu.getByRole("menuitem").first()).toBeFocused();
+  const caja = (await menu.boundingBox())!;
+  expect(caja.y, "el menú se sale por arriba").toBeGreaterThanOrEqual(0);
+  expect(caja.y + caja.height, "el menú se sale por abajo").toBeLessThanOrEqual(Math.ceil(abajo) + 20);
+
+  await page.keyboard.press("ArrowUp");
+  await expect(menu.getByRole("menuitem").last()).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+  await expect(mas, "al cerrar con Escape se pierde el foco").toBeFocused();
+  await page.setViewportSize(tamano);
+
+  // El buscador filtra por el nombre, y dice cuándo no hay ninguno.
+  await page.locator("#proyecto-buscar").fill("cliente 3");
+  await expect(filas).toHaveCount(1);
+  await page.locator("#proyecto-buscar").fill("nadie");
+  await expect(filas).toHaveCount(0);
+  await expect(page.locator(".panel:visible")).toContainText("Ningún proyecto se llama así");
+
+  expect(errores, errores.join(" | ")).toEqual([]);
+});
+
+/**
+ * Lo que cada hoja de sistema puede pisar de estas pantallas, medido en los cinco aspectos
+ * (ADR 0083). Las tres se vieron en una captura: la regla general de botón de GNOME apagaba
+ * el proyecto dormido y ponía en negrita su segunda línea, y en oscuro la bóveda elegida
+ * para llevar una entrada no se distinguía de las demás.
+ */
+for (const sistema of ["base", "darwin", "windows", "linux", "linux&escritorio=kde"]) {
+  test(`las filas de proyectos se leen en ${sistema}`, async ({ page }) => {
+    await page.goto("/");
+    await conLaBovedaAbierta(page);
+    await entradasDeEjemplo(page);
+
+    await irAProyectos(page, "pr-lista", `sistema=${sistema}`);
+    const fila = page.locator(".panel:visible .proyectos li").filter({ hasText: "Dormido en este equipo" }).first();
+    const leida = await fila.evaluate((li) => ({
+      opacidad: getComputedStyle(li.querySelector(".abrir-proyecto")!).opacity,
+      nombre: li.querySelector(".nombre")!.getBoundingClientRect(),
+      estado: li.querySelector(".estado")!.getBoundingClientRect(),
+      peso: getComputedStyle(li.querySelector(".estado")!).fontWeight,
+    }));
+    expect(leida.opacidad, "un proyecto dormido sale apagado").toBe("1");
+    expect(leida.estado.top, "el estado no va debajo del nombre").toBeGreaterThanOrEqual(leida.nombre.bottom - 1);
+    expect(leida.peso, "la segunda línea pesa como un botón").toBe("400");
+
+    await irAProyectos(page, "co-llevar", `sistema=${sistema}`);
+    const opciones = page.locator(".panel:visible .proyectos li");
+    const fondo = (i: number) => opciones.nth(i).evaluate((e) => getComputedStyle(e).backgroundColor);
+    const elegida = await opciones.evaluateAll((ls) => ls.findIndex((l) => l.getAttribute("data-elegida") === "si"));
+    expect(elegida, "no hay ninguna elegida").toBeGreaterThanOrEqual(0);
+    expect(await fondo(elegida), "la elegida no se distingue").not.toBe(await fondo(elegida === 0 ? 1 : 0));
+    await page.unrouteAll({ behavior: "ignoreErrors" });
+  });
+}
+
+/**
+ * **«Personal» con un proyecto abierto es salir de él** (ADR 0083), y por eso son dos
+ * clics: cierra la bóveda de un cliente. El primero lo dice en la propia fila y en el botón
+ * de la barra, que son el mismo gesto.
+ */
+test("«Personal» sale del proyecto en dos clics y lleva a tu bóveda", async ({ page }) => {
+  const errores = vigilarConsola(page);
+  await page.goto("/");
+  await conLaBovedaAbierta(page);
+
+  const nombre = `Salida ${Date.now()}`;
+  await seccion(page, "Proyectos").click();
+  await accion(page, "Nuevo proyecto").click();
+  await page.locator("#proyecto-nombre").fill(nombre);
+  await accion(page, "Crear").click();
+  await page.locator(".panel:visible .proyectos").getByRole("button", { name: new RegExp(`^${nombre}`) }).click();
+  await expect(page.locator(".herramientas h1")).toHaveText(nombre, { timeout: 20_000 });
+
+  const personal = seccion(page, "Personal");
+  await personal.click();
+  // Con uno no se ha ido a ninguna parte.
+  await expect(personal).toContainText("Otra vez para salir");
+  await expect(page.locator(".herramientas .salir-proyecto")).toHaveText("Sí, salir y cerrar");
+  await expect(page.locator(".herramientas h1")).toHaveText(nombre);
+  // El aviso cabe en la fila: no se lee otra cosa al pulsar por segunda vez.
+  const pie = await personal.locator(".pie-de-fila").evaluate((e) => e.scrollWidth - e.clientWidth);
+  expect(pie, "el aviso de la fila sale recortado").toBeLessThanOrEqual(0);
+
+  await personal.click();
+  await expect(page.locator(".herramientas h1")).toHaveText("Personal", { timeout: 20_000 });
+  await expect(page.locator(".lateral .proyecto-abierto")).toHaveCount(0);
+  await expect(personal).toHaveAttribute("aria-current", "page");
+  await expect(page.locator("#boveda-buscar")).toBeVisible({ timeout: 20_000 });
 
   expect(errores, errores.join(" | ")).toEqual([]);
 });
@@ -3160,29 +3260,21 @@ test("el selector del servidor: sin su huella comparada no sale, y dice qué fal
   // Primero: sin servidor puesto, **no se menciona**.
   await seccion(page, "Proyectos").click();
   const nombre = `Servidor ${Date.now()}`;
-  await accion(page, "Nueva bóveda de proyecto").click();
+  await accion(page, "Nuevo proyecto").click();
   await page.locator("#proyecto-nombre").fill(nombre);
   await accion(page, "Crear").click();
-  const fila = page.locator(".panel:visible .proyectos").getByRole("button", { name: new RegExp(nombre) });
+  const fila = page.locator(".panel:visible .proyectos").getByRole("button", { name: new RegExp(`^${nombre}`) });
   await expect(fila).toBeVisible({ timeout: 20_000 });
   await fila.click();
   await expect(page.locator("#boveda-buscar")).toBeVisible({ timeout: 20_000 });
 
-  // **El bloque se despliega solo con un proyecto abierto**, así que esto no lo abre:
-  // se asegura de que está abierto. Pulsar a ciegas lo cerraría, que es lo que pasó al
-  // escribir esta prueba.
   const abrirElAcceso = async () => {
     await seccion(page, "Proyectos").click();
-    const activa = page.locator('.panel:visible .proyectos li[data-activo="si"]');
-    await expect(activa).toBeVisible({ timeout: 20_000 });
-    const bloque = page.locator(".panel:visible .el-acceso");
-    if ((await bloque.count()) === 0) {
-      await activa.getByRole("button", { name: "Quién tiene acceso…" }).click();
-    }
-    await expect(bloque).toBeVisible({ timeout: 20_000 });
+    await enElMenu(page, nombre, "Quién tiene acceso…");
+    await expect(page.locator(".panel:visible.el-acceso .personas")).toBeVisible({ timeout: 20_000 });
   };
   const elInterruptor = page
-    .locator(".panel:visible .el-acceso")
+    .locator(".panel:visible.el-acceso")
     .getByRole("checkbox", { name: "Trabajar con esta bóveda en el servidor" });
 
   await abrirElAcceso();
@@ -3222,7 +3314,7 @@ test("el selector del servidor: sin su huella comparada no sale, y dice qué fal
   // pantalla te obliga a mirar la huella antes de dejarte dar el acceso; el interruptor
   // se lo saltaba. Esta aserción es la que dice que ya no.
   await abrirElAcceso();
-  const bloque = page.locator(".panel:visible .el-acceso");
+  const bloque = page.locator(".panel:visible.el-acceso");
   await expect(
     elInterruptor,
     "el interruptor sale con la huella del servidor sin comparar",
@@ -3312,11 +3404,11 @@ test("una entrada se lleva a la bóveda de un proyecto, con su contraseña", asy
 
   const proyecto = `Beta ${Date.now()}`;
   await seccion(page, "Proyectos").click();
-  await accion(page, "Nueva bóveda de proyecto").click();
+  await accion(page, "Nuevo proyecto").click();
   await page.locator("#proyecto-nombre").fill(proyecto);
   await accion(page, "Crear").click();
   await expect(
-    page.locator(".panel:visible .proyectos").getByRole("button", { name: new RegExp(proyecto) }),
+    page.locator(".panel:visible .proyectos").getByRole("button", { name: new RegExp(`^${proyecto}`) }),
   ).toBeVisible({ timeout: 20_000 });
 
   // Una entrada en la bóveda personal.
@@ -3333,9 +3425,10 @@ test("una entrada se lleva a la bóveda de un proyecto, con su contraseña", asy
   await fila.click();
 
   await accion(page, "Llevar a otra bóveda").click();
-  const destino = page.locator(".panel:visible .proyectos li").filter({ hasText: proyecto });
-  await expect(destino).toBeVisible({ timeout: 20_000 });
-  await destino.getByRole("button", { name: "Mover", exact: true }).click();
+  // Se elige a cuál y **el botón dice adónde va**.
+  await page.locator(".panel:visible .elegible").filter({ hasText: proyecto }).click();
+  await expect(page.getByRole("radio", { name: proyecto })).toBeChecked();
+  await accion(page, `Mover a ${proyecto}`).click();
 
   // Ya no está aquí viva, **y lo que se dice es adónde ha ido y qué queda**.
   await expect(page.locator(".contenido")).toContainText("papelera", { timeout: 20_000 });
@@ -3347,7 +3440,7 @@ test("una entrada se lleva a la bóveda de un proyecto, con su contraseña", asy
   await seccion(page, "Proyectos").click();
   await page
     .locator(".panel:visible .proyectos")
-    .getByRole("button", { name: new RegExp(proyecto) })
+    .getByRole("button", { name: new RegExp(`^${proyecto}`) })
     .click();
   await expect(page.locator("#boveda-buscar")).toBeVisible({ timeout: 20_000 });
   const llegada = page.locator(".lista-boveda").getByRole("button", { name: titulo });
@@ -3375,7 +3468,7 @@ test("al acabar un proyecto: entregarlo, archivarlo y borrarlo", async ({ page }
 
   const nombre = `Gamma ${Date.now()}`;
   await seccion(page, "Proyectos").click();
-  await accion(page, "Nueva bóveda de proyecto").click();
+  await accion(page, "Nuevo proyecto").click();
   await page.locator("#proyecto-nombre").fill(nombre);
   await accion(page, "Crear").click();
 
@@ -3384,8 +3477,8 @@ test("al acabar un proyecto: entregarlo, archivarlo y borrarlo", async ({ page }
   await expect(fila).toBeVisible({ timeout: 20_000 });
 
   // --- Entregar: la ceremonia de la clave de recuperación, una vez ---
-  await fila.getByRole("button", { name: "Al acabar…" }).click();
-  await panel.getByRole("button", { name: "Entregársela al cliente" }).click();
+  await enElMenu(page, nombre, "Al acabar…");
+  await panel.getByRole("button", { name: "Entregársela al cliente…" }).click();
   // **Se dice que la contraseña va por otro camino**, que es lo que convierte
   // entregar un fichero en entregarlo bien.
   await expect(panel.getByText("Dísela por otro camino", { exact: false })).toBeVisible();
@@ -3408,9 +3501,9 @@ test("al acabar un proyecto: entregarlo, archivarlo y borrarlo", async ({ page }
   // Hasta el 2026-12-17 esta prueba archivaba y comprobaba que la fila dijera «Dormido en
   // este equipo». Pasaba en verde **habiendo borrado la única copia de la bóveda**: sin
   // cuenta no hay otra. El camino entero, ida y vuelta, está en `cuentas.spec.ts`.
-  await panel.locator(".proyectos li").filter({ hasText: nombre }).getByRole("button", { name: "Al acabar…" }).click();
+  await enElMenu(page, nombre, "Al acabar…");
   await expect(panel.getByRole("button", { name: "Archivarla" })).toBeDisabled();
-  await expect(panel.locator(".al-acabar .nota")).toContainText("la única copia");
+  await expect(panel.locator(".al-acabar .ajuste").filter({ hasText: "Archivarla" })).toContainText("la única copia");
 
   expect(errores, errores.join(" | ")).toEqual([]);
 });
@@ -3423,15 +3516,15 @@ test("borrar una bóveda de proyecto pide la contraseña maestra", async ({ page
 
   const nombre = `Delta ${Date.now()}`;
   await seccion(page, "Proyectos").click();
-  await accion(page, "Nueva bóveda de proyecto").click();
+  await accion(page, "Nuevo proyecto").click();
   await page.locator("#proyecto-nombre").fill(nombre);
   await accion(page, "Crear").click();
 
   const panel = page.locator(".panel:visible");
   const fila = panel.locator(".proyectos li").filter({ hasText: nombre });
   await expect(fila).toBeVisible({ timeout: 20_000 });
-  await fila.getByRole("button", { name: "Al acabar…" }).click();
-  await panel.getByRole("button", { name: "Borrarla" }).click();
+  await enElMenu(page, nombre, "Al acabar…");
+  await panel.getByRole("button", { name: "Borrarla…" }).click();
 
   // **Se dice que no se puede deshacer antes de pedir nada.**
   await expect(panel.getByText("Esto no se puede deshacer", { exact: false })).toBeVisible();
@@ -3507,24 +3600,26 @@ test("una bóveda compartida retirada se enseña como aviso y no se puede abrir"
 
   // **Lo que dice**, con el nombre dentro: sin él, el aviso no sirve de nada.
   await expect(retirada).toContainText("Beta Industrial");
-  await expect(retirada).toContainText("te quitó el acceso");
-  await expect(retirada).toContainText("Se ha borrado de este equipo");
+  await expect(retirada).toContainText("Te quitaron el acceso");
+  await expect(retirada).toContainText("se ha borrado de este equipo");
 
   // **Y no se puede abrir.** No hay botón de abrir, que es lo que evita que alguien
   // pulse y se encuentre un error de un fichero que ya no está.
-  await expect(retirada.locator(".abrir-proyecto")).toHaveCount(0);
+  await expect(retirada.locator("button.abrir-proyecto")).toHaveCount(0);
   await expect(retirada.getByRole("button", { name: "Quitarla de la lista" })).toBeVisible();
 
   // **Y el aviso ocupa el sitio del botón que no está**, medido y no supuesto: encogido
   // contra el botón de quitarla, la única explicación que hay se parte por donde caiga.
   // Es la lección del nombre del proyecto que desaparecía con tres botones al lado.
-  const caja = await retirada.locator(".aviso").boundingBox();
+  const caja = await retirada.locator(".estado").boundingBox();
   expect(caja?.width ?? 0, "el aviso de la bóveda retirada se ha encogido").toBeGreaterThan(200);
 
   // Y la que sigue viva se abre como siempre: la retirada no contagia a las demás.
   const viva = page.locator(".panel:visible .compartidas li").filter({ hasText: "Gamma Viva" });
   await expect(viva.locator(".abrir-proyecto")).toBeVisible();
-  await expect(viva.getByRole("button", { name: "Dejar de verla" })).toBeVisible();
+  await viva.getByRole("button", { name: "Más acciones de «Gamma Viva»" }).click();
+  await expect(viva.getByRole("menuitem")).toHaveText(["Abrir", "Dejar de verla"]);
+  await page.keyboard.press("Escape");
 
   await page.locator(".panel:visible .compartidas").screenshot({
     path: `test-results/compartida-retirada-${test.info().project.name}.png`,
@@ -4381,10 +4476,10 @@ test("la lista se entera de que ha cambiado la bóveda, no solo de que alguien h
   // está enseñando la del proyecto: ése es el punto de partida del fallo.
   const nombre = `Tardia ${Date.now()}`;
   await seccion(page, "Proyectos").click();
-  await accion(page, "Nueva bóveda de proyecto").click();
+  await accion(page, "Nuevo proyecto").click();
   await page.locator("#proyecto-nombre").fill(nombre);
   await accion(page, "Crear").click();
-  const fila = page.locator(".panel:visible .proyectos").getByRole("button", { name: new RegExp(nombre) });
+  const fila = page.locator(".panel:visible .proyectos").getByRole("button", { name: new RegExp(`^${nombre}`) });
   await expect(fila).toBeVisible({ timeout: 20_000 });
   await fila.click();
   await expect(page.locator("#boveda-buscar")).toBeVisible({ timeout: 20_000 });

@@ -1178,27 +1178,32 @@
 :root[data-sistema="linux"] .abrir-proyecto {
   padding: var(--espacio-2) var(--espacio-3);
   gap: var(--espacio-3);
-  /* **Parte de su contenido, no de cero.** La base le pone `flex: 1`, o sea base
-   * cero, y entonces es lo primero que se encoge: aquí la letra es más grande y
-   * la columna más estrecha —11 pt dentro de los 600 del AdwClamp, contra 13 px
-   * dentro de 720—, así que el nombre salía «Acme cl…» y el estado se partía en
-   * dos renglones **dentro del botón**. Subir el suelo a mano tampoco valía: con
-   * 15rem seguía cortando, porque lo que falta depende de lo que midan las dos
-   * acciones de al lado.
-   *
-   * Con la base en `auto`, la fila se pasa de largo y **las acciones bajan
-   * enteras a la segunda línea**, que es justo lo que el `flex-wrap` del `li`
-   * está esperando; entonces el nombre se queda con el ancho entero. El suelo de
-   * la base sigue protegiendo el caso del nombre larguísimo, que se corta con
-   * «…» como siempre. */
-  flex: 1 1 auto;
 }
 
-/* Y el estado no se parte: es una frase corta que dice cuándo se usó, y partida
- * en dos renglones dentro de un botón se lee como un error de maquetación. */
-:root[data-sistema="linux"] .abrir-proyecto .aparte {
-  white-space: nowrap;
+/* **Y una que no se puede pulsar se sigue leyendo**: es un proyecto dormido, o el que está
+ * abierto. La regla general de esta hoja apaga cualquier botón desactivado y le ganaba a
+ * la de la base, así que el nombre salía en gris claro. */
+:root[data-sistema="linux"] .abrir-proyecto:disabled {
+  opacity: 1;
 }
+
+:root[data-sistema="linux"] .buzon li {
+  box-shadow: var(--sombra-tarjeta);
+}
+
+/* Lo de «Al acabar…» cuelga de su fila: filas de la misma tarjeta, no tarjetas dentro. */
+:root[data-sistema="linux"] .al-acabar > .ajuste {
+  padding-inline: 0;
+  background: none;
+  box-shadow: none;
+}
+
+:root[data-sistema="linux"] .al-acabar > .ajuste + .ajuste {
+  margin-top: calc(-1 * var(--espacio-2));
+  border-radius: 0;
+  border-top: var(--linea) solid var(--filete);
+}
+
 
 /* ---------------------------------------------------- grupos y bloques
  *

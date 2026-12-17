@@ -180,10 +180,14 @@ export default function App() {
   const [cuenta, refrescarCuenta] = usaCuenta();
   const [asistente, setAsistente] = useState<{ tipo: TipoAsistente; hayBoveda: boolean } | null>(null);
   const [selloBoveda, setSelloBoveda] = useState(0);
-  // Cada vez que alguien pide ver quién tiene acceso **desde dentro del proyecto**.
-  // Contador y no booleano: lo que viaja es un gesto, y con un booleano el segundo
-  // clic no haría nada hasta apagarlo.
-  const [verAcceso, setVerAcceso] = useState(0);
+  // Si en «Proyectos» se está mirando quién tiene acceso al que está abierto, que es una
+  // pantalla propia (ADR 0083). Vive aquí porque se llega por dos sitios —la barra de
+  // dentro del proyecto y su fila de la lista— y «Proyectos» de la izquierda la cierra.
+  const [elAcceso, setElAcceso] = useState(false);
+  // Salir del proyecto pide dos clics, y **hay dos sitios donde darlos**: el botón de la
+  // barra y «Personal», a la izquierda. Con un estado en cada uno, el primer clic en uno
+  // no armaría el otro.
+  const [saliendo, setSaliendo] = useState(false);
   // Y lo mismo hacia Ajustes → Cuenta, que es donde se compara la huella de un
   // servidor: **un contador y no un booleano**, porque lo que llega es un gesto y
   // pulsarlo dos veces tiene que volver a llevar allí.
@@ -278,6 +282,30 @@ export default function App() {
   }, []);
 
   const enUnProyecto = nombreDelProyecto !== "";
+
+  // Lo armado no se queda esperando para siempre, ni pasa de un proyecto a otro: el clic
+  // siguiente, días después, saldría de ahí sin que nadie lo haya pedido.
+  useEffect(() => setSaliendo(false), [nombreDelProyecto]);
+  useEffect(() => {
+    if (!saliendo) return;
+    const t = setTimeout(() => setSaliendo(false), 8000);
+    return () => clearTimeout(t);
+  }, [saliendo]);
+
+  async function salirDelProyecto(a: Tarea) {
+    if (!saliendo) {
+      setSaliendo(true);
+      return;
+    }
+    try {
+      await esfinge.volverALaBovedaPersonal();
+      setElAcceso(false);
+      setSelloBoveda((n) => n + 1);
+      setTarea(a);
+    } finally {
+      setSaliendo(false);
+    }
+  }
 
 
 
@@ -488,6 +516,8 @@ export default function App() {
       <BarraLateral
         valor={tarea}
         alCambiar={(v) => {
+          // «Proyectos» es la lista, también si lo que se miraba era un acceso.
+          if (v === "proyectos") setElAcceso(false);
           setTarea(v);
           // Elegir cierra el panel que está **encima** del contenido, que es lo
           // que hace cualquier menú que tapa: dejarlo abierto esconde justo lo
@@ -498,6 +528,8 @@ export default function App() {
         version={version}
         bovedaAbierta={bovedaAbierta}
         nombreDelProyecto={nombreDelProyecto}
+        saliendo={saliendo}
+        alSalirDelProyecto={() => void salirDelProyecto("boveda")}
         compacto={panel === "compacto"}
       />
 
@@ -576,34 +608,32 @@ export default function App() {
               Antes no estaba en ninguna parte: `VolverALaBovedaPersonal` existía en Go
               y no la llamaba nadie, así que la única forma de salir era bloquear la
               bóveda y desbloquear. */}
-          {/* **Y quién tiene acceso, desde dentro.** La pantalla donde se da y se quita
-              vive en la fila de «Proyectos», que es donde tiene que estar —dar acceso
-              escribe en el fichero de ese proyecto—, pero **ahí no es donde se busca**:
-              el cliente lo buscó dentro del proyecto, que es donde se está trabajando
-              (2026-10-06). Esto no duplica la pantalla: lleva a ella y la abre. */}
+          {/* **Y quién tiene acceso, desde dentro.** La pantalla cuelga de «Proyectos»,
+              pero **ahí no es donde se busca**: el cliente lo buscó dentro del proyecto,
+              que es donde se está trabajando (2026-10-06). Esto lleva a ella. */}
           {enUnProyecto && tarea === "boveda" && (
             <button
               className="discreto"
               onClick={() => {
-                setVerAcceso((n) => n + 1);
+                setElAcceso(true);
                 setTarea("proyectos");
               }}
             >
               Quién tiene acceso…
             </button>
           )}
-          {enUnProyecto && (tarea === "boveda" || tarea === "proyectos") && (
-            <SalirDelProyecto
-              alSalir={() => {
-                // **A la lista de proyectos, que es lo que dice el botón.** Lo pidió
-                // el cliente con esas palabras —«¿no sería más intuitivo por lenguaje
-                // que me llevara al listado de proyectos?»— y encaja con que ahora la
-                // personal vuelva abierta: salir es salir de ahí, no entrar en otro
-                // sitio. Tu bóveda queda a un clic, y abierta.
-                setSelloBoveda((n) => n + 1);
-                setTarea("proyectos");
-              }}
-            />
+          {/* Armada desde «Personal», sale estés donde estés: con la barra de la izquierda
+              plegada es lo único que dice que falta un clic. */}
+          {enUnProyecto && (tarea === "boveda" || tarea === "proyectos" || saliendo) && (
+            <button
+              className="discreto salir-proyecto"
+              title="Cierra este proyecto y vuelve a tu bóveda personal"
+              // **A la lista de proyectos, que es lo que dice el botón.** Lo pidió el
+              // cliente con esas palabras: salir es salir de ahí, no entrar en otro sitio.
+              onClick={() => void salirDelProyecto("proyectos")}
+            >
+              {saliendo ? "Sí, salir y cerrar" : "Salir del proyecto"}
+            </button>
           )}
           {!enWails() && <span className="aparte">Modo desarrollo</span>}
 
@@ -727,7 +757,9 @@ export default function App() {
           <Panel activo={tarea === "proyectos"} visitado={visitadas.has("proyectos")}>
             <Proyectos
               activo={tarea === "proyectos"}
-              verAcceso={verAcceso}
+              proyectoAbierto={nombreDelProyecto}
+              mirandoElAcceso={elAcceso}
+              alMirarElAcceso={setElAcceso}
               alPedirLaCuenta={() => {
                 setVerLaCuenta((n) => n + 1);
                 setTarea("ajustes");
@@ -792,51 +824,6 @@ function Panel({
 }) {
   if (!visitado) return null;
   return <div hidden={!activo}>{children}</div>;
-}
-
-/**
- * Salir del proyecto y volver a la bóveda personal (ADR 0050).
- *
- * ~~Pide la maestra otra vez.~~ Ya no, desde el 2026-10-05: la personal vuelve
- * abierta. El globo de ayuda lo siguió diciendo hasta el 2026-12-17. El segundo clic se
- * queda: salir de la bóveda de un cliente no es un clic cualquiera.
- */
-function SalirDelProyecto({ alSalir }: { alSalir: () => void }) {
-  const [seguro, setSeguro] = useState(false);
-  const [trabajando, setTrabajando] = useState(false);
-
-  // El segundo clic no se queda esperando para siempre: con el botón armado en una
-  // pantalla a la que nadie vuelve, el clic siguiente —días después— saldría del
-  // proyecto sin que esa persona haya pedido nada.
-  useEffect(() => {
-    if (!seguro) return;
-    const t = setTimeout(() => setSeguro(false), 8000);
-    return () => clearTimeout(t);
-  }, [seguro]);
-
-  return (
-    <button
-      className="discreto salir-proyecto"
-      disabled={trabajando}
-      title="Cierra este proyecto y vuelve a tu bóveda personal"
-      onClick={async () => {
-        if (!seguro) {
-          setSeguro(true);
-          return;
-        }
-        setTrabajando(true);
-        try {
-          await esfinge.volverALaBovedaPersonal();
-          alSalir();
-        } finally {
-          setTrabajando(false);
-          setSeguro(false);
-        }
-      }}
-    >
-      {trabajando ? "Saliendo…" : seguro ? "Sí, salir y cerrar" : "Salir del proyecto"}
-    </button>
-  );
 }
 
 /** El nombre de cada sección, que es lo que pone la barra de herramientas. */

@@ -100,6 +100,9 @@ Una ranura `acceso:<titular>` del formato 2 lleva dentro **la cadena**, no la cl
 objetivo entero y no un efecto secundario: mientras el acceso entregaba la clave de bóveda, quitarlo no
 significaba nada **y además se estaba regalando la clave que protege la contraseña maestra**.
 
+> **Corregido el 2026-12-17**: el formato lo permite, pero la ventana y el servidor no, así que **no ha
+> funcionado nunca**. El cliente decidió que siga así: solo da acceso quien creó el proyecto.
+
 De ahí sale algo que la 0052 decía y el código no permitía: **quien puede editar puede dar acceso a otros.**
 `PonerAcceso` exigía la clave de bóveda, que es justo lo que un titular no tiene; ahora exige **con qué
 cifrar el cuerpo**, que es lo que de verdad hace falta. Y por lo mismo, la subida se sella con la clave de la

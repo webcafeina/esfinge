@@ -525,9 +525,8 @@ func (a *App) apuntarElPermiso(dueno, ref, permiso string) {
 // listas**: la de la bóveda, que es la que tiene los correos, y la del servidor, que
 // es la que de verdad deja entrar.
 //
-// La ven todos los que tienen acceso, no solo el dueño: lo eligió el cliente, y es lo
-// coherente con que quien puede editar pueda dar acceso a más gente — si no, entraría
-// gente y nadie se enteraría.
+// La ven todos los que tienen acceso, no solo el dueño: lo eligió el cliente, para que
+// quien trabaja en un proyecto sepa con quién lo comparte. Cambiarla es solo del dueño.
 func (a *App) QuienTiene() ([]QuienTieneAcceso, error) {
 	p := a.boveda()
 	if p == nil {

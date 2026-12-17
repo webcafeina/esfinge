@@ -1,4 +1,4 @@
-import { createElement, useEffect, useRef, useState, type ReactNode } from "react";
+import { createElement, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import {
   esfinge,
   ventana,
@@ -63,8 +63,8 @@ export function Marca({ lado, clase }: { lado: number; clase?: string }) {
  *   problema.
  * - Las pruebas localizan las secciones con «.lateral + getByRole("button")».
  *   Un botón o un enlace de más aquí rompería ese localizador en todo el fichero
- *   de pruebas, y hay una prueba que cuenta cuántos hay. **Son ocho**: seis
- *   secciones más MCP y Ajustes. Decía siete y llevaba tiempo sin cuadrar. Las
+ *   de pruebas, y hay una prueba que cuenta cuántos hay. **Son siete**:
+ *   cinco secciones más MCP y Ajustes, y ocho con un proyecto abierto. Las
  *   cabeceras de grupo **no son botones**, así que no entran en esa cuenta.
  *
  * **La fila de la bóveda dice si está abierta o cerrada** con un candado pequeño
@@ -80,6 +80,8 @@ export function BarraLateral<T extends string>({
   version,
   bovedaAbierta,
   nombreDelProyecto = "",
+  saliendo = false,
+  alSalirDelProyecto = () => {},
   compacto = false,
 }: {
   valor: T;
@@ -89,6 +91,10 @@ export function BarraLateral<T extends string>({
   bovedaAbierta?: boolean | null;
   /** El proyecto abierto (ADR 0050); vacío es la bóveda personal. */
   nombreDelProyecto?: string;
+  /** Alguien ha pedido salir del proyecto y falta el segundo clic. */
+  saliendo?: boolean;
+  /** «Personal» con un proyecto abierto es salir de él: dos clics, como el botón. */
+  alSalirDelProyecto?: () => void;
   /**
    * El panel está plegado y de cada fila solo se ve su icono.
    *
@@ -98,47 +104,48 @@ export function BarraLateral<T extends string>({
    */
   compacto?: boolean;
 }) {
+  const conProyecto = nombreDelProyecto !== "";
+  const candado = (abierta: boolean) => (
+    <span className="estado-boveda" data-abierta={abierta ? "si" : "no"} aria-hidden="true">
+      <Icono nombre={abierta ? "candado-abierto" : "candado-cerrado"} />
+    </span>
+  );
+
   const fila = (v: string, etiqueta: string) => {
-    const candado = v === "boveda" && bovedaAbierta != null;
-    // **Cuál** es la bóveda abierta, también desde la izquierda: con el proyecto
-    // dicho solo en la barra de herramientas, la fila seguía poniendo «Bóveda» y
-    // la pantalla se leía como la personal. Lo vio el cliente con la 2.38.0.
-    const proyecto = v === "boveda" && nombreDelProyecto !== "";
+    // Con un proyecto abierto, el candado y la marca son de su fila y no de la personal.
+    const esLaBoveda = v === "boveda" && !conProyecto && bovedaAbierta != null;
+    const paraSalir = v === "boveda" && conProyecto;
     return (
       <button
         key={v}
-        onClick={() => alCambiar(v as T)}
-        aria-current={v === valor ? "page" : undefined}
-        className={proyecto ? "con-proyecto" : undefined}
+        onClick={() => (paraSalir ? alSalirDelProyecto() : alCambiar(v as T))}
+        aria-current={v === valor && !paraSalir ? "page" : undefined}
+        className={paraSalir && saliendo ? "armada" : undefined}
         title={
-          candado
-            ? bovedaAbierta
-              ? proyecto
-                ? `La bóveda de «${nombreDelProyecto}» está abierta`
-                : "La bóveda está abierta"
-              : "La bóveda está cerrada"
-            : compacto
-              ? etiqueta
-              : undefined
+          paraSalir
+            ? `Salir de «${nombreDelProyecto}» y volver a tu bóveda`
+            : esLaBoveda
+              ? bovedaAbierta
+                ? "La bóveda está abierta"
+                : "La bóveda está cerrada"
+              : compacto
+                ? etiqueta
+                : undefined
         }
       >
         <Icono nombre={v} />
-        {/* El rótulo y, debajo, el proyecto. **El nombre accesible del botón es
-            el rótulo a secas, desde el 2026-12-10 «Personal»** —de ahí el `aria-hidden`—: hay pruebas que localizan
-            la sección por él, y el nombre del proyecto ya lo dice el `title`. */}
+        {/* El nombre accesible es el rótulo a secas, y la segunda línea va
+            `aria-hidden`: hay pruebas, y lectores de pantalla, que localizan la
+            sección por él. Lo de debajo lo dice también el botón de la barra. */}
         <span className="rotulo">
           {etiqueta}
-          {proyecto && (
-            <span className="proyecto-activo" aria-hidden="true">
-              {nombreDelProyecto}
+          {paraSalir && saliendo && (
+            <span className="pie-de-fila" aria-hidden="true">
+              Otra vez para salir
             </span>
           )}
         </span>
-        {candado && (
-          <span className="estado-boveda" data-abierta={bovedaAbierta ? "si" : "no"} aria-hidden="true">
-            <Icono nombre={bovedaAbierta ? "candado-abierto" : "candado-cerrado"} />
-          </span>
-        )}
+        {esLaBoveda && candado(bovedaAbierta)}
       </button>
     );
   };
@@ -170,6 +177,23 @@ export function BarraLateral<T extends string>({
         <p className="grupo-lateral">Bóvedas</p>
         {fila("boveda", "Personal")}
         {fila("proyectos", "Proyectos")}
+        {/* **El proyecto abierto tiene su fila, debajo de «Proyectos»** (ADR 0083).
+            Antes se marcaba «Personal» con su nombre en pequeño, y lo que se leía es
+            que estabas en la tuya. */}
+        {conProyecto && (
+          <button
+            onClick={() => alCambiar("boveda" as T)}
+            aria-current={valor === "boveda" ? "page" : undefined}
+            className="proyecto-abierto"
+            title={`La bóveda de «${nombreDelProyecto}» está abierta`}
+          >
+            <Icono nombre="proyectos" />
+            <span className="rotulo">
+              <span className="corto">{nombreDelProyecto}</span>
+            </span>
+            {candado(true)}
+          </button>
+        )}
 
         <p className="grupo-lateral">Herramientas</p>
         {/* **Una fila para las dos** (Tanda C, 2026-12-14): dentro hay un
@@ -1410,6 +1434,152 @@ export function TarjetaAjuste({
  * hueco por donde esto cabe.
  */
 /**
+ * Lo que hace cualquier menú, en un sitio: se cierra al pulsar fuera y con Escape.
+ * Lo comparten el de la ventana y el de cada fila.
+ *
+ * **El `pointerdown` va en captura**: con `click` normal, pulsar el propio botón cerraría
+ * y volvería a abrir en el mismo gesto.
+ */
+function usaMenu() {
+  const [abierto, setAbierto] = useState(false);
+  const caja = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!abierto) return;
+    const fuera = (e: PointerEvent) => {
+      if (!caja.current?.contains(e.target as Node)) setAbierto(false);
+    };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setAbierto(false);
+      // El foco vuelve a donde estaba: si no, se pierde con el menú.
+      caja.current?.querySelector("button")?.focus();
+    };
+    document.addEventListener("pointerdown", fuera, true);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", fuera, true);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [abierto]);
+  return { abierto, setAbierto, caja };
+}
+
+/** Una orden del menú de una fila. */
+export type OrdenDeFila = { rotulo: string; hacer: () => void };
+
+/**
+ * El «•••» de una fila y su menú (ADR 0083).
+ *
+ * **El menú va colocado a mano y no con `absolute`**: las listas recortan lo que se sale
+ * de ellas, que es lo que les redondea las esquinas, y la última fila dejaría el suyo
+ * cortado. Con `fixed` sale de la lista, y si abajo no cabe, se abre hacia arriba.
+ */
+export function MenuDeFila({ nombre, ordenes }: { nombre: string; ordenes: OrdenDeFila[] }) {
+  const { abierto, setAbierto, caja } = usaMenu();
+  const menu = useRef<HTMLDivElement>(null);
+  const [sitio, setSitio] = useState<{ top: number; right: number } | null>(null);
+
+  useLayoutEffect(() => {
+    if (!abierto || !menu.current || !caja.current) {
+      setSitio(null);
+      return;
+    }
+    // **Sigue a su fila al desplazar, y se va si la fila se va.** Cerrarse al primer
+    // desplazamiento parecía más sencillo y lo cerraba la inercia de uno anterior: se
+    // pulsaba, y el menú no llegaba a verse.
+    const colocar = () => {
+      if (!menu.current || !caja.current) return;
+      const b = caja.current.getBoundingClientRect();
+      if (b.bottom < 0 || b.top > window.innerHeight) return setAbierto(false);
+      const alto = menu.current.offsetHeight;
+      const cabe = b.bottom + 4 + alto <= window.innerHeight - 8;
+      setSitio({
+        top: cabe ? b.bottom + 4 : Math.max(8, b.top - 4 - alto),
+        right: document.documentElement.clientWidth - b.right,
+      });
+    };
+    colocar();
+    window.addEventListener("scroll", colocar, true);
+    window.addEventListener("resize", colocar);
+    return () => {
+      window.removeEventListener("scroll", colocar, true);
+      window.removeEventListener("resize", colocar);
+    };
+  }, [abierto]);
+
+  // El foco, **cuando ya se ve**: a algo escondido no se le puede dar, y no lo dice.
+  const colocado = sitio !== null;
+  useLayoutEffect(() => {
+    if (colocado) menu.current?.querySelector("button")?.focus({ preventScroll: true });
+  }, [colocado]);
+
+  return (
+    <div className="menu-de-fila" ref={caja}>
+      <button
+        type="button"
+        className="mas-acciones"
+        aria-haspopup="menu"
+        aria-expanded={abierto}
+        aria-label={`Más acciones de «${nombre}»`}
+        title="Más acciones"
+        onClick={() => setAbierto((a) => !a)}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <circle cx="3" cy="8" r="1.4" />
+          <circle cx="8" cy="8" r="1.4" />
+          <circle cx="13" cy="8" r="1.4" />
+        </svg>
+      </button>
+      {abierto && (
+        <div
+          className="emergente-menu"
+          role="menu"
+          ref={menu}
+          style={sitio ? { position: "fixed", ...sitio } : { position: "fixed", visibility: "hidden" }}
+          onKeyDown={(e) => {
+            if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+            e.preventDefault();
+            const todas = [...e.currentTarget.querySelectorAll("button")];
+            const i = todas.indexOf(document.activeElement as HTMLButtonElement);
+            todas[(i + (e.key === "ArrowDown" ? 1 : -1) + todas.length) % todas.length].focus();
+          }}
+        >
+          {ordenes.map((o) => (
+            <button
+              key={o.rotulo}
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setAbierto(false);
+                o.hacer();
+              }}
+            >
+              {o.rotulo}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * La huella que hay que comparar con otra persona, en grande y en grupos (ADR 0083).
+ *
+ * Es lo único que protege del servidor en el primer envío (ADR 0043), y se dicta por
+ * teléfono: partida por donde caiga, se pierde el sitio a la segunda línea.
+ */
+export function HuellaGrande({ valor }: { valor: string }) {
+  return (
+    <code className="huella-grande seleccionable" aria-label={valor}>
+      {valor.split("-").map((g, i) => (
+        <span key={i}>{g}</span>
+      ))}
+    </code>
+  );
+}
+
+/**
  * El menú principal de la ventana, en un botón de la cabecera (ADR 0071).
  *
  * # Dónde se ve
@@ -1436,27 +1606,7 @@ export function TarjetaAjuste({
  * ventanas.
  */
 export function MenuPrincipal({ obedecer }: { obedecer: (o: Orden) => void }) {
-  const [abierto, setAbierto] = useState(false);
-  const caja = useRef<HTMLDivElement>(null);
-
-  // Se cierra al pulsar fuera y con Escape, que es lo que hace cualquier menú.
-  // **El `pointerdown` va en captura**: con `click` normal, pulsar el propio
-  // botón cerraría y volvería a abrir en el mismo gesto.
-  useEffect(() => {
-    if (!abierto) return;
-    const fuera = (e: PointerEvent) => {
-      if (!caja.current?.contains(e.target as Node)) setAbierto(false);
-    };
-    const escape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setAbierto(false);
-    };
-    document.addEventListener("pointerdown", fuera, true);
-    document.addEventListener("keydown", escape);
-    return () => {
-      document.removeEventListener("pointerdown", fuera, true);
-      document.removeEventListener("keydown", escape);
-    };
-  }, [abierto]);
+  const { abierto, setAbierto, caja } = usaMenu();
 
   const hacer = (que: string) => () => {
     setAbierto(false);

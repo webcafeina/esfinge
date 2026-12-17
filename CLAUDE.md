@@ -253,8 +253,9 @@ No se cambian sin preguntar.
   del sistema: es lo único que permite que el otro Mac abra el proyecto, y meterla en `ranurasLocales` es
   media línea que parece lo prudente y no se nota hasta llegar al segundo equipo.
 - **Y con un proyecto abierto, el nombre del proyecto es el título** (2026-10-02, tras verlo él):
-  antetítulo «Proyecto», el nombre en el `<h1>`, la fila de la barra lateral con el nombre debajo de
-  «Bóveda» y **un botón de salir siempre a la vista**. Estaba dicho —el nombre iba en un rótulo
+  antetítulo «Proyecto», el nombre en el `<h1>`, **su propia fila en la barra lateral**, debajo de
+  «Proyectos» (ADR 0083, 2026-12-17; antes iba debajo de «Bóveda»), y **un botón de salir siempre a la
+  vista**. Desde esa ficha **«Personal» con un proyecto abierto es salir de él, en dos clics**. Estaba dicho —el nombre iba en un rótulo
   pequeño al lado— y **no bastó**: lo que más se lee seguía diciendo «Bóveda» y el cliente leyó la
   pantalla como su bóveda personal. Y salir **no estaba en ninguna parte**:
   `VolverALaBovedaPersonal` existía en Go y en el puente y no la llamaba nadie, así que la única
@@ -266,8 +267,7 @@ No se cambian sin preguntar.
   abre ninguna puerta: la clave de la personal está en memoria mientras hay un proyecto abierto y
   `conLaPersonal` ya abre ese fichero con ella cada vez que toca la lista de proyectos. Ahora **cerrar
   cierra todo y olvida la clave**, y dentro de un proyecto ese botón se llama **«Cerrar todo»**. El de salir
-  mantiene el segundo clic, porque salir de la bóveda de un cliente no es un clic cualquiera. En la barra lateral, el nombre va en un
-  rótulo `aria-hidden` y en el `title`: **el nombre accesible del botón sigue siendo «Bóveda»**.
+  mantiene el segundo clic, porque salir de la bóveda de un cliente no es un clic cualquiera.
 - **Y una bóveda de proyecto se entrega, que es mandar una copia** (ADR 0051): con su contraseña y su clave de
   recuperación, **sin la identidad dentro** —es la semilla con la que se firman los envíos, así que regalarla
   es regalar la firma— y **la contraseña se dice por otro camino**, que lo pone la pantalla. Se puede entregar
@@ -285,8 +285,9 @@ No se cambian sin preguntar.
   bóvedas de proyectos, lo que comparta de mi bóveda no.»* Lo que no se cambia sin preguntar: **«en vivo» es
   al abrir y cada minuto**, con el sondeo que ya existe y **sin push**; **el permiso es por persona**, ver o
   editar, y **lo impone el servidor, no el cifrado** —quien puede ver tiene la clave, lo que no puede es
-  subir, y eso se dice con esas palabras igual que lo de Touch ID—; **hace falta cuenta**; **quien puede
-  editar puede dar acceso a otros**; **la lista de quién tiene acceso la ven todos**; y **al quitar el acceso
+  subir, y eso se dice con esas palabras igual que lo de Touch ID—; **hace falta cuenta**; **solo da
+  acceso quien creó el proyecto, aunque otro pueda editar** (2026-12-17; la ficha decía lo contrario y no
+  funcionó nunca); **la lista de quién tiene acceso la ven todos**; y **al quitar el acceso
   el servidor deja de servir la bóveda y la copia de quien lo pierde se borra** (ADR 0053).
   **Ojo con lo que esa ficha dice y no se hizo**: decía que al revocar **se rota la clave de bóveda**, y eso
   no existe —`RetirarAcceso` solo pone la lápida, y `b.llave` no cambia nunca—. No fue un descuido: **el
@@ -310,8 +311,8 @@ No se cambian sin preguntar.
   venga por detrás no podría fundir nunca más; **quien tiene acceso recoge la cadena por su bóveda personal**
   en su propia sincronización, o una rotación le dejaría parado para siempre; y **al fundir con dos épocas
   salen de un solo lado todas las ranuras**, no solo las que llevan la cadena. De paso, **quien recibe un
-  acceso deja de llevarse la clave de bóveda** y **quien puede editar puede dar acceso a otros**, que la 0052
-  decía y el código no permitía.
+  acceso deja de llevarse la clave de bóveda**; el formato permitiría que quien edita diera acceso a otros,
+  y la ventana y el servidor no, a propósito.
   **La B esperó a que la A estuviera publicada y la extensión aprobada en las tiendas**, y la regla sigue
   valiendo para lo que venga: la primera versión con la B dentro ya escribe el formato 2, y si hubiera
   llegado antes que la A, el otro Mac y la extensión se habrían encontrado una bóveda que no saben leer.
