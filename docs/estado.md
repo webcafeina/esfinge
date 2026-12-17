@@ -29,7 +29,7 @@ corrección en la [ADR 0066](adr/0066-el-marco-en-windows.md).
 **Y confirmado: la 2.86.0 abre en su Windows** (2026-12-04, con sus palabras: «Perfecto. Se
 abre.»). Con eso no queda ningún sistema sin ver.
 
-## Lo último: la Tanda E, publicada en la 2.91.0 (2026-12-17)
+## Lo último: la Tanda F, publicada en la 2.92.1 (2026-12-17)
 
 **Por dónde se sigue, en este orden:**
 
@@ -47,8 +47,11 @@ abre.»). Con eso no queda ningún sistema sin ver.
    sí: todos los trabajos en verde, el VPS al día leyendo Tempero, Chrome y Chocolatey la admitieron y la
    revisan, y winget es el PR 509712.
 6. ~~Que elija sobre la galería de la ronda 12.~~ **Eligió las siete** («me quedo con todo»).
-7. **La Tanda F está escrita** ([ADR 0084](adr/0084-cuenta-puertas-e-historial.md)) **y sin publicar**: falta
-   que vea la página de resultado y diga si sale. Sería la 2.92.0.
+7. ~~La Tanda F, cuenta, puertas e historial~~ ([ADR 0084](adr/0084-cuenta-puertas-e-historial.md)):
+   **publicada en la 2.92.1 el 2026-12-17**, con su sí. La 2.92.0 no salió, por una prueba. El VPS al día
+   leyendo Tempero; Firefox, Chrome y Chocolatey la admitieron y la revisan, y winget es el PR 509775 con el
+   CLA firmado. **Falta que la vea en su Mac**, y sobre todo que al cancelar Touch ID el cursor quede en la
+   contraseña.
 8. Después, la Tanda G —el vidrio de verdad— y el inglés (ADR 0069).
 
 ## La Tanda D, publicada en la 2.90.0 (2026-12-17)

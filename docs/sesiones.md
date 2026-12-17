@@ -14,6 +14,7 @@ Plantilla al final.
   bienvenida no cabía entera en Windows ni en GNOME. Las dos tienen su prueba.
 - **La clave de recuperación en rejilla se copiaba partida en ocho líneas** al seleccionarla con el ratón. Se
   vio pensando en quién la copia, no en la captura, donde se veía perfecta.
+- **Publicada la 2.92.1** con la Tanda F, y el VPS al día.
 - **La 2.92.0 no salió**: una prueba nueva pulsaba «Personal» justo cuando se cancelaba la huella, y en la
   máquina de GitHub ese clic se llevaba el cursor. Era la prueba y no la aplicación; se vio en la traza. La
   etiqueta queda sin publicación detrás y sale como 2.92.1.
