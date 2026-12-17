@@ -24,9 +24,11 @@ package app
 //     pediría el 409 en cada pasada.
 
 import (
+	"context"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"log"
 	"os"
@@ -958,6 +960,62 @@ func nombreDeFichero(nombre string) string {
 	return limpio
 }
 
+// ErrArchivarSinCuenta: archivar borra la copia de aquí, y sin cuenta es la única.
+var ErrArchivarSinCuenta = errors.New("Sin cuenta, archivarla borraría la única copia que hay")
+
+// plazoDeArchivar es lo que se espera al servidor antes de decir que no se archiva.
+const plazoDeArchivar = 30 * time.Second
+
+// dejarloArriba sube lo último de ese proyecto y **no devuelve nil hasta que el
+// servidor lo tiene**. Es lo que separa archivar de perder.
+//
+// Faltaba hasta el 2026-12-17, y eran dos agujeros. Sin cuenta, `ArchivarProyecto`
+// borraba el único fichero que había y la pantalla decía «sigue en tu cuenta». Y con
+// cuenta tampoco se miraba: lo que sincroniza es la bóveda **abierta**, así que un
+// proyecto editado sin red, o creado y no abierto nunca, no estaba arriba y se iba
+// igual.
+//
+// Se hace una pasada entera y no se compara el recuerdo de la última: el recuerdo dice
+// lo que el servidor tenía, y aquí hace falta lo que tiene.
+func (a *App) dejarloArriba(ref string) error {
+	ruta := rutaDeProyecto(ref)
+	if _, err := os.Stat(ruta); errors.Is(err, os.ErrNotExist) {
+		return nil // dormido en este equipo: aquí no hay nada que perder
+	}
+	if leerDatosCuenta().Modo != "cuenta" {
+		return ErrArchivarSinCuenta
+	}
+	if _, err := a.sesionDeCuenta(); err != nil {
+		return err
+	}
+	llave := a.llaveDeLaPrincipal()
+	if len(llave) == 0 {
+		return boveda.ErrCerrada
+	}
+	defer cripto.Borrar(llave)
+	p, err := boveda.AbrirProyecto(ruta, llave)
+	if err != nil {
+		return err
+	}
+	defer p.Cerrar()
+
+	s := &sincro.Sincronizador{
+		Servidor: bovedaRemota{c: a.cliente(), ref: ref},
+		Boveda:   p,
+		Memoria:  sincro.JuntoALaBoveda{Ruta: ruta},
+		Token: func() string {
+			token, _ := a.sesionDeCuenta()
+			return token
+		},
+	}
+	ctx, cancelar := context.WithTimeout(a.ctxCuenta(), plazoDeArchivar)
+	defer cancelar()
+	if _, err := s.Sincronizar(ctx); err != nil {
+		return fmt.Errorf("No se ha archivado, porque no se ha podido comprobar que esté en tu cuenta: %w", err)
+	}
+	return nil
+}
+
 // ArchivarProyecto lo saca de la lista del día a día **y borra su fichero de este
 // equipo**, dejando el del servidor.
 //
@@ -970,6 +1028,13 @@ func (a *App) ArchivarProyecto(ref string, archivar bool) error {
 	}
 	if a.bovedaActiva() == ref {
 		return errors.New("Cierra esa bóveda antes de archivarla")
+	}
+	if archivar {
+		// **Antes de tocar nada.** Más abajo se borra el fichero de este equipo, y eso
+		// sólo se puede hacer si hay otra copia. Ver `dejarloArriba`.
+		if err := a.dejarloArriba(ref); err != nil {
+			return err
+		}
 	}
 	if err := a.conLaPersonal(func(b *boveda.Boveda) error {
 		p, hay := b.Proyecto(ref)

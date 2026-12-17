@@ -922,3 +922,61 @@ test("cambiar la clave de una bóveda de proyecto", async ({ page, request }) =>
 
   expect(errores, errores.join(" | ")).toEqual([]);
 });
+
+/**
+ * **Archivar un proyecto y recuperarlo** (ADR 0051).
+ *
+ * La vuelta no tenía botón: Go sabía desarchivar y la ventana no lo pedía nunca, así que
+ * lo archivado se quedaba en una fila que no se podía pulsar. Y lo que se comprueba al
+ * volver es **lo que hay dentro**, no que la fila haya cambiado de sitio: se puede
+ * recuperar una fila de una bóveda que ya no existe.
+ */
+test("archivar una bóveda de proyecto y recuperarla con lo que tenía", async ({ page, request }) => {
+  test.skip(test.info().project.name !== "claro", "Usa la cuenta que deja la prueba anterior");
+  test.setTimeout(120_000);
+
+  const errores = vigilarConsola(page);
+  await bovedaDeB(page, request);
+  const seccion = (nombre: string) =>
+    page.locator(".lateral").getByRole("button", { name: nombre, exact: true });
+
+  await seccion("Proyectos").click();
+  const nombre = `Archivo ${Date.now()}`;
+  await accion(page, "Nueva bóveda de proyecto").click();
+  await page.locator("#proyecto-nombre").fill(nombre);
+  await accion(page, "Crear").click();
+  const filas = page.locator(".panel:visible .proyectos li").filter({ hasText: nombre });
+  await filas.locator(".abrir-proyecto").click();
+  await expect(page.locator("#boveda-buscar")).toBeVisible({ timeout: 30_000 });
+  await accion(page, "Nueva").click();
+  await page.locator("#boveda-titulo").fill("Lo que no se puede perder");
+  await page.locator("#boveda-secreto").fill("s3cr3t0");
+  await accion(page, "Guardar").click();
+  await expect(page.locator(".lista-boveda")).toContainText("Lo que no se puede perder", { timeout: 20_000 });
+
+  const salirDelProyecto = async () => {
+    const salir = page.locator(".herramientas .salir-proyecto");
+    await salir.click();
+    await expect(salir).toHaveText("Sí, salir y cerrar");
+    await salir.click();
+    await expect(salir).toHaveCount(0, { timeout: 20_000 });
+  };
+  await salirDelProyecto();
+
+  await filas.getByRole("button", { name: "Al acabar…" }).click();
+  await accion(page, "Archivarla").click();
+  await expect(filas).toHaveCount(0, { timeout: 40_000 });
+
+  await page.locator(".panel:visible").getByRole("button", { name: /^Archivados/ }).click();
+  await expect(filas).toContainText("Dormido en este equipo");
+  await filas.getByRole("button", { name: "Recuperar" }).click();
+
+  // Vuelve a la lista de arriba y se abre con lo de dentro.
+  await expect(filas.getByRole("button", { name: "Al acabar…" })).toBeVisible({ timeout: 40_000 });
+  await filas.locator(".abrir-proyecto").click();
+  await expect(page.locator(".lista-boveda")).toContainText("Lo que no se puede perder", { timeout: 30_000 });
+
+  // Y se deja abierta la de siempre (ADR 0050).
+  await salirDelProyecto();
+  expect(errores, errores.join(" | ")).toEqual([]);
+});

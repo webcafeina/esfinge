@@ -48,7 +48,7 @@ abre.»). Con eso no queda ningún sistema sin ver.
 5. ~~Que elija sobre la galería de la ronda 10.~~ **Eligió las siete** («me quedaría con todas»).
 6. ~~La Tanda D, Ajustes~~ ([ADR 0082](adr/0082-ajustes-por-filas.md)): **publicada en la 2.90.0 el
    2026-12-17**, con su sí. Los veinte trabajos en verde, el VPS al día leyendo Tempero, Chrome en
-   revisión y winget en el PR 509286 con el CLA firmado. **Falta que la vea en su Mac.**
+   revisión y winget en el PR 509286 con el CLA firmado. **La vio el 2026-12-17: «todo parece perfecto».**
 7. **La Tanda E, proyectos y compartir**, empezando por su auditoría **con datos dentro**: lista de
    proyectos, la barra con uno abierto, dar acceso, compartidas conmigo, mandar una copia y el buzón.
 

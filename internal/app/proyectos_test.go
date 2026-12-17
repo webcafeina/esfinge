@@ -800,38 +800,34 @@ func TestEntregarMiraAntesDeAbrirElDialogo(t *testing.T) {
 	}
 }
 
-// Archivar **borra el fichero de este equipo** y lo deja en el servidor, que es lo
-// que hace que un proyecto terminado deje de ocupar sitio y de estar en el disco.
-func TestArchivarUnProyectoSeLlevaElFicheroDeAqui(t *testing.T) {
+// **Sin cuenta no se archiva, porque aquí está la única copia.** Hasta el 2026-12-17
+// esto borraba el fichero y la pantalla decía que seguía en la cuenta: la bóveda de un
+// cliente entera, sin vuelta atrás. Lo que se mira es el fichero **y que se abra**.
+//
+// El otro lado —con cuenta se archiva, y se recupera— está en `cuenta_test.go`.
+func TestSinCuentaNoSeArchivaLaUnicaCopia(t *testing.T) {
 	a, _, ref := conUnProyecto(t)
-	ruta := rutaDeProyecto(ref)
-
-	if err := a.ArchivarProyecto(ref, true); err != nil {
+	if err := a.AbrirProyecto(ref); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := os.Stat(ruta); err == nil {
-		t.Error("archivar ha dejado el fichero en este equipo")
-	}
-	// Sigue en la lista, marcado: archivar no es borrar.
-	lista, _ := a.Proyectos()
-	if len(lista) != 1 || !lista[0].Archivado {
-		t.Fatalf("tras archivar: %+v", lista)
-	}
-	// Y la lista dice lo mismo que el disco. **El mensaje no da por hecho cuál de
-	// los dos está mal**: saltó al mutar archivar para que no borrara el fichero, y
-	// decía «su fichero no está» cuando lo que pasaba era justo lo contrario.
-	if lista[0].EnEsteEquipo {
-		t.Error("la lista dice que el proyecto archivado sigue en este equipo")
-	}
-
-	// Y desarchivar lo devuelve a la lista del día a día —el fichero se baja
-	// aparte, con `BajarProyecto`—.
-	if err := a.ArchivarProyecto(ref, false); err != nil {
+	if err := a.GuardarEnBoveda(boveda.Entrada{Titulo: "Hosting", Secreto: "x"}); err != nil {
 		t.Fatal(err)
 	}
-	lista, _ = a.Proyectos()
-	if lista[0].Archivado {
-		t.Error("desarchivar no lo ha devuelto a la lista")
+	if err := a.VolverALaBovedaPersonal(); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := a.ArchivarProyecto(ref, true); !errors.Is(err, ErrArchivarSinCuenta) {
+		t.Errorf("archivar sin cuenta contesta %v", err)
+	}
+	if lista, _ := a.Proyectos(); len(lista) != 1 || lista[0].Archivado || !lista[0].EnEsteEquipo {
+		t.Errorf("y lo ha tocado: %+v", lista)
+	}
+	if err := a.AbrirProyecto(ref); err != nil {
+		t.Fatalf("archivar sin cuenta ha perdido la bóveda: %v", err)
+	}
+	if got := titulosDe(t, a); got != "Hosting" {
+		t.Errorf("dentro hay %q", got)
 	}
 }
 

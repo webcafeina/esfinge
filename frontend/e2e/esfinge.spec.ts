@@ -3365,8 +3365,8 @@ test("una entrada se lleva a la bóveda de un proyecto, con su contraseña", asy
  *
  * Las tres van detrás de «Al acabar…» porque se usan una vez en la vida de un
  * proyecto. Lo que se comprueba de cada una es lo que la distingue: entregar
- * **enseña la clave de recuperación una vez**, archivar **se lleva el fichero de
- * este equipo** y borrar **pide la contraseña maestra**.
+ * **enseña la clave de recuperación una vez**, archivar **no se ofrece sin cuenta** y
+ * borrar **pide la contraseña maestra**.
  */
 test("al acabar un proyecto: entregarlo, archivarlo y borrarlo", async ({ page }) => {
   const errores = vigilarConsola(page);
@@ -3403,15 +3403,14 @@ test("al acabar un proyecto: entregarlo, archivarlo y borrarlo", async ({ page }
   // Y el proyecto sigue aquí: entregar es dar una copia.
   await expect(panel.locator(".proyectos li").filter({ hasText: nombre })).toBeVisible({ timeout: 20_000 });
 
-  // --- Archivar: se lleva el fichero y se va de la lista del día a día ---
+  // --- Archivar: aquí no hay cuenta, así que no se ofrece ---
+  //
+  // Hasta el 2026-12-17 esta prueba archivaba y comprobaba que la fila dijera «Dormido en
+  // este equipo». Pasaba en verde **habiendo borrado la única copia de la bóveda**: sin
+  // cuenta no hay otra. El camino entero, ida y vuelta, está en `cuentas.spec.ts`.
   await panel.locator(".proyectos li").filter({ hasText: nombre }).getByRole("button", { name: "Al acabar…" }).click();
-  await panel.getByRole("button", { name: "Archivarla" }).click();
-  await expect(panel.locator(".proyectos li").filter({ hasText: nombre })).toHaveCount(0, { timeout: 20_000 });
-  await panel.getByRole("button", { name: /^Archivados/ }).click();
-  const archivada = panel.locator(".proyectos li").filter({ hasText: nombre });
-  await expect(archivada).toBeVisible();
-  // Y dice que ya no está aquí, sin llamarlo error.
-  await expect(archivada).toContainText("Dormido en este equipo");
+  await expect(panel.getByRole("button", { name: "Archivarla" })).toBeDisabled();
+  await expect(panel.locator(".al-acabar .nota")).toContainText("la única copia");
 
   expect(errores, errores.join(" | ")).toEqual([]);
 });

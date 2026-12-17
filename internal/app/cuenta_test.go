@@ -1293,6 +1293,71 @@ func TestUnProyectoLlegaAlOtroEquipo(t *testing.T) {
 	}
 }
 
+// **Archivar no borra nada que no esté arriba, y lo archivado vuelve** (ADR 0051).
+//
+// El proyecto se edita **sin red**, que es el caso que perdía datos: se sincroniza la
+// bóveda abierta, así que al salir lo escrito seguía sólo en este equipo y archivar se
+// lo llevaba.
+func TestArchivarSubeAntesDeBorrarYVuelve(t *testing.T) {
+	raiz := servidorDeCuentas(t)
+	correo := correoDePrueba()
+	e := nuevoEquipo(t, raiz)
+	crearCuenta(t, raiz, e, correo, maestraFuerte)
+	alDia(t, e.a, time.Now())
+	ref, err := e.a.CrearProyecto("Acme")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Sin red: se escribe dentro, se sale, y archivar tiene que negarse.
+	ApuntarCuentasA(e.a, "http://127.0.0.1:1")
+	if err := e.a.AbrirProyecto(ref); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.a.GuardarEnBoveda(boveda.Entrada{Titulo: "Hosting de Acme", Secreto: "dos"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.a.VolverALaBovedaPersonal(); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.a.ArchivarProyecto(ref, true); err == nil {
+		t.Error("sin red ha archivado algo que no está en el servidor")
+	}
+	if _, err := os.Stat(rutaDeProyecto(ref)); err != nil {
+		t.Fatalf("y se ha llevado el fichero: %v", err)
+	}
+	if lista, _ := e.a.Proyectos(); len(lista) != 1 || lista[0].Archivado {
+		t.Errorf("y lo ha dejado marcado: %+v", lista)
+	}
+
+	// Con red: lo sube, se lleva el fichero y lo marca.
+	ApuntarCuentasA(e.a, raiz)
+	if err := e.a.ArchivarProyecto(ref, true); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(rutaDeProyecto(ref)); err == nil {
+		t.Error("archivar ha dejado el fichero en este equipo")
+	}
+	lista, _ := e.a.Proyectos()
+	if len(lista) != 1 || !lista[0].Archivado || lista[0].EnEsteEquipo {
+		t.Fatalf("tras archivar: %+v", lista)
+	}
+
+	// Y vuelve **con lo que se escribió sin red**, que es lo que de verdad importa.
+	if err := e.a.ArchivarProyecto(ref, false); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.a.BajarProyecto(ref); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.a.AbrirProyecto(ref); err != nil {
+		t.Fatal(err)
+	}
+	if got := titulosDe(t, e.a); got != "Hosting de Acme" {
+		t.Errorf("ha vuelto con %q", got)
+	}
+}
+
 // **El botón de sincronizar espera a que haya sincronización** (deuda del 2026-10-07).
 //
 // Entre que se para la de una bóveda y arranca la de la otra hay un instante sin ninguna,

@@ -36,6 +36,10 @@ Y con ello, las otras dos cosas que se hacen al acabar un proyecto:
 - **Archivar** lo saca de la lista del día a día **y borra su fichero de este equipo**, dejando el del
   servidor. Eso es lo que lo hace útil: «lo cerrado no está en memoria» pasa a ser también «no está aquí».
   Desarchivar lo devuelve a la lista y el fichero se baja aparte.
+  **Corregido el 2026-12-17: archivar perdía la bóveda si no había copia arriba.** No se miraba: sin
+  cuenta borraba el único fichero, y con cuenta también se llevaba lo escrito sin red, porque lo que
+  sincroniza es la bóveda abierta. Ahora sube antes de borrar y, si no puede, no archiva. Sin cuenta no
+  se ofrece. Y **lo archivado tiene vuelta en la ventana** («Recuperar»), que no la tenía.
 - **Borrar** se lo lleva de este equipo, del servidor y de la lista, y **pide la contraseña maestra**, como
   borrar la bóveda personal y por la misma razón: es lo único irreversible que hay aquí, y lo que se lleva
   son las contraseñas de un cliente entero.

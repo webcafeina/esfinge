@@ -79,6 +79,9 @@ export function Proyectos({
   const [entregada, setEntregada] = useState("");
   // Lo que me han compartido (ADR 0052). Lo trae la misma recarga que los proyectos.
   const [compartidas, setCompartidas] = useState<CompartidaEnLaLista[]>([]);
+  // Si este equipo está en una cuenta. **Sin ella no se archiva**: archivar borra la
+  // copia de aquí, y sería la única.
+  const [conCuenta, setConCuenta] = useState(false);
 
   const recargar = useCallback(async () => {
     // **Se mira si hay bóveda abierta antes de pedir la lista.** No es una
@@ -100,6 +103,7 @@ export function Proyectos({
       // la consola: el mismo fallo que ya costó una vuelta con `POST /api/Proyectos`
       // el 2026-10-02. Lo que la pantalla necesita para dibujar va en lo que ya pide.
       setCompartidas(await esfinge.compartidas());
+      setConCuenta((await esfinge.estadoDeCuenta()).modo === "cuenta");
       setCerrada(false);
       setError("");
     } catch (e) {
@@ -195,6 +199,24 @@ export function Proyectos({
       await recargar();
     } catch (e) {
       setError(mensaje(e));
+    }
+  }
+
+  // **Y lo archivado vuelve.** Go lo sabía hacer desde el principio y aquí no había
+  // ningún botón, así que archivar era un camino de ida (2026-12-17). Son dos pasos:
+  // si el de bajar falla, el proyecto ya está otra vez en la lista, con su «Bajar a este
+  // equipo» al lado para cuando haya red.
+  async function recuperar(ref: string) {
+    setBajando(ref);
+    setError("");
+    try {
+      await esfinge.archivarProyecto(ref, false);
+      await esfinge.bajarProyecto(ref);
+    } catch (e) {
+      setError(mensaje(e));
+    } finally {
+      setBajando("");
+      await recargar();
     }
   }
 
@@ -396,6 +418,7 @@ export function Proyectos({
               {alAcabar === p.ref && (
                 <AlAcabarElProyecto
                   proyecto={p}
+                  conCuenta={conCuenta}
                   alEntregar={(clave) => {
                     setAlAcabar("");
                     setEntregada(clave);
@@ -436,6 +459,9 @@ export function Proyectos({
                     <Icono nombre="proyectos" />
                     <span className="nombre">{p.nombre}</span>
                     <span className="aparte">{segundaLinea(p)}</span>
+                  </button>
+                  <button className="discreto" onClick={() => recuperar(p.ref)} disabled={bajando === p.ref}>
+                    {bajando === p.ref ? "Recuperando…" : "Recuperar"}
                   </button>
                 </li>
               ))}
@@ -595,12 +621,15 @@ export function LlevarEntrada({
  */
 function AlAcabarElProyecto({
   proyecto,
+  conCuenta,
   alEntregar,
   alArchivar,
   alBorrar,
   alFallar,
 }: {
   proyecto: Proyecto;
+  /** Sin cuenta no se puede archivar: la copia de aquí es la única. */
+  conCuenta: boolean;
   /** Recibe la clave de recuperación de lo entregado, para la ceremonia. */
   alEntregar: (clave: string) => void;
   alArchivar: () => void;
@@ -704,14 +733,24 @@ function AlAcabarElProyecto({
     <div className="al-acabar">
       <div className="botones">
         <button onClick={() => setQue("entregar")}>Entregársela al cliente</button>
-        <button onClick={alArchivar}>Archivarla</button>
+        <button onClick={alArchivar} disabled={!conCuenta}>
+          Archivarla
+        </button>
         <button className="discreto" onClick={() => setQue("borrar")}>
           Borrarla
         </button>
       </div>
       <p className="nota">
-        Archivarla la saca de la lista y <strong>borra su copia de este ordenador</strong>; sigue en tu
-        cuenta y se puede traer cuando haga falta.
+        {conCuenta ? (
+          <>
+            Archivarla la saca de la lista y <strong>borra su copia de este ordenador</strong>; sigue en tu
+            cuenta y se puede recuperar cuando haga falta.
+          </>
+        ) : (
+          <>
+            Archivar necesita una cuenta: <strong>aquí está la única copia</strong>.
+          </>
+        )}
       </p>
     </div>
   );

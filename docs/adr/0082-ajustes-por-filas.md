@@ -56,4 +56,4 @@ los cuatro, con **seis mutaciones y las seis rojas**. El rojo de «Borrar…» s
 una pareja sin medir: cumple en los cuatro sistemas, con 4,59 como peor caso. En la base no cumpliría, y
 la prueba lo dice.
 
-**Sin comprobar**: en un Mac, nada todavía.
+**Vista en su Mac** el 2026-12-17 con la 2.90.0: «todo parece perfecto».

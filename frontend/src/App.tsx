@@ -797,12 +797,9 @@ function Panel({
 /**
  * Salir del proyecto y volver a la bóveda personal (ADR 0050).
  *
- * **Pide la maestra otra vez**, y eso no se adivina del rótulo: la personal no se
- * queda abierta por detrás mientras hay un proyecto abierto —dos bóvedas abiertas a
- * la vez es justo lo que se descartó—, así que volver es abrirla. Por eso hay un
- * segundo clic que lo dice, el mismo idioma que «Borrar» → «Sí, a la papelera»: la
- * acción no destruye nada, pero sin avisar se vive como que Esfinge se ha bloqueado
- * solo.
+ * ~~Pide la maestra otra vez.~~ Ya no, desde el 2026-10-05: la personal vuelve
+ * abierta. El globo de ayuda lo siguió diciendo hasta el 2026-12-17. El segundo clic se
+ * queda: salir de la bóveda de un cliente no es un clic cualquiera.
  */
 function SalirDelProyecto({ alSalir }: { alSalir: () => void }) {
   const [seguro, setSeguro] = useState(false);
@@ -821,7 +818,7 @@ function SalirDelProyecto({ alSalir }: { alSalir: () => void }) {
     <button
       className="discreto salir-proyecto"
       disabled={trabajando}
-      title="Vuelve a tu bóveda. Habrá que teclear la contraseña maestra otra vez."
+      title="Cierra este proyecto y vuelve a tu bóveda personal"
       onClick={async () => {
         if (!seguro) {
           setSeguro(true);
