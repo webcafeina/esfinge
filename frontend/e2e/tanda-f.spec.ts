@@ -94,6 +94,12 @@ test("mientras se espera la huella, el botón de la contraseña no dice que est�
 
 test("tras cancelar la huella, el cursor está en la contraseña", async ({ page }) => {
   await irAPuertas(page, "pu-huella", "sistema=darwin");
+  // **Se vuelve a abrir, sin pulsar nada**: la aplicación abre aquí. La escena pulsa
+  // «Personal», y si ese clic cae después de cancelarse la huella se lleva el cursor. En
+  // la máquina de la publicación caía así, y se llevó por delante la 2.92.0.
+  const cancelada = page.waitForResponse("**/api/AbrirBovedaConElSistema");
+  await page.reload();
+  await cancelada;
   await expect(page.locator("#boveda-llave")).toBeFocused();
 });
 
