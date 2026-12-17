@@ -39,8 +39,8 @@ abre.»). Con eso no queda ningún sistema sin ver.
 2. ~~Que elija sobre la galería de la ronda 11.~~ **Eligió las ocho.**
 3. ~~La Tanda E, proyectos y compartir~~ ([ADR 0083](adr/0083-proyectos-y-compartir.md)): **publicada en la
    2.91.0 el 2026-12-17**, con su sí y a la primera. El VPS al día leyendo Tempero; Firefox, Chrome y
-   Chocolatey la admitieron y la revisan, y winget es el PR 509488 con el CLA firmado. **Falta que la vea en
-   su Mac**, y aceptar un acceso entre dos cuentas de verdad con la pantalla nueva.
+   Chocolatey la admitieron y la revisan, y winget es el PR 509488 con el CLA firmado. **Vista en su
+   Mac: «todo correcto»**. Falta aceptar un acceso entre dos cuentas de verdad con la pantalla nueva.
 4. ~~Decidir si quien puede editar un proyecto compartido puede dar acceso a otros.~~ **No** (2026-12-17):
    solo quien lo creó. Se quitó el aviso que decía lo contrario.
 5. **Lo siguiente, la Tanda F**: cuenta, puertas e historial. **Auditada** (al final de
