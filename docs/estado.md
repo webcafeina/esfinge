@@ -29,7 +29,30 @@ corrección en la [ADR 0066](adr/0066-el-marco-en-windows.md).
 **Y confirmado: la 2.86.0 abre en su Windows** (2026-12-04, con sus palabras: «Perfecto. Se
 abre.»). Con eso no queda ningún sistema sin ver.
 
-## Lo último: la Tanda F, publicada en la 2.92.1 (2026-12-17)
+## Lo último: la Tanda G, escrita y sin publicar, en la rama `tanda-g` (2026-12-17)
+
+El vidrio de verdad en los controles de macOS ([ADR 0085](adr/0085-el-vidrio-de-verdad.md)). Todo está en la
+rama **`tanda-g`**, empujada; `main` lleva hasta el arreglo del interruptor de «Dónde se guarda» (`ab05c0e`),
+que sale en esta misma versión.
+
+**Por dónde se sigue, en este orden:**
+
+1. **Mirar la pasada 50148801094 de «Compilar»**, que quedó corriendo: faltaba solo **«Arranca · macOS 26»**,
+   en cola por falta de máquina. Todo lo demás, en verde: compila en los tres sistemas y **en macOS 15 arranca**
+   y contesta `-1`, que es lo previsto. En la 26 tiene que contestar `1`.
+   ```sh
+   gh run view 50148801094 --json status,conclusion,jobs --jq '.status, .conclusion, (.jobs[]|"\(.conclusion) \(.name)")'
+   gh run download 50148801094 -n arranque-macos-26 -D <carpeta>   # rastro.log y ventana.png
+   ```
+   Si se quedó sin máquina, `gh run rerun 50148801094 --failed`.
+2. **Mirar esa captura**: la cápsula de plegar tiene que ser vidrio del sistema. Comparar con la de la 15.
+3. **Las puertas enteras sobre la rama**: `make comprobar` y `make e2e`. Aquí solo han corrido las pruebas de
+   macOS y las nuevas; GitHub sí pasó las suyas.
+4. Juntar `tanda-g` en `main`, completar la verificación de la ADR 0085, **enseñarle la captura y preguntar si
+   se publica** como 2.93.0. Después, el VPS.
+5. Luego, el inglés (ADR 0069).
+
+## La Tanda F, publicada en la 2.92.1 (2026-12-17)
 
 **Por dónde se sigue, en este orden:**
 
@@ -52,7 +75,7 @@ abre.»). Con eso no queda ningún sistema sin ver.
    leyendo Tempero; Firefox, Chrome y Chocolatey la admitieron y la revisan, y winget es el PR 509775 con el
    CLA firmado. **Vista en su Mac: «todo parece correcto»**, con una corrección: «Dónde se guarda», en
    Ajustes → Bóveda, salía con un interruptor apagado que no hacía nada. Arreglado; sale con la versión de la Tanda G.
-8. Después, la Tanda G —el vidrio de verdad— y el inglés (ADR 0069).
+8. Después, la Tanda G —el vidrio de verdad, arriba— y el inglés (ADR 0069).
 
 ## La Tanda D, publicada en la 2.90.0 (2026-12-17)
 

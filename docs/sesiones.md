@@ -5,6 +5,22 @@ dejó aunque se pierda la conversación.
 
 Plantilla al final.
 
+## 2026-12-17 (última hora) — La Tanda G, escrita; falta verla en macOS 26
+
+- **Escrito el vidrio de verdad** (ADR 0085), en la rama `tanda-g`: Go enciende la preferencia privada de
+  WebKit, la interfaz pone la hoja solo con un sí, y la imitación queda entera detrás.
+- **Leyendo el fuente de WebKit**: el material sale del tema del Mac y no del elegido en Esfinge. Si no
+  coinciden, esas piezas se quedan con la imitación.
+- **De paso, un fallo de antes**: con un tema elegido a mano, si el Mac cambiaba de tema con la ventana abierta
+  no se volvía a mirar si el material de la barra lateral cuadraba.
+- **La comprobación de que la simulación no llega al cliente no corría al publicar**, aunque su comentario
+  decía que sí. Va ahora dentro de `pnpm run build`.
+- **GitHub tiene máquinas con macOS 26**, así que «Compilar» ahora **abre la aplicación** en macOS 15 y en 26,
+  mira si sigue viva y guarda una captura. En la 15 arranca: es la primera vez que se ve abierta sin su Mac.
+- **Una prueba dejaba el tema del revés** para las que iban detrás en `macos.spec.ts`. Arreglado.
+- Quince mutaciones, las quince rojas.
+- **Se deja aquí porque lo pidió él**, sin esperar a la máquina de macOS 26. Nada corriendo en el VPS.
+
 ## 2026-12-17 (noche) — La Tanda F: la auditoría, y la puerta que no se podía cerrar
 
 - **Auditadas la cuenta, las puertas y el historial** con veintidós escenas de mentira, sin crear ninguna

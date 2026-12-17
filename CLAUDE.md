@@ -106,7 +106,10 @@ Y la extensión tiene lo suyo, en `navegador/`:
   lo correcto es no rellenar nada**. Contra un DOM simulado no valdrían: `getComputedStyle`,
   `getBoundingClientRect` y `compareDocumentPosition` devolverían lo que se les hubiera enseñado.
 
-Lo que **no** se puede comprobar aquí: la aplicación ensamblada. Eso se ve en el Mac.
+Lo que **no** se puede comprobar aquí: la aplicación ensamblada. Eso se ve en el Mac — **y desde el 2026-12-17,
+que arranca lo dice «Compilar»**: abre la aplicación en macOS 15 y en macOS 26 (`herramientas/arranca-en-mac.sh`)
+y deja su rastro y una captura en los artefactos `arranque-macos-*`. `gh workflow run compilar.yml --ref rama`
+sirve para una rama sin tocar `main`.
 
 ## Decisiones tomadas con el cliente
 

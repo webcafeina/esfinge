@@ -46,4 +46,14 @@ era ése: que lo peor que pueda pasar sea que no haya vidrio.
 
 ## Verificación
 
-(pendiente)
+**Comprobado** (2026-12-17): compila en macOS, Windows y Linux. **En macOS 15 arranca**, contesta que no hay
+vidrio y se ve la imitación: lo mira «Arranca · macOS 15», un trabajo nuevo de `compilar.yml` que abre la
+aplicación de verdad, comprueba que sigue viva y guarda una captura (`herramientas/arranca-en-mac.sh`).
+
+Las dos hojas se comparan pieza a pieza (`internal/tema/vidrio_test.go`) y lo construido lleva la propiedad con
+su `@supports` (`vidrio-aparte.mjs`, dentro de `pnpm run build`). Quince mutaciones, las quince rojas. Con
+WebKit pintando lo suyo en oscuro sobre el tema claro, en once pantallas no cambió ningún texto ni fondo
+—simulado en Chromium con `color-scheme`, solo en claro y sin abrir una entrada—.
+
+**Sin comprobar todavía**: macOS 26, donde tiene que encenderse —quedó en cola—; las burbujas al pulsar, que no
+salen en una captura; y cómo se ve en el Mac del cliente.
