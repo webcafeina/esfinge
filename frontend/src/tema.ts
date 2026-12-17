@@ -71,6 +71,11 @@ function marcarSiElMaterialNoCuadra(): void {
  * no sabe ni le importa si alguien estaba esperándola.
  */
 export async function resolverTema(): Promise<void> {
+  // Y el Mac puede cambiar de tema con la ventana abierta —en «Automático» lo hace
+  // cada tarde—: entonces hay que volver a mirar si el material cuadra.
+  window
+    .matchMedia?.("(prefers-color-scheme: dark)")
+    .addEventListener("change", marcarSiElMaterialNoCuadra);
   const plazo = new Promise<void>((listo) => setTimeout(listo, 1200));
   const preguntar = esfinge
     .verPreferencias()

@@ -18,6 +18,7 @@
 // y otro estado nulo que gestionar. Se resuelve una vez, se guarda, y quien lo
 // necesite lo lee de corrido.
 import { esfinge, type Marco, type Plataforma } from "./puente";
+import hojaDelVidrio from "./vidrio-macos.css?inline";
 
 /** Sin marco propio: lo normal, y lo que vale mientras Go no haya contestado. */
 const DEL_SISTEMA: Marco = { propia: false, alto: 0, anchoBoton: 0 };
@@ -72,6 +73,7 @@ const SIN_RESPUESTA: Plataforma = {
   // más vale que esté de sobra a que no haya forma de llegar a la ayuda.
   menuDelSistema: false,
   vidrio: false,
+  vidrioControles: false,
   marco: DEL_SISTEMA,
 };
 
@@ -146,7 +148,9 @@ export async function resolverPlataforma(): Promise<void> {
 
 /**
  * En el navegador de desarrollo, el aspecto de otro sistema se puede pedir en la
- * URL: `?sistema=windows`, `?escritorio=kde`, `?vidrio=si`.
+ * URL: `?sistema=windows`, `?escritorio=kde`, `?vidrio=si`. Y `?vidrio=controles`
+ * contesta además que el webview pinta el vidrio del sistema, que es lo que trae la
+ * hoja `vidrio-macos.css`.
  *
  * **Parte de lo que ha contestado Go y solo lo desvía**, así que sin parámetros
  * se sigue viendo lo de esta máquina —Linux, y el escritorio que diga el
@@ -191,7 +195,10 @@ function conLaURL(real: Plataforma): Plataforma {
   // sistema, pedir `?escritorio=kde` a secas dejaría el marco propio de GNOME
   // con el aspecto de Plasma — media decisión, que es lo que esto evita.
   if (sistema !== "base" && (sistema || escritorio)) p.marco = marcoDe(p.sistema, p.escritorio);
-  if (vidrio) p.vidrio = vidrio === "si";
+  if (vidrio) {
+    p.vidrio = vidrio === "si" || vidrio === "controles";
+    p.vidrioControles = vidrio === "controles";
+  }
   document.documentElement.dataset.simulado = MARCA_DE_SIMULACION;
   return p;
 }
@@ -208,6 +215,8 @@ function ponerEnLaRaiz(p: Plataforma): void {
 
   if (p.vidrio) raiz.dataset.vidrio = "si";
   else delete raiz.dataset.vidrio;
+
+  ponerElVidrioDeLosControles(p.sistema === "darwin" && p.vidrioControles);
 
   // **Quién lleva el menú**, que lo decide Go (ver `app.MenuDelSistema`). De
   // esto cuelga que el botón de la cabecera se vea o no, así que va como
@@ -228,4 +237,21 @@ function ponerEnLaRaiz(p: Plataforma): void {
     raiz.style.removeProperty("--alto-barra-titulo");
     raiz.style.removeProperty("--ancho-boton-ventana");
   }
+}
+
+/**
+ * Pone o quita la hoja del vidrio del sistema en los controles (ADR 0085).
+ *
+ * **Va aparte de las demás y se inyecta aquí**, porque WebKit descarta la propiedad
+ * si lee la hoja antes de que Go encienda su preferencia. Cuando esto corre, Go ya
+ * ha contestado que la ha encendido.
+ */
+function ponerElVidrioDeLosControles(si: boolean): void {
+  const id = "vidrio-de-los-controles";
+  document.getElementById(id)?.remove();
+  if (!si) return;
+  const hoja = document.createElement("style");
+  hoja.id = id;
+  hoja.textContent = hojaDelVidrio;
+  document.head.append(hoja);
 }

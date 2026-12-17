@@ -18,6 +18,7 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	"github.com/webcafeina/esfinge/internal/actualizacion"
 	"github.com/webcafeina/esfinge/internal/agente"
@@ -51,6 +52,10 @@ type App struct {
 
 	// vidrio dice si el sistema ha puesto una ventana translúcida detrás.
 	vidrio bool
+
+	// vidrioDeControles contesta si el webview pinta el vidrio del sistema en los
+	// controles. Es una función porque se sabe después de abrir la ventana.
+	vidrioDeControles func() bool
 
 	// escritorio es, **solo en Linux**, cuál de ellos: «gnome», «kde» u «otro».
 	// Lo pone el arranque, que es quien lo ha leído del entorno antes de crear la
@@ -223,6 +228,26 @@ func ApuntarAAPI(a *App, raiz string) { a.act.comprobador.API = raiz }
 // una decisión de arranque, no algo que la ventana deba poder cambiar.
 func MarcarVidrio(a *App, si bool) { a.vidrio = si }
 
+// PlazoDelVidrio es cuánto se espera a que AppKit conteste si ha encendido el
+// vidrio de los controles. Va delante del primer pintado, así que es corto: pasado
+// el plazo se pinta la imitación.
+const PlazoDelVidrio = 500 * time.Millisecond
+
+// MarcarVidrioDeControles dice cómo averiguar si el vidrio del sistema ha quedado
+// encendido en los controles (ADR 0085).
+//
+// `estado` contesta 1 si lo está, un negativo si no se ha podido y 0 mientras no se
+// sabe: quien lo enciende es el hilo de la ventana, y la interfaz puede preguntar
+// antes. Ese 0 se espera como mucho `plazo`, y **lo que no contesta es un no**.
+func MarcarVidrioDeControles(a *App, estado func() int, plazo time.Duration) {
+	a.vidrioDeControles = func() bool {
+		for limite := time.Now().Add(plazo); estado() == 0 && time.Now().Before(limite); {
+			time.Sleep(5 * time.Millisecond)
+		}
+		return estado() == 1
+	}
+}
+
 // MarcarEscritorio deja constancia de en qué escritorio de Linux se abrió.
 //
 // La llama main.go **antes de crear la ventana**, porque de eso dependen cosas
@@ -278,6 +303,11 @@ type Plataforma struct {
 	// compositor la transparencia de GTK enseña el escritorio a pelo. Eso no es
 	// vibrancia: es un agujero.
 	Vidrio bool `json:"vidrio"`
+
+	// VidrioControles: si el webview pinta el material de vidrio del sistema en los
+	// elementos que se lo pidan. Solo en macOS 26 y posteriores, y solo si se ha
+	// podido encender. Con un no, la interfaz lo imita. Ver MarcarVidrioDeControles.
+	VidrioControles bool `json:"vidrioControles"`
 
 	// Marco: quién dibuja la barra de título de esta ventana. Ver MarcoDe.
 	Marco Marco `json:"marco"`
@@ -549,11 +579,12 @@ func marcoDeVerdad(sistema, escritorio string, wayland bool) Marco {
 // Plataforma la consulta la interfaz **antes de montarse**. Ver el tipo.
 func (a *App) Plataforma() Plataforma {
 	return Plataforma{
-		Sistema:        runtime.GOOS,
-		Escritorio:     a.escritorio,
-		Vidrio:         a.vidrio,
-		Marco:          marcoDeVerdad(runtime.GOOS, a.escritorio, a.wayland),
-		MenuDelSistema: MenuDelSistema(runtime.GOOS),
+		Sistema:         runtime.GOOS,
+		Escritorio:      a.escritorio,
+		Vidrio:          a.vidrio,
+		VidrioControles: a.vidrioDeControles != nil && a.vidrioDeControles(),
+		Marco:           marcoDeVerdad(runtime.GOOS, a.escritorio, a.wayland),
+		MenuDelSistema:  MenuDelSistema(runtime.GOOS),
 	}
 }
 

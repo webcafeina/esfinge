@@ -345,6 +345,37 @@ jobs:
           path: build/bin/
           retention-days: ${{ inputs.inspector && 7 || 30 }}
 
+  # **Y se abre, que compilar no es arrancar** (2026-12-17). La 2.9.1 compiló en verde
+  # y se cerraba al abrirse; aquí no hay ningún Mac donde mirarlo, y GitHub sí los
+  # tiene. Uno con Liquid Glass y otro sin él, que son los dos caminos del vidrio.
+  arranca-en-mac:
+    name: Arranca · macOS ${{ matrix.macos }}
+    needs: aplicacion
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { macos: 15, vidrio: "-1" }
+          - { macos: 26, vidrio: "1" }
+    runs-on: macos-${{ matrix.macos }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: Esfinge-macOS${{ inputs.inspector && '-CON-INSPECTOR' || '' }}
+          path: bajado
+
+      - name: Abrirla y mirar si sigue viva
+        run: bash herramientas/arranca-en-mac.sh bajado/Esfinge.app arranque ${{ matrix.vidrio }}
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arranque-macos-${{ matrix.macos }}
+          path: arranque/
+          retention-days: 7
+
   linea-de-comandos:
     name: Línea de comandos
     needs: comprobar

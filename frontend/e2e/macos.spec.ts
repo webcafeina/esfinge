@@ -423,6 +423,11 @@ test("con vidrio, un tema distinto del equipo le devuelve el fondo a la barra la
     await fondo(),
     "con un tema distinto del equipo la barra lateral se queda enseñando el material",
   ).not.toBe("rgba(0, 0, 0, 0)");
+
+  // Y se deja como estaba: lo elegido dura entre pruebas, y las de debajo estaban
+  // corriendo con el tema del revés sin que ninguna lo dijera.
+  await elegir("El del sistema");
+  await expect(page.locator("html")).not.toHaveAttribute("data-tema", /.*/);
 });
 
 /**
@@ -984,4 +989,96 @@ test("al cambiar de entrada, ni el borrado sigue armado ni la contraseña a la v
     ficha.getByRole("button", { name: "Sí, a la papelera" }),
     "el borrado ha quedado armado sobre otra entrada",
   ).toHaveCount(0);
+});
+
+// **El vidrio de verdad, y la imitación como reserva** (ADR 0085).
+//
+// Chromium no conoce `-apple-visual-effect`, que es justo el caso del que hay que
+// estar seguros: Go dice que sí, la hoja entra y el webview no la entiende. Lo que
+// tiene que pasar es **nada**: las cápsulas siguen con su relleno. Sin el
+// `@supports` se quedarían transparentes, o sea sin cápsula.
+test("si el webview no entiende el vidrio del sistema, se queda la imitación", async ({ page }) => {
+  await page.goto("/?sistema=darwin&vidrio=si");
+  const capsula = page.locator(".boton-lateral");
+  await expect(capsula).toBeVisible();
+  await expect(page.locator("#vidrio-de-los-controles")).toHaveCount(0);
+  const relleno = () => capsula.evaluate((e) => getComputedStyle(e).backgroundColor);
+  const imitado = await relleno();
+  expect(imitado, "la imitación no tiene relleno").not.toBe("rgba(0, 0, 0, 0)");
+
+  await page.goto("/?sistema=darwin&vidrio=controles");
+  await expect(capsula).toBeVisible();
+  await expect(page.locator("#vidrio-de-los-controles")).toHaveCount(1);
+  expect(await relleno(), "la cápsula se ha quedado sin fondo y sin vidrio").toBe(imitado);
+});
+
+test("la hoja del vidrio de los controles es solo de macOS", async ({ page }) => {
+  await page.goto("/?sistema=windows&vidrio=controles");
+  await expect(page.locator(".lateral")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-vidrio", "si");
+  await expect(page.locator("#vidrio-de-los-controles")).toHaveCount(0);
+});
+
+// Y lo que pasa en un Mac que sí la entiende, con la condición abierta a mano: es lo
+// único que aquí se puede mirar de esa hoja. El material no se ve; lo que se
+// comprueba es que **se aparta todo lo que lo taparía**, también al pulsar.
+test("con vidrio del sistema, nada se pinta por delante del material", async ({ page }, info) => {
+  await page.goto("/?sistema=darwin&vidrio=controles");
+  const capsula = page.locator(".boton-lateral");
+  await expect(capsula).toBeVisible();
+  await page.evaluate(() => {
+    const hoja = document.getElementById("vidrio-de-los-controles")!;
+    const abierta = hoja.textContent!.replace(/@supports\s*\([^)]*\)/, "@media all");
+    if (abierta === hoja.textContent) throw new Error("la hoja no lleva su @supports");
+    hoja.textContent = abierta;
+    // Con el tema del equipo: el elegido en Ajustes dura entre pruebas.
+    delete document.documentElement.dataset.tema;
+    delete document.documentElement.dataset.material;
+  });
+  const pintado = () =>
+    capsula.evaluate((e) => {
+      const s = getComputedStyle(e);
+      return [s.backgroundColor, s.boxShadow, s.backdropFilter, s.borderTopColor];
+    });
+  const nada = ["rgba(0, 0, 0, 0)", "none", "none", "rgba(0, 0, 0, 0)"];
+  // Con `poll` porque la cápsula cambia de fondo con una transición.
+  await expect.poll(pintado).toEqual(nada);
+
+  // Pulsada, que es cuando la imitación le pone un relleno opaco.
+  const caja = (await capsula.boundingBox())!;
+  await page.mouse.move(caja.x + caja.width / 2, caja.y + caja.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(250);
+  expect(await capsula.evaluate((e) => e.matches(":active")), "no se está pulsando").toBe(true);
+  expect(await pintado(), "al pulsarla, la cápsula tapa el vidrio").toEqual(nada);
+  await page.mouse.move(700, 400);
+  await page.mouse.up();
+
+  // Y con un tema distinto del que tiene el Mac, la imitación: el material saldría
+  // del color del equipo.
+  await page.evaluate((t) => {
+    document.documentElement.dataset.tema = t;
+    document.documentElement.dataset.material = "ajeno";
+  }, info.project.name === "oscuro" ? "claro" : "oscuro");
+  await expect.poll(async () => (await pintado())[0]).not.toBe("rgba(0, 0, 0, 0)");
+});
+
+// El Mac en «Automático» cambia de tema por la tarde con la ventana abierta. Con un
+// tema elegido a mano, en ese momento el material deja de cuadrar —o vuelve a
+// hacerlo— sin que nadie toque Ajustes.
+test("si el Mac cambia de tema con la ventana abierta, se vuelve a mirar el material", async ({
+  page,
+}, info) => {
+  const aqui = info.project.name === "oscuro" ? "dark" : "light";
+  const elOtro = aqui === "dark" ? "light" : "dark";
+  await page.goto("/?sistema=darwin&vidrio=si");
+  await expect(page.locator(".lateral")).toBeVisible();
+  await page.evaluate((t) => {
+    document.documentElement.dataset.tema = t;
+  }, aqui === "dark" ? "oscuro" : "claro");
+
+  await page.emulateMedia({ colorScheme: elOtro });
+  await expect(page.locator("html")).toHaveAttribute("data-material", "ajeno");
+  await page.emulateMedia({ colorScheme: aqui });
+  await expect(page.locator("html")).not.toHaveAttribute("data-material", /.*/);
 });

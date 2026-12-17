@@ -38,6 +38,11 @@ export type Plataforma = {
   escritorio: string;
   /** Si el sistema ha puesto una ventana translúcida detrás. */
   vidrio: boolean;
+  /**
+   * Si el webview pinta el vidrio del sistema en los controles: macOS 26 y
+   * posteriores. Con un no, la hoja de macOS lo imita.
+   */
+  vidrioControles: boolean;
   /** Quién dibuja la barra de título de esta ventana. */
   marco: Marco;
 

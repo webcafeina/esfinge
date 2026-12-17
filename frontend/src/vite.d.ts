@@ -6,6 +6,13 @@ declare module "*.svg?raw" {
   export default contenido;
 }
 
+// Y una hoja importada con «?inline» llega como una cadena y **no entra en el CSS de
+// la página**: la pone quien la importa, cuando toque (ver `plataforma.ts`).
+declare module "*.css?inline" {
+  const contenido: string;
+  export default contenido;
+}
+
 // `import.meta.env.DEV` lo **sustituye Vite al construir** por una constante:
 // `true` sirviendo en desarrollo y `false` en `vite build`, que es lo que deja
 // fuera del paquete la simulación de plataforma (ver `plataforma.ts`). Se

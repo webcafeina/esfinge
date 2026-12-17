@@ -14,17 +14,20 @@
 //
 // Es el equivalente en la interfaz de la etiqueta `dev` de Go: allí el
 // compilador deja fuera `dev.go`, y aquí el empaquetador deja fuera la
-// simulación. Corre en `make frontend`, así que pasa por `make app` y por la
-// publicación.
+// simulación. Corre dentro de `pnpm run build`, que es lo único que comparten
+// `make frontend` y los flujos de publicar: hasta el 2026-12-17 iba en el Makefile y
+// **la publicación no lo corría nunca**, aunque aquí dijera que sí.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 // La misma cadena que `plataforma.ts` escribe en `data-simulado`. Si allí se
 // cambia y aquí no, esto deja de vigilar en silencio — por eso el mensaje de
 // abajo dice dónde mirar.
 const MARCA = "esfinge:plataforma-simulada";
 
-const raiz = new URL("../dist", import.meta.url).pathname;
+// `fileURLToPath` y no `.pathname`: en Windows ése empieza por «/D:/» y no existe.
+const raiz = fileURLToPath(new URL("../dist", import.meta.url));
 
 function ficheros(dir) {
   return readdirSync(dir).flatMap((n) => {

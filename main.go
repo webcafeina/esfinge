@@ -108,6 +108,11 @@ func main() {
 		vidrio = false
 	}
 	app.MarcarVidrio(aplicacion, vidrio)
+	// Y el de los controles, que solo se sabe con la ventana abierta. Sin vidrio en
+	// la ventana no se enciende, así que tampoco se espera por él.
+	if vidrio {
+		app.MarcarVidrioDeControles(aplicacion, estadoDelVidrioDeControles, app.PlazoDelVidrio)
+	}
 
 	// Y en qué escritorio, que en Linux no lo dice el sistema: GNOME y KDE
 	// organizan su ventana de forma distinta y hasta ahora Plasma veía la de
@@ -259,6 +264,14 @@ func main() {
 
 			ctx = c
 
+			// El vidrio de los controles de macOS, **lo primero**: la interfaz
+			// pregunta por él antes de pintar, y WebKit tiene que tenerlo encendido
+			// cuando lea la hoja que lo usa. Ver vidrio_controles_darwin.go.
+			if vidrio {
+				encenderElVidrioDeLosControles()
+				rastrear("OnStartup: vidrio de los controles pedido")
+			}
+
 			// **Y la ventana se enseña pase lo que pase.**
 			//
 			// Wails la muestra dentro de `navigationCompleted`, o sea **sólo si la
@@ -285,6 +298,7 @@ func main() {
 				rastrear("red de los 3 s: antes · " + ventana.Estado(claseDeLaVentanaSegunElEntorno()))
 				ventanaWails.WindowShow(c)
 				rastrear("red de los 3 s: después · " + ventana.Estado(claseDeLaVentanaSegunElEntorno()))
+				rastrear(fmt.Sprintf("vidrio de los controles = %d", estadoDelVidrioDeControles()))
 			}()
 
 			escritorio.Arrancar(c)

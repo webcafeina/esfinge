@@ -1,0 +1,45 @@
+/* El vidrio de verdad en los controles de macOS 26 y posteriores (ADR 0085).
+ *
+ * `-apple-visual-effect` es de WebKit y pinta debajo del elemento el material de
+ * vidrio del sistema. Solo la entiende si Go ha encendido antes su preferencia
+ * privada (`vidrio_controles_darwin.go`), y **si lee la hoja antes la descarta**.
+ * Por eso no se importa con las demás: la pone `plataforma.ts` cuando Go dice que
+ * se ha podido.
+ *
+ * **Y va entera dentro de un `@supports`**, que es la reserva: sin la propiedad,
+ * quitar el relleno dejaría las cápsulas sin nada detrás. Así, si un macOS la
+ * retira, se ve la imitación de `sistema-macos.css`.
+ *
+ * **Con un tema distinto del que tiene el Mac, no** (`data-material="ajeno"`). El
+ * material sale del tema del equipo, así que se pintaría del otro color. Es el
+ * mismo trato que la barra lateral.
+ *
+ * Aquí va cada pieza que lleva `--capsula` o `--burbuja`, y ninguna más: lo
+ * compara `TestElVidrioSustituyeALaImitacionPiezaAPieza`. */
+@supports (-apple-visual-effect: -apple-system-glass-material) {
+  :root[data-sistema="darwin"]:not([data-material="ajeno"]) .herramientas .aparte > button,
+  :root[data-sistema="darwin"]:not([data-material="ajeno"]) .herramientas .aparte > button:active:not(:disabled),
+  :root[data-sistema="darwin"]:not([data-material="ajeno"]) .herramientas .salir-proyecto,
+  :root[data-sistema="darwin"]:not([data-material="ajeno"]) .herramientas .salir-proyecto:active:not(:disabled),
+  :root[data-sistema="darwin"]:not([data-material="ajeno"]) .boton-lateral,
+  :root[data-sistema="darwin"]:not([data-material="ajeno"]) .boton-lateral:active:not(:disabled) {
+    -apple-visual-effect: -apple-system-glass-material;
+    background: transparent;
+    backdrop-filter: none;
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  /* Las dos burbujas, solo mientras se pulsa. */
+  :root[data-sistema="darwin"]:not([data-material="ajeno"]) .interruptor > input:active:not(:disabled) + .pomo {
+    -apple-visual-effect: -apple-system-glass-material;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  :root[data-sistema="darwin"]:not([data-material="ajeno"]) body input[type="range"]:active:not(:disabled)::-webkit-slider-thumb {
+    -apple-visual-effect: -apple-system-glass-material;
+    background: transparent;
+    box-shadow: none;
+  }
+}
