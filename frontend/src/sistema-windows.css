@@ -208,16 +208,16 @@
   box-shadow: none;
 }
 
-/* Y el discreto **no va subrayado aquí**: en Fluent es un botón sutil —sin
- * borde, sin fondo— que se enciende al pasar por encima. El subrayado de la base
- * existe porque allí no hay color que gastar en un botón de texto; aquí, con el
- * fondo de Fluent, es decir dos veces lo mismo. Lo pidió el cliente al ver uno
- * con marco **y** subrayado, que además era este mismo fallo de peso. */
 /* Lo que borra algo: el texto en el rojo del tema, con el marco de un botón. */
 :root[data-sistema="windows"] button.peligro {
   color: var(--error);
 }
 
+/* Y el discreto **no va subrayado aquí**: en Fluent es un botón sutil —sin
+ * borde, sin fondo— que se enciende al pasar por encima. El subrayado de la base
+ * existe porque allí no hay color que gastar en un botón de texto; aquí, con el
+ * fondo de Fluent, es decir dos veces lo mismo. Lo pidió el cliente al ver uno
+ * con marco **y** subrayado, que además era este mismo fallo de peso. */
 :root[data-sistema="windows"] button.discreto {
   border-color: transparent;
   background: transparent;

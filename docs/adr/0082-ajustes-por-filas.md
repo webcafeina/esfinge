@@ -1,6 +1,6 @@
 # 0082 · Ajustes, por filas: General, la bóveda en tres tarjetas y los canales sin tripas
 
-2026-12-16 · Aceptada, **a medio comprobar** · Tanda D (plan del rediseño de la ventana)
+2026-12-16 · Aceptada · Tanda D (plan del rediseño de la ventana)
 
 ## Contexto
 
@@ -50,9 +50,10 @@ para una cosa de una lista. El marcado es de los cuatro sistemas.
 
 ## Verificación
 
-**Comprobado**: capturas miradas en los cuatro sistemas en claro, y en oscuro sólo macOS.
-`e2e/ajustes.spec.ts` mide los controles a 1180 y a 760, en verde en el tema claro.
+**Comprobado** (2026-12-17): `make comprobar` y `make e2e`, en verde. Capturas con datos miradas en los
+cuatro sistemas, en claro y en oscuro, y macOS también a 760. `e2e/ajustes.spec.ts` mide los controles en
+los cuatro, con **seis mutaciones y las seis rojas**. El rojo de «Borrar…» sobre el fondo de un botón era
+una pareja sin medir: cumple en los cuatro sistemas, con 4,59 como peor caso. En la base no cumpliría, y
+la prueba lo dice.
 
-**Sin comprobar todavía**: las mutaciones de esas pruebas, `make comprobar`, `make e2e` entero, y las
-pruebas adaptadas de `esfinge.spec.ts` y `cuentas.spec.ts`, que no se han ejecutado ni una vez. **En un
-Mac, nada.**
+**Sin comprobar**: en un Mac, nada todavía.

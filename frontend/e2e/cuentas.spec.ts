@@ -337,11 +337,11 @@ test("de la bienvenida de un equipo a la bóveda del otro", async ({ browser, re
   await b.getByRole("tab", { name: "Cuenta" }).click();
   await expect(b.getByRole("heading", { name: "Equipos con tu cuenta" })).toBeVisible();
   // Dos: B, y el A que volvió a entrar con su código después de que B lo olvidara.
-  const equipos = b.locator(".bloque", { has: b.getByRole("heading", { name: "Equipos con tu cuenta" }) });
-  await expect(equipos.locator(".ajuste")).toHaveCount(2);
-  await expect(equipos).toContainText("Este equipo");
+  const susEquipos = b.locator(".bloque", { has: b.getByRole("heading", { name: "Equipos con tu cuenta" }) });
+  await expect(susEquipos.locator(".ajuste")).toHaveCount(2);
+  await expect(susEquipos).toContainText("Este equipo");
   // El de ahora no se puede olvidar desde él mismo.
-  await expect(equipos.getByRole("button", { name: /^Olvidar / })).toHaveCount(1);
+  await expect(susEquipos.getByRole("button", { name: /^Olvidar / })).toHaveCount(1);
   await retratar(b, "ajustes-cuenta");
   await b.getByRole("heading", { name: "Equipos con tu cuenta" }).scrollIntoViewIfNeeded();
   await retratar(b, "ajustes-equipos");

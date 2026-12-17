@@ -137,6 +137,16 @@ func parejasDe(t Tema) []pareja {
 		p = append(p, pareja{t.OroLateral, t.Barra, 1.6, "el icono de una fila cualquiera en macOS"})
 	}
 
+	// **El botón que borra algo** (ADR 0082): el rojo del tema sobre el fondo de un botón.
+	// No en la base, que no viste `button.peligro`: en oscuro daría 3,67 con el puntero
+	// encima, así que quien se lo ponga allí tiene que pasar por aquí.
+	if t.Nombre != "claro" && t.Nombre != "oscuro" {
+		p = append(p,
+			pareja{t.Error, t.Boton, AANormal, "un botón que borra algo"},
+			pareja{t.Error, t.BotonEncima, AANormal, "un botón que borra algo, con el puntero encima"},
+		)
+	}
+
 	// **Los ocho cuadros de la bóveda, uno a uno.**
 	//
 	// Es el único color propio que hay en una pantalla de trabajo, y entra con la

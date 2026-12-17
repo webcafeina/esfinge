@@ -5,6 +5,20 @@ dejó aunque se pierda la conversación.
 
 Plantilla al final.
 
+## 2026-12-17 · La Tanda D, comprobada
+
+- **Seis mutaciones, las seis rojas**, y `make comprobar` y `make e2e` en verde (388).
+- **De las pruebas adaptadas que no se habían ejecutado nunca**, una no compilaba y dos medían algo que ya
+  no existe: las pestañas de gestores y la última fila de la lista de la bóveda.
+- **La de GNOME que fallaba suelta** dependía de que otra dejara la bóveda abierta. Ahora va a una pantalla
+  que siempre tiene conmutador.
+- **Una pareja de color sin medir**: el rojo sobre el fondo de un botón.
+- **La primera tanda entera dejó cinco rojas.** Tres decían `ERR_NETWORK_CHANGED` y dos no decían nada; se
+  repitió apuntando los cambios de red, y salió limpia. Los provoca Docker en este VPS cuando otro proyecto
+  recrea contenedores. La causa de esas dos **no está probada**: las pruebas pasan, y su página en blanco
+  encaja con una carga cortada.
+- Fuera los glifos de los gestores, que ya no usaba nadie.
+
 ## 2026-12-16 (tarde) · La 2.89.1 y la Tanda D: Ajustes
 
 - **Publicada la 2.89.1** y el VPS al día, leyendo Tempero.

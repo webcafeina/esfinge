@@ -2165,7 +2165,7 @@ test("la lista sale ordenada por nombre, y el orden se puede cambiar", async ({ 
   expect(errores, errores.join(" | ")).toEqual([]);
 });
 
-test("las clases de la bóveda van sin rótulo, y los gestores con él", async ({
+test("las clases de la bóveda van sin rótulo, y las pestañas de Ajustes con él", async ({
   page,
 }) => {
   const errores = vigilarConsola(page);
@@ -2173,19 +2173,17 @@ test("las clases de la bóveda van sin rótulo, y los gestores con él", async (
   await conLaBovedaAbierta(page);
 
   // **Y no es lo mismo, aunque los dos controles lleven glifo.** Una llave o una
-  // tarjeta se adivinan; cinco marcas ajenas sin su nombre al lado no las
-  // reconoce nadie. Por eso solo las clases se encogen.
+  // tarjeta se adivinan; «Agentes» o «Cuenta» no. Por eso sólo las clases se encogen.
   //
-  // **Desde la ADR 0079 los dos controles ya no están en la misma pantalla**: el de
-  // los gestores se fue con el bloque de traer a Ajustes → Bóveda. Se sigue
-  // comparando igual —mismo ancho de ventana y la misma columna topada en 560—, con
-  // la diferencia de que hay que ir a buscar cada uno donde vive, y medirlo **en su
-  // pantalla**: con la otra escondida, lo que devuelve la caja de un elemento es
-  // cero.
+  // La comparación era con los gestores de «Traer», que desde la ADR 0082 son un
+  // desplegable: no llevan glifo, así que no hay rótulo que perder.
+  //
+  // Los dos controles viven en pantallas distintas, y cada uno se mide **en la suya**:
+  // con la otra escondida, lo que devuelve la caja de un elemento es cero.
   await page.setViewportSize({ width: 700, height: 620 });
 
   const clase = page.getByRole("tab", { name: "Tarjetas", exact: true });
-  const gestor = page.getByRole("tab", { name: "Bitwarden", exact: true });
+  const deAjustes = page.getByRole("tab", { name: "Agentes", exact: true });
   const anchoDe = (l: typeof clase) => l.evaluate((el) => el.getBoundingClientRect().width);
 
   // El rótulo sigue estando para quien lee la pantalla en voz alta —y para estos
@@ -2201,9 +2199,8 @@ test("las clases de la bóveda van sin rótulo, y los gestores con él", async (
   await page.setViewportSize({ width: 1400, height: 620 });
 
   await seccion(page, "Ajustes").click();
-  await page.getByRole("tab", { name: "Bóveda" }).click();
-  await expect(gestor).toBeVisible();
-  expect(claseEstrecha).toBeLessThan(await anchoDe(gestor));
+  await expect(deAjustes).toBeVisible();
+  expect(claseEstrecha).toBeLessThan(await anchoDe(deAjustes));
 
   await seccion(page, "Personal").click();
   await expect(clase).toBeVisible();

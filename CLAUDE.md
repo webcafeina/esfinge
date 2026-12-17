@@ -124,7 +124,8 @@ No se cambian sin preguntar.
   la galería de Windows y los llamó feos—, y al pie **queda sólo el número de versión**. Eligió entre
   cuatro tratamientos en capturas; la diferencia con el de Apolo, que quita los dos, es **que la versión
   se queda**: es lo primero que se pregunta cuando algo va raro y en Ajustes hay que ir a buscarla. La
-  marca sigue en el icono, en las portadas, en el historial vacío y en Ajustes.
+  marca sigue en el icono, en las portadas y en el historial vacío. **De Ajustes se fue el 2026-12-16**
+  (ADR 0082): allí queda «Esfinge, de Webcafeína» escrito, en «Acerca de».
 - **Y estructura del sistema**: barra lateral a la izquierda, título en la barra de herramientas y
   formularios en tarjetas, sin barra de título propia (ADR 0019).
   **Salvo en Windows desde el 2026-11-19** (ADR 0066), donde la barra de título **la dibuja Esfinge**:
@@ -397,8 +398,9 @@ No se cambian sin preguntar.
   la alternativa delante —«de todos modos iría a la papelera»—: una frontera es más fácil de sostener que dos
   parecidas. Mientras está puesto, la ventana **lo dice arriba y en todas las pestañas**, con el botón de
   quitarlo al lado: ésa fue la condición con la que se dio.
-  **Y Ajustes se recorre por pestañas** —Cuenta · Bóveda · Navegador · Agentes · Actualizaciones—, porque
-  ordenarlo en bloques lo hizo legible y no encontrable. **Lo que espera respuesta no vive en ninguna
+  **Y Ajustes se recorre por pestañas** —General · Cuenta · Bóveda · Navegador · Agentes, y abre en
+  General (ADR 0082)—, porque ordenarlo en bloques lo hizo legible y no encontrable. **Todo son filas**
+  (`TarjetaAjuste`); lo que se lee una vez va detrás de un botón y **lo que está yendo mal, no**. **Lo que espera respuesta no vive en ninguna
   pestaña**: lo que pide un agente, lo que pide un navegador y el aviso de los iconos salen arriba, pase lo
   que pase, porque son estado y caducan. **Y hay una fila «MCP»** en la barra lateral que abre esa sección,
   con el **símbolo oficial** —lo pidió él tras ver el nuestro: un glifo inventado para un protocolo no lo
@@ -1557,14 +1559,13 @@ dominio con **FNV-1a**, nunca con el hash del motor: tiene que dar lo mismo mañ
 o la lista cambia de colores sola. Y **la letra sale del nombre, no del dominio**: sacándola del
 dominio, «Hacienda» salía con la «A» de agenciatributaria.gob.es.
 
-**Los glifos de los gestores no son sus logotipos**, y no por descuido: nombrar un producto con el
-que se interopera es legítimo —el nombre va al lado en texto— pero calcar la marca de otra empresa
-dentro del binario es otra cosa. Son formas inspiradas, en nuestro trazo, que además es lo único que
-se lee a quince píxeles.
+**Las marcas de otros no se calcan.** Nombrar un producto con el que se interopera es legítimo —el
+nombre va en texto— pero meter su logotipo dentro del binario es otra cosa. Los gestores tuvieron glifos
+nuestros hasta la ADR 0082, que los dejó en un desplegable sin dibujo; la regla vale para lo que venga.
 
-Y de ahí una regla del control segmentado: **`compacto` no viene con `conIconos`**. Las clases de la
-bóveda se quedan sin rótulo cuando la ventana se estrecha porque una llave o una tarjeta se adivinan;
-los gestores lo conservan siempre, porque cinco marcas ajenas sin su nombre no las reconoce nadie.
+Y una del control segmentado: **`compacto` no viene con `conIconos`**. Las clases de la bóveda se quedan
+sin rótulo cuando la ventana se estrecha porque una llave o una tarjeta se adivinan; las pestañas de
+Ajustes lo conservan siempre, porque «Agentes» o «Cuenta» no.
 
 **Un mensaje impreciso no es impreciso: señala a otro sitio.** Las cuatro pantallas que comprueban la
 contraseña maestra lo hacen abriendo la bóveda, y `Abrir` falla por más cosas que por la llave —un

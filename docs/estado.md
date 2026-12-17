@@ -1,6 +1,6 @@
 # Estado
 
-Última actualización: **2026-12-16**
+Última actualización: **2026-12-17**
 
 **La 2.85.2 está publicada** (2026-12-04), con el VPS actualizado y comprobado leyendo la
 bóveda de Tempero, y **Firefox y Chrome subieron**. No había fallado por nuestra culpa: el
@@ -29,7 +29,7 @@ corrección en la [ADR 0066](adr/0066-el-marco-en-windows.md).
 **Y confirmado: la 2.86.0 abre en su Windows** (2026-12-04, con sus palabras: «Perfecto. Se
 abre.»). Con eso no queda ningún sistema sin ver.
 
-## Lo último: la Tanda D, escrita y a medio comprobar (2026-12-16)
+## Lo último: la Tanda D, escrita y comprobada (2026-12-17)
 
 **Por dónde se sigue, en este orden:**
 
@@ -46,24 +46,12 @@ abre.»). Con eso no queda ningún sistema sin ver.
    admitieron y esperan revisión, winget es el PR 508386 con el CLA firmado, y el VPS la lleva,
    comprobado leyendo Tempero.
 5. ~~Que elija sobre la galería de la ronda 10.~~ **Eligió las siete** («me quedaría con todas»).
-6. **La Tanda D está escrita y a medio comprobar** ([ADR 0082](adr/0082-ajustes-por-filas.md)). Está
-   en `main` y **no se publica hasta cerrar esto, en orden**:
-   1. `cd frontend && pnpm exec playwright test ajustes` en los **dos temas** (en claro, 14 en verde
-      contando las pestañas de Windows).
-   2. **Mutar** lo que vigila `e2e/ajustes.spec.ts`, que se paró sin ningún resultado: el
-      `margin-left: auto` de `.nombre + .acciones` (base), el `> button` de `.ajuste` (Windows), el
-      relleno de 14 y el `-6px` de `.titulada` (macOS), el `aviso` de Touch ID y `rutaProblema`
-      (`App.tsx`). Con copia del fichero, nunca con `git checkout`.
-   3. `make comprobar` y `make e2e`. **Las pruebas cambiadas en `esfinge.spec.ts` y `cuentas.spec.ts`
-      no se han ejecutado nunca.** Y en `gnome.spec.ts`, «el segmentado es un AdwToggleGroup» falló
-      corriendo suelta: parece que depende de que otra deje la bóveda abierta, y hay que mirarlo.
-   4. Mirar lo que falta: Windows, GNOME y KDE en oscuro, y macOS a 760.
-   5. `CLAUDE.md`, que dice que la marca sigue «en Ajustes» y cuenta las pestañas viejas.
-   6. Enseñársela y **preguntarle si se publica**: esta versión no está autorizada.
+6. **La Tanda D está escrita y comprobada** ([ADR 0082](adr/0082-ajustes-por-filas.md)), en `main` y
+   **sin publicar**. Falta **su sí para publicarla**, y después verla en su Mac.
 
-**Las tres puertas en verde son de la 2.89.1**, no de lo que hay ahora en `main`.
-
-**Las capturas de `frontend/capturas/darwin*` son del 16**, anteriores a las dos correcciones.
+**Las puertas, en verde el 2026-12-17 sobre este árbol**: `make comprobar`, `make e2e` (**388**) y el
+recorrido de capturas de macOS. La primera pasada de `make e2e` dejó cinco rojas por cambios de red del
+VPS; la segunda, sin tocar código, ninguna.
 
 ## La Tanda C, escrita — «Cifrar o descifrar» (2026-12-14)
 

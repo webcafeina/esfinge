@@ -295,8 +295,10 @@ test("los ajustes son una lista en tarjeta: las filas seguidas se tocan", async 
   await seccion(page, "Ajustes").click();
   await page.getByRole("tab", { name: "Bóveda", exact: true }).click();
 
-  const filas = page.locator(".contenido .ajuste:visible");
-  expect(await filas.count()).toBeGreaterThanOrEqual(2);
+  // Las de **una** tarjeta: la última de la pantalla es «Borrar la bóveda», que va sola.
+  const tarjetas = page.locator(".contenido .bloque:visible");
+  const filas = tarjetas.filter({ hasText: "Traer y exportar" }).locator(".ajuste");
+  await expect(filas).toHaveCount(3);
 
   const a = await caja(filas.nth(0));
   const b = await caja(filas.nth(1));
@@ -313,7 +315,9 @@ test("los ajustes son una lista en tarjeta: las filas seguidas se tocan", async 
       return { arriba: s.borderTopLeftRadius, abajo: s.borderBottomLeftRadius };
     });
   expect(await esquinas(filas.nth(0))).toEqual({ arriba: "12px", abajo: "0px" });
+  expect(await esquinas(filas.nth(1))).toEqual({ arriba: "0px", abajo: "0px" });
   expect(await esquinas(filas.last())).toEqual({ arriba: "0px", abajo: "12px" });
+  expect(await esquinas(tarjetas.last().locator(".ajuste"))).toEqual({ arriba: "12px", abajo: "12px" });
 });
 
 test("el interruptor es el de libadwaita y su pomo se ve", async ({ page }) => {
@@ -338,6 +342,9 @@ test("el interruptor es el de libadwaita y su pomo se ve", async ({ page }) => {
 
 test("el segmentado es un AdwToggleGroup: el elegido se levanta en blanco", async ({ page }) => {
   await enGnome(page);
+  // Aquí hay un conmutador siempre. La pantalla por la que abre sólo lo tiene con la
+  // bóveda abierta, y entonces esto dependía de lo que dejara la prueba de antes.
+  await aCifrar(page);
 
   const grupo = page.locator(".contenido .segmentado:visible").first();
   const elegido = grupo.locator('button[aria-selected="true"]');

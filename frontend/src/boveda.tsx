@@ -344,9 +344,8 @@ export function Ceremonia({
 /**
  * La huella de la pantalla de desbloquear.
  *
- * **Dibujada aquí y no tomada de nadie.** El glifo de Touch ID es de Apple, y la
- * regla de los glifos de los gestores vale igual para esto: nombrar el producto
- * con el que se interopera es legítimo —«Touch ID» va escrito al lado— pero
+ * **Dibujada aquí y no tomada de nadie.** El glifo de Touch ID es de Apple: nombrar
+ * el producto con el que se interopera es legítimo —«Touch ID» va escrito al lado— pero
  * calcar su marca dentro del binario es otra cosa. Son arcos nuestros.
  *
  * Va a trazo y en `currentColor`, como la marca, para poder teñirla desde CSS: el

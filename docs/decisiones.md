@@ -1,6 +1,6 @@
 # Decisiones
 
-Última actualización: **2026-12-16**
+Última actualización: **2026-12-17**
 
 Una ficha por decisión no trivial, en [adr/](adr/). Las que se superan **no se borran**: se marcan y
 se quedan, porque saber qué se pensaba antes explica por qué el código es como es.
@@ -95,7 +95,7 @@ Cada ficha lleva Contexto, Decisión, Alternativas descartadas, Consecuencias y 
 | [0079](adr/0079-traer-se-va-a-ajustes.md) | Traer de otro gestor se va a Ajustes, sin dejar nota | 2026-12-11 | Los 216 px de «Traer de otro gestor» se van enteros a Ajustes → Bóveda, y **en la bóveda no queda nota**: lo eligió él, una nota se lee cada vez para algo que se busca una vez. El código de un solo uso **se queda como está**. Con ello, `ImportarEnBoveda` avisa a la ventana. **Ampliada el 2026-12-16**: la contraseña maestra, la clave de recuperación y borrar se van detrás, y son sólo de la bóveda personal. |
 | [0080](adr/0080-la-pintura-del-formulario.md) | La dirección, un bloque con su nombre; los campos cortos, en fila | 2026-12-11 | El rótulo **se queda encima** del campo y el campo **conserva su caja**: las dos del kit se enseñaron y las descartó. Lo que entra es la dirección en un grupo rotulado y los cortos compartiendo fila —ocho campos en **cuatro filas**—. El marcado cambia en los cuatro sistemas y las reglas van en la hoja base, porque son clases nuevas. |
 | [0081](adr/0081-cifrar-o-descifrar.md) | «Cifrar o descifrar», una sección; y la tarjeta contiene la pantalla | 2026-12-14 | Una fila en vez de dos, con **un solo conmutador** dentro de la tarjeta —uno, para que la selección se deslice— y **dos mitades montadas**, para que el secreto no cambie de campo al conmutar. El botón pasa a ser el pie de la tarjeta, el error va **pegado al campo de la clave**, al descifrar **no se mide** la clave y cada control mide lo suyo. El marcado es de los cuatro sistemas; la pintura, de macOS. |
-| [0082](adr/0082-ajustes-por-filas.md) | Ajustes, por filas: General, la bóveda en tres tarjetas y los canales sin tripas | 2026-12-16 | «General» sustituye a Apariencia y Actualizaciones y es donde se abre; la bóveda se parte en **lo que se ajusta, lo que se hace una vez y borrarla**; lo que se lee una vez va detrás de un botón y **lo que va mal, no**; la cuenta y el registro, en filas. La marca se va de Ajustes. Escrita y **a medio comprobar**. |
+| [0082](adr/0082-ajustes-por-filas.md) | Ajustes, por filas: General, la bóveda en tres tarjetas y los canales sin tripas | 2026-12-16 | «General» sustituye a Apariencia y Actualizaciones y es donde se abre; la bóveda se parte en **lo que se ajusta, lo que se hace una vez y borrarla**; lo que se lee una vez va detrás de un botón y **lo que va mal, no**; la cuenta y el registro, en filas. La marca se va de Ajustes. |
 
 ## Cuándo escribir una
 
