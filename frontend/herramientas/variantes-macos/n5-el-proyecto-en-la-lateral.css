@@ -1,0 +1,2 @@
+.lateral nav button.proyecto-abierto { padding-left: 30px; }
+.lateral nav button.proyecto-abierto .rotulo { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; min-width: 0; }

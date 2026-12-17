@@ -5,6 +5,20 @@ dejó aunque se pierda la conversación.
 
 Plantilla al final.
 
+## 2026-12-17 (mediodía) · Archivar perdía la bóveda, y empieza la Tanda E
+
+- **Visto leyendo las pantallas de proyectos para la auditoría**: `ArchivarProyecto` borraba el fichero sin
+  mirar si el servidor lo tenía. Reproducido antes de tocar nada. Sin cuenta se perdía entera; con cuenta, lo
+  escrito sin red. Y lo archivado no tenía vuelta en la ventana.
+- **La prueba que lo recorría pasaba en verde**: comprobaba que la fila dijera «Dormido en este equipo», que
+  es lo que dice también una bóveda que ya no existe.
+- Ahora sube antes de borrar o no archiva, y hay «Recuperar». Probado contra el servidor de verdad, mutado, y
+  en la ventana de ida y vuelta mirando **lo que hay dentro**.
+- **La prueba suelta que cae en `make e2e` ya tiene causa**: los cambios de red de Docker, reproducidos a
+  propósito (`deuda.md`). Es lo que la entrada de esta mañana dejaba sin probar.
+- **Galería de la Tanda E enseñada** (ronda 11, ocho propuestas): <https://claude.ai/artifact/4HmG81QqL8PHf1zVkSMsu8>, privada. **Falta que elija.**
+- **Tanda E**: diez pantallas con datos dentro, auditoría en `rediseno-ventana.md` y ocho propuestas (ronda 11).
+
 ## 2026-12-17 · La Tanda D, comprobada
 
 - **Seis mutaciones, las seis rojas**, y `make comprobar` y `make e2e` en verde (388).

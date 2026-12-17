@@ -1,0 +1,6 @@
+:root[data-sistema="darwin"] .contenido .acceso-aparte { display: grid; gap: 16px; }
+:root[data-sistema="darwin"] .contenido .acceso-aparte > h2 { margin: 0; }
+:root[data-sistema="darwin"] .contenido .acceso-aparte .bloque > .ajuste.maqueta:first-child { margin-top: -12px; }
+:root[data-sistema="darwin"] .contenido .acceso-aparte .bloque > .ajuste.maqueta:last-child { margin-bottom: -12px; }
+:root[data-sistema="darwin"] .contenido .acceso-aparte .permiso { color: var(--apagado); }
+:root[data-sistema="darwin"] .contenido .acceso-aparte .formulario { display: grid; gap: 8px; }

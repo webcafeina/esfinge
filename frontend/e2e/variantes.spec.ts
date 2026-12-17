@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 
 import { ESCENAS_DE_AJUSTES, conDatosDeEjemplo, irAAjustes } from "./escenas-de-ajustes";
+import { ESCENAS_DE_PROYECTOS, entradasDeEjemplo, irAProyectos } from "./escenas-de-proyectos";
 import { MAESTRA, abrirLaBoveda, laVentana, pasarLaBienvenida, raiz } from "./ayuda-capturas";
 // El catálogo dice de qué ronda es cada candidata, y es el mismo que lee la galería:
 // dos listas de rondas se desalinearían solas, que aquí ya ha costado nueve veces.
@@ -313,6 +314,25 @@ test.describe("Variantes", () => {
         await page.setViewportSize({ width: laVentana().width, height: 1700 });
         for (const [id, pestana] of deAjustes) {
           await irAAjustes(page, pestana);
+          await aplicar();
+          await foto(id);
+        }
+        return queHayaHechoAlgo();
+      }
+
+      // La Tanda E: proyectos y compartir, con la otra persona y el buzón contestados.
+      const deProyectos = ESCENAS_DE_PROYECTOS.filter((id) => ESCENAS.has(id));
+      if (deProyectos.length) {
+        await abrirLaBoveda(page);
+        await dentro.getByText(/en total/).first().waitFor({ timeout: 20_000 });
+        await entradasDeEjemplo(page);
+        for (const id of deProyectos) {
+          // Más alta que la de verdad, para ver la pantalla entera; salvo donde se mira la
+          // ventana y no el panel, que va a su tamaño.
+          await page.setViewportSize({ width: laVentana().width, height: RECORTES[id] ? 1500 : laVentana().height });
+          await irAProyectos(page, id);
+          // El puntero se queda donde se pulsó, y una fila resaltada parece elegida.
+          await page.mouse.move(1, 1);
           await aplicar();
           await foto(id);
         }

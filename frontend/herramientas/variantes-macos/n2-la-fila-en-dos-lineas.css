@@ -1,0 +1,9 @@
+:root[data-sistema="darwin"] .contenido .dos-lineas { display: grid; gap: 1px; flex: 1; min-width: 0; }
+:root[data-sistema="darwin"] .contenido .dos-lineas small { font-size: 11px; line-height: 14px; color: var(--apagado); display: flex; align-items: center; gap: 5px; }
+:root[data-sistema="darwin"] .contenido .proyectos li { position: relative; }
+:root[data-sistema="darwin"] .contenido .proyectos li.retirada { padding: 8px 10px; }
+:root[data-sistema="darwin"] .contenido .mas-acciones { width: 28px; height: 24px; padding: 0; border: 0; background: none; box-shadow: none; color: var(--apagado); font-weight: 700; letter-spacing: 1px; margin-left: auto; }
+:root[data-sistema="darwin"] .contenido .menu-de-fila { position: absolute; right: 10px; top: 40px; z-index: 5; min-width: 190px; padding: 5px; border-radius: 10px; background: var(--fondo-ventana, var(--lienzo)); border: 0.5px solid var(--filete); box-shadow: 0 8px 24px rgb(0 0 0 / 0.22); display: grid; }
+:root[data-sistema="darwin"] .contenido .menu-de-fila span { padding: 4px 9px; border-radius: 5px; }
+:root[data-sistema="darwin"] .contenido .menu-de-fila span:first-child { background: var(--relleno); color: var(--sobre-acento); }
+:root[data-sistema="darwin"] .contenido .proyectos:has(.menu-de-fila) { overflow: visible; }

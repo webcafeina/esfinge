@@ -1,0 +1,11 @@
+/* Fallos: nada se parte ni se corta donde no debe, y las tres listas son la misma. */
+:root[data-sistema="darwin"] .contenido .abrir-proyecto .aparte { white-space: nowrap; }
+:root[data-sistema="darwin"] .contenido .proyectos li.retirada { padding: 8px 10px; }
+:root[data-sistema="darwin"] .contenido .proyectos li > :is(.al-acabar, .el-acceso) { background: none; border-top: 0; padding: 4px 10px 12px 36px; }
+:root[data-sistema="darwin"] .contenido .huella { white-space: nowrap; }
+:root[data-sistema="darwin"] .contenido .lista-papelera { border: 0; border-radius: var(--radio-grande); background: var(--tarjeta); }
+:root[data-sistema="darwin"] .contenido .buzon li { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 10px; }
+:root[data-sistema="darwin"] .contenido .buzon li .nombre { white-space: normal; grid-area: 1 / 1; }
+:root[data-sistema="darwin"] .contenido .buzon li > .nota { grid-area: 2 / 1; text-align: left; margin: 0; }
+:root[data-sistema="darwin"] .contenido .buzon li .acciones { grid-area: 1 / 2 / 3; align-self: center; }
+:root[data-sistema="darwin"] .contenido .panel > h3 { font-size: 13px; margin-bottom: 0; }

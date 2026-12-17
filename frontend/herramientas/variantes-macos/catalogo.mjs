@@ -731,6 +731,115 @@ export const VARIANTES = [
       "aj-agentes": "Con 1 y 6.",
     },
   },
+  {
+    id: "n1-lo-torcido",
+    ronda: 11,
+    titulo: "1 · Enderezar lo torcido",
+    pregunta: "Ninguna: son fallos, y van salvo que digas lo contrario.",
+    porque:
+      "«La estás usando» se parte en dos líneas, el aviso de acceso retirado toca el borde, la huella se corta " +
+      "a mitad de un grupo, en el buzón no se lee qué bóveda aceptas y «Borrarla para siempre» va en oro.",
+    mirar: {
+      "pr-lista": "Los estados van en una línea y el aviso de «Gestoría Campos» tiene su margen.",
+      "pr-borrar": "El botón de borrar, en rojo.",
+      "co-buzon": "El nombre y la huella, enteros.",
+      "co-enviar": "La lista de «Esperando», como las demás.",
+    },
+  },
+  {
+    id: "n2-la-fila-en-dos-lineas",
+    ronda: 11,
+    titulo: "2 · Cada proyecto, en dos líneas",
+    pregunta: "¿Las acciones a la vista en cada fila, o detrás de un botón?",
+    porque:
+      "Hoy los enlaces ocupan más que el nombre y lo cortan. Con el estado debajo y las acciones en «•••», " +
+      "el nombre cabe entero y la lista se lee de un vistazo.",
+    pega: "Cambiar el nombre y «Al acabar» cuestan un clic más.",
+    mirar: { "pr-lista": "Los nombres enteros. La primera fila enseña el menú abierto." },
+  },
+  {
+    id: "n3-el-acceso-en-su-pantalla",
+    ronda: 11,
+    titulo: "3 · Quién tiene acceso, en su pantalla",
+    pregunta: "¿Desplegado dentro de la fila, o una pantalla aparte?",
+    porque:
+      "Hoy se abre en medio de la lista y empuja los demás proyectos. Aparte caben las personas, el servidor y " +
+      "la clave, cada cosa en su tarjeta. El servidor deja de salir también en la lista de personas.",
+    pega: "Se deja de ver la lista de proyectos mientras tanto.",
+    mirar: {
+      "pr-abierto": "Personas, servidor y clave, en tres tarjetas.",
+      "pr-dar": "Al añadir a alguien, el formulario ocupa el sitio de la lista.",
+    },
+  },
+  {
+    id: "n4-al-acabar-en-filas",
+    ronda: 11,
+    titulo: "4 · Al acabar, tres filas explicadas",
+    pregunta: "¿Tres botones juntos, o cada uno con lo que hace al lado?",
+    porque: "Hoy sólo se explica archivar, y las tres tienen consecuencias.",
+    mirar: { "pr-acabar": "Cada acción con su frase, y borrar en rojo." },
+  },
+  {
+    id: "n5-el-proyecto-en-la-lateral",
+    ronda: 11,
+    titulo: "5 · El proyecto abierto, con su fila",
+    pregunta: "Dentro de un proyecto, ¿qué se marca a la izquierda?",
+    porque:
+      "Hoy se marca «Personal» con el nombre del proyecto debajo, y parece que estás en la tuya. Así el proyecto " +
+      "abierto sale bajo «Proyectos».",
+    pega: "Pulsar «Personal» pasaría a salir del proyecto, con la misma confirmación que hoy.",
+    mirar: { "pr-dentro": "La barra lateral." },
+  },
+  {
+    id: "n6-una-sola-barra",
+    ronda: 11,
+    titulo: "6 · Buscar y crear, en una línea",
+    pregunta: "¿Hace falta la explicación cada vez que entras?",
+    porque:
+      "Antes del primer proyecto hay hoy una frase, un botón y un buscador con su rótulo. Queda como en la bóveda, " +
+      "y la frase sale sólo cuando aún no hay ninguno.",
+    mirar: { "pr-lista": "La lista empieza arriba." },
+  },
+  {
+    id: "n7-elegir-y-luego-mover",
+    ronda: 11,
+    titulo: "7 · Primero a dónde, y después mover",
+    pregunta: "¿Dos botones por fila, o elegir y un solo par de botones?",
+    porque: "Hoy hay un botón dorado por bóveda y un clic mueve. Así el botón dice a dónde va.",
+    pega: "Son dos clics en vez de uno.",
+    mirar: { "co-llevar": "La bóveda elegida y los dos botones de abajo." },
+  },
+  {
+    id: "n8-la-huella-a-la-vista",
+    ronda: 11,
+    titulo: "8 · La huella, grande y en grupos",
+    pregunta: "¿Se puede leer por teléfono sin perderse?",
+    porque:
+      "Es lo único que prueba a quién mandas algo, y hoy es la letra más pequeña de la pantalla. En el buzón, " +
+      "además, cada envío pasa a su tarjeta.",
+    pega: "El buzón ocupa más.",
+    mirar: {
+      "co-enviar": "La huella, en seis grupos.",
+      "co-buzon": "Una tarjeta por envío.",
+      "pr-dar": "La misma huella al dar acceso.",
+    },
+  },
+  {
+    id: "n9-las-ocho",
+    juntas: [
+      "n1-lo-torcido", "n2-la-fila-en-dos-lineas", "n3-el-acceso-en-su-pantalla", "n4-al-acabar-en-filas",
+      "n5-el-proyecto-en-la-lateral", "n6-una-sola-barra", "n7-elegir-y-luego-mover", "n8-la-huella-a-la-vista",
+    ],
+    ronda: 11,
+    titulo: "Las ocho juntas",
+    pregunta: "Cómo quedaría si las eliges todas.",
+    porque: "Para comprobar que no se estorban.",
+    mirar: Object.fromEntries(
+      ["pr-lista", "pr-dentro", "pr-abierto", "pr-dar", "pr-acabar", "pr-borrar", "co-llevar", "co-enviar", "co-buzon"].map(
+        (id) => [id, "Todas a la vez."],
+      ),
+    ),
+  },
 ];
 
 export const RESERVA = {
@@ -888,6 +997,34 @@ export const RONDAS = {
       ["aj-agentes", "Agentes", "Con el canal encendido y un programa conectado. Propuestas 1 y 6."],
       ["aj-navegador", "Navegador", "Con el canal encendido. Propuestas 1 y 6."],
       ["aj-general", "Actualizaciones y Apariencia", "Las dos pestañas más vacías. Propuesta 5."],
+    ],
+  },
+  11: {
+    titulo: "Tanda E · Proyectos y compartir: ocho propuestas",
+    entradilla:
+      "La primera son fallos. Las otras siete son <strong>preguntas sueltas</strong>: puedes elegir una, varias o " +
+      "ninguna, y al final de cada pantalla van todas juntas. Los proyectos, las personas y las huellas son " +
+      "<strong>datos de ejemplo</strong>.",
+    recortes: {
+      "pr-lista": ".contenido .panel",
+      "pr-abierto": ".contenido .panel",
+      "pr-dar": ".contenido .panel",
+      "pr-acabar": ".contenido .panel",
+      "pr-borrar": ".contenido .panel",
+      "co-llevar": ".contenido .panel",
+      "co-enviar": ".contenido .panel",
+      "co-buzon": ".contenido .panel",
+    },
+    pantallas: [
+      ["pr-lista", "Proyectos", "La lista, con lo tuyo y lo que te han compartido. Propuestas 1, 2 y 6."],
+      ["pr-dentro", "Dentro de un proyecto", "La ventana entera. Propuesta 5."],
+      ["pr-abierto", "Quién tiene acceso", "Con dos personas y un servidor. Propuesta 3."],
+      ["pr-dar", "Dar acceso a alguien", "Después de pulsar «Ver su huella». Propuestas 3 y 8."],
+      ["pr-acabar", "Al acabar un proyecto", "Propuesta 4."],
+      ["pr-borrar", "Borrar un proyecto", "Propuesta 1."],
+      ["co-llevar", "Llevar una contraseña a otra bóveda", "Propuesta 7."],
+      ["co-enviar", "Mandar una copia a otra persona", "Propuestas 1 y 8."],
+      ["co-buzon", "Te han mandado", "Una copia, un acceso y un envío que no se abre. Propuestas 1 y 8."],
     ],
   },
 };

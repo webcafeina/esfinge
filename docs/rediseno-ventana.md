@@ -276,3 +276,35 @@ la ruta del canal siempre a la vista en Navegador y Agentes; y la cuenta, la ún
 - Tres nombres para lo mismo: «MCP» en la barra lateral, «Agentes» en la pestaña y «Agentes de IA» en la
   tarjeta. La fila «MCP» la pidió él.
 - Con el canal del navegador apagado se sigue ofreciendo «Usar tus llaves de acceso».
+
+## Tanda E · Proyectos y compartir
+
+### La auditoría (2026-12-17)
+
+Diez pantallas con datos dentro, que es como no se habían visto: proyectos de nombre largo, uno dormido y
+uno archivado, dos personas y un servidor con acceso, una bóveda retirada y tres envíos en el buzón. Las
+escenas están en `frontend/e2e/escenas-de-proyectos.ts`.
+
+**Lo que no era de aspecto, arreglado ya:** archivar podía borrar la única copia, y lo archivado no se podía
+recuperar desde la ventana (`deuda.md`, ADR 0051). Y el globo de «Salir del proyecto» decía que había que
+teclear la maestra, que dejó de ser verdad el 2026-10-05.
+
+**Fallos, que se arreglan sin preguntar** (candidata 1 de la ronda 11):
+
+1. «La estás usando» y «Abierta hace 19 días» se parten en dos líneas.
+2. El aviso de una bóveda retirada toca el borde de la tarjeta.
+3. Las listas del buzón y de «Esperando» van en blanco con borde; las demás, en gris sin él.
+4. En el buzón no se lee **qué bóveda se está aceptando** («Acceso a «Acad…»), y la huella se corta a mitad
+   de un grupo.
+5. «Borrarla para siempre» va en oro, como una acción cualquiera.
+6. El título «Esperando» es mayor que el de la pantalla, y una frase empieza en minúscula.
+
+**Lo que se pregunta** (candidatas 2 a 8): los enlaces que cortan el nombre en cada fila; el acceso
+desplegado en medio de la lista, con el servidor dos veces; tres acciones de las que sólo se explica una;
+«Personal» marcada estando dentro de un proyecto; tres bloques antes de la lista; un botón dorado por fila al
+mover; y la huella, que es lo que hay que comparar y es la letra más pequeña.
+
+**Visto y sin candidata:**
+
+- El botón de confirmar la salida dice «Sí, salir y cerrar» y lo que hace es volver a la personal abierta.
+- «Cerrar todo» y «Salir del proyecto» conviven dentro de un proyecto, uno en cada barra.
