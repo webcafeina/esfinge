@@ -29,7 +29,7 @@ corrección en la [ADR 0066](adr/0066-el-marco-en-windows.md).
 **Y confirmado: la 2.86.0 abre en su Windows** (2026-12-04, con sus palabras: «Perfecto. Se
 abre.»). Con eso no queda ningún sistema sin ver.
 
-## Lo último: la Tanda E, escrita y sin publicar (2026-12-17)
+## Lo último: la Tanda E, publicada en la 2.91.0 (2026-12-17)
 
 **Por dónde se sigue, en este orden:**
 
@@ -37,12 +37,13 @@ abre.»). Con eso no queda ningún sistema sin ver.
    **Publicada el 2026-12-17**, con su sí: el VPS al día leyendo Tempero, las dos tiendas de la extensión
    y Chocolatey la admitieron, y winget es el PR 509383, sin que el bot haya pedido el CLA todavía.
 2. ~~Que elija sobre la galería de la ronda 11.~~ **Eligió las ocho.**
-3. **La Tanda E, proyectos y compartir** ([ADR 0083](adr/0083-proyectos-y-compartir.md)), escrita en los
-   cuatro sistemas y comprobada. **Enseñada** en <https://claude.ai/artifact/QkbNJtwqRCysg6G6LF3ebE>,
-   privada. **Falta que diga si se publica** (sería la 2.91.0): publicar este rediseño no está autorizado.
+3. ~~La Tanda E, proyectos y compartir~~ ([ADR 0083](adr/0083-proyectos-y-compartir.md)): **publicada en la
+   2.91.0 el 2026-12-17**, con su sí y a la primera. El VPS al día leyendo Tempero; Firefox, Chrome y
+   Chocolatey la admitieron y la revisan, y winget es el PR 509488 con el CLA firmado. **Falta que la vea en
+   su Mac**, y aceptar un acceso entre dos cuentas de verdad con la pantalla nueva.
 4. ~~Decidir si quien puede editar un proyecto compartido puede dar acceso a otros.~~ **No** (2026-12-17):
    solo quien lo creó. Se quitó el aviso que decía lo contrario.
-5. **La Tanda F**: cuenta, puertas e historial. Después, la G —el vidrio de verdad— y el inglés (ADR 0069).
+5. **Lo siguiente, la Tanda F**: cuenta, puertas e historial. Después, la G —el vidrio de verdad— y el inglés (ADR 0069).
 
 ## La Tanda D, publicada en la 2.90.0 (2026-12-17)
 
