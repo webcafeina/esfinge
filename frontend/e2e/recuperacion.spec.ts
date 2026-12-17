@@ -46,7 +46,7 @@ test.beforeEach(async ({ request }) => {
 async function conLaBovedaAbierta(page: Page) {
   await seccion(page, "Personal").click();
 
-  const crear = accion(page, "Crear la bóveda");
+  const crear = accion(page, "Seguir");
   const abrir = accion(page, "Abrir la bóveda");
   await expect(crear.or(abrir).or(page.locator("#boveda-buscar"))).toBeVisible({ timeout: 20_000 });
 
@@ -57,7 +57,7 @@ async function conLaBovedaAbierta(page: Page) {
     const clave = page.locator(".clave-recuperacion");
     await expect(clave).toBeVisible({ timeout: 20_000 });
     await page.getByText("La he apuntado en un sitio seguro").click();
-    await accion(page, "Continuar").click();
+    await accion(page, "Abrir mi bóveda").click();
   } else if (await abrir.isVisible()) {
     await page.locator("#boveda-llave").fill(MAESTRA);
     await abrir.click();
@@ -93,7 +93,7 @@ test("la clave de recuperación abre la bóveda", async ({ page }) => {
   // Sin cuenta no hay asistente que recupere nada, así que lo único que puede hacer
   // la ventana es decir que la clave de recuperación se escribe en ese mismo campo
   // —que no se adivina— y qué pasa si tampoco se tiene (revisión de los textos).
-  await accion(page, "¿Has olvidado la contraseña maestra?").click();
+  await accion(page, "¿La has olvidado?").click();
   const ayuda = page.locator(".contenido .nota", { hasText: "clave de recuperación" }).first();
   await expect(ayuda).toBeVisible();
   await expect(ayuda).toContainText("esta bóveda no se abre");

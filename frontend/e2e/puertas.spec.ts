@@ -9,6 +9,10 @@ import { irAPuertas } from "./escenas-de-puertas";
  * toca la bóveda que comparten las demás pruebas.
  */
 
+// Lo simulado pide la respuesta de verdad y la retoca: si la prueba acaba en medio, ese
+// resto no es un fallo suyo.
+test.afterEach(({ page }) => page.unrouteAll({ behavior: "ignoreErrors" }));
+
 // **Sin estos botones no hay con qué cerrar la ventana**: donde el marco lo dibuja Esfinge,
 // el sistema no pone ninguno. Faltaron desde la 2.70.0 y nadie lo vio, porque quien ya
 // tiene bóveda no vuelve a pasar por aquí.

@@ -737,6 +737,7 @@
  * vistas con el borde de los marcos y radio 5. GNOME les pone la sombra y el
  * radio 12 de una `boxed list`, que es la gramática de la que Breeze no tiene
  * nada. El filete entre filas se hereda, que ése sí es igual. */
+:root[data-sistema="linux"][data-escritorio="kde"] .historial,
 :root[data-sistema="linux"][data-escritorio="kde"] .lista-boveda,
 :root[data-sistema="linux"][data-escritorio="kde"] .proyectos {
   border: var(--linea) solid var(--filete);

@@ -163,17 +163,17 @@ export async function abrirLaBoveda(page: Page) {
   const boton = (n: string) => dentro.getByRole("button", { name: n, exact: true });
   const maestra = MAESTRA;
   await page.locator(".lateral").getByRole("button", { name: "Personal", exact: true }).click();
-  await boton("Crear la bóveda")
+  await boton("Seguir")
     .or(boton("Abrir la bóveda"))
     .or(page.locator("#boveda-buscar"))
     .first()
     .waitFor({ timeout: 20_000 });
-  if (await boton("Crear la bóveda").isVisible().catch(() => false)) {
+  if (await boton("Seguir").isVisible().catch(() => false)) {
     await page.locator("#boveda-maestra").fill(maestra);
     await page.locator("#boveda-maestra-2").fill(maestra);
-    await boton("Crear la bóveda").click();
+    await boton("Seguir").click();
     await page.getByText("La he apuntado en un sitio seguro").click();
-    await boton("Continuar").click();
+    await boton("Abrir mi bóveda").click();
   } else if (await boton("Abrir la bóveda").isVisible().catch(() => false)) {
     await page.locator("#boveda-llave").fill(maestra);
     await boton("Abrir la bóveda").click();

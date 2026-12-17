@@ -137,6 +137,16 @@ func parejasDe(t Tema) []pareja {
 		p = append(p, pareja{t.OroLateral, t.Barra, 1.6, "el icono de una fila cualquiera en macOS"})
 	}
 
+	// **La banda de versión nueva** (ADR 0084): texto sobre el oro diluido en el lienzo. En
+	// Windows y en GNOME la banda es gris, como la de sus sistemas.
+	_, tenue := alfasDe(t)
+	banda := diluido(t.Relleno, t.Lienzo, tenue)
+	p = append(p,
+		pareja{t.Tinta, banda, AANormal, "el texto de la banda de versión nueva"},
+		pareja{t.Acento, banda, AANormal, "«Qué cambia» y «Ahora no», en esa banda"},
+		pareja{t.SobreAcento, t.Relleno, AANormal, "el número del paso en el que se está"},
+	)
+
 	// **El botón que borra algo** (ADR 0082): el rojo del tema sobre el fondo de un botón.
 	// No en la base, que no viste `button.peligro`: en oscuro daría 3,67 con el puntero
 	// encima, así que quien se lo ponga allí tiene que pasar por aquí.
@@ -320,4 +330,10 @@ func TestParseHex(t *testing.T) {
 			t.Errorf("ParseHex(%q) debería fallar", s)
 		}
 	}
+}
+
+// diluido es lo que se ve al pintar un color translúcido encima de otro.
+func diluido(encima, debajo RGB, alfa float64) RGB {
+	mezcla := func(a, b uint8) uint8 { return uint8(float64(a)*alfa + float64(b)*(1-alfa) + 0.5) }
+	return RGB{mezcla(encima.R, debajo.R), mezcla(encima.G, debajo.G), mezcla(encima.B, debajo.B)}
 }

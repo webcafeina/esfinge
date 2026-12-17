@@ -225,6 +225,10 @@
   padding: 0 12px;
 }
 
+:root[data-sistema="windows"] .novedad a.discreto {
+  text-decoration: none;
+}
+
 :root[data-sistema="windows"] button.discreto:hover:not(:disabled) {
   background: var(--barra-encima);
   text-decoration: none;
@@ -900,7 +904,7 @@
  * la base cruza la ventana entera porque ahí se lee como parte del cromo; aquí
  * eso compite con la capa de contenido, que es la que dibuja el marco. */
 :root[data-sistema="windows"] .novedad {
-  margin: 12px 36px 0;
+  margin: 12px 36px;
   padding: 10px 10px 10px 16px;
   border: 1px solid var(--filete);
   border-bottom: 1px solid var(--filete);

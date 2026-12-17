@@ -585,6 +585,16 @@
   gap: var(--espacio-5);
 }
 
+/* Las puertas van a su medida, que el panel de arriba las estiraría a 600 (ADR 0084). */
+:root[data-sistema="linux"] .panel.puerta {
+  width: min(100%, 340px);
+  gap: var(--espacio-4);
+}
+
+:root[data-sistema="linux"] .panel.centrada {
+  width: min(100%, 460px);
+}
+
 /* ------------------------------------------------------------------ botones
  *
  * El botón de libadwaita: 34 de alto, 10 a los lados, radio 9, **en negrita** y
@@ -669,6 +679,12 @@
   border-radius: var(--radio);
   background: transparent;
   box-shadow: none;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* «Qué cambia» es un enlace y va al lado de un botón de texto: se ven igual. */
+:root[data-sistema="linux"] .novedad a.discreto {
   font-weight: 700;
   text-decoration: none;
 }
@@ -1157,6 +1173,7 @@
  * fila y otra. La base las dibuja con un marco de medio píxel, que es lo de
  * macOS. */
 :root[data-sistema="linux"] .proyectos,
+:root[data-sistema="linux"] .historial,
 :root[data-sistema="linux"] .lista-boveda {
   border: 0;
   border-radius: var(--radio-grande);
@@ -1239,6 +1256,7 @@
   min-height: 0;
   padding: 6px var(--espacio-3);
   border-bottom: 0;
+  color: var(--tinta);
   background: color-mix(in srgb, #7d7d83 30%, var(--lienzo));
 }
 

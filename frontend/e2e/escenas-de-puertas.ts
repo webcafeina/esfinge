@@ -12,11 +12,13 @@ import { raiz } from "./ayuda-capturas";
 export const ESCENAS_DE_PUERTAS = [
   "pu-bienvenida",
   "pu-crear-correo",
+  "pu-crear-codigo",
   "pu-crear-clave",
   "pu-crear-floja",
   "pu-entrar",
   "pu-codigo",
   "pu-otra",
+  "pu-recuperar-clave",
   "pu-recuperar",
   "pu-estrenar",
   "pu-ceremonia",
@@ -37,7 +39,7 @@ export type EscenaDePuertas = (typeof ESCENAS_DE_PUERTAS)[number];
 
 const HACE = (minutos: number) => new Date(Date.now() - minutos * 60_000).toISOString();
 const CORREO = "nombre@ejemplo.com";
-const RECUPERACION = "ESF-7F3K9-QXM2B-8DHT4-W5NRC-J6VP8-0GEK2";
+const RECUPERACION = "ESF-7F3K-9QXM-2B8D-HT4W-5NRC-J6VP-0GEK";
 const FUERTE = "caballo grapa batería correcto";
 
 const DIA = 60 * 24;
@@ -67,7 +69,7 @@ export async function irAPuertas(page: Page, escena: EscenaDePuertas, extra = ""
   const nunca = (metodo: string) => page.route(`**/api/${metodo}`, () => {});
 
   const es = (...cuales: EscenaDePuertas[]) => cuales.includes(escena);
-  const deEstreno = es("pu-bienvenida", "pu-crear-correo", "pu-crear-clave", "pu-entrar", "pu-codigo", "pu-otra", "pu-recuperar");
+  const deEstreno = es("pu-bienvenida", "pu-crear-correo", "pu-crear-codigo", "pu-recuperar-clave", "pu-crear-clave", "pu-entrar", "pu-codigo", "pu-otra", "pu-recuperar");
   const conCuenta = es("pu-con-cuenta");
   const cerrada = es("pu-cerrada", "pu-olvidada", "pu-casilla", "pu-huella", "pu-esperando", "pu-con-cuenta");
   const sinBoveda = deEstreno || es("pu-estrenar", "pu-ceremonia");
@@ -145,18 +147,22 @@ export async function irAPuertas(page: Page, escena: EscenaDePuertas, extra = ""
       if (escena === "pu-crear-correo") return;
       await boton("Mandarme el código").click();
       await page.locator("#cuenta-codigo").fill("482913");
+      if (escena === "pu-crear-codigo") return;
+      await boton("Seguir").click();
       await page.locator("#cuenta-maestra").fill(FUERTE);
       await page.locator("#cuenta-maestra-2").fill(FUERTE);
       await page.locator("button.principal:not([disabled])").first().waitFor();
       return;
     }
     await boton("Ya tengo cuenta").click();
-    if (escena === "pu-recuperar") {
+    if (escena.startsWith("pu-recuperar")) {
       await boton("¿Has olvidado la contraseña?").click();
       await page.locator("#recuperar-correo").fill(CORREO);
       await boton("Mandarme el código").click();
       await page.locator("#recuperar-codigo").fill("482913");
       await page.locator("#recuperar-clave").fill(RECUPERACION);
+      if (escena === "pu-recuperar-clave") return;
+      await boton("Seguir").click();
       await page.locator("#recuperar-nueva").fill(FUERTE);
       await page.locator("#recuperar-nueva-2").fill(FUERTE);
       return;
@@ -179,7 +185,9 @@ export async function irAPuertas(page: Page, escena: EscenaDePuertas, extra = ""
     await page.locator("#cuenta-correo").fill(CORREO);
     await boton("Mandarme el código").click();
     await page.locator("#cuenta-codigo").fill("482913");
+    await boton("Seguir").click();
     await page.locator("#cuenta-maestra").fill("perro1234567");
+    await boton("Seguir").click();
     await page.locator("#cuenta-maestra-nueva").fill(FUERTE);
     return;
   }
@@ -201,13 +209,13 @@ export async function irAPuertas(page: Page, escena: EscenaDePuertas, extra = ""
     await page.locator("#boveda-maestra").fill(FUERTE);
     await page.locator("#boveda-maestra-2").fill(FUERTE);
     if (escena === "pu-estrenar") return;
-    await boton("Crear la bóveda").click();
+    await boton("Seguir").click();
     await page.locator(".clave-recuperacion").waitFor();
     return;
   }
   if (escena === "pu-sugerencia") return void (await page.locator(".sugerencia").waitFor({ timeout: 20_000 }));
   await page.locator("#boveda-llave").waitFor({ timeout: 20_000 });
-  if (escena === "pu-olvidada") await boton("¿Has olvidado la contraseña maestra?").click();
+  if (escena === "pu-olvidada") await boton("¿La has olvidado?").click();
   if (escena === "pu-casilla") await page.locator("#boveda-activar-al-abrir").waitFor();
   if (escena === "pu-huella") await page.locator(".dactilar-boton:not(.esperando)").waitFor();
   if (escena === "pu-esperando") await page.locator(".dactilar-boton.esperando").waitFor();

@@ -19,6 +19,7 @@ import {
   dominioDe,
   GlifoDeCopiar,
   Icono,
+  Marca,
   Monograma,
   Ojo,
   Segmentado,
@@ -107,6 +108,8 @@ export function Boveda({
       <Ceremonia
         clave={ceremonia}
         nueva
+        mia
+        paso="Paso 2 de 2"
         alSeguir={() => {
           setCeremonia("");
           refrescar();
@@ -126,7 +129,7 @@ export function Boveda({
   if (!estado.abierta) {
     return (
       <Cerrada
-        estado={estado}
+        activo={activo}
         alAbrir={(activar) => {
           setActivarDesbloqueo(activar);
           refrescar();
@@ -205,10 +208,15 @@ function Crear({ alCrear }: { alCrear: (recuperacion: string) => void }) {
   }
 
   return (
-    <div className="panel">
-      <p className="entradilla">
-        Contraseñas, notas, tarjetas y documentos, cifrados en este ordenador.
-      </p>
+    <div className="panel centrada">
+      <header className="cabeza-de-paso">
+        <p className="nota">Paso 1 de 2</p>
+        <h2>Elige tu contraseña maestra</h2>
+        <p className="entradilla">
+          Abre todo lo que guardes aquí.{" "}
+          <strong>No se guarda en ninguna parte: nadie puede recuperarla.</strong>
+        </p>
+      </header>
 
       <div className="grupo">
         <CampoClave
@@ -216,6 +224,7 @@ function Crear({ alCrear }: { alCrear: (recuperacion: string) => void }) {
           etiqueta="Contraseña maestra"
           valor={maestra}
           alCambiar={setMaestra}
+          conFoco
         />
 
         <div>
@@ -235,19 +244,11 @@ function Crear({ alCrear }: { alCrear: (recuperacion: string) => void }) {
         </div>
       </div>
 
-      <p className="aviso">
-        Abre todo lo que guardes aquí y no se guarda en ninguna parte: nadie puede recuperarla.
-      </p>
-      <p className="nota">
-        Al crearla verás <strong>una vez</strong> una clave de recuperación. Apúntala en papel:
-        es la única segunda puerta.
-      </p>
-
       {error && <p className="error">{error}</p>}
 
       <div className="botones">
         <button className="principal" onClick={crear} disabled={!listo || trabajando}>
-          {trabajando ? "Creando…" : "Crear la bóveda"}
+          {trabajando ? "Creando…" : "Seguir"}
         </button>
       </div>
     </div>
@@ -263,10 +264,16 @@ function Crear({ alCrear }: { alCrear: (recuperacion: string) => void }) {
 export function Ceremonia({
   clave,
   nueva,
+  mia = false,
+  paso,
   alSeguir,
 }: {
   clave: string;
   nueva: boolean;
+  /** La de una bóveda que se estrena aquí y se va a abrir ahora. La de una copia que se
+      entrega a un cliente también es nueva, y ésa no es de quien la está mirando. */
+  mia?: boolean;
+  paso?: string;
   alSeguir: () => void;
 }) {
   const [guardada, setGuardada] = useState(false);
@@ -298,14 +305,32 @@ export function Ceremonia({
   }
 
   return (
-    <div className="panel">
-      <h2>{nueva ? "Apunta esta clave de recuperación" : "Ésta es tu clave nueva"}</h2>
-      <p className="entradilla">
-        Abre la bóveda si olvidas la contraseña maestra. <strong>Se enseña una sola vez</strong>:
-        no se guarda en ninguna parte y no se puede volver a pedir.
-      </p>
+    <div className="panel centrada">
+      <header className="cabeza-de-paso">
+        {paso && <p className="nota">{paso}</p>}
+        <h2>
+          {mia
+            ? "Apunta tu clave de recuperación"
+            : nueva
+              ? "Apunta esta clave de recuperación"
+              : "Ésta es tu clave nueva"}
+        </h2>
+        <p className="entradilla">
+          Abre la bóveda si olvidas la contraseña maestra. <strong>Se enseña una sola vez</strong> y
+          no se puede volver a pedir.
+        </p>
+      </header>
 
-      <div className="clave-recuperacion seleccionable">{clave}</div>
+      {/* En grupos, que es como se copia a mano. Los guiones van dentro del texto: lo que
+          se selecciona con el ratón tiene que ser la clave entera. */}
+      <div className="clave-recuperacion seleccionable">
+        {clave.split("-").map((g, i, todos) => (
+          <span key={i} className={i === 0 ? "prefijo" : undefined}>
+            {g}
+            {i < todos.length - 1 && <i>-</i>}
+          </span>
+        ))}
+      </div>
 
       {copiado && <p className="exito">Copiada al portapapeles</p>}
       {guardadoEn && <p className="exito">Guardada en {guardadoEn}</p>}
@@ -317,9 +342,7 @@ export function Ceremonia({
       {!nueva && <p className="nota">La clave anterior ya no vale.</p>}
 
       <div className="botones">
-        <button className="principal" onClick={copiar}>
-          Copiar
-        </button>
+        <button onClick={copiar}>Copiar</button>
         <button onClick={guardar}>Guardar como…</button>
       </div>
 
@@ -334,7 +357,7 @@ export function Ceremonia({
 
       <div className="botones">
         <button className="principal" onClick={alSeguir} disabled={!guardada}>
-          Continuar
+          {mia ? "Abrir mi bóveda" : "Continuar"}
         </button>
       </div>
     </div>
@@ -506,19 +529,17 @@ function SugerirDesbloqueo({ activarYa }: { activarYa: boolean }) {
         ) : (
           <>
             <p>
-              <strong>Puedes abrir esta bóveda con {estado.nombre}</strong>, sin escribir la contraseña
-              maestra cada vez. Se activa aquí y se quita cuando quieras, en Ajustes.
-            </p>
-            <p className="nota">
-              Protege de quien se siente delante de tu ordenador desbloqueado, no de un programa
-              que corra en él.
+              <strong>Abre esta bóveda con {estado.nombre}</strong>
             </p>
             {/* **Un diálogo del sistema que pide una contraseña sin avisar es lo
                 que un gestor de contraseñas enseña a desconfiar.** macOS lo saca
                 al guardar la llave en el llavero, y quien no sabe que viene tiene
                 todos los motivos para cancelarlo — que es, casi seguro, lo que
                 pasó con la 2.27.3. Se avisa antes y se dice qué botón pulsar. */}
-            {avisoDelLlavero && <p className="nota">{avisoDelLlavero}</p>}
+            <p className="nota">
+              Protege de quien se siente delante de tu ordenador desbloqueado, no de un programa
+              que corra en él. {avisoDelLlavero}
+            </p>
             {error && <p className="error">{error}</p>}
             <div className="botones">
               <button
@@ -545,13 +566,22 @@ function SugerirDesbloqueo({ activarYa }: { activarYa: boolean }) {
   );
 }
 
+/**
+ * La bóveda cerrada: **la puerta, y sólo la puerta** (ADR 0084).
+ *
+ * Es la pantalla que más se ve, así que lleva lo que hace falta para entrar y nada más.
+ * La ruta del fichero y los minutos del bloqueo se miran en Ajustes, que es donde se
+ * buscan. Y la marca sale grande porque esto es una puerta y no una pantalla de trabajo
+ * (ADR 0021).
+ */
 function Cerrada({
-  estado,
+  activo,
   alAbrir,
   alEntrarConLaNueva,
   alRecuperar,
 }: {
-  estado: EstadoBoveda;
+  /** Si esta sección es la que se ve: el cursor se pone al llegar, no al montarse. */
+  activo: boolean;
   /** `activar` llega a true si se marcó la casilla: lo hace la tarjeta de dentro. */
   alAbrir: (activar: boolean) => void;
   alEntrarConLaNueva: (correo: string) => void;
@@ -584,11 +614,21 @@ function Cerrada({
   // dentro (2026-09-25).
   const [activarAlAbrir, setActivarAlAbrir] = useState(false);
 
+  // **El cursor, en el campo, en cuanto se sabe que no va antes la huella.** Hasta la
+  // 2.91.1 había que pulsarlo para poder teclear la maestra, en la pantalla de cada día.
+  const [teclear, setTeclear] = useState(false);
+
   useEffect(() => {
     esfinge
       .estadoDelDesbloqueo()
-      .then(setDelSistema)
-      .catch(() => setDelSistema(null));
+      .then((d) => {
+        setDelSistema(d);
+        setTeclear(!(d.hay && d.puesto));
+      })
+      .catch(() => {
+        setDelSistema(null);
+        setTeclear(true);
+      });
   }, []);
 
   // **Marcar la casilla no cuenta como haber contestado.** Lo que apunta «ya se
@@ -644,6 +684,8 @@ function Cerrada({
       setError(m.includes("comprobar quién eres") ? "" : m);
       // Y si el sistema ya no abre esta bóveda, deja de ofrecerse.
       setDelSistema(await esfinge.estadoDelDesbloqueo().catch(() => null));
+      // Quien cancela la huella va a escribir la contraseña.
+      setTeclear(true);
     } finally {
       setEsperandoHuella(false);
       setTrabajando(false);
@@ -687,8 +729,11 @@ function Cerrada({
 
   if (pidiendoCodigo) {
     return (
-      <div className="panel">
-        <p className="entradilla">Es la contraseña nueva de tu cuenta.</p>
+      <div className="panel centrada">
+        <header className="cabeza-de-paso">
+          <h2>Escribe el código</h2>
+          <p className="entradilla">Es la contraseña nueva de tu cuenta.</p>
+        </header>
         <div className="grupo">
           <p className="nota">
             Te hemos mandado un código a{" "}
@@ -731,9 +776,7 @@ function Cerrada({
   }
 
   return (
-    <div className="panel">
-      <p className="entradilla">La bóveda está cerrada.</p>
-
+    <div className="panel puerta">
       {/* Se ha cerrado sola porque la cuenta ya no reconoce este equipo (2.24.5):
           sin decirlo, parecería el bloqueo de siempre y el siguiente paso —volver a
           entrar en la cuenta— no se adivina. */}
@@ -745,9 +788,9 @@ function Cerrada({
           esto está puesto, es la forma normal de entrar y la maestra es el
           respaldo. Antes era un botón más debajo del primario, y un botón más no
           se lee como «pon el dedo». */}
-      {conHuella && delSistema && (
+      {conHuella && delSistema ? (
         <>
-          <div className="grupo dactilar-zona">
+          <div className="dactilar-zona">
             <button
               id="boveda-con-el-sistema"
               className={"dactilar-boton" + (esperandoHuella ? " esperando" : "")}
@@ -776,21 +819,38 @@ function Cerrada({
             <span>o</span>
           </p>
         </>
+      ) : (
+        <header className="puerta-cabeza">
+          <Marca lado={64} />
+          <h2>Tu bóveda está cerrada</h2>
+        </header>
       )}
 
-      <div className="grupo">
-        <div>
-          <label htmlFor="boveda-llave">Contraseña maestra o clave de recuperación</label>
-          <input
-            id="boveda-llave"
-            type="password"
-            autoComplete="off"
-            value={llave}
-            onChange={(e) => setLlave(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && llave && abrir()}
-          />
-        </div>
+      <div className="puerta-campo">
+        {/* **La clave de recuperación se escribe en este mismo campo.** Lo dice el rótulo,
+            que se oye, y lo explica «¿La has olvidado?», que es cuando hace falta. */}
+        <CampoClave
+          id="boveda-llave"
+          etiqueta="Contraseña maestra o clave de recuperación"
+          ejemplo="Contraseña maestra"
+          medir={false}
+          valor={llave}
+          alCambiar={setLlave}
+          conFoco={teclear && activo}
+          alEnviar={() => llave && !trabajando && abrir()}
+        />
+        {/* El nombre entero, para quien no ve lo que hay alrededor. */}
+        <button
+          className="principal"
+          aria-label="Abrir la bóveda"
+          onClick={abrir}
+          disabled={!llave || trabajando}
+        >
+          {trabajando && !esperandoHuella ? "Abriendo…" : "Abrir"}
+        </button>
       </div>
+
+      {error && <p className="error">{error}</p>}
 
       {/* La otra cara de la huella de arriba: si este equipo puede y esta bóveda
           no lo lleva, se ofrece aquí mismo. Nunca salen las dos. */}
@@ -813,20 +873,12 @@ function Cerrada({
         <p className="nota">{avisoDelSistemaAlGuardar()}</p>
       )}
 
-      {error && <p className="error">{error}</p>}
-
-      <div className="botones">
-        <button className="principal" onClick={abrir} disabled={!llave || trabajando}>
-          {trabajando ? "Abriendo…" : "Abrir la bóveda"}
-        </button>
-      </div>
-
       {/* Con cuenta, la contraseña pudo cambiarse en otro equipo, y la de aquí es la
           de antes: entrar con la nueva la pone al día sin perder nada. */}
       {cuenta?.modo === "cuenta" && (
-        <div className="botones">
+        <div className="puerta-pie">
           <button className="discreto" onClick={() => alEntrarConLaNueva(cuenta.correo ?? "")}>
-            ¿Cambiaste la contraseña en otro equipo?
+            La cambié en otro equipo
           </button>
           <button className="discreto" onClick={() => alRecuperar(cuenta.correo ?? "")}>
             ¿La has olvidado?
@@ -835,9 +887,9 @@ function Cerrada({
       )}
 
       {cuenta?.modo !== "cuenta" && (
-        <div className="botones">
+        <div className="puerta-pie">
           <button className="discreto" onClick={() => setAyudaOlvidada((a) => !a)} aria-expanded={ayudaOlvidada}>
-            ¿Has olvidado la contraseña maestra?
+            ¿La has olvidado?
           </button>
         </div>
       )}
@@ -850,13 +902,6 @@ function Cerrada({
         </p>
       )}
 
-      {estado.minutosParaBloquear > 0 && (
-        <p className="nota">
-          Se cierra sola tras {estado.minutosParaBloquear} minutos sin tocar nada. Se cambia en
-          Ajustes.
-        </p>
-      )}
-      <p className="nota seleccionable">Se guarda en {estado.ruta}</p>
     </div>
   );
 }

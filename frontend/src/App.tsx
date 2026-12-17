@@ -2031,12 +2031,22 @@ function Ajustes({
   // **Es `boveda-estado` y no `boveda-cambiada`**, que son dos eventos distintos: el
   // segundo lo manda quien escribe desde fuera y no dice nada de abrir ni cerrar.
   const [bovedaAbierta, setBovedaAbierta] = useState<boolean | null>(null);
+  // Y dónde está el fichero, que hasta la ADR 0084 lo decía la pantalla de la bóveda cerrada.
+  const [rutaDeLaBoveda, setRutaDeLaBoveda] = useState("");
   useEffect(() => {
-    esfinge
-      .estadoBoveda()
-      .then((e) => setBovedaAbierta(e.abierta))
-      .catch(() => {});
-    return alCambiarElEstadoDeLaBoveda(setBovedaAbierta);
+    const mirar = () =>
+      esfinge
+        .estadoBoveda()
+        .then((e) => {
+          setBovedaAbierta(e.abierta);
+          setRutaDeLaBoveda(e.existe ? e.ruta : "");
+        })
+        .catch(() => {});
+    mirar();
+    return alCambiarElEstadoDeLaBoveda((abierta) => {
+      setBovedaAbierta(abierta);
+      mirar();
+    });
   }, []);
 
   // Lo último que se ha decidido guardar, que **no es lo mismo que el estado**.
@@ -2591,6 +2601,13 @@ function Ajustes({
             nota="También las que generes aquí. Nunca pisa lo que copies tú."
           />
 
+          {rutaDeLaBoveda && (
+            <TarjetaAjuste
+              id="donde-esta-la-boveda"
+              titulo="Dónde se guarda"
+              nota={<span className="seleccionable">{rutaDeLaBoveda}</span>}
+            />
+          )}
         </section>
 
         {/* **Traer de otro gestor y exportar, que vivían debajo de la lista**
@@ -2934,16 +2951,42 @@ function Historial({ recargar: aLaVista }: { recargar: boolean }) {
     if (aLaVista) recargar();
   }, [aLaVista, recargar]);
 
+  // **Dos clics, como todo lo que borra en esta ventana.** Hasta la ADR 0084 era lo único
+  // que lo hacía con uno. Y al salir de la sección se desarma: un clic de otro día no puede
+  // encontrárselo esperando.
+  const [seguro, setSeguro] = useState(false);
+  useEffect(() => {
+    if (!aLaVista) setSeguro(false);
+  }, [aLaVista]);
+
   async function vaciar() {
+    if (!seguro) return setSeguro(true);
+    setSeguro(false);
     await esfinge.vaciarHistorial();
     recargar();
   }
 
   return (
     <div className="panel">
-      <p className="entradilla">
-        Qué fichero y cuándo. Nunca el contenido ni la clave.
-      </p>
+      <div className="barra-historial">
+        <p className="nota">Qué fichero y cuándo. Nunca el contenido ni la clave.</p>
+        {entradas.length > 0 && (
+          <div className="botones">
+            <button
+              className={seguro ? "peligro" : undefined}
+              aria-label={seguro ? "Sí, vaciar el historial" : "Vaciar el historial…"}
+              onClick={vaciar}
+            >
+              {seguro ? "Sí, vaciarlo" : "Vaciar…"}
+            </button>
+            {seguro && (
+              <button className="discreto" onClick={() => setSeguro(false)}>
+                Cancelar
+              </button>
+            )}
+          </div>
+        )}
+      </div>
 
       {entradas.length === 0 ? (
         // El único sitio de la aplicación donde la marca se permite ser grande,
@@ -2958,27 +3001,63 @@ function Historial({ recargar: aLaVista }: { recargar: boolean }) {
           <p className="nota">Todavía no has hecho nada.</p>
         </div>
       ) : (
-        <ul className="historial">
-          {entradas.map((e, i) => (
-            <li key={`${e.cuando}-${i}`}>
-              <span style={{ flex: 1 }}>
-                {e.accion === "cifrar" ? "Cifrado" : "Descifrado"} · {e.nombre}
-              </span>
-              <span className="cuando">{fecha(e.cuando)}</span>
-            </li>
-          ))}
-        </ul>
+        porDias(entradas).map(([dia, suyas]) => (
+          <section className="dia" key={dia}>
+            <h3>{dia}</h3>
+            <ul className="historial">
+              {suyas.map((e, i) => (
+                <li key={`${e.cuando}-${i}`}>
+                  <Icono nombre={e.accion === "cifrar" ? "candado-cerrado" : "candado-abierto"} />
+                  <span className="nombre" title={e.nombre}>
+                    {e.nombre}
+                  </span>
+                  <span className="cuando">
+                    {e.accion === "cifrar" ? "Cifrado" : "Descifrado"} · {laHora(e.cuando)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
       )}
-
-      <div className="botones">
-        <button onClick={vaciar} disabled={entradas.length === 0}>
-          Vaciar historial
-        </button>
-      </div>
 
       {donde && <p className="nota seleccionable">Se guarda en {donde}</p>}
     </div>
   );
+}
+
+/**
+ * porDias agrupa lo del historial, que llega de lo último a lo primero: «Hoy», «Ayer» y
+ * después la fecha. El año sólo se dice cuando no es éste, que es cuando hace falta.
+ */
+function porDias(entradas: Entrada[]): [string, Entrada[]][] {
+  const ahora = new Date();
+  const ayer = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() - 1);
+  const grupos: [string, Entrada[]][] = [];
+  for (const e of entradas) {
+    const d = new Date(e.cuando);
+    const dia = Number.isNaN(d.getTime())
+      ? "Sin fecha"
+      : d.toDateString() === ahora.toDateString()
+        ? "Hoy"
+        : d.toDateString() === ayer.toDateString()
+          ? "Ayer"
+          : d.toLocaleDateString("es-ES", {
+              day: "numeric",
+              month: "long",
+              year: d.getFullYear() === ahora.getFullYear() ? undefined : "numeric",
+            });
+    const ultimo = grupos[grupos.length - 1];
+    if (ultimo?.[0] === dia) ultimo[1].push(e);
+    else grupos.push([dia, [e]]);
+  }
+  return grupos;
+}
+
+function laHora(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
 }
 
 function conMayuscula(frase: string): string {

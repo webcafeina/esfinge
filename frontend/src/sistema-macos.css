@@ -956,6 +956,7 @@
  * convertía en píldoras grises de 24 con costura. Eso ya está arreglado por el peso;
  * lo de aquí es darles la forma que les toca. */
 :root[data-sistema="darwin"] .proyectos,
+:root[data-sistema="darwin"] .historial,
 :root[data-sistema="darwin"] .lista-boveda {
   border: 0;
   border-radius: var(--radio-grande);

@@ -111,7 +111,7 @@ test("de la bienvenida de un equipo a la bóveda del otro", async ({ browser, re
   await expect(a.getByRole("heading", { name: "Te damos la bienvenida a Esfinge" })).toBeVisible();
   await expect(a.getByRole("heading", { name: "En este ordenador" })).toBeVisible();
   await expect(a.getByRole("heading", { name: "Con cuenta" })).toBeVisible();
-  await expect(a.getByText("el servidor no puede leerla")).toBeVisible();
+  await expect(a.getByText("que no puede leerla")).toBeVisible();
   // Y la ventana no tiene todavía barra lateral: se elige antes de entrar.
   await expect(a.locator(".lateral")).toHaveCount(0);
   await retratar(a, "bienvenida");
@@ -123,6 +123,8 @@ test("de la bienvenida de un equipo a la bóveda del otro", async ({ browser, re
 
   await expect(a.locator("#cuenta-codigo")).toBeVisible({ timeout: 20_000 });
   await a.locator("#cuenta-codigo").fill(await codigo(request, correo));
+  await retratar(a, "cuenta-codigo");
+  await accion(a, "Seguir").click();
   // Con cuenta, una contraseña débil no vale.
   await a.locator("#cuenta-maestra").fill("corta");
   await a.locator("#cuenta-maestra-2").fill("corta");
@@ -131,14 +133,14 @@ test("de la bienvenida de un equipo a la bóveda del otro", async ({ browser, re
   await expect(accion(a, "Crear la cuenta")).toBeDisabled();
   await a.locator("#cuenta-maestra").fill(MAESTRA);
   await a.locator("#cuenta-maestra-2").fill(MAESTRA);
-  await retratar(a, "cuenta-codigo");
+  await retratar(a, "cuenta-maestra");
   await accion(a, "Crear la cuenta").click();
 
   // La clave de recuperación de la bóveda nueva, una sola vez.
   const clave = a.locator(".clave-recuperacion");
   await expect(clave).toBeVisible({ timeout: 20_000 });
   await a.getByText("La he apuntado en un sitio seguro").click();
-  await accion(a, "Continuar").click();
+  await accion(a, "Abrir mi bóveda").click();
 
   // Dentro: la bóveda abierta, en la sección de la bóveda, y sincronizada.
   await expect(a.locator("#boveda-buscar")).toBeVisible({ timeout: 20_000 });
@@ -252,7 +254,7 @@ test("de la bienvenida de un equipo a la bóveda del otro", async ({ browser, re
   // Con cuenta y la bóveda cerrada, la pantalla ofrece entrar con una contraseña
   // cambiada en otro equipo y recuperar la cuenta.
   await accion(a, "Cerrar la bóveda").click();
-  await expect(accion(a, "¿Cambiaste la contraseña en otro equipo?")).toBeVisible();
+  await expect(accion(a, "La cambié en otro equipo")).toBeVisible();
   await accion(a, "¿La has olvidado?").click();
   await expect(a.getByRole("heading", { name: "Recuperar tu cuenta" })).toBeVisible();
   await expect(a.locator("#recuperar-correo")).toHaveValue(correo);
@@ -372,9 +374,11 @@ test("de la bienvenida de un equipo a la bóveda del otro", async ({ browser, re
   await accion(b, "Mandarme el código").click();
   await expect(b.locator("#cuenta-codigo")).toBeVisible({ timeout: 20_000 });
   await b.locator("#cuenta-codigo").fill(await codigo(request, otroCorreo));
+  await accion(b, "Seguir").click();
   await b.locator("#cuenta-maestra").fill(FLOJA);
+  await accion(b, "Seguir").click();
   // Lo que importa es que nombre el listón, no cómo lo diga.
-  await expect(b.getByText("«Buena»", { exact: false })).toBeVisible();
+  await expect(b.getByText("no llega a «Buena»", { exact: false })).toBeVisible();
   await expect(accion(b, "Crear la cuenta")).toBeDisabled();
   await b.locator("#cuenta-maestra-nueva").fill(MAESTRA + " nueva");
   await b.locator("#cuenta-maestra-nueva-2").fill(MAESTRA + " nueva");
@@ -449,12 +453,13 @@ async function bovedaDeB(page: Page, request: APIRequestContext): Promise<string
     await accion(page, "Mandarme el código").click();
     await expect(page.locator("#cuenta-codigo")).toBeVisible({ timeout: 20_000 });
     await page.locator("#cuenta-codigo").fill(await codigo(request, correo));
+    await accion(page, "Seguir").click();
     await page.locator("#cuenta-maestra").fill(MAESTRA);
     await page.locator("#cuenta-maestra-2").fill(MAESTRA);
     await accion(page, "Crear la cuenta").click();
     await expect(page.locator(".clave-recuperacion")).toBeVisible({ timeout: 20_000 });
     await page.getByText("La he apuntado en un sitio seguro").click();
-    await accion(page, "Continuar").click();
+    await accion(page, "Abrir mi bóveda").click();
   } else {
     // La ventana arranca en Cifrar: a la bóveda se va por la barra lateral, y el
     // selector se acota ahí porque «Bóveda» también es el título de la pantalla.

@@ -59,6 +59,15 @@ func conAlfa(c RGB, alfa float64) string {
 	return fmt.Sprintf("rgb(%d %d %d / %.2f)", c.R, c.G, c.B, alfa)
 }
 
+// alfasDe dice cuánto se diluye el oro en el anillo de foco y en los fondos teñidos.
+// Aparte porque lo segundo lleva texto encima y hay que medirlo (contraste_test.go).
+func alfasDe(t Tema) (anillo, tenue float64) {
+	if t.Oscuro {
+		return 0.45, 0.22
+	}
+	return 0.35, 0.18
+}
+
 // campos del tema que se publican como variables de color, en el orden en que se
 // escriben. La lista es explícita para que añadir un campo al tema sea una
 // decisión y no un efecto colateral.
@@ -201,10 +210,7 @@ func colores(selector string, t Tema, conMedidas bool) string {
 	// El anillo de foco es el color de acción a media tinta: así se ve sobre
 	// cualquier superficie sin tener que inventar un color por cada una. En
 	// oscuro hace falta más alfa para que se llegue a ver.
-	anillo, tenue := 0.35, 0.18
-	if t.Oscuro {
-		anillo, tenue = 0.45, 0.22
-	}
+	anillo, tenue := alfasDe(t)
 	fmt.Fprintf(&b, "  --anillo: %s;\n", conAlfa(t.Relleno, anillo))
 	// El acento muy diluido, para la selección de Fluent: en Windows la fila
 	// activa no se rellena, se tiñe, y quien dice «estás aquí» es la barra de al

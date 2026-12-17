@@ -335,9 +335,18 @@ test("el historial enseña lo hecho y se puede vaciar", async ({ page }) => {
   // es un «strict mode violation» que no se parece a la causa.
   await expect(page.locator(".contenido .nota.seleccionable:visible")).toContainText("Se guarda en");
 
-  await page.getByRole("button", { name: "Vaciar historial" }).click();
+  await vaciarElHistorial(page);
   await expect(page.getByText("Todavía no has hecho nada.")).toBeVisible();
 });
+
+/** Dos clics, y **entre los dos se espera al rótulo nuevo**: seguidos caen en el mismo render. */
+async function vaciarElHistorial(page: Page) {
+  await accion(page, "Vaciar el historial…").click();
+  // Con el primero no se ha borrado nada, que es de lo que se trata.
+  await expect(accion(page, "Sí, vaciar el historial")).toBeVisible();
+  await expect(page.locator(".historial li:visible").first()).toBeVisible();
+  await accion(page, "Sí, vaciar el historial").click();
+}
 
 test("avisa de la versión nueva, y se puede quitar de en medio", async ({ page }) => {
   const errores = vigilarConsola(page);
@@ -1017,7 +1026,7 @@ test("el historial se refresca al volver a entrar, no solo la primera vez", asyn
 
   await seccion(page, "Historial").click();
   await expect(page.locator(".historial li:visible").first()).toBeVisible({ timeout: 10_000 });
-  await accion(page, "Vaciar historial").click();
+  await vaciarElHistorial(page);
   await expect(page.locator(".historial li:visible")).toHaveCount(0, { timeout: 10_000 });
 
   await cifrarUnaVez();
@@ -1370,7 +1379,7 @@ test("el historial vacío enseña la esfinge, y desaparece al haber algo", async
   // Con una entrada dentro, la marca no está.
   await expect(page.locator(".contenido .vacio:visible")).toHaveCount(0);
 
-  await accion(page, "Vaciar historial").click();
+  await vaciarElHistorial(page);
 
   // Y al quedarse vacío aparece. Con «:visible», que las secciones se esconden
   // con «hidden» y el bloque existiría igual en las que no se están viendo.
@@ -1429,7 +1438,7 @@ const MAESTRA = "una maestra de prueba";
 async function conLaBovedaAbierta(page: Page) {
   await seccion(page, "Personal").click();
 
-  const crear = accion(page, "Crear la bóveda");
+  const crear = accion(page, "Seguir");
   const abrir = accion(page, "Abrir la bóveda");
   await expect(crear.or(abrir).or(page.locator("#boveda-buscar"))).toBeVisible({
     timeout: 20_000,
@@ -1446,7 +1455,7 @@ async function conLaBovedaAbierta(page: Page) {
     await expect(clave).toBeVisible({ timeout: 20_000 });
     await expect(clave).toHaveText(/^ESF(-[0-9A-HJKMNP-TV-Z]{4})+$/);
 
-    const seguir = accion(page, "Continuar");
+    const seguir = accion(page, "Abrir mi bóveda");
     await expect(seguir).toBeDisabled();
     await page.getByText("La he apuntado en un sitio seguro").click();
     await seguir.click();
@@ -2422,7 +2431,7 @@ test("borrar la bóveda pide la contraseña maestra y no perdona", async ({ page
 
   // Y se vuelve al principio de todo, que es lo que significa haberla borrado.
   await seccion(page, "Personal").click();
-  await expect(accion(page, "Crear la bóveda")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("heading", { name: "Elige tu contraseña maestra" })).toBeVisible({ timeout: 20_000 });
 
   expect(errores.filter((e) => !e.includes("400")), errores.join(" | ")).toEqual([]);
 });

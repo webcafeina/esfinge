@@ -1209,6 +1209,13 @@ input[type="range"]::-webkit-slider-thumb {
   margin-top: var(--espacio-2);
 }
 
+/* Lo que explica un campo, pegado a él pero sin tocarlo. */
+.medidor + .nota,
+input + .nota,
+.campo-con-ojo + .nota {
+  margin-top: 6px;
+}
+
 .medidor span {
   height: 4px;
   flex: 1;
@@ -1291,7 +1298,7 @@ input[type="range"]::-webkit-slider-thumb {
   list-style: none;
   margin: 0;
   padding: 0;
-  background: var(--suave);
+  background: var(--lienzo);
   border: 0.5px solid var(--filete);
   border-radius: var(--radio);
   overflow: hidden;
@@ -1300,9 +1307,48 @@ input[type="range"]::-webkit-slider-thumb {
 .historial li {
   display: flex;
   gap: var(--espacio-3);
-  align-items: baseline;
+  align-items: center;
   padding: var(--espacio-3);
   border-bottom: 0.5px solid var(--filete);
+}
+
+/* El fichero es lo que se busca: lo demás se aparta, y si no cabe se corta él, que
+ * lleva su nombre entero al pasar por encima. */
+.historial .nombre {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.historial .icono {
+  flex: none;
+  color: var(--apagado);
+}
+
+.dia {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.dia h3 {
+  margin: 0;
+  font-size: var(--texto);
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+.barra-historial {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+}
+
+.barra-historial .botones {
+  flex: none;
 }
 
 .historial li:last-child {
@@ -1310,6 +1356,7 @@ input[type="range"]::-webkit-slider-thumb {
 }
 
 .historial .cuando {
+  flex: none;
   color: var(--apagado);
   font-size: var(--texto-chico);
   font-variant-numeric: tabular-nums;
@@ -1365,9 +1412,15 @@ p {
   justify-content: space-between;
   gap: var(--espacio-4);
   padding: var(--espacio-2) var(--espacio-4);
-  background: var(--suave);
+  /* Sobre el lienzo, que el oro al 18 % deja pasar lo que haya detrás (ADR 0084). */
+  background: linear-gradient(var(--relleno-tenue), var(--relleno-tenue)) var(--lienzo);
+  color: var(--tinta);
   border-bottom: 0.5px solid var(--filete);
-  font-size: var(--texto-chico);
+}
+
+/* El rojo no está medido sobre el oro: si algo falla, la banda es la de siempre. */
+.novedad.con-error {
+  background: var(--suave);
 }
 
 .novedad .dice {
@@ -1394,7 +1447,10 @@ p {
   height: var(--alto-control);
   padding: 0 var(--espacio-3);
   color: var(--acento);
-  text-decoration: none;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--filete-fuerte);
 }
 
 /* ------------------------------------------------- lo que espera respuesta
@@ -2420,18 +2476,117 @@ p {
  * un cero y una O. El alfabeto de Crockford ya quita las letras que se
  * confunden; esto hace el resto. */
 .clave-recuperacion {
-  font-family: var(--fuente-mono);
-  font-size: var(--texto-grande);
-  line-height: 1.8;
-  letter-spacing: 0.06em;
+  /* Se enseña una vez y se copia a mano: grande y en grupos (ADR 0084). */
+  /* **Es texto corrido, no una rejilla**: con una, seleccionarla con el ratón la copiaba
+   * partida en ocho líneas. El relleno deja sitio para cuatro grupos por fila. */
   text-align: center;
-  word-break: break-word;
-  padding: var(--espacio-4);
+  font-family: var(--fuente-mono);
+  font-size: 20px;
+  line-height: 32px;
+  font-weight: 600;
+  color: var(--tinta);
+  padding: var(--espacio-4) max(var(--espacio-4), calc(50% - 170px));
   border-radius: var(--radio-grande);
   background: var(--suave);
   border: 0.5px solid var(--filete);
   user-select: text;
   cursor: auto;
+}
+
+.clave-recuperacion i {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--apagado);
+}
+
+.clave-recuperacion span {
+  display: inline;
+  white-space: nowrap;
+  margin: 0 6px;
+}
+
+.clave-recuperacion .prefijo {
+  font-size: var(--texto);
+}
+
+/* El salto tras el prefijo lo pone el dibujo, así que no se copia. */
+.clave-recuperacion .prefijo::after {
+  content: "\A";
+  white-space: pre;
+}
+
+/* ------------------------------------------------------------- las puertas
+ *
+ * La bóveda cerrada y sus primeros pasos, en el centro y con lo justo (ADR 0084). */
+
+.panel.puerta {
+  width: min(100%, 340px);
+  margin: 64px auto 0;
+  align-items: center;
+  text-align: center;
+  gap: var(--espacio-4);
+}
+
+.puerta-cabeza {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-4);
+  color: var(--tinta);
+}
+
+.puerta-campo {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  width: 100%;
+}
+
+.puerta-campo > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.puerta .o-bien {
+  width: 100%;
+}
+
+.puerta-pie {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--espacio-1) var(--espacio-3);
+}
+
+/* La sangría de los avisos cuenta con que el texto empieza a la izquierda. */
+.puerta > .aviso,
+.puerta > .error {
+  text-align: left;
+}
+
+.panel.centrada {
+  width: min(100%, 460px);
+  margin: var(--espacio-5) auto 0;
+}
+
+.asistente .panel.centrada {
+  margin-top: 0;
+}
+
+.cabeza-de-paso {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+}
+
+.cabeza-de-paso h2 {
+  font-size: 20px;
+  line-height: 26px;
+}
+
+.cabeza-de-paso .entradilla {
+  margin: 0;
+  color: var(--cuerpo);
 }
 
 /* La lista desplegable discreta: la del orden, que va en una barra y no en un
@@ -2733,76 +2888,91 @@ select {
   stroke-width: 44;
 }
 
-.eleccion {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--espacio-4);
-}
-
-@media (max-width: 640px) {
-  .eleccion {
-    grid-template-columns: 1fr;
-  }
-}
-
-.opcion {
+/* Las dos opciones, contestando a lo mismo en la misma línea (ADR 0084). */
+.comparar {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
   background: var(--tarjeta);
   border: 0.5px solid var(--filete);
-  /* Sin raya de color arriba: se probó con el acento y salía negra en claro y
-   * blanca en oscuro, y una elección neutra no puede destacar una de las dos. */
   border-radius: var(--radio-grande);
-  padding: var(--espacio-5);
-  display: flex;
-  flex-direction: column;
-  gap: var(--espacio-3);
+  padding: var(--espacio-1) var(--espacio-4) var(--espacio-3);
+  color: var(--cuerpo);
   --wails-draggable: no-drag;
 }
 
-.opcion h2 {
+.comparar th,
+.comparar td {
+  text-align: left;
+  vertical-align: top;
+  font-weight: inherit;
+  padding: 8px var(--espacio-4) 8px 0;
+  border-bottom: 0.5px solid var(--filete);
+}
+
+.comparar tr > :first-child {
+  width: 20%;
+  color: var(--apagado);
+}
+
+/* La de la cuenta tiene más que decir y dos botones. */
+.comparar tr > :last-child {
+  width: 46%;
+  padding-right: 0;
+}
+
+.comparar h2 {
   color: var(--tinta);
 }
 
-.opcion-lema {
-  color: var(--cuerpo);
-  margin: 0;
+.comparar tfoot td {
+  border-bottom: 0;
+  padding-top: var(--espacio-3);
+  padding-bottom: 0;
 }
 
-.opcion .botones {
-  margin-top: auto;
+.comparar .botones {
+  flex-wrap: wrap;
 }
 
-.pros-contras {
+/* En qué paso se va. El número del de ahora es la única mancha de oro: rellena, y la
+ * piedra escribe encima (ADR 0021). */
+.pasos {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
-  flex-direction: column;
-  gap: var(--espacio-2);
+  justify-content: center;
+  gap: var(--espacio-5);
+  color: var(--apagado);
 }
 
-/* El glifo delante con sangría francesa, **no con flex**: un <strong> en medio de
- * la frase se saldría a una columna aparte (CLAUDE.md). */
-.pros-contras li {
-  color: var(--cuerpo);
-  padding-left: 1.4em;
-  text-indent: -1.4em;
+.pasos li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
 }
 
-.pros-contras li::before {
-  display: inline-block;
-  width: 1.4em;
-  text-indent: 0;
+.pasos b {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--suave);
+  font-size: 11px;
   font-weight: 600;
 }
 
-.pros-contras .pro::before {
-  content: "✓";
-  color: var(--exito);
+.pasos [aria-current="step"] {
+  color: var(--tinta);
+  font-weight: 600;
 }
 
-.pros-contras .contra::before {
-  content: "–";
-  color: var(--apagado);
+.pasos [aria-current="step"] b {
+  background: var(--relleno);
+  color: var(--sobre-acento);
 }
 
 .portada-pie {

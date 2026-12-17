@@ -769,6 +769,8 @@ export function CampoClave({
   alGenerar,
   error,
   id = "clave",
+  ejemplo,
+  conFoco,
 }: {
   valor: string;
   alCambiar: (v: string) => void;
@@ -794,6 +796,13 @@ export function CampoClave({
    * recuerda, y un botón de generar ahí no significa nada.
    */
   alGenerar?: () => void;
+  /** Lo que se lee dentro del campo vacío. Con él, el rótulo se oye y no se ve. */
+  ejemplo?: string;
+  /**
+   * Cuando pasa a `true`, el cursor se pone en el campo. No es `autoFocus`: en la
+   * bóveda cerrada hay que esperar a saber si antes va la huella.
+   */
+  conFoco?: boolean;
   /**
    * Distinto en cada pantalla: cifrar y descifrar están montadas a la vez —para
    * que cambiar de sección no borre lo escrito— y dos campos con el mismo
@@ -828,9 +837,16 @@ export function CampoClave({
     };
   }, [valor, medir]);
 
+  const campo = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (conFoco) campo.current?.focus();
+  }, [conFoco]);
+
   return (
     <div>
-      <label htmlFor={id}>{etiqueta}</label>
+      <label htmlFor={id} className={ejemplo ? "solo-se-oye" : undefined}>
+        {etiqueta}
+      </label>
 
       {/* El ojo va **dentro del campo**, a la derecha, que es donde lo pone todo
           el mundo y donde se busca sin pensar. Fuera competía con «Generar una»
@@ -843,8 +859,10 @@ export function CampoClave({
       <div className="campo-con-ojo">
         <input
           id={id}
+          ref={campo}
           type={aLaVista ? "text" : "password"}
           value={valor}
+          placeholder={ejemplo}
           autoComplete="off"
           /* Con la clave a la vista, el corrector y el autocompletado del sistema
              dejan de ser inocentes: los dos leen lo que hay escrito. */
@@ -899,7 +917,7 @@ export function CampoClave({
             <span />
             <span />
           </div>
-          <p className="nota" style={{ marginTop: 4 }}>
+          <p className="nota">
             {fuerza.etiqueta}
             {fuerza.sugerencia ? ` · ${fuerza.sugerencia}` : ""}
           </p>
@@ -1182,7 +1200,7 @@ export function BandaNovedad({
   const pedira = novedad.pideAutorizacion;
 
   return (
-    <div className="novedad" role="status">
+    <div className={"novedad" + (error ? " con-error" : "")} role="status">
       <div className="dice">
         {error ? (
           <span className="error">{error}</span>
@@ -1201,17 +1219,20 @@ export function BandaNovedad({
           </span>
         ) : lista ? (
           <span>
+            <strong>
+              Esfinge {novedad.version} está {aMano ? "descargada" : "lista"}.
+            </strong>
             {sola
               ? pedira
-                ? `Esfinge ${novedad.version} está lista. Tu sistema te pedirá la contraseña para instalarla, y después la ventana volverá a abrirse.`
-                : `Esfinge ${novedad.version} está lista. Se instalará y volverá a abrirse.`
+                ? " Tu sistema te pedirá la contraseña para instalarla, y después la ventana volverá a abrirse."
+                : " Se cerrará un momento y volverá a abrirse."
               : aMano
-                ? `Esfinge ${novedad.version} está descargada. Reemplaza con ella la copia que usas.`
-                : `Esfinge ${novedad.version} está lista para instalarse.`}
+                ? " Reemplaza con ella la copia que usas."
+                : ""}
           </span>
         ) : bajando ? (
           <span>
-            Descargando Esfinge {novedad.version}
+            <strong>Descargando Esfinge {novedad.version}</strong>
             {avance.total > 0 && ` · ${Math.round((avance.bytes / avance.total) * 100)} %`}
           </span>
         ) : loActualizaSuGestor ? (
@@ -1221,7 +1242,8 @@ export function BandaNovedad({
           </span>
         ) : (
           <span>
-            Hay una versión nueva: <strong>Esfinge {novedad.version}</strong>
+            <strong>Esfinge {novedad.version}</strong>{" "}
+            {novedad.fichero ? "ya se puede descargar." : "ya ha salido."}
           </span>
         )}
 
@@ -1234,16 +1256,28 @@ export function BandaNovedad({
 
       <div className="botones">
         {instalando ? null : lista ? (
-          <button className="principal" onClick={alInstalar}>
-            {sola ? "Instalar y reiniciar" : aMano ? "Abrir la carpeta" : "Abrir el instalador"}
-          </button>
+          <>
+            <button className="principal" onClick={alInstalar}>
+              {sola ? "Instalar y reiniciar" : aMano ? "Abrir la carpeta" : "Abrir el instalador"}
+            </button>
+            {/* Ya está bajada, así que no se pierde nada: «Buscar ahora», en Ajustes,
+                la vuelve a traer lista para instalar. */}
+            <button className="discreto" onClick={alCerrar}>
+              Luego
+            </button>
+          </>
         ) : (
           !bajando && (
             <>
               {novedad.fichero ? (
-                <button className="principal" onClick={alDescargar}>
-                  Descargar
-                </button>
+                <>
+                  <button className="principal" onClick={alDescargar}>
+                    Descargar
+                  </button>
+                  <a className="discreto" href={novedad.pagina} target="_blank" rel="noreferrer">
+                    Qué cambia
+                  </a>
+                </>
               ) : loActualizaSuGestor ? (
                 // Nada que pulsar: ni descarga —no hay fichero— ni «ver la publicación», que
                 // mandaría a una página llena de ficheros que no debe instalar.

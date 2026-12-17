@@ -60,40 +60,63 @@ export function Bienvenida({
         <p className="entradilla">¿Dónde quieres guardar tus contraseñas?</p>
       </header>
 
-      <div className="eleccion">
-        <section className="opcion" aria-labelledby="opcion-local">
-          <h2 id="opcion-local">En este ordenador</h2>
-          <p className="opcion-lema">Todo se queda aquí, sin cuentas ni servidores.</p>
-          <ul className="pros-contras">
-            <li className="pro">Nada sale de este ordenador</li>
-            <li className="pro">Funciona sin conexión, siempre</li>
-            <li className="contra">Solo la tienes aquí</li>
-            <li className="contra">Si pierdes el equipo, te queda la copia que hayas hecho tú</li>
-          </ul>
-          <div className="botones">
-            <button className="principal" onClick={local}>
-              Usar en este ordenador
-            </button>
-          </div>
-        </section>
-
-        <section className="opcion" aria-labelledby="opcion-cuenta">
-          <h2 id="opcion-cuenta">Con cuenta</h2>
-          <p className="opcion-lema">La misma bóveda en todos tus equipos.</p>
-          <ul className="pros-contras">
-            <li className="pro">Se cifra antes de salir: el servidor no puede leerla</li>
-            <li className="pro">Cambias algo en un equipo y aparece en los demás</li>
-            <li className="contra">Tu bóveda cifrada se guarda también en un servidor de Webcafeína, en la UE</li>
-            <li className="contra">Pide una contraseña fuerte y un código por correo en cada equipo nuevo</li>
-          </ul>
-          <div className="botones">
-            <button className="principal" onClick={alCrearCuenta}>
-              Crear una cuenta
-            </button>
-            <button onClick={alEntrar}>Ya tengo cuenta</button>
-          </div>
-        </section>
-      </div>
+      {/* **Las dos contestan a las mismas preguntas, en la misma línea** (ADR 0084). En
+          dos listas sueltas había que buscar la diferencia. */}
+      <table className="comparar">
+        <thead>
+          <tr>
+            <td />
+            <th scope="col">
+              <h2>En este ordenador</h2>
+            </th>
+            <th scope="col">
+              <h2>Con cuenta</h2>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Dónde está</th>
+            <td>Solo aquí. Nada sale de este ordenador.</td>
+            <td>Aquí y, cifrada, en un servidor de Webcafeína en la UE que no puede leerla.</td>
+          </tr>
+          <tr>
+            <th scope="row">En tus otros equipos</th>
+            <td>No.</td>
+            <td>La misma, al momento.</td>
+          </tr>
+          <tr>
+            <th scope="row">Si pierdes este equipo</th>
+            <td>Te queda la copia que hayas hecho tú.</td>
+            <td>Entras desde otro.</td>
+          </tr>
+          <tr>
+            <th scope="row">Qué te pide</th>
+            <td>Una contraseña maestra.</td>
+            <td>Una fuerte, y un código por correo en cada equipo nuevo.</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td />
+            <td>
+              <button className="principal" onClick={local}>
+                Usar en este ordenador
+              </button>
+            </td>
+            <td>
+              <div className="botones">
+                <button className="principal" onClick={alCrearCuenta}>
+                  Crear una cuenta
+                </button>
+                <button className="discreto" onClick={alEntrar}>
+                  Ya tengo cuenta
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tfoot>
+      </table>
 
       {error && <p className="error">{error}</p>}
       <p className="nota portada-pie">Puedes cambiar de idea cuando quieras, en Ajustes.</p>
@@ -184,6 +207,59 @@ function Cabecera({ titulo, texto }: { titulo: string; texto: string }) {
   );
 }
 
+/** En qué paso se va, con su nombre. Los de antes llevan su marca. */
+function Pasos({ nombres, en }: { nombres: string[]; en: number }) {
+  return (
+    <ol className="pasos">
+      {nombres.map((n, i) => (
+        <li key={n} className={i < en ? "hecho" : undefined} aria-current={i === en ? "step" : undefined}>
+          <b aria-hidden="true">{i < en ? "✓" : i + 1}</b>
+          {n}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** El campo del código que llega por correo, igual en los tres asistentes. */
+function CampoCodigo({
+  id,
+  correo,
+  valor,
+  alCambiar,
+  alEnviar,
+}: {
+  id: string;
+  correo: string;
+  valor: string;
+  alCambiar: (v: string) => void;
+  alEnviar?: () => void;
+}) {
+  return (
+    <div>
+      <label htmlFor={id}>Código que te ha llegado a {correo}</label>
+      <input
+        id={id}
+        type="text"
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        maxLength={7}
+        autoFocus
+        value={valor}
+        onChange={(e) => alCambiar(e.target.value.replace(/[^\d]/g, ""))}
+        onKeyDown={(e) => e.key === "Enter" && valor.length === 6 && alEnviar?.()}
+      />
+      <p className="nota">Caduca en diez minutos. Si no lo ves, mira en el correo no deseado.</p>
+    </div>
+  );
+}
+
+/** El listón de la contraseña con cuenta: se dice mientras no se llega, y se calla después. */
+function HaceFaltaBuena({ nivel }: { nivel: number | null }) {
+  if ((nivel ?? 0) >= 3) return null;
+  return <p className="nota">Hace falta que llegue al menos a «Buena».</p>;
+}
+
 function CrearCuenta({
   hayBoveda,
   alTerminar,
@@ -193,7 +269,10 @@ function CrearCuenta({
   alTerminar: () => void;
   alVolver: () => void;
 }) {
-  const [paso, setPaso] = useState<"correo" | "codigo" | "clave">("correo");
+  // **Una cosa por pantalla** (ADR 0084): con el código, la contraseña y repetirla a la
+  // vez, el botón podía quedar fuera de la ventana. «nueva» sólo sale si la de la
+  // bóveda no llega a «Buena».
+  const [paso, setPaso] = useState<"correo" | "codigo" | "clave" | "nueva">("correo");
   const [correo, setCorreo] = useState("");
   const [codigo, setCodigo] = useState("");
   const [maestra, setMaestra] = useState("");
@@ -227,13 +306,22 @@ function CrearCuenta({
 
   const crear = () =>
     hacer(async () => {
-      const rec = await esfinge.terminarRegistro(correo, codigo, maestra, floja ? nueva : "");
-      if (rec) setRecuperacion(rec);
-      else alTerminar();
+      try {
+        const rec = await esfinge.terminarRegistro(correo, codigo, maestra, floja ? nueva : "");
+        if (rec) setRecuperacion(rec);
+        else alTerminar();
+      } catch (e) {
+        // El código y la contraseña de la bóveda se comprueban ahora, al final, así que
+        // un fallo suyo lleva a su pantalla: aquí no habría campo donde corregirlo.
+        const m = mensaje(e);
+        if (/código/i.test(m)) setPaso("codigo");
+        else if (/de tu bóveda/.test(m)) setPaso("clave");
+        throw e;
+      }
     });
 
   if (recuperacion) {
-    return <Ceremonia clave={recuperacion} nueva alSeguir={alTerminar} />;
+    return <Ceremonia clave={recuperacion} nueva mia alSeguir={alTerminar} />;
   }
 
   // Con la bóveda de siempre, si su contraseña no llega a «Buena» se pide una nueva
@@ -243,110 +331,130 @@ function CrearCuenta({
   const distintas = !hayBoveda && repetida !== "" && repetida !== maestra;
   const nuevasDistintas = floja && nuevaRepetida !== "" && nuevaRepetida !== nueva;
   const listo =
-    codigo.trim().length === 6 &&
-    maestra !== "" &&
-    nivel !== null &&
-    (hayBoveda
-      ? !floja || (nueva !== "" && nuevaRepetida === nueva && (nivelNueva ?? 0) >= 3)
-      : repetida === maestra && nivel >= 3);
+    paso === "nueva"
+      ? nueva !== "" && nuevaRepetida === nueva && (nivelNueva ?? 0) >= 3
+      : maestra !== "" && nivel !== null && (hayBoveda || (repetida === maestra && nivel >= 3));
+
+  const seguir = () => (paso === "clave" && floja ? setPaso("nueva") : crear());
+  const volver = () => {
+    setError("");
+    if (paso === "correo") alVolver();
+    else setPaso(paso === "codigo" ? "correo" : paso === "clave" ? "codigo" : "clave");
+  };
+
+  const cabecera = {
+    correo: {
+      titulo: "Crear una cuenta",
+      texto: hayBoveda
+        ? "Tu bóveda de siempre pasa a estar en la cuenta, y la podrás abrir en tus otros equipos."
+        : "Crea tu bóveda en la cuenta, y la podrás abrir en tus otros equipos.",
+    },
+    codigo: { titulo: "Escribe el código", texto: "Así comprobamos que el correo es tuyo." },
+    clave: hayBoveda
+      ? {
+          titulo: "Abre tu bóveda",
+          texto: "La cuenta se crea con ella dentro, y su contraseña abrirá las dos.",
+        }
+      : {
+          titulo: "Elige tu contraseña maestra",
+          texto:
+            "Tu bóveda cifrada vive también en el servidor, y esto es lo único que la protege.",
+        },
+    nueva: {
+      titulo: "Hace falta una contraseña más fuerte",
+      texto:
+        "La de ahora no llega a «Buena», y con cuenta es lo único que protege tu bóveda en el servidor. La nueva abrirá las dos.",
+    },
+  }[paso];
 
   return (
     <>
-      <Cabecera
-        titulo="Crear una cuenta"
-        texto={
-          hayBoveda
-            ? "Tu bóveda de siempre pasa a estar en la cuenta, y la podrás abrir en tus otros equipos."
-            : "Crea tu bóveda en la cuenta, y la podrás abrir en tus otros equipos."
-        }
-      />
+      <Cabecera {...cabecera} />
+      <Pasos nombres={["Correo", "Código", "Contraseña"]} en={{ correo: 0, codigo: 1, clave: 2, nueva: 2 }[paso]} />
 
-      {paso === "correo" ? (
-        <div className="grupo">
+      <div className="grupo">
+        {paso === "correo" && (
           <div>
             <label htmlFor="cuenta-correo">Tu correo</label>
             <input
               id="cuenta-correo"
               type="email"
               autoComplete="email"
+              autoFocus
               value={correo}
               onChange={(e) => setCorreo(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && correo && pedirCodigo()}
             />
             <p className="nota">Te mandaremos un código para comprobar que es tuyo.</p>
           </div>
-        </div>
-      ) : (
-        <div className="grupo">
-          <div>
-            <label htmlFor="cuenta-codigo">Código que te ha llegado a {correo}</label>
-            <input
-              id="cuenta-codigo"
-              type="text"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={7}
-              value={codigo}
-              onChange={(e) => setCodigo(e.target.value.replace(/[^\d]/g, ""))}
-            />
-            <p className="nota">Caduca en diez minutos. Si no lo ves, mira en el correo no deseado.</p>
-          </div>
-          <CampoClave
-            id="cuenta-maestra"
-            etiqueta={hayBoveda ? "La contraseña maestra de tu bóveda" : "Contraseña maestra"}
-            valor={maestra}
-            alCambiar={setMaestra}
-            medir={!hayBoveda}
-            alEnviar={() => hayBoveda && listo && crear()}
+        )}
+
+        {paso === "codigo" && (
+          <CampoCodigo
+            id="cuenta-codigo"
+            correo={correo}
+            valor={codigo}
+            alCambiar={setCodigo}
+            alEnviar={() => setPaso("clave")}
           />
-          {floja && (
-            <>
-              <p className="aviso">
-                Con cuenta hace falta que llegue a «Buena». La nueva abrirá las dos.
-              </p>
-              <CampoClave
-                id="cuenta-maestra-nueva"
-                etiqueta="Contraseña maestra nueva"
-                valor={nueva}
-                alCambiar={setNueva}
-              />
-              <div>
-                <label htmlFor="cuenta-maestra-nueva-2">Repítela</label>
-                <input
-                  id="cuenta-maestra-nueva-2"
-                  type="password"
-                  autoComplete="off"
-                  value={nuevaRepetida}
-                  onChange={(e) => setNuevaRepetida(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && listo && crear()}
-                />
-                {nuevasDistintas && <p className="error">Las dos no coinciden</p>}
-              </div>
-            </>
-          )}
-          {!hayBoveda && (
+        )}
+
+        {paso === "clave" && (
+          <>
+            <CampoClave
+              id="cuenta-maestra"
+              etiqueta={hayBoveda ? "La contraseña maestra de tu bóveda" : "Contraseña maestra"}
+              valor={maestra}
+              alCambiar={setMaestra}
+              medir={!hayBoveda}
+              conFoco
+              alEnviar={() => hayBoveda && listo && seguir()}
+            />
+            {!hayBoveda && (
+              <>
+                <HaceFaltaBuena nivel={nivel} />
+                <div>
+                  <label htmlFor="cuenta-maestra-2">Repítela</label>
+                  <input
+                    id="cuenta-maestra-2"
+                    type="password"
+                    autoComplete="off"
+                    value={repetida}
+                    onChange={(e) => setRepetida(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && listo && seguir()}
+                  />
+                  {distintas && <p className="error">Las dos no coinciden</p>}
+                </div>
+              </>
+            )}
+          </>
+        )}
+
+        {paso === "nueva" && (
+          <>
+            <CampoClave
+              id="cuenta-maestra-nueva"
+              etiqueta="Contraseña maestra nueva"
+              valor={nueva}
+              alCambiar={setNueva}
+              conFoco
+            />
+            <HaceFaltaBuena nivel={nivelNueva} />
             <div>
-              <label htmlFor="cuenta-maestra-2">Repítela</label>
+              <label htmlFor="cuenta-maestra-nueva-2">Repítela</label>
               <input
-                id="cuenta-maestra-2"
+                id="cuenta-maestra-nueva-2"
                 type="password"
                 autoComplete="off"
-                value={repetida}
-                onChange={(e) => setRepetida(e.target.value)}
+                value={nuevaRepetida}
+                onChange={(e) => setNuevaRepetida(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && listo && crear()}
               />
-              {distintas && <p className="error">Las dos no coinciden</p>}
+              {nuevasDistintas && <p className="error">Las dos no coinciden</p>}
             </div>
-          )}
-        </div>
-      )}
-
-      {paso !== "correo" && (
-        <p className="aviso">
-          Con cuenta, la maestra tiene que ser <strong>al menos «Buena»</strong>: tu bóveda
-          cifrada vive también en el servidor y es lo único que la protege.
-        </p>
-      )}
+          </>
+        )}
+      </div>
 
       {error && <p className="error">{error}</p>}
 
@@ -355,12 +463,16 @@ function CrearCuenta({
           <button className="principal" onClick={pedirCodigo} disabled={!correo || trabajando}>
             {trabajando ? "Mandando…" : "Mandarme el código"}
           </button>
+        ) : paso === "codigo" ? (
+          <button className="principal" onClick={() => setPaso("clave")} disabled={codigo.length !== 6}>
+            Seguir
+          </button>
         ) : (
-          <button className="principal" onClick={crear} disabled={!listo || trabajando}>
-            {trabajando ? "Creando…" : "Crear la cuenta"}
+          <button className="principal" onClick={seguir} disabled={!listo || trabajando}>
+            {trabajando ? "Creando…" : paso === "clave" && floja ? "Seguir" : "Crear la cuenta"}
           </button>
         )}
-        <button className="discreto" onClick={paso === "correo" ? alVolver : () => setPaso("correo")}>
+        <button className="discreto" onClick={volver}>
           Volver
         </button>
       </div>
@@ -515,12 +627,15 @@ function EntrarEnCuenta({
               autoComplete="email"
               value={correo}
               readOnly={!!correoFijo}
+              autoFocus={!correoFijo}
               onChange={(e) => setCorreo(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && correo && maestra && entrar()}
             />
           </div>
           <CampoClave
             id="entrar-maestra"
             etiqueta="Contraseña maestra"
+            conFoco={!!correoFijo}
             medir={false}
             valor={maestra}
             alCambiar={setMaestra}
@@ -529,22 +644,13 @@ function EntrarEnCuenta({
         </div>
       ) : (
         <div className="grupo">
-          <div>
-            <label htmlFor="entrar-codigo">Código que te ha llegado a {correo}</label>
-            <input
-              id="entrar-codigo"
-              type="text"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={7}
-              value={codigo}
-              onChange={(e) => setCodigo(e.target.value.replace(/[^\d]/g, ""))}
-              onKeyDown={(e) => e.key === "Enter" && codigo.length === 6 && confirmar()}
-            />
-            <p className="nota">
-              Caduca en diez minutos. Si no lo ves, mira en el correo no deseado.
-            </p>
-          </div>
+          <CampoCodigo
+            id="entrar-codigo"
+            correo={correo}
+            valor={codigo}
+            alCambiar={setCodigo}
+            alEnviar={confirmar}
+          />
         </div>
       )}
 
@@ -587,7 +693,7 @@ function RecuperarCuenta({
   alTerminar: () => void;
   alVolver: () => void;
 }) {
-  const [paso, setPaso] = useState<"correo" | "datos" | "hecho">("correo");
+  const [paso, setPaso] = useState<"correo" | "clave" | "nueva" | "hecho">("correo");
   const [correo, setCorreo] = useState(correoInicial);
   const [codigo, setCodigo] = useState("");
   const [clave, setClave] = useState("");
@@ -613,11 +719,15 @@ function RecuperarCuenta({
   const pedir = () =>
     hacer(async () => {
       await esfinge.empezarRecuperacion(correo);
-      setPaso("datos");
+      setPaso("clave");
     });
   const recuperar = () =>
     hacer(async () => {
-      const r = await esfinge.terminarRecuperacion(correo, codigo, clave, nueva);
+      const r = await esfinge.terminarRecuperacion(correo, codigo, clave, nueva).catch((e) => {
+        // Los dos se comprueban al final: si falla uno, se vuelve a donde se corrige.
+        if (/código|clave de recuperación/i.test(mensaje(e))) setPaso("clave");
+        throw e;
+      });
       if (r.apartada) {
         setApartada(r.apartada);
         setPaso("hecho");
@@ -627,8 +737,13 @@ function RecuperarCuenta({
     });
 
   const distintas = repetida !== "" && repetida !== nueva;
-  const listo =
-    codigo.length === 6 && clave.trim() !== "" && nueva !== "" && repetida === nueva && (nivel ?? 0) >= 3;
+  const conClave = codigo.length === 6 && clave.trim() !== "";
+  const listo = conClave && nueva !== "" && repetida === nueva && (nivel ?? 0) >= 3;
+  const volver = () => {
+    setError("");
+    if (paso === "correo") alVolver();
+    else setPaso(paso === "clave" ? "correo" : "clave");
+  };
 
   if (paso === "hecho") {
     return (
@@ -648,84 +763,97 @@ function RecuperarCuenta({
 
   return (
     <>
-      <Cabecera
-        titulo="Recuperar tu cuenta"
-        texto="Con el código que te mandaremos y tu clave de recuperación, pondrás una contraseña nueva."
-      />
-      {paso === "correo" ? (
-        <div className="grupo">
+      {paso === "nueva" ? (
+        <Cabecera
+          titulo="Pon una contraseña nueva"
+          texto="Tus otros equipos la pedirán al volver a entrar."
+        />
+      ) : (
+        <Cabecera
+          titulo="Recuperar tu cuenta"
+          texto="Con el código que te mandaremos y tu clave de recuperación, pondrás una contraseña nueva."
+        />
+      )}
+      <Pasos nombres={["Correo", "Clave", "Contraseña"]} en={{ correo: 0, clave: 1, nueva: 2 }[paso]} />
+
+      <div className="grupo">
+        {paso === "correo" && (
           <div>
             <label htmlFor="recuperar-correo">Tu correo</label>
             <input
               id="recuperar-correo"
               type="email"
               autoComplete="email"
+              autoFocus
               value={correo}
               onChange={(e) => setCorreo(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && correo && pedir()}
             />
           </div>
-        </div>
-      ) : (
-        <div className="grupo">
-          <div>
-            <label htmlFor="recuperar-codigo">Código que te ha llegado a {correo}</label>
-            <input
-              id="recuperar-codigo"
-              type="text"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={7}
-              value={codigo}
-              onChange={(e) => setCodigo(e.target.value.replace(/[^\d]/g, ""))}
+        )}
+
+        {paso === "clave" && (
+          <>
+            <CampoCodigo id="recuperar-codigo" correo={correo} valor={codigo} alCambiar={setCodigo} />
+            <div>
+              <label htmlFor="recuperar-clave">Clave de recuperación</label>
+              <input
+                id="recuperar-clave"
+                type="text"
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="ESF-…"
+                value={clave}
+                onChange={(e) => setClave(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && conClave && setPaso("nueva")}
+              />
+              <p className="nota">La que apuntaste al crear la bóveda.</p>
+            </div>
+          </>
+        )}
+
+        {paso === "nueva" && (
+          <>
+            <CampoClave
+              id="recuperar-nueva"
+              etiqueta="Contraseña maestra nueva"
+              valor={nueva}
+              alCambiar={setNueva}
+              conFoco
             />
-          </div>
-          <div>
-            <label htmlFor="recuperar-clave">Clave de recuperación</label>
-            <input
-              id="recuperar-clave"
-              type="text"
-              autoComplete="off"
-              spellCheck={false}
-              placeholder="ESF-…"
-              value={clave}
-              onChange={(e) => setClave(e.target.value)}
-            />
-            <p className="nota">La que apuntaste al crear la bóveda.</p>
-          </div>
-          <CampoClave id="recuperar-nueva" etiqueta="Contraseña maestra nueva" valor={nueva} alCambiar={setNueva} />
-          <div>
-            <label htmlFor="recuperar-nueva-2">Repítela</label>
-            <input
-              id="recuperar-nueva-2"
-              type="password"
-              autoComplete="off"
-              value={repetida}
-              onChange={(e) => setRepetida(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && listo && recuperar()}
-            />
-            {distintas && <p className="error">Las dos no coinciden</p>}
-          </div>
-        </div>
-      )}
-      {paso === "datos" && (
-        <p className="aviso">
-          Tiene que ser <strong>al menos «Buena»</strong>. Tus otros equipos la pedirán al volver
-          a entrar.
-        </p>
-      )}
+            <HaceFaltaBuena nivel={nivel} />
+            <div>
+              <label htmlFor="recuperar-nueva-2">Repítela</label>
+              <input
+                id="recuperar-nueva-2"
+                type="password"
+                autoComplete="off"
+                value={repetida}
+                onChange={(e) => setRepetida(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && listo && recuperar()}
+              />
+              {distintas && <p className="error">Las dos no coinciden</p>}
+            </div>
+          </>
+        )}
+      </div>
+
       {error && <p className="error">{error}</p>}
       <div className="botones">
         {paso === "correo" ? (
           <button className="principal" onClick={pedir} disabled={!correo || trabajando}>
             {trabajando ? "Mandando…" : "Mandarme el código"}
           </button>
+        ) : paso === "clave" ? (
+          <button className="principal" onClick={() => setPaso("nueva")} disabled={!conClave}>
+            Seguir
+          </button>
         ) : (
           <button className="principal" onClick={recuperar} disabled={!listo || trabajando}>
             {trabajando ? "Recuperando…" : "Recuperar la cuenta"}
           </button>
         )}
-        <button className="discreto" onClick={paso === "correo" ? alVolver : () => setPaso("correo")}>
+        <button className="discreto" onClick={volver}>
           Volver
         </button>
       </div>
