@@ -108,7 +108,24 @@ test("dónde se guarda la bóveda se mira en Ajustes", async ({ page }) => {
   await expect(page.locator(".puerta")).not.toContainText("boveda.esfinge");
   await lateral(page, "Ajustes").click();
   await page.getByRole("tab", { name: "Bóveda", exact: true }).click();
-  await expect(page.locator(".contenido:visible")).toContainText("Esfinge/boveda.esfinge");
+  const fila = page.locator(".ajuste:visible", { hasText: "Dónde se guarda" });
+  await expect(fila).toContainText("Esfinge/boveda.esfinge");
+  // Es un dato, no un ajuste: salió con un interruptor apagado que no hacía nada (2.92.1).
+  await expect(fila.locator("input, button, select")).toHaveCount(0);
+});
+
+test("en KDE, dónde se guarda va en el renglón de su rótulo", async ({ page }) => {
+  await irAPuertas(page, "pu-cerrada", "sistema=linux&escritorio=kde");
+  await lateral(page, "Ajustes").click();
+  await page.getByRole("tab", { name: "Bóveda", exact: true }).click();
+  const fila = page.locator(".ajuste:visible", { hasText: "Dónde se guarda" });
+  // El rótulo cae a la altura de la ruta, ocupe ésta un renglón o dos.
+  const { rotulo, ruta } = await fila.evaluate((e) => {
+    const caja = (q: string) => e.querySelector(q)!.getBoundingClientRect();
+    return { rotulo: (caja("label").top + caja("label").bottom) / 2, ruta: caja(".nota").toJSON() as DOMRect };
+  });
+  expect(rotulo).toBeGreaterThan(ruta.top);
+  expect(rotulo).toBeLessThan(ruta.bottom);
 });
 
 // ---------------------------------------------------------------- la cuenta, paso a paso

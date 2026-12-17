@@ -1403,7 +1403,7 @@ export function TarjetaAjuste({
   alCambiar?: (v: boolean) => void;
   /**
    * Cuando no es un interruptor: un desplegable, un botón, o varios dentro de un
-   * `.mandos`. Con `null`, la fila no lleva nada a la derecha.
+   * `.mandos`. Sin él y sin `alCambiar`, la fila solo informa: no lleva nada a la derecha.
    */
   control?: ReactNode;
   /** Cuelga de la de arriba: es una cosa más sobre algo que ya está decidido. */
@@ -1413,7 +1413,9 @@ export function TarjetaAjuste({
   /** Una cosa de una lista y no un ajuste: en KDE no lleva la forma de un formulario. */
   elemento?: boolean;
 }) {
-  const propio = control !== undefined;
+  // **Sin nada que cambiar no hay interruptor**: «Dónde se guarda» salía con uno apagado
+  // que no hacía nada, y lo vio el cliente (2.92.1).
+  const propio = control !== undefined || !alCambiar;
   const laNota = nota ? <p className={avisa ? "aviso" : "nota"}>{nota}</p> : null;
   const elAviso = aviso ? <p className="aviso">{aviso}</p> : null;
   return (
@@ -1421,6 +1423,7 @@ export function TarjetaAjuste({
       className={[
         "ajuste",
         propio ? "con-control" : "",
+        propio && !control && !elemento ? "solo-informa" : "",
         sangrada ? "sangrada" : "",
         elemento ? "elemento" : "",
         // Sin nota, el rótulo se centra con su control en vez de quedarse en su renglón.
@@ -1433,7 +1436,7 @@ export function TarjetaAjuste({
       {propio ? (
         control
       ) : (
-        <Interruptor id={id} puesto={puesto ?? false} trabajando={trabajando} alCambiar={alCambiar ?? (() => {})} />
+        <Interruptor id={id} puesto={puesto ?? false} trabajando={trabajando} alCambiar={alCambiar} />
       )}
       {laNota && elAviso ? (
         <div className="notas">

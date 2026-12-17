@@ -15,6 +15,9 @@ Plantilla al final.
 - **La clave de recuperación en rejilla se copiaba partida en ocho líneas** al seleccionarla con el ratón. Se
   vio pensando en quién la copia, no en la captura, donde se veía perfecta.
 - **Publicada la 2.92.1** con la Tanda F, y el VPS al día.
+- **La vio en su Mac y encontró un interruptor que no hacía nada** en «Dónde se guarda». `TarjetaAjuste` lo
+  ponía a quien no dijera otra cosa; ahora, sin nada que cambiar, no hay. No se vio aquí porque esa pantalla
+  no estaba entre las fotografiadas, y la prueba solo miraba que la ruta saliera.
 - **La 2.92.0 no salió**: una prueba nueva pulsaba «Personal» justo cuando se cancelaba la huella, y en la
   máquina de GitHub ese clic se llevaba el cursor. Era la prueba y no la aplicación; se vio en la traza. La
   etiqueta queda sin publicación detrás y sale como 2.92.1.

@@ -673,6 +673,13 @@
 /* Una fila que depende de la de arriba se sangra **por el control**, que es la
  * columna donde se lee la dependencia en Ajustes del sistema. Sangrar la
  * etiqueta no se vería: va alineada a la derecha. */
+/* La que solo informa no tiene control, así que lo que dice va en su renglón. */
+:root[data-sistema="linux"][data-escritorio="kde"] .ajuste.solo-informa > .nota {
+  grid-row: 1;
+  align-self: center;
+  font-size: inherit;
+}
+
 :root[data-sistema="linux"][data-escritorio="kde"] .ajuste.sangrada {
   margin-left: 0;
   padding-left: 0;

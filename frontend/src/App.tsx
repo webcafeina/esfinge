@@ -2603,7 +2603,6 @@ function Ajustes({
 
           {rutaDeLaBoveda && (
             <TarjetaAjuste
-              id="donde-esta-la-boveda"
               titulo="Dónde se guarda"
               nota={<span className="seleccionable">{rutaDeLaBoveda}</span>}
             />

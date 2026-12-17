@@ -50,8 +50,8 @@ abre.»). Con eso no queda ningún sistema sin ver.
 7. ~~La Tanda F, cuenta, puertas e historial~~ ([ADR 0084](adr/0084-cuenta-puertas-e-historial.md)):
    **publicada en la 2.92.1 el 2026-12-17**, con su sí. La 2.92.0 no salió, por una prueba. El VPS al día
    leyendo Tempero; Firefox, Chrome y Chocolatey la admitieron y la revisan, y winget es el PR 509775 con el
-   CLA firmado. **Falta que la vea en su Mac**, y sobre todo que al cancelar Touch ID el cursor quede en la
-   contraseña.
+   CLA firmado. **Vista en su Mac: «todo parece correcto»**, con una corrección: «Dónde se guarda», en
+   Ajustes → Bóveda, salía con un interruptor apagado que no hacía nada. Arreglado; sale con la versión de la Tanda G.
 8. Después, la Tanda G —el vidrio de verdad— y el inglés (ADR 0069).
 
 ## La Tanda D, publicada en la 2.90.0 (2026-12-17)
