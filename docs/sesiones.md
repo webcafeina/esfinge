@@ -16,6 +16,7 @@ Plantilla al final.
   apagado en GNOME, la segunda línea en negrita y la bóveda elegida que en oscuro no se distinguía.
 - **Dos tandas rojas enteras por servidores viejos** de una tanda cortada (`deuda.md`).
 - **Publicada la 2.91.0** con la Tanda E, a la primera, y el VPS al día.
+- **Se deja aquí porque lo pidió él**, sin nada a medias ni corriendo. Sigue por la tarde con la Tanda F.
 - **Quien puede editar no puede dar acceso a otros**, y tres fichas y dos avisos decían que sí. Preguntado:
   «prefiero que siga sin poder hacerlo». Corregido todo.
 

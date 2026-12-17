@@ -308,7 +308,19 @@ mover; y la huella, que es lo que hay que comparar y es la letra más pequeña.
 
 - El botón de confirmar la salida dice «Sí, salir y cerrar» y lo que hace es volver a la personal abierta.
 - «Cerrar todo» y «Salir del proyecto» conviven dentro de un proyecto, uno en cada barra.
+- La huella propia, en Ajustes → Cuenta, sigue en pequeño: en grande va donde hay que comparar la de otro.
 
 ### Lo que eligió (2026-12-17)
 
 **Las ocho** («me quedo con todas»). Escritas en la [ADR 0083](adr/0083-proyectos-y-compartir.md).
+
+## Tanda F · Cuenta, puertas e historial
+
+**Sin empezar** (2026-12-17). Por dónde:
+
+1. **Auditar con datos dentro**: la bienvenida, los asistentes de crear, entrar y recuperar, crear la bóveda y
+   su clave de recuperación, abrirla con la huella y con la maestra, la banda de versión nueva y el historial
+   lleno y vacío. Las escenas, en un fichero como `frontend/e2e/escenas-de-proyectos.ts`.
+2. **Galería de la ronda 12**, con una candidata por pregunta, y que elija.
+3. Escribirla en los cuatro sistemas, con sus pruebas mutadas, su ADR (la 0084) y la página de resultado.
+   **Publicar se pregunta.**
