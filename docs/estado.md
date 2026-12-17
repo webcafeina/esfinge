@@ -29,7 +29,7 @@ corrección en la [ADR 0066](adr/0066-el-marco-en-windows.md).
 **Y confirmado: la 2.86.0 abre en su Windows** (2026-12-04, con sus palabras: «Perfecto. Se
 abre.»). Con eso no queda ningún sistema sin ver.
 
-## Lo último: la Tanda D, escrita y comprobada (2026-12-17)
+## Lo último: la Tanda D, publicada en la 2.90.0 (2026-12-17)
 
 **Por dónde se sigue, en este orden:**
 
@@ -46,8 +46,11 @@ abre.»). Con eso no queda ningún sistema sin ver.
    admitieron y esperan revisión, winget es el PR 508386 con el CLA firmado, y el VPS la lleva,
    comprobado leyendo Tempero.
 5. ~~Que elija sobre la galería de la ronda 10.~~ **Eligió las siete** («me quedaría con todas»).
-6. **La Tanda D está escrita y comprobada** ([ADR 0082](adr/0082-ajustes-por-filas.md)), en `main` y
-   **sin publicar**. Falta **su sí para publicarla**, y después verla en su Mac.
+6. ~~La Tanda D, Ajustes~~ ([ADR 0082](adr/0082-ajustes-por-filas.md)): **publicada en la 2.90.0 el
+   2026-12-17**, con su sí. Los veinte trabajos en verde, el VPS al día leyendo Tempero, Chrome en
+   revisión y winget en el PR 509286 con el CLA firmado. **Falta que la vea en su Mac.**
+7. **La Tanda E, proyectos y compartir**, empezando por su auditoría **con datos dentro**: lista de
+   proyectos, la barra con uno abierto, dar acceso, compartidas conmigo, mandar una copia y el buzón.
 
 **Las puertas, en verde el 2026-12-17 sobre este árbol**: `make comprobar`, `make e2e` (**388**) y el
 recorrido de capturas de macOS. La primera pasada de `make e2e` dejó cinco rojas por cambios de red del

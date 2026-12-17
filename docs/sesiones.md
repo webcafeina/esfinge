@@ -18,6 +18,7 @@ Plantilla al final.
   recrea contenedores. La causa de esas dos **no está probada**: las pruebas pasan, y su página en blanco
   encaja con una carga cortada.
 - Fuera los glifos de los gestores, que ya no usaba nadie.
+- **Publicada la 2.90.0**, a la primera, con el VPS al día.
 
 ## 2026-12-16 (tarde) · La 2.89.1 y la Tanda D: Ajustes
 
