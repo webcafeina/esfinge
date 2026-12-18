@@ -30,6 +30,15 @@ on:
         description: "Con inspector, para diagnosticar. NO es una compilación para publicar."
         type: boolean
         default: false
+      # **Abrir sin volver a compilar.** Con el número de una pasada de este flujo que
+      # ya compiló, no se compila nada: se bajan sus aplicaciones de Windows y se abren.
+      # Es para afinar lo que mira «Arranca · Windows» sin pagar veinte minutos por
+      # prueba, que es la lección de las trece versiones: lo que hay que mirar en un
+      # sistema que aquí no existe tiene que salir barato, o se deja de mirar.
+      sonda_de:
+        description: "Número de una pasada ya compilada: abre sus aplicaciones de Windows sin compilar."
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -37,6 +46,8 @@ permissions:
 jobs:
   comprobar:
     name: Comprobaciones
+    # Con `sonda_de` no se compila: saltándose esto se salta todo lo que cuelga de aquí.
+    if: ${{ inputs.sonda_de == '' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -388,6 +399,74 @@ jobs:
         if: always()
         with:
           name: arranque-macos-${{ matrix.macos }}
+          path: arranque/
+          retention-days: 7
+
+  # **Y en Windows también se abre** (2026-12-18). Esfinge estuvo trece versiones sin
+  # abrirse allí con todo en verde. Una máquina es Windows 11 de verdad —la de ARM— y
+  # la otra es la de servidor que usa `windows-latest`: no son el mismo sistema y por
+  # eso van las dos.
+  #
+  # Lleva `always()` porque con `sonda_de` lo de arriba se salta a propósito, y un
+  # trabajo que cuelga de uno saltado se salta con él. La condición de al lado es lo
+  # que impide que corra cuando la compilación ha fallado de verdad.
+  arranca-en-windows:
+    name: Arranca · Windows · ${{ matrix.arq }}
+    needs: aplicacion
+    if: ${{ always() && (needs.aplicacion.result == 'success' || inputs.sonda_de != '') }}
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arq: amd64, os: windows-latest }
+          - { arq: arm64, os: windows-11-arm }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Bajar la aplicación de esta pasada
+        if: ${{ inputs.sonda_de == '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: Esfinge-Windows-${{ matrix.arq }}${{ inputs.inspector && '-CON-INSPECTOR' || '' }}
+          path: bajado
+
+      # El número llega por el entorno y no escrito en la orden: es texto de quien
+      # dispara el flujo.
+      - name: O la de una pasada anterior, sin compilar
+        if: ${{ inputs.sonda_de != '' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PASADA: ${{ inputs.sonda_de }}
+        run: gh run download "$PASADA" --repo "$GITHUB_REPOSITORY" -n "Esfinge-Windows-${{ matrix.arq }}" -D bajado
+
+      # PowerShell no para por el código de salida de un guion: se mira a mano.
+      - name: Abrirla y mirar si sigue viva
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem bajado -Recurse -Filter Esfinge.exe | Select-Object -First 1
+          if (-not $exe) { Write-Host "::error::No hay Esfinge.exe en lo bajado"; exit 1 }
+          ./herramientas/arranca-en-windows.ps1 -Exe $exe.FullName -Salida arranque
+          exit $LASTEXITCODE
+
+      # La sonda: con el puerto de depuración del webview abierto, ¿se deja llevar por
+      # un Playwright? Si falla no tira nada: no es el arranque de nadie.
+      - name: Y con el puerto de depuración abierto
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $exe = Get-ChildItem bajado -Recurse -Filter Esfinge.exe | Select-Object -First 1
+          ./herramientas/arranca-en-windows.ps1 -Exe $exe.FullName -Salida arranque/con-cdp -ConCDP
+          exit $LASTEXITCODE
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arranque-windows-${{ matrix.arq }}
           path: arranque/
           retention-days: 7
 
