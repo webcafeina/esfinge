@@ -1,6 +1,6 @@
 import { env } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
-import { ARGON2, azarB64, buzon, darDeAlta, nuevaIP, pedir, ultimoCodigo } from "./ayuda";
+import { ARGON2, PLAZO_CON_ESPERA, azarB64, buzon, conElMinutoPorDelante, darDeAlta, nuevaIP, pedir, ultimoCodigo } from "./ayuda";
 
 describe("la salud", () => {
 	it("dice cómo está el registro", async () => {
@@ -94,6 +94,8 @@ describe("el alta", () => {
 	// El otro lado del mismo asunto: los cinco de la fila vuelven a cero al pedir
 	// otro código, así que la ráfaga desde una IP la tiene que parar el freno.
 	it("probar códigos a lo bruto desde una IP se frena", async () => {
+		// El freno cuenta por minutos de reloj: la ráfaga tiene que caber en uno.
+		await conElMinutoPorDelante();
 		const ip = nuevaIP();
 		const estados: number[] = [];
 		for (let i = 0; i < 25; i++) {
@@ -105,7 +107,7 @@ describe("el alta", () => {
 		}
 		expect(estados).toContain(429);
 		expect(estados.indexOf(429)).toBeLessThanOrEqual(20);
-	});
+	}, PLAZO_CON_ESPERA);
 
 	// **Quien pide un código y no termina no deja su correo ahí para siempre.** La
 	// fila del alta solo se borraba al completarla; ahora, cada vez que alguien pide

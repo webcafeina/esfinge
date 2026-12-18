@@ -12,6 +12,26 @@ export function nuevaIP(): string {
 	return `10.0.${Math.floor(ultimaIP / 250)}.${ultimaIP % 250}`;
 }
 
+/**
+ * Espera, si hace falta, a que una ráfaga quepa entera en un minuto de reloj.
+ *
+ * El freno por IP que simula miniflare **cuenta por ventanas alineadas con el reloj**
+ * —`Math.floor(Date.now() / periodo)`, leído en su `ratelimit-object.worker.js`—, así
+ * que una ráfaga que cruza el cambio de minuto se reparte entre dos ventanas y el 429
+ * llega tarde o no llega. Sin esto, la prueba que mide el tope **depende del segundo
+ * en que arranca**: se cayó el 2026-12-18 a las 09:01:00, y forzando el cruce cae
+ * siempre. Lo que se mide es nuestro uso del freno, no dónde corta su ventana.
+ *
+ * Quien lo llame necesita plazo de sobra: puede esperar hasta `margen`.
+ */
+export async function conElMinutoPorDelante(margen = 8_000): Promise<void> {
+	const queda = 60_000 - (Date.now() % 60_000);
+	if (queda < margen) await new Promise((r) => setTimeout(r, queda + 50));
+}
+
+/** El plazo de una prueba que llama a `conElMinutoPorDelante`: su espera más lo de siempre. */
+export const PLAZO_CON_ESPERA = 20_000;
+
 export interface Opciones {
 	cuerpo?: unknown;
 	crudo?: BodyInit;

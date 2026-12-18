@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { azarB64, darDeAlta, nuevaIP, pedir } from "./ayuda";
+import { PLAZO_CON_ESPERA, azarB64, conElMinutoPorDelante, darDeAlta, nuevaIP, pedir } from "./ayuda";
 
 describe("los frenos", () => {
 	it("por IP: pasado el tope por minuto, espera", async () => {
+		// El freno cuenta por minutos de reloj: la ráfaga tiene que caber en uno.
+		await conElMinutoPorDelante();
 		const ip = nuevaIP();
 		const estados: number[] = [];
 		// Una petición nueva cada vez, que es como llegan de verdad: un freno que solo
@@ -14,7 +16,7 @@ describe("los frenos", () => {
 		expect(estados.slice(20)).toContain(429);
 		// Y otra IP sigue pasando.
 		expect((await pedir("POST", "/v1/prelogin", { ip: nuevaIP(), cuerpo: { correo: "y@ejemplo.com" } })).status).toBe(200);
-	});
+	}, PLAZO_CON_ESPERA);
 
 	it("por cuenta: tras diez fallos frena aun con la contraseña buena, desde IP distintas", async () => {
 		const a = await darDeAlta("xavi@ejemplo.com", true);
