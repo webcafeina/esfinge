@@ -12,6 +12,20 @@ import { defineConfig, devices } from "@playwright/test";
  */
 const ejecutable = process.env.PLAYWRIGHT_CHROMIUM;
 
+/**
+ * **Al retratar Windows, las letras no se encajan en la rejilla de píxeles.** El
+ * Chromium sin pantalla de Linux ajusta cada glifo a píxeles enteros, y con la letra
+ * de la simulación (`e2e/letra-de-windows.ts`) eso abre huecos dentro de las palabras
+ * —«Esf inge», «Herramient as»— que en Windows no existen: allí las letras se colocan
+ * con fracciones de píxel. Sólo cuando se pide ese sistema: en la puerta no se toca
+ * nada, que sus medidas están tomadas con el ajuste puesto.
+ */
+const argumentos = process.env.CAPTURAS_SISTEMA === "windows" ? ["--font-render-hinting=none"] : [];
+const lanzamiento = {
+  ...(ejecutable ? { executablePath: ejecutable } : {}),
+  ...(argumentos.length ? { args: argumentos } : {}),
+};
+
 export default defineConfig({
   testDir: "./e2e",
   timeout: 30_000,
@@ -28,7 +42,7 @@ export default defineConfig({
     viewport: { width: 820, height: 620 },
     trace: process.env.CI ? "retain-on-failure" : "off",
     screenshot: process.env.CI ? "only-on-failure" : "off",
-    ...(ejecutable ? { launchOptions: { executablePath: ejecutable } } : {}),
+    ...(Object.keys(lanzamiento).length ? { launchOptions: lanzamiento } : {}),
   },
   projects: [
     { name: "claro", use: { ...devices["Desktop Chrome"], colorScheme: "light" } },

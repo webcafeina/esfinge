@@ -53,7 +53,9 @@ compilada **no se compila nada**: se bajan sus aplicaciones y se abren, en dos m
 **Tres: la simulación se dibuja con una letra de las medidas de Segoe.** En esta máquina no hay Segoe UI
 y el navegador caía en DejaVu Sans, **entre un 15 y un 28 % más ancha** que la real. Las capturas y las
 medidas de Windows se hacen ahora con Selawik, la letra abierta de Microsoft con las medidas de Segoe UI,
-puesta **sólo en la página de la prueba** (`frontend/e2e/letra-de-windows.ts`).
+puesta **sólo en la página de la prueba** (`frontend/e2e/letra-de-windows.ts`). Y el navegador se lanza
+**sin ajuste de las letras a la rejilla de píxeles**, sólo cuando se retrata Windows: con él, esa letra
+abría huecos dentro de las palabras —«Esf inge», «Herramient as»— que en Windows no existen.
 
 Lo demás es lo de la ADR 0076: auditar → galería → elige → escribir → puertas → publicar → su Windows →
 ficha; el «hoy» sale por el mismo camino que las candidatas; las candidatas viven en ficheros

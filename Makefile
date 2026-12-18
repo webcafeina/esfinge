@@ -194,7 +194,7 @@ candidatas-windows:
 ## frontend/capturas/auditoria-windows.md.
 .PHONY: medir-windows
 medir-windows:
-	cd $(FRONT) && MEDIR=1 $(PNPM) exec playwright test medir-windows --project=claro
+	cd $(FRONT) && MEDIR=1 CAPTURAS_SISTEMA=windows $(PNPM) exec playwright test medir-windows --project=claro
 
 ## capturas-gnome: retrata la interfaz con el aspecto de GNOME, en los dos temas
 ##

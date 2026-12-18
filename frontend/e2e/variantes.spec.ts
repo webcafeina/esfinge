@@ -606,6 +606,20 @@ test.describe("Variantes", () => {
         await foto("ajustes-boveda");
       }
 
+      // **La pestaña General, donde hay un interruptor encendido.** La de Bóveda los
+      // trae todos apagados de fábrica, así que no enseña lo único que una ronda de
+      // color quiere ver ahí: cómo queda el acento dentro de un interruptor.
+      if (ESCENAS.has("ajustes-general")) {
+        await page.locator(".lateral").getByRole("button", { name: "Ajustes", exact: true }).click();
+        await dentro.getByRole("tab", { name: "General", exact: true }).click();
+        const iconos = dentro.getByRole("button", { name: "No, gracias", exact: true });
+        await dentro.getByText("Aspecto", { exact: true }).waitFor();
+        if (await iconos.count()) await iconos.first().click();
+        await expect(dentro.locator('.interruptor input[type="checkbox"]:checked').first()).toBeVisible();
+        await aplicar();
+        await foto("ajustes-general");
+      }
+
       // ---------------------------------------------------------- la Tanda C
       //
       // Cifrar, descifrar y generar. **Sólo si la ronda las pide**: montarlas en una

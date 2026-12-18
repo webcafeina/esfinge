@@ -22,8 +22,9 @@
   padding: 0 12px;
 }
 
-/* `NavigationViewItemOnLeftIconBoxHeight` 16: había iconos de 18 y de 14. */
-:root[data-sistema="windows"] .lateral nav .icono {
+/* `NavigationViewItemOnLeftIconBoxHeight` 16: el icono de la fila medía 18. **Sólo el
+ * primero**: el candado del final de «Personal» es nuestro y se queda en su 14. */
+:root[data-sistema="windows"] .lateral nav button > .icono:first-child {
   width: 16px;
   height: 16px;
 }

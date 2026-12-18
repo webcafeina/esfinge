@@ -167,6 +167,19 @@ const secciones = PANTALLAS.map(
     </section>`,
 ).join("\n");
 
+// **Lo que hay que decidir, arriba y contado.** Una galería de diez candidatas sin
+// esto obliga a leerse la tabla entera para saber cuántas respuestas se esperan; con
+// esto, la primera pantalla dice qué se pregunta y qué se recomienda, y las capturas
+// quedan para comprobarlo. Lo declara la ronda, si quiere.
+const decidir = RONDAS[RONDA].decidir
+  ? `    <section class="decidir">
+      <h2>Qué hay que decidir</h2>
+      <ol>
+        ${RONDAS[RONDA].decidir.map(([pregunta, recomiendo]) => `<li><strong>${marcas(pregunta)}</strong> ${marcas(recomiendo)}</li>`).join("\n        ")}
+      </ol>
+    </section>`
+  : "";
+
 const pagina = `<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -189,6 +202,10 @@ const pagina = `<!DOCTYPE html>
   .entradilla{font-size:17px;color:var(--apagado);margin:0 0 20px;max-width:70ch}
   h2{font-size:22px;margin:52px 0 4px;padding-top:16px;border-top:1px solid var(--filete)}
   h3{font-size:14px;color:var(--apagado);font-weight:600;margin:22px 0 6px}
+  .decidir{background:var(--tarjeta);border:1px solid var(--filete);border-radius:10px;padding:18px 22px;margin:0 0 24px}
+  .decidir h2{font-size:18px;margin:0 0 8px;padding:0;border:0}
+  .decidir ol{margin:0;padding-left:22px}
+  .decidir li{margin:6px 0;max-width:80ch}
   table{border-collapse:collapse;width:100%;margin:8px 0 24px;font-size:15px}
   th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--filete)}
   th[scope=row]{width:16em;font-weight:600}
@@ -230,6 +247,7 @@ const pagina = `<!DOCTYPE html>
       cargar y el guion corre sobre el DOM ya pintado, así que <strong>nada de esto está todavía en
       <code>${SUYO.hoja}</code></strong>. En cada pareja, a la izquierda va el «hoy».
     </p>
+${decidir}
     <table>
       <thead><tr><th scope="col">Candidata</th><th scope="col">Qué pregunta</th><th scope="col">Por qué, y qué tiene de malo</th></tr></thead>
       <tbody>

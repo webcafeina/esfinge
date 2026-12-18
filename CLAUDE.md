@@ -3015,7 +3015,11 @@ una contraseña» a 28 px son 298 allí y 382 aquí—. Todas las galerías de W
 así, y sobre ellas se decidió qué cabía. Las capturas, las candidatas y el medidor llevan ahora **Selawik**
 —la letra abierta de Microsoft con las medidas de Segoe—, puesta **sólo en la página de la prueba**
 (`frontend/e2e/letra-de-windows.ts`), y el arnés **afirma que está cargada antes de retratar**:
-`document.fonts.check` contesta que sí también para una familia que nadie ha declarado. Dos cosas que quedan: las
+`document.fonts.check` contesta que sí también para una familia que nadie ha declarado. **Y el navegador se
+lanza con `--font-render-hinting=none`** cuando se retrata Windows (`playwright.config.ts`): el Chromium sin
+pantalla encaja cada letra en píxeles enteros y con Selawik eso abría huecos dentro de las palabras —«Esf
+inge», «Herramient as»—; `text-rendering: geometricPrecision` no lo arregla, se probó. Sólo ahí: las medidas
+de la puerta están tomadas con el ajuste puesto. Dos cosas que quedan: las
 pruebas de `windows.spec.ts` siguen con DejaVu (en `deuda.md`), y **macOS tiene el mismo problema sin
 medir**. La regla: **una simulación es fiel en lo que el CSS decide y no en lo que pone la máquina** — la
 letra, el suavizado, las barras de desplazamiento—, y eso se mide una vez contra el sistema de verdad.

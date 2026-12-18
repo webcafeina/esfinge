@@ -44,11 +44,10 @@ export const VARIANTES = [
       "icono, en las portadas y en el historial vacío. Y es código nuevo: Go tiene que leer el acento " +
       "del sistema y medirlo antes de usarlo.",
     mirar: {
-      marco: "La fila elegida: gris, con el indicador azul. Y el botón de acción.",
-      lista: "La marca de la pestaña elegida y el botón «Nueva», que no es de acción y no cambia.",
-      cifrar: "El campo enfocado lleva la línea de abajo en azul. El botón de acción, con letra blanca.",
+      lista: "La fila elegida: gris, con el indicador azul. Y la marca de la pestaña.",
+            cifrar: "El campo enfocado lleva la línea de abajo en azul. El botón de acción, con letra blanca.",
       generar: "El deslizador y el botón de copiar.",
-      "ajustes-boveda": "Los interruptores encendidos.",
+      "ajustes-general": "El interruptor encendido y el botón del aviso.",
     },
   },
   {
@@ -62,9 +61,9 @@ export const VARIANTES = [
       "azul»: sigue a quien la usa. Los tonos claro y oscuro de cada color los calcula Windows; aquí " +
       "van aproximados.",
     mirar: {
-      marco: "Lo mismo que con el azul, en el color de otra persona.",
+      lista: "Lo mismo que con el azul, en el color de otra persona.",
       generar: "El deslizador y el botón de copiar.",
-      "ajustes-boveda": "Los interruptores.",
+      "ajustes-general": "El interruptor.",
     },
   },
   {
@@ -83,10 +82,10 @@ export const VARIANTES = [
       "WinUI no pone ese suelo: una aplicación de Microsoft con este amarillo escribe en blanco y se " +
       "lee mal. Ponerlo es apartarse del sistema a propósito.",
     mirar: {
-      marco: "El indicador de la fila vuelve a la tinta, porque el amarillo ahí no se vería.",
+      lista: "El indicador de la fila vuelve a la tinta, porque el amarillo ahí no se vería.",
       cifrar: "El botón de acción, con la letra en piedra y no en blanco.",
       generar: "El deslizador y el botón de copiar.",
-      "ajustes-boveda": "Los interruptores, con el pomo oscuro.",
+      "ajustes-general": "El interruptor, con el pomo oscuro.",
     },
   },
   {
@@ -99,8 +98,7 @@ export const VARIANTES = [
       "es en Windows. WinUI abre el suyo a 320. Esta es la intermedia: los nombres largos de un " +
       "proyecto caben sin cortarse y el contenido conserva su columna.",
     mirar: {
-      marco: "El ancho del panel y lo que le queda al contenido.",
-      lista: "La lista, con 40 píxeles menos.",
+      lista: "El ancho del panel, y la lista con 40 píxeles menos.",
     },
   },
   {
@@ -114,8 +112,7 @@ export const VARIANTES = [
       "Con la ventana a 980 —como abre Esfinge— WinUI ya habría plegado el panel: lo abre a partir de " +
       "1008. A este ancho se come un tercio de la ventana.",
     mirar: {
-      marco: "Un tercio de la ventana para siete filas.",
-      lista: "La lista, con 80 píxeles menos.",
+      lista: "Un tercio de la ventana para siete filas, y la lista con 80 píxeles menos.",
     },
   },
   {
@@ -147,7 +144,7 @@ export const VARIANTES = [
       "«Herramientas» se leen como una nota al margen y la fila elegida cambia de peso.",
     pega: "Las cabeceras pesan más y el panel gana 20 píxeles de alto.",
     mirar: {
-      marco: "«Bóvedas» y «Herramientas», y el peso de la fila elegida.",
+      lista: "«Bóvedas» y «Herramientas», y el peso de la fila elegida.",
     },
   },
   {
@@ -177,7 +174,7 @@ export const VARIANTES = [
       "programa, y es lo que se busca con el rabillo del ojo al cambiar de ventana.",
     pega: "Es marcado nuevo: entra en los cuatro sistemas y lo esconden los otros tres.",
     mirar: {
-      marco: "Arriba a la izquierda, entre el botón de plegar y «Esfinge».",
+      lista: "Arriba a la izquierda, entre el botón de plegar y «Esfinge».",
     },
   },
 ];
@@ -192,13 +189,34 @@ export const RONDAS = {
       "la primera —el oro o el color de cada Windows—, y va con tres muestras porque no se elige un " +
       "color, se elige una regla. Dibujado con una letra de las medidas de Segoe: los textos miden " +
       "un 5 % más que en un Windows de verdad.",
+    // La ventana de Windows es más estrecha que la de macOS y el recorte de la galería
+    // está medido para aquélla: entera, que cabe.
+    enteras: true,
+    decidir: [
+      [
+        "El color: ¿el oro, o el de cada Windows?",
+        "Recomiendo **el de Windows, con el suelo de contraste, y el oro elegible en Ajustes**. Es lo que " +
+          "más acerca la ventana al sistema, y quien quiera a Esfinge en oro lo tiene a un clic.",
+      ],
+      ["El panel: ¿240, 280 o 320?", "Recomiendo **280**."],
+      ["¿Las medidas de WinUI?", "Recomiendo que **sí**: son números, y el radio de las tarjetas."],
+      ["¿Las cabeceras y la fila elegida como en WinUI?", "Recomiendo que **sí**."],
+      [
+        "¿La pestaña sin relleno?",
+        "**Sí si eliges el color de Windows**, que le da color a la marca. Con el oro la dejaría como está.",
+      ],
+      ["¿El icono en la barra de título?", "Recomiendo que **sí**."],
+    ],
     pantallas: [
-      ["marco", "Al arrancar", "Lo primero que se ve. Aquí se mira el marco entero: la barra de título y el panel."],
-      ["lista", "La bóveda", "Con entradas dentro, que es la pantalla de todos los días."],
+      // **Sin «al arrancar».** Desde la ADR 0077 la aplicación abre en la bóveda, así
+      // que esa pantalla es la lista otra vez — salvo en la primera candidata de una
+      // pasada, que se encuentra la bóveda sin crear y saldría enfrentada a las demás
+      // con otra pantalla. El marco se mira aquí.
+      ["lista", "La bóveda", "La pantalla de todos los días, y donde se mira el marco: la barra de título y el panel."],
       ["ficha", "Una ficha", "Dentro de una credencial."],
       ["cifrar", "Cifrar o descifrar", "Con el campo de la clave enfocado."],
       ["generar", "Generar", "El deslizador es donde más acento hay junto."],
-      ["ajustes-boveda", "Ajustes · Bóveda", "Los interruptores."],
+      ["ajustes-general", "Ajustes · General", "Un interruptor encendido y un aviso con su botón."],
     ],
   },
 };

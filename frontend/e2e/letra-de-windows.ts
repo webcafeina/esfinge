@@ -18,6 +18,11 @@ import type { Page } from "@playwright/test";
  * allí. Se declara con los tres nombres que pide la hoja y **solo en la página de la
  * prueba**: no se instala en la máquina, que es de más proyectos, ni entra en la
  * aplicación, que usa la letra del sistema de cada cual (ADR 0007).
+ *
+ * **Y el navegador se lanza sin ajuste a la rejilla** (`playwright.config.ts`, sólo
+ * con `CAPTURAS_SISTEMA=windows`): con él, esta letra abre huecos dentro de las
+ * palabras —«Esf inge», «Herramient as»—. `text-rendering: geometricPrecision` no lo
+ * arregla; se probó y la captura salió igual.
  */
 const AQUI = join(dirname(fileURLToPath(import.meta.url)), "letras", "selawik");
 
