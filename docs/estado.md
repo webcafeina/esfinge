@@ -60,6 +60,12 @@ contra el sistema de diseño de hoy. El orden ha cambiado: **Windows → GNOME �
   ADR 0078 encendido en Windows), `b2-migas` («Personal › Brevo» en el título), `b3-filas` (filas de
   `ListView`, sin tarjeta), `b4-volver-en-la-barra` (el botón de atrás del `TitleBar`), `b5-sin-antetitulo`
   y `b6-nombre`— y su ronda en el catálogo (la **2**), con sus seis preguntas y la recomendación.
+  **Una primera pasada se paró a medias al cerrar la sesión**: en claro pasaron `hoy`, `b1`, `b3`, `b5` y
+  `b6`, y **`b2-migas` y `b4-volver-en-la-barra` agotaron sus dos minutos**. La causa **no está leída, es
+  una suposición**: las dos esconden «← Volver», y la escena de la ventana estrecha del recorrido espera
+  justo ese botón. Si es eso, se arregla en la escena —o quitándoles esa pantalla— y no en las candidatas.
+  Las 27 capturas que quedaron en `frontend/capturas/variantes-windows` son de esa pasada cortada: se
+  borran al repetir.
   **Lo siguiente, en este orden**: retratarlas (`GALERIA_RONDA=2 make candidatas-windows`), **mirar las
   capturas una a una** —ninguna está revisada: `b1` borra con un guion la regla que hoy esconde la lista
   y hay que ver que lo hace; `b2` y `b4` montan marcado sobre lo pintado—, corregir, montar la galería,
