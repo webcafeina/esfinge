@@ -37,23 +37,64 @@ foreach ($viejo in 'rastro.log', 'arranque.log') {
 $so = Get-CimInstance Win32_OperatingSystem
 Write-Host "── $($so.Caption) · $($so.Version) · $env:PROCESSOR_ARCHITECTURE"
 
+# **La máquina de Windows 11 de GitHub arranca con la bienvenida de Windows delante**
+# —«Choose privacy settings for your device»—, a pantalla completa y por encima de
+# todo: la ventana de Esfinge existe y es visible, y en la foto no sale. Se cierra
+# quien la pinta, y solo allí: en el equipo de una persona no se mata nada.
+if ($env:GITHUB_ACTIONS -eq 'true') {
+    foreach ($estorbo in 'CloudExperienceHost', 'WWAHost', 'UserOOBEBroker') {
+        Get-Process -Name $estorbo -ErrorAction SilentlyContinue | ForEach-Object {
+            Write-Host "cerrando $($_.Name) ($($_.Id)), que tapa el escritorio"
+            Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue
+        }
+    }
+}
+
 $env:ESFINGE_DIAGNOSTICO = '1'
-if ($ConCDP) { $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9222' }
+if ($ConCDP) {
+    # Por dos caminos, porque el primero no bastó: Wails ya le pasa argumentos suyos al
+    # webview y con eso la variable de entorno no llegó. La política del registro es la
+    # que WebView2 documenta para depurar una aplicación ya instalada, por nombre de
+    # ejecutable. Las dos se quitan al acabar.
+    $argumentos = '--remote-debugging-port=9222 --remote-allow-origins=*'
+    $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = $argumentos
+    $politica = 'HKCU:\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
+    New-Item -Path $politica -Force | Out-Null
+    Set-ItemProperty -Path $politica -Name (Split-Path -Leaf $Exe) -Value $argumentos
+}
 $proceso = Start-Process -FilePath $Exe -PassThru
 Start-Sleep -Seconds 15
 $viva = -not $proceso.HasExited
 
-# La sonda, antes de la foto: si el puerto contesta, qué páginas enseña.
+# La sonda, antes de la foto: si el puerto contesta, qué páginas enseña. Y si no
+# contesta, **con qué argumentos arrancó el webview**, que es lo que separa «no le
+# llegó el argumento» de «le llegó y no abre el puerto».
 if ($ConCDP) {
-    try {
-        $version = Invoke-RestMethod -TimeoutSec 5 'http://127.0.0.1:9222/json/version'
-        Write-Host "puerto de depuración: contesta · $($version.Browser)"
-        Invoke-RestMethod -TimeoutSec 5 'http://127.0.0.1:9222/json/list' |
-            ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8NoBOM (Join-Path $Salida 'cdp.json')
-    } catch {
-        Write-Host "puerto de depuración: no contesta · $($_.Exception.Message)"
+    $contesta = $false
+    foreach ($sitio in '127.0.0.1', 'localhost') {
+        try {
+            $version = Invoke-RestMethod -TimeoutSec 5 "http://${sitio}:9222/json/version"
+            Write-Host "puerto de depuración: contesta en $sitio · $($version.Browser)"
+            Invoke-RestMethod -TimeoutSec 5 "http://${sitio}:9222/json/list" |
+                ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8NoBOM (Join-Path $Salida 'cdp.json')
+            $contesta = $true
+            break
+        } catch {
+            Write-Host "puerto de depuración: no contesta en $sitio · $($_.Exception.Message)"
+        }
     }
+    if (-not $contesta) {
+        Get-CimInstance Win32_Process -Filter "name='msedgewebview2.exe'" |
+            Where-Object { $_.CommandLine -notmatch '--type=' } |
+            ForEach-Object { Write-Host "webview: $($_.CommandLine)" }
+    }
+    Remove-Item -Path $politica -Force -ErrorAction SilentlyContinue
+    Remove-Item Env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS -ErrorAction SilentlyContinue
 }
+
+# Qué hay encima: si la foto no enseña Esfinge, esto dice quién la tapa.
+Get-Process | Where-Object { $_.MainWindowTitle } |
+    ForEach-Object { Write-Host "ventana a la vista: $($_.Name) · «$($_.MainWindowTitle)»" }
 
 try {
     Add-Type -AssemblyName System.Windows.Forms, System.Drawing
