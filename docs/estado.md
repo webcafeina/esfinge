@@ -52,8 +52,7 @@ contra el sistema de diseño de hoy. El orden ha cambiado: **Windows → GNOME �
   las que quedan son de las tandas B, C y D o decisiones suyas.
 - **`windows.spec.ts` mide ya con la letra de las medidas de Segoe**, y gana dos pruebas. Ocho mutaciones,
   rojas las ocho.
-- **Las dos puertas, en verde** (`make comprobar`; `make e2e`, 481 pasadas). **Falta para publicarla**: la captura de la aplicación de verdad en GitHub —hace falta
-  **compilar**, `sonda_de` sólo abre lo ya compilado—, su sí, la versión y su Windows.
+- **Las dos puertas, en verde** (`make comprobar`; `make e2e`, 481 pasadas). **Y vista en un Windows 11 de GitHub**, compilada de la rama (pasada 50291863450). **Falta para publicarla: su sí.** Después, su Windows.
 - **Después, la Tanda B: la bóveda.** Con ella van dos cosas que las capturas vieron y no se han decidido:
   «← Volver» en la barra de título y el antetítulo en versalitas.
 - Impeccable, sin pasar.

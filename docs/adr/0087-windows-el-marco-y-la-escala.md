@@ -98,11 +98,15 @@ programa de Windows. Va en el marcado de los cuatro sistemas y lo enseña sólo 
   18 quedaba un píxel a la derecha, y la primera versión de su prueba esperaba un 24 que nadie había
   medido.
 
+- **La aplicación de verdad, compilada de la rama y abierta en un Windows 11 de GitHub** («Compilar»,
+  pasada 50291863450, commit `4445364`): recorrida por accesibilidad y retratada en claro y en oscuro.
+  Se ven el icono en la barra de título —lo sirve Wails desde lo embebido—, las cabeceras, la fila sin
+  negrita, la tarjeta a radio 4 y el campo del alto del botón. Las once comprobaciones de esa pasada, en
+  verde, también las de macOS 15 y 26.
+
 **No comprobado:**
 
-- **La aplicación de verdad.** Todo lo de arriba es la simulación. Falta compilar y abrirla en el
-  Windows 11 de GitHub, y después su Windows. En particular **el icono de ventana**: en la simulación es
-  `/favicon.png` servido por Vite, y en la aplicación lo sirve Wails desde lo embebido.
+- **Su Windows.** Es la tercera vez que lo ve, y la que cierra la tanda.
 - **Impeccable** no se ha pasado sobre estas pantallas.
 - **Los tonos del morado y del amarillo** de la galería eran aproximados; no importa ya, pero si la
   pregunta del acento vuelve hay que leerlos de un Windows.
