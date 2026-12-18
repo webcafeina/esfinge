@@ -180,7 +180,8 @@ try {
     $nombrables = New-Object System.Windows.Automation.OrCondition(
         (New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, $TIPO::Button)),
         (New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, $TIPO::TabItem)),
-        (New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, $TIPO::Edit)))
+        (New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, $TIPO::Edit)),
+        (New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, $TIPO::CheckBox)))
     $raiz.FindAll($todo, $nombrables) | Select-Object -First 200 | ForEach-Object {
         "$($_.Current.ControlType.ProgrammaticName)`t$($_.Current.Name)"
     } | Set-Content -Encoding utf8NoBOM (Join-Path $Salida 'alcanzable.txt')
@@ -209,26 +210,99 @@ try {
         }
     }
 
-    # **Y la pregunta que decide si se podrá recorrer también la bóveda**: ¿React se
-    # entera de un valor puesto por accesibilidad? Si el botón de seguir se activa, sí.
-    $maestra = Buscar 'Contraseña maestra' $TIPO::Edit
-    $repetir = Buscar 'Repítela' $TIPO::Edit
-    $seguir = Buscar 'Seguir' $TIPO::Button
-    if ($maestra -and $repetir -and $seguir) {
-        $antes = $seguir.Current.IsEnabled
-        foreach ($campo in $maestra, $repetir) {
-            $valor = $null
-            if ($campo.TryGetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern, [ref]$valor)) {
-                $valor.SetValue('una frase larga solo para esta foto 2026')
-            }
+    # ── Y la bóveda, que es donde se vive ──
+    # Se puede porque **React se entera de un valor puesto por accesibilidad**: se
+    # comprobó el 2026-12-18 —el botón de seguir se activó—. Va en su propio intento:
+    # si se tuerce, lo retratado hasta aquí ya está en el disco.
+    function Esperar([scriptblock]$que, [int]$segundos = 10) {
+        $hasta = (Get-Date).AddSeconds($segundos)
+        do {
+            $pieza = & $que
+            if ($pieza) { return $pieza }
+            Start-Sleep -Milliseconds 300
+        } while ((Get-Date) -lt $hasta)
+        return $null
+    }
+    function BuscarComo([string]$patron, $tipo) {
+        $porTipo = New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, $tipo)
+        foreach ($pieza in $raiz.FindAll($todo, $porTipo)) {
+            if ($pieza.Current.Name -like $patron) { return $pieza }
         }
+        return $null
+    }
+    function Escribir([string]$patron, [string]$texto) {
+        $campo = Esperar { BuscarComo $patron $TIPO::Edit }
+        if (-not $campo) { throw "no está el campo «$patron»" }
+        $valor = $null
+        if (-not $campo.TryGetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern, [ref]$valor)) {
+            throw "el campo «$patron» no se deja escribir"
+        }
+        $valor.SetValue($texto)
+    }
+    function Ir([string]$patron, [int]$segundos = 10) {
+        $boton = Esperar { BuscarComo $patron $TIPO::Button } $segundos
+        if (-not $boton -or -not (Pulsar $boton)) { throw "no se ha podido pulsar «$patron»" }
+        Start-Sleep -Milliseconds 900
+    }
+    function Foto([string]$nombre) {
+        $script:orden++
+        Retratar ('{0:d2}-{1}' -f $script:orden, $nombre)
+    }
+    $script:orden = $orden
+
+    try {
+        # No es la contraseña de nadie: la bóveda la crea este guion en una máquina que
+        # se tira al acabar.
+        $maestra = 'una frase larga solo para esta foto 2026'
+        if (BuscarComo 'Repítela' $TIPO::Edit) {
+            Escribir 'Contraseña maestra' $maestra
+            Escribir 'Repítela' $maestra
+            Start-Sleep -Milliseconds 700
+            Foto 'crear-la-boveda'
+            Ir 'Seguir'
+            Foto 'la-clave-de-recuperacion'
+            $casilla = Esperar { BuscarComo 'La he apuntado*' $TIPO::CheckBox }
+            if (-not $casilla) { throw 'no está la casilla de la clave de recuperación' }
+            $marca = $null
+            [void]$casilla.TryGetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern, [ref]$marca)
+            $marca.Toggle()
+            Start-Sleep -Milliseconds 500
+            Ir 'Abrir mi bóveda'
+        } else {
+            # La segunda pasada se la encuentra creada: lo que sale es la puerta.
+            Foto 'la-puerta'
+            Escribir 'Contraseña maestra*' $maestra
+            Start-Sleep -Milliseconds 500
+            Ir 'Abrir la bóveda'
+        }
+        # Derivar la clave tarda: se espera a lo que solo existe con la bóveda abierta.
+        if (-not (Esperar { BuscarComo 'Nueva' $TIPO::Button } 30)) { throw 'la bóveda no se ha abierto' }
+        Start-Sleep -Milliseconds 900
+        Foto 'la-boveda'
+
+        if (-not (BuscarComo 'Brevo*' $TIPO::Button)) {
+            Ir 'Nueva'
+            Escribir 'Título' 'Brevo'
+            Escribir 'Usuario' 'alguien@example.com'
+            Escribir 'Contraseña' 'una contraseña larga de mentira'
+            Start-Sleep -Milliseconds 700
+            Foto 'el-editor'
+            Ir 'Guardar'
+        }
+        if (-not (Esperar { BuscarComo 'Brevo*' $TIPO::Button } 15)) { throw 'la entrada no ha llegado a la lista' }
         Start-Sleep -Milliseconds 700
-        $seguir = Buscar 'Seguir' $TIPO::Button
-        Write-Host "escribir por accesibilidad: «Seguir» activo antes=$antes · después=$($seguir.Current.IsEnabled)"
-        $orden++
-        Retratar ('{0:d2}-crear-la-boveda-con-la-maestra-puesta' -f $orden)
-    } else {
-        Write-Host 'escribir por accesibilidad: no se han encontrado los campos de crear la bóveda'
+        Foto 'la-lista'
+        Ir 'Brevo*'
+        if (-not (Esperar { BuscarComo 'Editar' $TIPO::Button })) { throw 'la ficha no se ha abierto' }
+        Start-Sleep -Milliseconds 700
+        Foto 'una-ficha'
+    } catch {
+        Write-Host "::warning::La bóveda no se ha podido recorrer entera: $($_.Exception.Message)"
+        # Lo que hubiera delante cuando se torció, que es lo que dice por qué.
+        try { Foto 'donde-se-quedo' } catch { }
+        $raiz.FindAll($todo, $nombrables) | Select-Object -First 200 | ForEach-Object {
+            "$($_.Current.ControlType.ProgrammaticName)`t$($_.Current.Name)"
+        } | Set-Content -Encoding utf8NoBOM (Join-Path $Salida 'alcanzable-donde-se-quedo.txt')
     }
 } catch {
     Write-Host "::warning::El retrato se ha quedado a medias: $($_.Exception.Message)"
