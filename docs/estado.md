@@ -1,6 +1,6 @@
 # Estado
 
-Última actualización: **2026-12-17**
+Última actualización: **2026-12-18**
 
 **La 2.85.2 está publicada** (2026-12-04), con el VPS actualizado y comprobado leyendo la
 bóveda de Tempero, y **Firefox y Chrome subieron**. No había fallado por nuestra culpa: el
@@ -29,28 +29,36 @@ corrección en la [ADR 0066](adr/0066-el-marco-en-windows.md).
 **Y confirmado: la 2.86.0 abre en su Windows** (2026-12-04, con sus palabras: «Perfecto. Se
 abre.»). Con eso no queda ningún sistema sin ver.
 
-## Lo último: la Tanda G, escrita y sin publicar, en la rama `tanda-g` (2026-12-17)
+## Lo último: la Tanda G, comprobada y sin publicar, en la rama `tanda-g` (2026-12-18)
 
 El vidrio de verdad en los controles de macOS ([ADR 0085](adr/0085-el-vidrio-de-verdad.md)). Todo está en la
 rama **`tanda-g`**, empujada; `main` lleva hasta el arreglo del interruptor de «Dónde se guarda» (`ab05c0e`),
 que sale en esta misma versión.
 
+**Lo comprobado el 2026-12-18:**
+
+- **En macOS 26 el vidrio se enciende y se ve** (pasada 50148801094): contesta `1` y en la captura la cápsula de
+  plegar es el material del sistema; en macOS 15, la imitación.
+- **Con `ESFINGE_SIN_VIDRIO=1` abre en macOS 26**, y **no arranca más lento con vidrio** —2,2 s contra 2,9 s, en
+  caliente— (pasada 50253534218). «Compilar» abre ya la aplicación tres veces en macOS 26.
+- **Las puertas enteras sobre la rama**: `make comprobar` en verde y `make e2e` con 477 pasadas y ninguna roja.
+- De paso, **una prueba del servidor que dependía del segundo en que arrancaba**, arreglada; y un intermitente
+  por carga de la máquina, en `deuda.md`.
+
 **Por dónde se sigue, en este orden:**
 
-1. **Mirar la pasada 50148801094 de «Compilar»**, que quedó corriendo: faltaba solo **«Arranca · macOS 26»**,
-   en cola por falta de máquina. Todo lo demás, en verde: compila en los tres sistemas y **en macOS 15 arranca**
-   y contesta `-1`, que es lo previsto. En la 26 tiene que contestar `1`.
-   ```sh
-   gh run view 50148801094 --json status,conclusion,jobs --jq '.status, .conclusion, (.jobs[]|"\(.conclusion) \(.name)")'
-   gh run download 50148801094 -n arranque-macos-26 -D <carpeta>   # rastro.log y ventana.png
-   ```
-   Si se quedó sin máquina, `gh run rerun 50148801094 --failed`.
-2. **Mirar esa captura**: la cápsula de plegar tiene que ser vidrio del sistema. Comparar con la de la 15.
-3. **Las puertas enteras sobre la rama**: `make comprobar` y `make e2e`. Aquí solo han corrido las pruebas de
-   macOS y las nuevas; GitHub sí pasó las suyas.
-4. Juntar `tanda-g` en `main`, completar la verificación de la ADR 0085, **enseñarle la captura y preguntar si
-   se publica** como 2.93.0. Después, el VPS.
-5. Luego, el inglés (ADR 0069).
+1. **Su sí para publicar.** Se le enseñó la página con las dos capturas —privada,
+   https://claude.ai/artifact/A7L2Cb6HRLXxqBvQypMXxG— y se le preguntó si se junta en `main` y se publica como
+   **2.93.0**. Sin ese sí no se junta ni se publica.
+2. Con el sí: juntar `tanda-g` en `main`, etiqueta `v2.93.0`, `git pull --rebase` cuando el bot comprometa la
+   tabla del README, y el VPS con `herramientas/actualizar-vps.sh 2.93.0`.
+3. **Que lo vea en su Mac**: el vidrio con su fondo, en oscuro, y las burbujas del interruptor y del deslizador al
+   pulsarlos, que es lo único que no sale en una captura.
+4. Luego, el inglés (ADR 0069).
+
+**Las tiendas con la 2.92.1** (miradas el 2026-12-18): Chrome y Firefox la sirven; Chocolatey aprobó la 2.89.1 el
+día 16 y tiene de la 2.90.0 a la 2.92.1 en moderación con sus pruebas pasadas; winget (PR 509775) pasó la
+validación, tiene el CLA firmado y espera a un moderador.
 
 ## La Tanda F, publicada en la 2.92.1 (2026-12-17)
 

@@ -593,6 +593,15 @@ motivo equivocado** —ganaba el lado de aquí, que es el caso que no se quería
 tampoco valía. El escenario entero va con el mismo reloj. Es la familia de «un dato congelado leído con el
 reloj de verdad caduca solo», con la diferencia de que esto **no** falla siempre: falla a unas horas.
 
+**Y un doble que cuenta por minutos de reloj hace lo mismo, a un segundo concreto.** (2026-12-18.) El freno por
+IP que simula miniflare lleva sus ventanas **alineadas con el reloj** —`Math.floor(Date.now() / periodo)`, leído
+en su `ratelimit-object.worker.js`—, así que una ráfaga de veinticinco peticiones que cruza el cambio de minuto
+se reparte entre dos ventanas y el 429 llega tarde o no llega. Dos pruebas del servidor medían el tope así y
+caían **si arrancaban en el segundo 59**: una vez de cada cien, en cualquier máquina, también en la de publicar.
+Se vio a las 09:01:00 y se confirmó **forzando el cruce**, que cae siempre; `conElMinutoPorDelante` espera al
+minuto siguiente si queda poco. Y al lado había **otro rojo que no era éste** —plazos vencidos con la máquina
+cargada, en `deuda.md`—: dos fallos seguidos en la misma tanda no eran la misma causa.
+
 **Una regla cuyo caso límite todavía no existe se escribe al revés y nadie se entera.** `soloLectura` se
 calculaba `doc.Formato < Formato` en los tres sitios —los dos núcleos—, al revés de lo que dicen sus
 comentarios y las frases que ve el usuario. No se notaba porque **el único formato que existe es el 1**: el

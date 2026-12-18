@@ -55,5 +55,27 @@ su `@supports` (`vidrio-aparte.mjs`, dentro de `pnpm run build`). Quince mutacio
 WebKit pintando lo suyo en oscuro sobre el tema claro, en once pantallas no cambió ningún texto ni fondo
 —simulado en Chromium con `color-scheme`, solo en claro y sin abrir una entrada—.
 
-**Sin comprobar todavía**: macOS 26, donde tiene que encenderse —quedó en cola—; las burbujas al pulsar, que no
-salen en una captura; y cómo se ve en el Mac del cliente.
+**Y en macOS 26 se enciende** (2026-12-18, pasada 50148801094 de «Compilar»): «Arranca · macOS 26» en verde,
+el rastro dice `vidrio de los controles = 1` y `Plataforma()` contesta `"vidrioControles":true`. **Y se ve**: en
+la captura, la cápsula de plegar es translúcida, con su canto de luz y la sombra amplia que pone el sistema; en
+la de macOS 15, al lado, es la imitación —blanca maciza con la sombra dibujada—. Las dos capturas se compararon
+ampliando el mismo recorte, no a ojo sobre la ventana entera.
+
+**Y la salida de emergencia abre** (pasada 50253534218): con `ESFINGE_SIN_VIDRIO=1`, en macOS 26 la aplicación
+arranca, pinta y contesta `0` —nadie ha pedido el vidrio—, con la barra lateral opaca y la cápsula de imitación.
+Hasta ese día no se había abierto nunca así en macOS 26, y es lo que se le diría a alguien si el vidrio diera
+guerra. Lo mira ya «Compilar» en cada pasada.
+
+**Y no arranca más lento.** La primera pasada dejó la duda: de `OnStartup` a `OnDomReady`, 3,9 s en macOS 26
+contra 2,1 s en macOS 15, con una sola muestra de cada y las dos en frío. Abriéndola tres veces seguidas en la
+misma máquina de macOS 26: **4,4 s** la primera, con vidrio y en frío; **2,9 s** sin vidrio; **2,2 s** otra vez
+con vidrio. O sea que lo que costaba era el primer arranque de una máquina recién creada, no el material. Es una
+muestra de cada, no una medición fina: dice que no hay una diferencia que se note, no cuánta hay.
+
+**Las puertas enteras sobre la rama** (2026-12-18): `make comprobar` en verde y `make e2e` con 477 pasadas, 29
+saltadas y ninguna roja. La primera pasada de `make comprobar` cayó en `servidor/`, que esta tanda no toca, por
+dos causas distintas: una prueba del freno por IP que dependía del segundo en que arrancaba —arreglada— y plazos
+vencidos con la máquina cargada —en `deuda.md`—.
+
+**Sin comprobar todavía**: las burbujas al pulsar —el interruptor y el deslizador—, que no salen en una captura;
+y cómo se ve en el Mac del cliente, con su fondo y en tema oscuro.

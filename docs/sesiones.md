@@ -5,6 +5,21 @@ dejó aunque se pierda la conversación.
 
 Plantilla al final.
 
+## 2026-12-18 (mañana) — La Tanda G, vista en macOS 26; falta su sí
+
+- **El vidrio se enciende en macOS 26 y se ve**: la máquina de GitHub contesta `1` y, ampliando el mismo recorte
+  de las dos capturas, la cápsula de plegar es translúcida con su canto de luz; en macOS 15, blanca maciza.
+- **La salida de emergencia no se había abierto nunca** en macOS 26. «Compilar» abre ahora la aplicación tres
+  veces allí: con vidrio, con `ESFINGE_SIN_VIDRIO=1` y otra vez con vidrio.
+- **La duda del arranque, medida en vez de razonada**: 3,9 s contra 2,1 s parecía cosa del vidrio y era el primer
+  arranque de una máquina recién creada. En caliente, 2,2 s con vidrio y 2,9 s sin él.
+- **`make comprobar` cayó en `servidor/`, que la tanda no toca, y eran dos causas.** Una, nuestra: el freno por IP
+  de miniflare cuenta por minutos de reloj y dos pruebas caían si la ráfaga cruzaba el cambio de minuto; se
+  confirmó forzando el cruce. La otra, plazos vencidos con la máquina cargada, sin causa vista: a `deuda.md`.
+- **Las puertas enteras sobre la rama, en verde**: 477 pruebas de interfaz.
+- Tiendas: Chrome y Firefox sirven la 2.92.1; Chocolatey aprobó la 2.89.1; winget validado, espera moderador.
+- **Se le enseñó la página con las capturas y se le preguntó por la 2.93.0.** Nada junto en `main` todavía.
+
 ## 2026-12-17 (última hora) — La Tanda G, escrita; falta verla en macOS 26
 
 - **Escrito el vidrio de verdad** (ADR 0085), en la rama `tanda-g`: Go enciende la preferencia privada de
