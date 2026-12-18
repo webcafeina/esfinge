@@ -1,16 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { enElMenu } from "./escenas-de-proyectos";
 
-import {
-  CARPETA,
-  MAESTRA,
-  aCifrar,
-  abrirLaBoveda,
-  pasarLaBienvenida,
-  raiz,
-  laVentana,
-  retrato,
-} from "./ayuda-capturas";
+import { CARPETA, MAESTRA, aCifrar, abrirLaBoveda, pasarLaBienvenida, raiz, laVentana, retrato, vestirElSistema } from "./ayuda-capturas";
 import { PESTANAS_DE_AJUSTES, idDePestana } from "./catalogo-de-pantallas";
 
 
@@ -33,6 +24,7 @@ test.use({ deviceScaleFactor: 2 });
 
 test.describe("Capturas", () => {
   test.skip(!process.env.CAPTURAS, "Solo cuando se piden con CAPTURAS=1");
+  test.beforeEach(async ({ page }) => vestirElSistema(page));
 
   /**
    * **Noventa segundos, no treinta.** Los 30 s de serie están pensados para pruebas
@@ -615,13 +607,21 @@ test.describe("Capturas", () => {
 
     await page.reload();
     await abrirLaBoveda(page);
-    // **Se llama «Ocultar la barra lateral», no «Plegar el menú».** Ese otro rótulo
-    // existe, en otro componente, y pedirlo aquí se come treinta segundos de plazo
-    // antes de decir que no está.
-    await page.getByRole("button", { name: "Ocultar la barra lateral" }).click();
+    // **El botón de plegar no es el mismo en todos los sistemas, ni se llama igual.**
+    // En macOS, GNOME y KDE es el de la barra lateral («Ocultar la barra lateral»); en
+    // Windows va dentro de la barra de título y se llama «Plegar el menú», como en su
+    // NavigationView. Los dos están en el marcado y el CSS enseña uno: se pide **el
+    // que se vea**. Con un solo nombre escrito, este recorrido sólo servía para el
+    // sistema con el que se escribió —se cayó el primer día que se pidió con Windows—.
+    const plegar = (abierto: boolean) =>
+      page
+        .getByRole("button", { name: abierto ? "Ocultar la barra lateral" : "Enseñar la barra lateral" })
+        .or(page.getByRole("button", { name: abierto ? "Plegar el menú" : "Desplegar el menú" }))
+        .first();
+    await plegar(true).click();
     await page.waitForTimeout(400);
     await foto("a-panel-plegado");
-    await page.getByRole("button", { name: "Enseñar la barra lateral" }).click();
+    await plegar(false).click();
     await page.waitForTimeout(400);
 
     // La fila de MCP (ADR 0054), que no es una pantalla: abre su bloque de Ajustes y

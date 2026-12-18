@@ -99,6 +99,7 @@ Cada ficha lleva Contexto, Decisión, Alternativas descartadas, Consecuencias y 
 | [0083](adr/0083-proyectos-y-compartir.md) | Proyectos y compartir: un «•••» por fila, el acceso en su pantalla y la huella en grande | 2026-12-17 | aceptada · matiza la 0050 |
 | [0084](adr/0084-cuenta-puertas-e-historial.md) | La cuenta por pasos, la bóveda cerrada como puerta y el historial por días | 2026-12-17 | aceptada |
 | [0085](adr/0085-el-vidrio-de-verdad.md) | El vidrio de verdad en los controles de macOS, con la imitación como reserva | 2026-12-17 | aceptada y publicada en la 2.93.0; vista en macOS 26 en GitHub y en su Mac |
+| [0086](adr/0086-el-metodo-en-windows.md) | El método del rediseño, en Windows: las medidas salen del fuente de WinUI, la aplicación de verdad se recorre y se retrata en GitHub, y la simulación lleva una letra de las medidas de Segoe | 2026-12-18 | aceptada; la Entrega 0 hecha, las tandas por hacer |
 
 ## Cuándo escribir una
 

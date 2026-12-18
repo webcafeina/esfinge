@@ -29,7 +29,25 @@ corrección en la [ADR 0066](adr/0066-el-marco-en-windows.md).
 **Y confirmado: la 2.86.0 abre en su Windows** (2026-12-04, con sus palabras: «Perfecto. Se
 abre.»). Con eso no queda ningún sistema sin ver.
 
-## Lo último: la Tanda G, publicada en la 2.93.0 (2026-12-18)
+## Ahora: el rediseño de la ventana de Windows (desde el 2026-12-18)
+
+Cerrado macOS, el cliente pidió **repetir el método en Windows antes del inglés**, y volver a auditarlo
+contra el sistema de diseño de hoy. El orden ha cambiado: **Windows → GNOME → KDE → el inglés**.
+
+- **El plan y por dónde va**: [`docs/rediseno-windows.md`](rediseno-windows.md). **El método**:
+  [ADR 0086](adr/0086-el-metodo-en-windows.md). Lo decidió con ocho preguntas delante: mismo marcado, se
+  puede replantear todo lo visual **y también el acento**, una versión por tanda con su sí, y lo nativo
+  —materiales y menú de Snap— al final.
+- **Rama `windows-0`**, sin juntar. Nada de esto cambia la aplicación todavía: son instrumentos.
+- **La Entrega 0 está hecha**: las medidas salen del fuente de WinUI con su guarda; «Compilar» abre la
+  aplicación en Windows, la recorre por accesibilidad y la retrata en claro y en oscuro (`gh workflow run
+  compilar.yml --ref rama -f sonda_de=<pasada ya compilada>` lo hace sin compilar, en dos minutos); la
+  simulación se dibuja con una letra de las medidas de Segoe; y el medidor dice qué se aparta de WinUI:
+  **18 medidas de 49**.
+- **Lo siguiente es la Tanda A**: el marco, la escala y el acento. Su galería es lo primero que tiene que
+  ver él.
+
+## Lo anterior: la Tanda G, publicada en la 2.93.0 (2026-12-18)
 
 El vidrio de verdad en los controles de macOS ([ADR 0085](adr/0085-el-vidrio-de-verdad.md)), con el arreglo del
 interruptor de «Dónde se guarda». **Publicada con su sí**: los 37 ficheros en la publicación, el VPS en la 2.93.0
@@ -57,7 +75,7 @@ leyendo los siete secretos de Tempero, y la rama `tanda-g` junta en `main` (sigu
 
 1. ~~Que lo vea en su Mac.~~ **Visto el 2026-12-18: «Creo que se ve bien».** No dijo qué miró, así que las
    burbujas al pulsar y el tema oscuro no constan por su nombre; la salida sigue siendo `ESFINGE_SIN_VIDRIO=1`.
-2. **El inglés** (ADR 0069).
+2. ~~**El inglés** (ADR 0069).~~ **Antes va Windows, y después GNOME y KDE** (2026-12-18): ver arriba.
 3. Al abrir sesión, las tiendas: winget (los once PRs), Chocolatey (de la 2.90.0 en adelante, en moderación).
 
 ## La Tanda F, publicada en la 2.92.1 (2026-12-17)

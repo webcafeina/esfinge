@@ -8,6 +8,8 @@
  */
 import { expect, test, type Page } from "@playwright/test";
 
+import { conLaLetraDeWindows, laLetraDeWindowsEstaPuesta } from "./letra-de-windows";
+
 import { estaDeclarada } from "./catalogo-de-pantallas";
 
 /**
@@ -70,6 +72,27 @@ export const CARPETA =
     ? `capturas/${SISTEMA}${ESCRITORIO ? `-${ESCRITORIO}` : ""}${VIDRIO ? "-vidrio" : ""}`
     : "capturas");
 
+/**
+ * Lo que la simulación de un sistema necesita además de su hoja.
+ *
+ * Hoy es una sola cosa: **la letra de Windows**, que en Linux no existe. Va antes de
+ * cargar nada, y `retrato` comprueba que se está dibujando con ella.
+ */
+export async function vestirElSistema(page: Page) {
+  if (SISTEMA === "windows") await conLaLetraDeWindows(page);
+}
+
+/** Lo que hay que afirmar antes de una foto: que el sistema está vestido de verdad. */
+export async function afirmarElSistema(page: Page) {
+  if (SISTEMA !== "windows") return;
+  if (!(await laLetraDeWindowsEstaPuesta(page))) {
+    throw new Error(
+      "Se iba a retratar Windows con la letra de esta máquina. Falta llamar a `vestirElSistema` " +
+        "antes de cargar la página.",
+    );
+  }
+}
+
 /** La raíz con lo que se le pide a la interfaz, para que `goto` sea siempre igual. */
 export function raiz(extra = ""): string {
   const q = new URLSearchParams(extra);
@@ -97,7 +120,7 @@ export function retrato(donde: string, tema: string, page: Page) {
           `galería puede enseñar.`,
       );
     }
-    return page.screenshot({ path: `${donde}/${n}-${tema}.png` });
+    return afirmarElSistema(page).then(() => page.screenshot({ path: `${donde}/${n}-${tema}.png` }));
   };
 }
 

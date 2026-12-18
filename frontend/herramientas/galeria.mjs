@@ -43,19 +43,50 @@ const desde = join(raiz, "capturas", sistema);
 const salida = join(raiz, "capturas", `galeria-${sistema}`);
 const TEMAS = ["claro", "oscuro"];
 
-const TANDAS = {
-  A: ["El marco, la escala y la herencia", "Sale en el 100 % de las capturas, así que ninguna otra pantalla se puede juzgar hasta que esto esté quieto."],
-  B: ["La bóveda", "Donde se vive. 2.909 líneas de componente y **una sola clase redeclarada** en la hoja de macOS —la lista—: la ficha, las filas, los datos, el secreto, el código, los monogramas y la barra de clases los decide la hoja base."],
-  C: ["Cifrar, Descifrar y Generar", "Por donde abre la aplicación. Son la misma pantalla parametrizada, así que una decisión vale para las tres."],
-  D: ["Ajustes", "Aquí vive la mitad de los textos del producto y es donde peor se ven los espaciados entre rótulo y control."],
-  E: ["Proyectos y compartir", "Lo que se usa con un cliente delante."],
-  F: ["Cuenta, puertas e historial", "Lo menos usado y lo más visible: es la primera impresión."],
+// **Cada sistema, con sus tandas y con sus palabras.** La galería nació para macOS y
+// llevaba su nombre escrito en el título, en la entradilla y en lo que dice de cada
+// tanda; al repetir el método en Windows (ADR 0086) eso se pregunta aquí. Un sistema
+// que no esté es un error: con una reserva saldría la galería de Windows contando lo
+// que se decidió mirar en macOS.
+const SISTEMAS = {
+  darwin: {
+    nombre: "macOS",
+    objetivo: "make capturas-macos",
+    apuntes: "docs/rediseno-ventana.md",
+    tandas: {
+      A: ["El marco, la escala y la herencia", "Sale en el 100 % de las capturas, así que ninguna otra pantalla se puede juzgar hasta que esto esté quieto."],
+      B: ["La bóveda", "Donde se vive. 2.909 líneas de componente y **una sola clase redeclarada** en la hoja de macOS —la lista—: la ficha, las filas, los datos, el secreto, el código, los monogramas y la barra de clases los decide la hoja base."],
+      C: ["Cifrar, Descifrar y Generar", "Por donde abre la aplicación. Son la misma pantalla parametrizada, así que una decisión vale para las tres."],
+      D: ["Ajustes", "Aquí vive la mitad de los textos del producto y es donde peor se ven los espaciados entre rótulo y control."],
+      E: ["Proyectos y compartir", "Lo que se usa con un cliente delante."],
+      F: ["Cuenta, puertas e historial", "Lo menos usado y lo más visible: es la primera impresión."],
+    },
+  },
+  windows: {
+    nombre: "Windows",
+    objetivo: "make capturas-windows",
+    apuntes: "docs/rediseno-windows.md",
+    tandas: {
+      A: ["El marco, la escala y el acento", "La barra de título, el panel de navegación y el color. Sale en todas las capturas, así que decide todo lo demás."],
+      B: ["La bóveda", "Donde se vive. La lista, la ficha y el editor, que en Windows todavía no tienen la lista junto a la entrada."],
+      C: ["Cifrar o descifrar y Generar", "El conmutador, la tarjeta y el resultado: lo que macOS estrenó y aquí sale sin vestir."],
+      D: ["Ajustes", "Contra el patrón de Configuración de Windows 11: tarjetas, cabeceras y «Acerca de»."],
+      E: ["Proyectos y compartir", "Lo que se usa con un cliente delante."],
+      F: ["Cuenta, puertas e historial", "Lo menos usado y lo más visible: es la primera impresión."],
+    },
+  },
 };
+const SUYO = SISTEMAS[sistema];
+if (!SUYO) {
+  console.error(`No hay galería para «${sistema}». Los sistemas con rediseño son: ${Object.keys(SISTEMAS).join(", ")}.`);
+  process.exit(1);
+}
+const TANDAS = SUYO.tandas;
 
 // **Se afirma que hay de dónde leer.** Sin esto, con la carpeta vacía la galería
 // saldría entera en blanco y parecería un fallo del HTML.
 if (!existsSync(desde)) {
-  console.error(`No hay capturas en ${desde}. Saca primero las del sistema: make capturas-macos`);
+  console.error(`No hay capturas en ${desde}. Saca primero las del sistema: ${SUYO.objetivo}`);
   process.exit(1);
 }
 
@@ -137,8 +168,8 @@ const pagina = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Esfinge · la ventana de macOS, pantalla por pantalla</title>
-<meta name="claude:search" content="Galería de la ventana de Esfinge con el aspecto de macOS: ${RETRATADAS.length} pantallas retratadas en tema claro y oscuro, agrupadas por tandas de rediseño, cada una con lo que hay que mirar y la lista de las que todavía no se retratan. Es el punto de partida contra el que se compararán las propuestas, pantalla por pantalla.">
+<title>Esfinge · la ventana de ${SUYO.nombre}, pantalla por pantalla</title>
+<meta name="claude:search" content="Galería de la ventana de Esfinge con el aspecto de ${SUYO.nombre}: ${RETRATADAS.length} pantallas retratadas en tema claro y oscuro, agrupadas por tandas de rediseño, cada una con lo que hay que mirar y la lista de las que todavía no se retratan. Es el punto de partida contra el que se compararán las propuestas, pantalla por pantalla.">
 <style>
   :root{
     --oro:#f2c14e; --piedra:#2b2b31; --lienzo:#ffffff; --tarjeta:#f6f6f7;
@@ -178,16 +209,16 @@ const pagina = `<!DOCTYPE html>
 <body>
 <div class="ancho">
   <header class="cabeza">
-    <h1>La ventana de macOS, pantalla por pantalla</h1>
+    <h1>La ventana de ${SUYO.nombre}, pantalla por pantalla</h1>
     <p class="entradilla">
       Las <strong>${RETRATADAS.length}</strong> pantallas que el recorrido retrata hoy, en los dos temas y
-      a 980&times;680, con el aspecto de macOS simulado desde Linux. Esto es <strong>el «hoy»</strong>:
+      a 980&times;680, con el aspecto de ${SUYO.nombre} simulado desde Linux. Esto es <strong>el «hoy»</strong>:
       el punto de partida contra el que se van a comparar las propuestas, tanda por tanda.
       Quedan <span class="cuenta">${PENDIENTES.length}</span> sin retratar, declaradas al final de su tanda
       con lo que falta para sacarlas.
     </p>
     <p class="entradilla">
-      Lo que hay que mirar en cada una está en <code>docs/rediseno-ventana.md</code>, que recoge
+      Lo que hay que mirar en cada una está en <code>${SUYO.apuntes}</code>, que recoge
       <strong>lo que hay que decidir</strong>; lo que está roto va aparte, a <code>docs/deuda.md</code>.
     </p>
   </header>

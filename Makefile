@@ -169,6 +169,33 @@ candidatas-macos:
 	cd $(FRONT) && VARIANTES=1 CAPTURAS_SISTEMA=darwin $(PNPM) exec playwright test variantes
 	cd $(FRONT) && node --experimental-strip-types herramientas/galeria-variantes.mjs
 
+## galeria-windows: monta la galeria de la ventana con lo que haya en capturas/windows
+##
+## La misma que galeria-macos, con las tandas del rediseno de Windows (ADR 0086).
+.PHONY: galeria-windows
+galeria-windows:
+	cd $(FRONT) && GALERIA_SISTEMA=windows node --experimental-strip-types herramientas/galeria.mjs
+
+## candidatas-windows: retrata las candidatas del rediseno de Windows y monta su galeria
+##
+## El mismo arnes que candidatas-macos: cada candidata vive en
+## frontend/herramientas/variantes-windows, y **nada experimental entra en
+## sistema-windows.css** hasta que se elija. La ronda se pide con GALERIA_RONDA.
+.PHONY: candidatas-windows
+candidatas-windows:
+	@rm -rf $(FRONT)/capturas/variantes-windows
+	cd $(FRONT) && VARIANTES=1 CAPTURAS_SISTEMA=windows $(PNPM) exec playwright test variantes
+	cd $(FRONT) && GALERIA_SISTEMA=windows node --experimental-strip-types herramientas/galeria-variantes.mjs
+
+## medir-windows: compara la ventana de Windows con las medidas de WinUI
+##
+## Un instrumento, no una puerta: recorre las pantallas y dice que pieza se aparta
+## de las tablas cosechadas del fuente de WinUI. El informe queda en
+## frontend/capturas/auditoria-windows.md.
+.PHONY: medir-windows
+medir-windows:
+	cd $(FRONT) && MEDIR=1 $(PNPM) exec playwright test medir-windows --project=claro
+
 ## capturas-gnome: retrata la interfaz con el aspecto de GNOME, en los dos temas
 ##
 ## Lo único con lo que se puede mirar GNOME desde aquí (ADR 0067). **Sin variante

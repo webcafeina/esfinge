@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
 
 import { abrirLaBoveda, pasarLaBienvenida } from "./ayuda-capturas";
+import { conLaLetraDeWindows, laLetraDeWindowsEstaPuesta } from "./letra-de-windows";
 
 /**
  * Qué se ve en la ventana de Windows con medidas que no son las de WinUI.
@@ -244,8 +245,10 @@ test("mide la ventana de Windows contra las tablas de WinUI", async ({ page }) =
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 980, height: 680 });
+  await conLaLetraDeWindows(page);
   await page.goto("/?sistema=windows");
   await expect(page.locator("html")).toHaveAttribute("data-sistema", "windows");
+  expect(await laLetraDeWindowsEstaPuesta(page), "se está midiendo con la letra de esta máquina, no con la de Windows").toBe(true);
   await pasarLaBienvenida(page);
 
   // Por cada regla, lo que se ha medido y en qué pantallas.

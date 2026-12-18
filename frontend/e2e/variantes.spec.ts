@@ -7,10 +7,20 @@ import { expect, test } from "@playwright/test";
 import { ESCENAS_DE_AJUSTES, conDatosDeEjemplo, irAAjustes } from "./escenas-de-ajustes";
 import { ESCENAS_DE_PROYECTOS, entradasDeEjemplo, irAProyectos } from "./escenas-de-proyectos";
 import { ESCENAS_DE_PUERTAS, irAPuertas } from "./escenas-de-puertas";
-import { MAESTRA, abrirLaBoveda, laVentana, pasarLaBienvenida, raiz } from "./ayuda-capturas";
+import { MAESTRA, abrirLaBoveda, afirmarElSistema, laVentana, pasarLaBienvenida, raiz, vestirElSistema } from "./ayuda-capturas";
+import { variantesDe } from "../herramientas/variantes-de.mjs";
+
+// **Cada sistema tiene sus candidatas** (ADR 0086): la carpeta sale de un sitio del
+// que preguntan también la galería y el Makefile.
+const SISTEMA = process.env.CAPTURAS_SISTEMA ?? "darwin";
+const SUYO = variantesDe(SISTEMA);
 // El catálogo dice de qué ronda es cada candidata, y es el mismo que lee la galería:
 // dos listas de rondas se desalinearían solas, que aquí ya ha costado nueve veces.
-import { RESERVA, RONDAS, VARIANTES as CATALOGO } from "../herramientas/variantes-macos/catalogo.mjs";
+const { RESERVA, RONDAS, VARIANTES: CATALOGO } = (await import(`../herramientas/${SUYO.carpeta}/catalogo.mjs`)) as {
+  RESERVA: { pantallas: [string, string, string][] };
+  RONDAS: Record<number, { pantallas?: [string, string, string][]; recortes?: Record<string, string> }>;
+  VARIANTES: { id: string; ronda: number; juntas?: string[] }[];
+};
 
 /**
  * Retrata cada candidata del rediseño sobre la aplicación **de verdad**.
@@ -26,10 +36,10 @@ import { RESERVA, RONDAS, VARIANTES as CATALOGO } from "../herramientas/variante
  *
  * Uso: `VARIANTES=1 CAPTURAS_SISTEMA=darwin pnpm exec playwright test variantes`
  */
-const CARPETA = `capturas/variantes-${process.env.CAPTURAS_SISTEMA ?? "darwin"}`;
+const CARPETA = `capturas/variantes-${SISTEMA}`;
 // Módulo ESM: aquí no hay `__dirname`, y pedirlo no da `undefined` sino un error
 // que Playwright cuenta como «no hay pruebas», que no se parece a la causa.
-const DONDE = join(dirname(fileURLToPath(import.meta.url)), "..", "herramientas", "variantes-macos");
+const DONDE = join(dirname(fileURLToPath(import.meta.url)), "..", "herramientas", SUYO.carpeta);
 
 // **Sólo se retrata la ronda que se va a enseñar, y la variable es la misma que lee
 // la galería.** Hasta la sexta esto disparaba las veinticuatro candidatas en cada
@@ -95,6 +105,7 @@ test.use({ deviceScaleFactor: 2 });
 
 test.describe("Variantes", () => {
   test.skip(!process.env.VARIANTES, "Solo cuando se piden con VARIANTES=1");
+  test.beforeEach(async ({ page }) => vestirElSistema(page));
   test.describe.configure({ timeout: 120_000 });
 
   for (const variante of candidatas) {
@@ -103,6 +114,7 @@ test.describe("Variantes", () => {
       const dentro = page.locator(".contenido");
       const boton = (n: string) => dentro.getByRole("button", { name: n, exact: true });
       const foto = async (pantalla: string) => {
+        await afirmarElSistema(page);
         await page.waitForTimeout(350);
         const path = `${CARPETA}/${variante}-${pantalla}-${tema}.png`;
         if (!RECORTES[pantalla]) return void (await page.screenshot({ path }));

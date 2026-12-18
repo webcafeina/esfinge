@@ -16,7 +16,12 @@ import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { RESERVA, RONDAS, VARIANTES as TODAS } from "./variantes-macos/catalogo.mjs";
+import { variantesDe } from "./variantes-de.mjs";
+
+// El sistema va primero porque de él cuelga de qué carpeta sale el catálogo.
+const sistema = process.env.GALERIA_SISTEMA ?? "darwin";
+const SUYO = variantesDe(sistema);
+const { RESERVA, RONDAS, VARIANTES: TODAS } = await import(`./${SUYO.carpeta}/catalogo.mjs`);
 
 // **Una ronda por galería.** Enseñar las nueve juntas sería pedirle a alguien que
 // decida otra vez lo que ya decidió: la ronda 1 eligió la anatomía y la 2 sólo
@@ -26,7 +31,6 @@ const VARIANTES = TODAS.filter((v) => v.ronda === 0 || v.ronda === RONDA);
 
 const aqui = dirname(fileURLToPath(import.meta.url));
 const raiz = join(aqui, "..");
-const sistema = process.env.GALERIA_SISTEMA ?? "darwin";
 const desde = join(raiz, "capturas", `variantes-${sistema}`);
 const salida = join(raiz, "capturas", `galeria-variantes-${sistema}${RONDA === 1 ? "" : `-${RONDA}`}`);
 const TEMAS = ["claro", "oscuro"];
@@ -224,7 +228,7 @@ const pagina = `<!DOCTYPE html>
     <p class="entradilla">
       Las capturas salen de la aplicación de verdad, con su Go detrás: la hoja se inyecta después de
       cargar y el guion corre sobre el DOM ya pintado, así que <strong>nada de esto está todavía en
-      <code>sistema-macos.css</code></strong>. En cada pareja, a la izquierda va el «hoy».
+      <code>${SUYO.hoja}</code></strong>. En cada pareja, a la izquierda va el «hoy».
     </p>
     <table>
       <thead><tr><th scope="col">Candidata</th><th scope="col">Qué pregunta</th><th scope="col">Por qué, y qué tiene de malo</th></tr></thead>
@@ -240,7 +244,7 @@ const pagina = `<!DOCTYPE html>
 ${secciones}
   <footer>
     Generado por <code>frontend/herramientas/galeria-variantes.mjs</code>. Las candidatas viven en
-    <code>frontend/herramientas/variantes-macos/</code>, una por fichero, y el recorrido afirma que
+    <code>frontend/herramientas/${SUYO.carpeta}/</code>, una por fichero, y el recorrido afirma que
     cada una ha cambiado el DOM: una hoja que no engancha daría una captura idéntica a la de hoy.
   </footer>
 </div>
