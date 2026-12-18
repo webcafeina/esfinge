@@ -81,7 +81,7 @@ $retratadas = 0
 try {
     Add-Type -AssemblyName System.Windows.Forms, System.Drawing
     Add-Type -Namespace Esfinge -Name Win -MemberDefinition @'
-[DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string clase, string titulo);
+[DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string clase, IntPtr titulo);
 [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint banderas);
 [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
 [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
@@ -90,8 +90,11 @@ try {
 [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Izq, Arriba, Der, Abajo; }
 '@
 
-    # La clase de la ventana es nuestra (`claseDeLaVentana`, en main.go).
-    $ventana = [Esfinge.Win]::FindWindow('EsfingeVentana', $null)
+    # La clase de la ventana es nuestra (`claseDeLaVentana`, en main.go). **El título va
+    # como puntero nulo y no como `$null`**: PowerShell convierte un `$null` en cadena
+    # vacía al pasarlo a un parámetro de texto, y entonces se busca una ventana *sin
+    # título*, que no es ésta. Costó una pasada entera sin una sola imagen.
+    $ventana = [Esfinge.Win]::FindWindow('EsfingeVentana', [IntPtr]::Zero)
     if ($ventana -eq [IntPtr]::Zero) { throw 'no hay ninguna ventana de la clase EsfingeVentana' }
 
     function Retratar([string]$nombre) {
