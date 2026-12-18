@@ -104,7 +104,7 @@ un 5 %. Todo lo que se decidió en noviembre sobre qué cabía se decidió con e
 
 Cada una: auditar → galería → elige → escribir → puertas → publicar → su Windows → su ficha.
 
-- **A · El marco, la escala y el acento.** Barra de título, `NavigationView`, plegado, y **oro frente a acento del sistema**. Decide todo lo demás.
+- ~~**A · El marco, la escala y el acento.** Barra de título, `NavigationView`, plegado, y **oro frente a acento del sistema**. Decide todo lo demás.~~ **Elegida el 2026-12-18** ([ADR 0087](adr/0087-windows-el-marco-y-la-escala.md)): **el oro se queda**, el panel sigue en 240, entran las medidas de WinUI, las cabeceras y la fila elegida como en WinUI y el icono en la barra de título; la pestaña conserva su relleno. De lo que vieron las capturas quedan fuera de esta tanda, **sin decidir**: «← Volver» en la barra de título (5) y el antetítulo en versalitas (8), que van con la bóveda.
 - **B · La bóveda.** Lista, ficha, editor, y la lista junto a la entrada que macOS ya tiene.
 - **C · Cifrar o descifrar y Generar.** El conmutador, la tarjeta y el resultado.
 - **D · Ajustes.** Contra el patrón de Configuración: tarjetas, expansores, cabeceras, «Acerca de».

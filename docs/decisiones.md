@@ -100,6 +100,7 @@ Cada ficha lleva Contexto, Decisión, Alternativas descartadas, Consecuencias y 
 | [0084](adr/0084-cuenta-puertas-e-historial.md) | La cuenta por pasos, la bóveda cerrada como puerta y el historial por días | 2026-12-17 | aceptada |
 | [0085](adr/0085-el-vidrio-de-verdad.md) | El vidrio de verdad en los controles de macOS, con la imitación como reserva | 2026-12-17 | aceptada y publicada en la 2.93.0; vista en macOS 26 en GitHub y en su Mac |
 | [0086](adr/0086-el-metodo-en-windows.md) | El método del rediseño, en Windows: las medidas salen del fuente de WinUI, la aplicación de verdad se recorre y se retrata en GitHub, y la simulación lleva una letra de las medidas de Segoe | 2026-12-18 | aceptada; la Entrega 0 hecha, las tandas por hacer |
+| [0087](adr/0087-windows-el-marco-y-la-escala.md) | Windows, Tanda A: **el oro se queda** frente al acento de cada Windows, el panel sigue en 240, entran las medidas de WinUI —la tarjeta pasa de radio 8 a 4—, las cabeceras de grupo y la fila elegida como en un `NavigationView`, y el icono de la aplicación en la barra de título | 2026-12-18 | aceptada; escrita, sin publicar |
 
 ## Cuándo escribir una
 

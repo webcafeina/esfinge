@@ -45,7 +45,8 @@ var medidasDeWindows = map[string]medidaDeWinUI{
 	"--linea":          {valor: "1px", recurso: "ButtonBorderThemeThickness"},
 	"--barra-lateral": {valor: "240px", porque: "El ancho del panel abierto no es un recurso: es la propiedad " +
 		"OpenPaneLength de NavigationView, que de serie vale 320 (NavigationView.idl). 240 se eligió en la " +
-		"ADR 0064 para una ventana de 980; va a la galería de la Tanda A."},
+		"ADR 0064 para una ventana de 980 y **se confirmó en la galería de la Tanda A** frente a 280 y 320 " +
+		"(ADR 0087): a ese ancho WinUI ya habría plegado el panel, que lo abre a partir de 1008."},
 }
 
 // Lo cosechado, por clave. Un recurso puede venir tres veces —una por tema— y, si es

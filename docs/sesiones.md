@@ -5,6 +5,22 @@ dejó aunque se pierda la conversación.
 
 Plantilla al final.
 
+## 2026-12-18 (tarde) — Windows, Tanda A: eligió, y el oro se queda
+
+- **Eligió sobre la galería** (ADR 0087): **el oro se queda** frente al acento de cada Windows, el panel
+  sigue en 240 y la pestaña conserva su relleno. Entran las medidas de WinUI, las cabeceras y la fila
+  elegida como en un `NavigationView`, y el icono de la aplicación en la barra de título.
+- **Escrito en `sistema-windows.css`**: campos y desplegables a 32, la tarjeta de formulario a radio 4,
+  el icono de fila a 16, las cabeceras a 14 en seminegra y la fila elegida sin negrita. El icono de
+  ventana es **marcado nuevo** en `BarraDeTitulo`; los otros tres sistemas lo esconden.
+- El medidor baja de 18 medidas fuera de WinUI a **11**; las que quedan son de las tandas B, C y D.
+- **`windows.spec.ts` mide ya con la letra de las medidas de Segoe** —cierra su ficha de deuda—. Dos
+  pruebas nuevas y tres ampliadas; **ocho mutaciones, rojas las ocho**.
+- **Una prueba nueva esperaba un 24 que nadie había medido** y se cayó con 25: el icono de fila llevaba
+  un píxel a la derecha de la hamburguesa desde siempre. Ahora hacen columna exacta, y la prueba compara
+  una pieza con la otra.
+- **Sin publicar.** Falta la captura de la aplicación de verdad —hay que compilar— y su sí.
+
 ## 2026-12-18 (mediodía) — El rediseño de Windows: el plan y la Entrega 0
 
 - **El cliente pidió repetir en Windows el método de macOS, antes del inglés**, y volver a auditarlo contra

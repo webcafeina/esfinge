@@ -97,6 +97,12 @@ body {
   grid-column: 1 / -1;
 }
 
+/* El icono de ventana lo enseña quien lo lleva en su barra de título, que hoy es
+ * Windows (ADR 0087). Está en el marcado de todos, como la barra. */
+.icono-de-ventana {
+  display: none;
+}
+
 .ventana > .lateral,
 .ventana > .zona {
   grid-row: 2;

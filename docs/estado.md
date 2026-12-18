@@ -44,14 +44,19 @@ contra el sistema de diseño de hoy. El orden ha cambiado: **Windows → GNOME �
   compilar.yml --ref rama -f sonda_de=<pasada ya compilada>` lo hace sin compilar, en dos minutos); la
   simulación se dibuja con una letra de las medidas de Segoe; y el medidor dice qué se aparta de WinUI:
   **18 medidas de 49**.
-- **La Tanda A está esperando su elección** (2026-12-18): la galería de la primera ronda está enseñada
-  —diez candidatas, seis preguntas—. La grande es **el oro frente al color de acento de cada Windows**;
-  las otras, el ancho del panel, las medidas de WinUI, las cabeceras, la pestaña sin relleno y el icono en
-  la barra de título. Se monta con `GALERIA_RONDA=1 make candidatas-windows`; las candidatas viven en
-  `frontend/herramientas/variantes-windows`. **Con lo que elija**: escribirlo en `sistema-windows.css` —y
-  en Go, si elige el acento del sistema: leerlo del registro y medirlo—, reescribir las aserciones de
-  `windows.spec.ts` con la letra nueva, puertas, captura real en GitHub, su sí y la versión.
-- `make comprobar`, en verde sobre la rama. `make e2e`, sin pasar. Impeccable, sin pasar.
+- **La Tanda A está elegida y escrita** (2026-12-18, [ADR 0087](adr/0087-windows-el-marco-y-la-escala.md)),
+  **sin publicar**: el oro se queda, el panel sigue en 240 y la pestaña conserva su relleno; entran las
+  medidas de WinUI (campos y desplegables a 32, la tarjeta a radio 4, el icono de fila a 16), las cabeceras
+  de grupo a 14 en seminegra, la fila elegida sin negrita y **el icono de la aplicación en la barra de
+  título** —marcado nuevo, que los otros tres esconden—. El medidor baja de 18 medidas fuera a **11**, y
+  las que quedan son de las tandas B, C y D o decisiones suyas.
+- **`windows.spec.ts` mide ya con la letra de las medidas de Segoe**, y gana dos pruebas. Ocho mutaciones,
+  rojas las ocho.
+- **Las dos puertas, en verde** (`make comprobar`; `make e2e`, 481 pasadas). **Falta para publicarla**: la captura de la aplicación de verdad en GitHub —hace falta
+  **compilar**, `sonda_de` sólo abre lo ya compilado—, su sí, la versión y su Windows.
+- **Después, la Tanda B: la bóveda.** Con ella van dos cosas que las capturas vieron y no se han decidido:
+  «← Volver» en la barra de título y el antetítulo en versalitas.
+- Impeccable, sin pasar.
 
 ## Lo anterior: la Tanda G, publicada en la 2.93.0 (2026-12-18)
 

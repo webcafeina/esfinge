@@ -139,11 +139,15 @@
  * 3 px sobre un fondo claro no se ve. Fluent tiñe la selección con el color de
  * acento muy diluido y deja que la barra de al lado diga «estás aquí», que es
  * justo lo que hace falta: el oro aparece como relleno —su papel— y la señal la
- * sigue dando algo que se ve. */
+ * sigue dando algo que se ve.
+ *
+ * **Y sin negrita** (ADR 0087): en el `NavigationView` la fila elegida no cambia de
+ * peso; la señalan el fondo y el indicador. Con la negrita, además, el rótulo
+ * cambiaba de ancho al elegirlo. */
 :root[data-sistema="windows"] .lateral nav button[aria-current="page"] {
   background: var(--relleno-tenue);
   color: var(--tinta);
-  font-weight: 600;
+  font-weight: 400;
 }
 
 :root[data-sistema="windows"] .lateral nav button[aria-current="page"] .icono {
@@ -259,6 +263,23 @@
   border-bottom-color: var(--borde-bajo);
 }
 
+/* **32 de alto y 10 de relleno a la izquierda** (ADR 0087): `TextControlThemePadding`
+ * es 10,5,6,6, que con su línea de 20 y el borde da 32. La base los deja en 30 y 12,
+ * que es la medida de macOS, y aquí un campo quedaba dos píxeles más bajo que el
+ * botón de al lado. **Sólo los campos de una línea**: el área de texto tiene su alto.
+ *
+ * El relleno de la derecha no se toca: lo ponen quienes llevan iconos dentro. */
+:where(:root[data-sistema="windows"]) body input[type="text"],
+:where(:root[data-sistema="windows"]) body input[type="email"],
+:where(:root[data-sistema="windows"]) body input[type="password"] {
+  height: var(--alto-control);
+  padding-left: 10px;
+}
+
+:where(:root[data-sistema="windows"]) body textarea {
+  padding-left: 10px;
+}
+
 :root[data-sistema="windows"] input:focus-visible,
 :root[data-sistema="windows"] textarea:focus-visible {
   border-color: var(--filete);
@@ -280,9 +301,12 @@
   box-shadow: none;
 }
 
-/* Las tarjetas de Fluent: radio 8 y un borde de 1 px, sin sombra. */
+/* Las tarjetas de Fluent: un borde de 1 px, sin sombra, **y radio 4** (ADR 0087).
+ * Aquí ponía 8, que es `OverlayCornerRadius`: el radio de lo que flota —diálogos,
+ * menús—. La tarjeta de un formulario es un control y lleva `ControlCornerRadius`,
+ * el mismo que las tarjetas de ajuste, que ya iban a 4. */
 :root[data-sistema="windows"] .grupo {
-  border-radius: var(--radio-grande);
+  border-radius: var(--radio);
   border-width: var(--linea);
 }
 
@@ -499,6 +523,23 @@
 
 /* El nombre de la ventana: 12 px, apagado y pegado a la izquierda, que es lo que
  * dibuja Windows cuando la barra es suya. */
+/* **El icono de la aplicación**, como lo pone el control `TitleBar` (ADR 0087): 16 de
+ * lado (`TitleBarIconMaxHeight`) y 16 de aire detrás (`TitleBarIconMargin`). No es la
+ * marca volviendo al cromo (ADR 0065): es el icono de ventana que lleva cualquier
+ * programa de Windows. Está en el marcado de los cuatro sistemas y sólo se enseña aquí. */
+:root[data-sistema="windows"][data-barra="propia"] .icono-de-ventana {
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-left: 12px;
+  border-radius: 3px;
+}
+
+:root[data-sistema="windows"][data-barra="propia"] .icono-de-ventana + .titulo-ventana {
+  margin-left: 16px;
+}
+
 :root[data-sistema="windows"][data-barra="propia"] .titulo-ventana {
   margin-left: var(--espacio-4);
   font-size: var(--texto-chico);
@@ -610,7 +651,8 @@
 :root[data-sistema="windows"] .segmentado button {
   position: relative;
   height: 32px;
-  padding: 0 10px;
+  /* `SelectorBarItemPadding` es 12,10,12,7 (ADR 0087). */
+  padding: 0 12px;
   border-radius: var(--radio);
 }
 
@@ -687,6 +729,35 @@
 :root[data-sistema="windows"] .lateral nav .icono {
   margin: 0 12px;
   flex: none;
+}
+
+/* **El icono de la fila, a 16** (`NavigationViewItemOnLeftIconBoxHeight`): la base
+ * los deja en 18. **Sólo el primero**: el candado del final de «Personal» es nuestro
+ * y se queda en su tamaño (ADR 0087). **Los dos píxeles que pierde se los devuelve el
+ * margen de detrás**: así el rótulo no se mueve de su columna y el icono cae justo
+ * debajo de la hamburguesa de la barra de título —los dos de 16 y en la misma x—,
+ * que es el centro del panel plegado. Con el de 18 quedaba un píxel a la derecha. */
+:root[data-sistema="windows"] .lateral nav button > .icono:first-child {
+  width: 16px;
+  height: 16px;
+  margin: 0 14px 0 12px;
+}
+
+/* **Las cabeceras de grupo, como `NavigationViewItemHeader`** (ADR 0087): 14 y
+ * seminegra, en el gris del texto secundario. En la base van a 11, que es la
+ * cabecera de una barra lateral de macOS, y aquí se leían como una nota al margen. */
+:root[data-sistema="windows"] .lateral .grupo-lateral {
+  margin: 8px 0 0;
+  padding: 0 16px;
+  height: 36px;
+  line-height: 36px;
+  font-size: var(--texto);
+  font-weight: 600;
+  color: var(--apagado);
+}
+
+:root[data-sistema="windows"] .lateral .grupo-lateral:first-child {
+  margin-top: 0;
 }
 
 :root[data-sistema="windows"] .lateral nav .rotulo {
@@ -859,8 +930,9 @@
 
 /* Los botones de Fluent: relleno de 12, peso normal y una transición corta. El
  * peso venía de la base, donde los botones van en 500 porque es lo de macOS. */
+/* **Once a los lados, no doce**: `ButtonPadding` es 11,5,11,6 (ADR 0087). */
 :where(:root[data-sistema="windows"]) body button {
-  padding: 0 12px;
+  padding: 0 11px;
   font-weight: 400;
   transition: background 0.08s;
 }
@@ -878,6 +950,8 @@
  * triángulo relleno y la de Fluent es un galón fino. Va como imagen de fondo
  * porque un `<select>` no deja dibujar dentro. */
 :where(:root[data-sistema="windows"]) body select {
+  /* `ComboBoxMinHeight`: la base lo deja en 30 (ADR 0087). */
+  height: var(--alto-control);
   appearance: none;
   -webkit-appearance: none;
   padding-right: 32px;

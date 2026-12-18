@@ -157,6 +157,13 @@ No se cambian sin preguntar.
   activa teñida y con su barra de acento debajo—. Las medidas salen de capturas de
   macOS 26 que están en `referencias/` —carpeta ignorada por git—, usando los semáforos como regla:
   miden 12 pt clavados y con eso se saca la escala de cualquier captura.
+  **Y en Windows el acento sigue siendo el oro** (ADR 0087, 2026-12-18): al rediseñar Windows se le
+  puso delante **el color de acento de cada Windows**, con tres muestras y su suelo de contraste, y
+  eligió el oro; el panel a 240 y la pestaña con relleno, también. Lo que entró: las medidas de WinUI
+  —**la tarjeta de formulario lleva radio 4, no 8**, que es de lo que flota—, las cabeceras de grupo y la
+  fila elegida **sin negrita** como en un `NavigationView`, y **el icono de la aplicación en la barra de
+  título**, que no es la marca volviendo al cromo (0065) sino el icono de ventana de cualquier programa
+  de Windows. Las candidatas del acento se quedan en `frontend/herramientas/variantes-windows`.
 - **Y desde el 2026-11-30 KDE tiene la suya** (ADR 0074), que cierra la nativización: hasta entonces
   Plasma veía el aspecto de GNOME. Lo que hay que saber sin abrir la ficha: **KDE no es un sistema,
   es un escritorio sobre Linux**, así que su hoja **refina a la de GNOME** y se importa después —lo
@@ -3019,9 +3026,8 @@ así, y sobre ellas se decidió qué cabía. Las capturas, las candidatas y el m
 lanza con `--font-render-hinting=none`** cuando se retrata Windows (`playwright.config.ts`): el Chromium sin
 pantalla encaja cada letra en píxeles enteros y con Selawik eso abría huecos dentro de las palabras —«Esf
 inge», «Herramient as»—; `text-rendering: geometricPrecision` no lo arregla, se probó. Sólo ahí: las medidas
-de la puerta están tomadas con el ajuste puesto. Dos cosas que quedan: las
-pruebas de `windows.spec.ts` siguen con DejaVu (en `deuda.md`), y **macOS tiene el mismo problema sin
-medir**. La regla: **una simulación es fiel en lo que el CSS decide y no en lo que pone la máquina** — la
+de la puerta están tomadas con el ajuste puesto. `windows.spec.ts` la lleva desde la Tanda A (ADR 0087); **macOS tiene el mismo problema sin
+medir** y sin letra que lo sustituya. La regla: **una simulación es fiel en lo que el CSS decide y no en lo que pone la máquina** — la
 letra, el suavizado, las barras de desplazamiento—, y eso se mide una vez contra el sistema de verdad.
 
 **A la ventana de Wails no se le puede abrir el puerto de depuración, y es a propósito.** (2026-12-18.)

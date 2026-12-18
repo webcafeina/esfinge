@@ -1811,6 +1811,12 @@ export function BarraDeTitulo({
       {/* El nombre de la ventana, que es lo que dibujaría el sistema si no lo
           dibujáramos nosotros. No es la marca volviendo al cromo (ADR 0065): es
           el título de la ventana, y en Windows lo lleva cualquier aplicación. */}
+      {/* **El icono de la aplicación, delante del nombre** (ADR 0087), que es donde
+          lo pone el `TitleBar` de Windows 11. Decorativo: el nombre va escrito al
+          lado. Va en el marcado de los cuatro sistemas y lo enseña la hoja de quien
+          lo lleve —hoy, Windows—. `draggable` apagado, o arrastrar la ventana por
+          aquí arrastraría la imagen. */}
+      <img className="icono-de-ventana" src="/favicon.png" alt="" draggable={false} />
       <span className="titulo-ventana">Esfinge</span>
 
       <div className="botones-ventana">

@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { ICONOS_FLUENT } from "../src/iconos-fluent";
+import { conLaLetraDeWindows, laLetraDeWindowsEstaPuesta } from "./letra-de-windows";
 
 /**
  * El aspecto de Windows 11 (ADR 0064), medido.
@@ -92,9 +93,15 @@ async function enWindows(page: Page) {
   // Sin animaciones: medir a mitad de una transición da números que no son de
   // nadie. Es la misma razón por la que las capturas esperan antes de retratar.
   await page.emulateMedia({ reducedMotion: "reduce" });
+  // **Con la letra de las medidas de Segoe** (ADR 0086). Sin ella esto se medía con
+  // la de esta máquina, que es hasta un 28 % más ancha: todo lo que aquí dice «cabe»
+  // o «no se parte» lo decía de una ventana que no existe. Y se afirma que está
+  // puesta, porque una familia sin cargar cae en la de la máquina sin avisar.
+  await conLaLetraDeWindows(page);
   await page.goto(WINDOWS);
   await expect(page.locator("html")).toHaveAttribute("data-sistema", "windows");
   await expect(page.locator(".lateral")).toBeVisible();
+  expect(await laLetraDeWindowsEstaPuesta(page), "la letra de Windows no se ha cargado").toBe(true);
 }
 
 test("la escala de Fluent: cuerpo de 14 con interlineado de 20", async ({ page }) => {
@@ -122,9 +129,18 @@ test("los controles y los radios son los de WinUI", async ({ page }) => {
   expect(await alto(boton)).toBe(32);
   expect(await boton.evaluate((b) => getComputedStyle(b).borderRadius)).toBe("4px");
 
-  // La tarjeta redondea a 8, no a los 14 de macOS.
+  // **La tarjeta redondea a 4** (ADR 0087): es un control y lleva el radio de los
+  // controles. Aquí ponía 8, que en WinUI es el radio de lo que flota.
   const grupo = page.locator(".contenido .grupo:visible").first();
-  expect(await grupo.evaluate((g) => getComputedStyle(g).borderRadius)).toBe("8px");
+  expect(await grupo.evaluate((g) => getComputedStyle(g).borderRadius)).toBe("4px");
+
+  // **El campo mide lo que el botón de al lado**, 32, y arranca a 10 del borde. En
+  // la base son 30 y 12, que es la medida de macOS: se afirma la relación —campo
+  // contra botón— y el relleno, que es lo que `TextControlThemePadding` dice.
+  const campo = page.locator('.contenido input[type="password"]:visible').first();
+  expect(await alto(campo), "el campo no mide lo que el botón").toBe(await alto(boton));
+  expect(await campo.evaluate((c) => getComputedStyle(c).paddingLeft)).toBe("10px");
+  expect(await boton.evaluate((b) => getComputedStyle(b).paddingLeft)).toBe("11px");
 
   // El NavigationView abierto: 240 de ancho y **filas de 36**, que es la medida
   // de Fluent. Antes eran 40, de cuando la barra lateral de Windows era la de
@@ -156,6 +172,56 @@ test("la fila activa se tiñe del acento y lleva su barra al lado", async ({ pag
   expect(barra.ancho).toBe("3px");
   expect(barra.alto).toBe("16px");
   expect(barra.color).toBe(await variable(page, "--acento"));
+
+  // **Y no cambia de peso** (ADR 0087): en el `NavigationView` la fila elegida la
+  // señalan el fondo y el indicador. Se compara con una fila sin elegir, que es la
+  // relación que se vigila, y no con un número.
+  const otra = page.locator('.lateral nav button:not([aria-current="page"])').first();
+  const peso = (l: Locator) => l.evaluate((e) => getComputedStyle(e).fontWeight);
+  expect(await peso(activa), "la fila elegida va en otro peso que las demás").toBe(await peso(otra));
+});
+
+test("las cabeceras de grupo son las de un NavigationView, y el icono de fila mide 16", async ({
+  page,
+}) => {
+  await enWindows(page);
+
+  // 14 y seminegra (`NavigationViewItemHeaderTextStyle`), del alto de una fila. En la
+  // base van a 11, que es la cabecera de una barra lateral de macOS.
+  const cabeceras = page.locator(".lateral .grupo-lateral:visible");
+  expect(await cabeceras.count(), "no hay cabeceras de grupo que medir").toBeGreaterThanOrEqual(2);
+  const fila = page.locator(".lateral nav button").first();
+  for (const c of await cabeceras.all()) {
+    const letra = await c.evaluate((e) => {
+      const s = getComputedStyle(e);
+      return { tamano: s.fontSize, peso: s.fontWeight };
+    });
+    expect(letra).toEqual({ tamano: "14px", peso: "600" });
+    expect(await alto(c), "la cabecera no mide lo que una fila").toBe(await alto(fila));
+  }
+
+  // El icono de la fila: 16 (`NavigationViewItemOnLeftIconBoxHeight`). **El primero
+  // de cada fila y no todos**: el candado del final de «Personal» es nuestro.
+  const iconos = page.locator(".lateral nav button > .icono:first-child:visible");
+  expect(await iconos.count()).toBeGreaterThanOrEqual(5);
+  for (const i of await iconos.all()) {
+    expect(await ancho(i)).toBe(16);
+    expect(await alto(i)).toBe(16);
+  }
+
+  // **Y hace columna con la hamburguesa de la barra de título**: los dos miden 16 y
+  // caen en la misma x, que es el centro del panel plegado —ahí son lo único que se
+  // ve—. Con el icono de 18 quedaba un píxel a la derecha. Se compara una pieza con
+  // la otra, no con un número: ya se cayó una vez por esperar 24 sin medirlo.
+  const centroDe = (l: Locator) => l.evaluate((e) => {
+    const c = e.getBoundingClientRect();
+    return c.left + c.width / 2;
+  });
+  const hamburguesa = page.locator(".barra-titulo .boton-menu svg");
+  expect(
+    await centroDe(iconos.first()),
+    "el icono de la fila no hace columna con el botón de plegar",
+  ).toBe(await centroDe(hamburguesa));
 });
 
 test("los iconos son los de Fluent, no los dibujados de la casa", async ({ page }) => {
@@ -331,6 +397,19 @@ test("la ventana lleva su propia barra de título, con los tres botones del sist
   const titulo = (await barra.locator(".titulo-ventana").boundingBox())!;
   expect((await cerrar.boundingBox())!.x).toBeGreaterThan(titulo.x + titulo.width);
 
+  // **El icono de la aplicación, entre el botón de plegar y el nombre** (ADR 0087),
+  // que es donde lo pone el `TitleBar` de Windows 11: 16 de lado y 16 de aire detrás.
+  // Se espera a que la imagen haya cargado: sin eso se mediría una caja vacía.
+  const icono = barra.locator(".icono-de-ventana");
+  await expect(icono).toBeVisible();
+  expect(await icono.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+  const cajaIcono = (await icono.boundingBox())!;
+  expect(cajaIcono.width).toBe(16);
+  expect(cajaIcono.height).toBe(16);
+  const plegar = (await barra.locator(".boton-menu").boundingBox())!;
+  expect(cajaIcono.x, "el icono no va detrás del botón de plegar").toBeGreaterThanOrEqual(plegar.x + plegar.width);
+  expect(titulo.x - (cajaIcono.x + cajaIcono.width), "el nombre no deja 16 tras el icono").toBe(16);
+
   // **Y por dónde se agarra la ventana**, que sin esto se queda clavada en la
   // pantalla. La propiedad se hereda, así que lo que hay que comprobar es que los
   // botones estén desmarcados: si no, pulsar «Cerrar» arrastraría.
@@ -458,4 +537,18 @@ test("el panel se pliega, se despliega, y con la ventana estrecha sale encima", 
   // Y elegir algo lo cierra: dejarlo abierto escondería lo que se acaba de pedir.
   await panel.getByRole("button", { name: "Generar", exact: true }).click();
   await expect(ventana).toHaveAttribute("data-panel", "compacto");
+});
+
+test("el icono de ventana está en el marcado de todos y sólo lo enseña Windows", async ({ page }) => {
+  // Es marcado nuevo en `BarraDeTitulo` (ADR 0087) y la regla de la casa es que el
+  // marcado sea el mismo en los cuatro: lo esconde la hoja base y lo enciende la de
+  // quien lo lleva. **Se afirma que está y que no se ve** —un `toBeHidden` a secas
+  // pasa también cuando el elemento no existe, que sería otra cosa—.
+  for (const aspecto of ["/?sistema=darwin", "/?sistema=linux&escritorio=gnome", "/?sistema=linux&escritorio=kde", "/?sistema=base"]) {
+    await page.goto(aspecto);
+    await expect(page.locator(".lateral")).toBeVisible();
+    const icono = page.locator(".icono-de-ventana");
+    await expect(icono, `${aspecto}: el icono no está en el marcado`).toHaveCount(1);
+    await expect(icono, `${aspecto}: el icono de ventana se ve`).toBeHidden();
+  }
 });
