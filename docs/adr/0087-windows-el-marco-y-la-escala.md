@@ -1,6 +1,6 @@
 # ADR 0087 · Windows, Tanda A: el marco y la escala, con el oro
 
-**Fecha:** 2026-12-18 · **Estado:** aceptada
+**Fecha:** 2026-12-18 · **Estado:** aceptada; publicada en la 2.94.0
 
 ## Contexto
 

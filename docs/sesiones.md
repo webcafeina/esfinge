@@ -19,7 +19,9 @@ Plantilla al final.
 - **Una prueba nueva esperaba un 24 que nadie había medido** y se cayó con 25: el icono de fila llevaba
   un píxel a la derecha de la hamburguesa desde siempre. Ahora hacen columna exacta, y la prueba compara
   una pieza con la otra.
-- **Sin publicar.** Falta la captura de la aplicación de verdad —hay que compilar— y su sí.
+- **Vista en un Windows 11 de GitHub**, compilada de la rama y recorrida, y enseñada con el antes al lado.
+- **Publicada en la 2.94.0 con su sí**: `windows-0` junta en `main`, los 37 ficheros, el VPS al día leyendo
+  la bóveda de Tempero, Chocolatey subido y winget con su PR sin `Needs-CLA`. **Falta su Windows.**
 
 ## 2026-12-18 (mediodía) — El rediseño de Windows: el plan y la Entrega 0
 

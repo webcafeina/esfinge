@@ -38,21 +38,23 @@ contra el sistema de diseño de hoy. El orden ha cambiado: **Windows → GNOME �
   [ADR 0086](adr/0086-el-metodo-en-windows.md). Lo decidió con ocho preguntas delante: mismo marcado, se
   puede replantear todo lo visual **y también el acento**, una versión por tanda con su sí, y lo nativo
   —materiales y menú de Snap— al final.
-- **Rama `windows-0`**, sin juntar. Nada de esto cambia la aplicación todavía: son instrumentos.
+- ~~**Rama `windows-0`**, sin juntar.~~ Junta en `main` con la 2.94.0. La Tanda B empieza en rama nueva.
 - **La Entrega 0 está hecha**: las medidas salen del fuente de WinUI con su guarda; «Compilar» abre la
   aplicación en Windows, la recorre por accesibilidad y la retrata en claro y en oscuro (`gh workflow run
   compilar.yml --ref rama -f sonda_de=<pasada ya compilada>` lo hace sin compilar, en dos minutos); la
   simulación se dibuja con una letra de las medidas de Segoe; y el medidor dice qué se aparta de WinUI:
   **18 medidas de 49**.
-- **La Tanda A está elegida y escrita** (2026-12-18, [ADR 0087](adr/0087-windows-el-marco-y-la-escala.md)),
-  **sin publicar**: el oro se queda, el panel sigue en 240 y la pestaña conserva su relleno; entran las
+- **La Tanda A está publicada en la 2.94.0** (2026-12-18, [ADR 0087](adr/0087-windows-el-marco-y-la-escala.md)),
+  con su sí: el oro se queda, el panel sigue en 240 y la pestaña conserva su relleno; entran las
   medidas de WinUI (campos y desplegables a 32, la tarjeta a radio 4, el icono de fila a 16), las cabeceras
   de grupo a 14 en seminegra, la fila elegida sin negrita y **el icono de la aplicación en la barra de
   título** —marcado nuevo, que los otros tres esconden—. El medidor baja de 18 medidas fuera a **11**, y
   las que quedan son de las tandas B, C y D o decisiones suyas.
 - **`windows.spec.ts` mide ya con la letra de las medidas de Segoe**, y gana dos pruebas. Ocho mutaciones,
   rojas las ocho.
-- **Las dos puertas, en verde** (`make comprobar`; `make e2e`, 481 pasadas). **Y vista en un Windows 11 de GitHub**, compilada de la rama (pasada 50291863450). **Falta para publicarla: su sí.** Después, su Windows.
+- **Las dos puertas, en verde** (`make comprobar`; `make e2e`, 481 pasadas). **Y vista en un Windows 11 de GitHub**, compilada de la rama (pasada 50291863450). **Publicada con su sí**: los 37 ficheros en la publicación, el VPS en
+  la 2.94.0 leyendo la bóveda de Tempero, Chocolatey subido y el PR de winget abierto y sin `Needs-CLA`.
+  `windows-0` está junta en `main`. **Falta que la vea en su Windows**, que es lo que cierra la tanda.
 - **Después, la Tanda B: la bóveda.** Con ella van dos cosas que las capturas vieron y no se han decidido:
   «← Volver» en la barra de título y el antetítulo en versalitas.
 - Impeccable, sin pasar.
