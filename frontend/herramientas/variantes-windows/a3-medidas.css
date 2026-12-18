@@ -1,0 +1,35 @@
+/* Lo que el medidor da por fuera y es del marco y de la escala: sólo números, cada uno
+ * con el recurso de WinUI del que sale. Nada de esto cambia dónde va una cosa. */
+
+/* `ButtonPadding` 11,5,11,6: once a los lados, no doce. */
+:where(:root[data-sistema="windows"]) body button {
+  padding: 0 11px;
+}
+
+/* `TextControlThemePadding` 10,5,6,6 más su línea de 20 y el borde: 32 de alto. */
+:where(:root[data-sistema="windows"]) body input:not([type="checkbox"]):not([type="range"]):not([type="radio"]) {
+  height: 32px;
+  padding-left: 10px;
+}
+
+/* `ComboBoxMinHeight` 32: el desplegable de Ajustes medía 30. */
+:where(:root[data-sistema="windows"]) body select {
+  height: 32px;
+}
+
+/* `SelectorBarItemPadding` 12,10,12,7. */
+:root[data-sistema="windows"] .segmentado button {
+  padding: 0 12px;
+}
+
+/* `NavigationViewItemOnLeftIconBoxHeight` 16: había iconos de 18 y de 14. */
+:root[data-sistema="windows"] .lateral nav .icono {
+  width: 16px;
+  height: 16px;
+}
+
+/* `ControlCornerRadius` 4: la tarjeta de un formulario es un control, no una capa.
+ * El 8 (`OverlayCornerRadius`) es de lo que flota: diálogos y menús. */
+:root[data-sistema="windows"] .grupo {
+  border-radius: 4px;
+}

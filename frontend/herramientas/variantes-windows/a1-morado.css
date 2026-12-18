@@ -1,0 +1,23 @@
+/* Muestra: un morado de la paleta de Windows (#744da9), con los tonos aproximados. Lo que aquí va escrito a mano, en la aplicación lo daría Windows. */
+:root[data-sistema="windows"] {
+  --ac-relleno: #644291;
+  --ac-vivo: #74559c;
+  --ac-sobre: #ffffff;
+  --ac-linea: #644291;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-sistema="windows"]:not([data-tema="claro"]) {
+    --ac-relleno: #b39dd0;
+    --ac-vivo: #a590bf;
+    --ac-sobre: #000000;
+    --ac-linea: #b39dd0;
+  }
+}
+
+:root[data-sistema="windows"][data-tema="oscuro"] {
+  --ac-relleno: #b39dd0;
+  --ac-vivo: #a590bf;
+  --ac-sobre: #000000;
+  --ac-linea: #b39dd0;
+}

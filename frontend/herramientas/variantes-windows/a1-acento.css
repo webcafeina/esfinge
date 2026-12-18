@@ -1,0 +1,55 @@
+/* El acento de Windows, con la gramática de WinUI. **Pieza**: no trae color; el color
+ * lo pone la hoja de cada muestra (`a1-azul`, `a1-morado`, `a1-amarillo`) con cuatro
+ * variables, que es lo que en la aplicación le daría Go leyendo el acento del sistema.
+ *
+ *   --ac-relleno   donde el acento rellena: botón de acción, interruptor, deslizador
+ *   --ac-vivo      ese relleno al pasar por encima (WinUI: el mismo al 90 %)
+ *   --ac-sobre     lo que se escribe encima: blanco o piedra, **el que más contraste dé**
+ *   --ac-linea     donde el acento es una línea: el indicador, la marca de la pestaña y
+ *                  el subrayado del campo enfocado. **Si no llega a 3:1 contra el fondo,
+ *                  es la tinta**, que es exactamente lo que le pasa al oro hoy.
+ *
+ * Las tres reglas de tema van enteras, como las escribe `GenerarCSS`: el valor claro,
+ * el oscuro dentro de su media query y el oscuro otra vez para cuando se fuerza. */
+:root[data-sistema="windows"] {
+  --relleno: var(--ac-relleno);
+  --relleno-vivo: var(--ac-vivo);
+  --sobre-acento: var(--ac-sobre);
+  /* `SubtleFillColorSecondary`: en WinUI lo elegido es un gris casi invisible, no un
+   * tinte del acento. Quien dice «estás aquí» es el indicador. */
+  --relleno-tenue: rgb(0 0 0 / 0.035);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-sistema="windows"]:not([data-tema="claro"]) {
+    --relleno: var(--ac-relleno);
+    --relleno-vivo: var(--ac-vivo);
+    --sobre-acento: var(--ac-sobre);
+    --relleno-tenue: rgb(255 255 255 / 0.06);
+  }
+}
+
+:root[data-sistema="windows"][data-tema="oscuro"] {
+  --relleno: var(--ac-relleno);
+  --relleno-vivo: var(--ac-vivo);
+  --sobre-acento: var(--ac-sobre);
+  --relleno-tenue: rgb(255 255 255 / 0.06);
+}
+
+/* El indicador de la fila elegida y la marca de la pestaña: `AccentFillColorDefault`. */
+:root[data-sistema="windows"] .lateral nav button[aria-current="page"]::before,
+:root[data-sistema="windows"] .segmentado button[aria-selected="true"]::after {
+  background: var(--ac-linea);
+}
+
+/* El campo enfocado: la línea de abajo del acento, que es lo más reconocible de un
+ * campo de Windows 11. **El anillo de foco de los botones no cambia**: en WinUI es
+ * negro o blanco (`FocusStrokeColorOuter`), nunca del acento. */
+:root[data-sistema="windows"] input:focus-visible,
+:root[data-sistema="windows"] textarea:focus-visible {
+  border-bottom-color: var(--ac-linea);
+  box-shadow: inset 0 -1px 0 var(--ac-linea);
+}
+
+/* El pomo del deslizador lleva el acento dentro: con el relleno basta, sale de la
+ * variable. Y el botón de acción conserva su canto, que es un negro translúcido. */

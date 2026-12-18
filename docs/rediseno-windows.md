@@ -30,11 +30,75 @@
 
 ## Entrega 0 · Antes de tocar un píxel
 
-1. **La tabla de medidas de Windows** en `internal/tema`, con su guarda, como la de macOS.
-2. **El arnés para Windows**: catálogo de pantallas, «hoy» y candidatas por el mismo camino, a 980 y a 760, con texto largo.
-3. **«Arranca · Windows» en Compilar**: abrir la aplicación en el Windows 11 de GitHub y guardar capturas. Hay que probar si se deja; si no, se le dice y queda su máquina.
-4. **La auditoría**: cada pantalla medida contra la tabla, con lo que se aparta en rojo. Impeccable como una voz más, con sus vetos.
-5. Ficha del método (ADR) y deudas que salgan.
+**Hecha el 2026-12-18.** Lo que salió está en la [ADR 0086](adr/0086-el-metodo-en-windows.md).
+
+1. ~~**La tabla de medidas de Windows** en `internal/tema`, con su guarda, como la de macOS.~~ Cosechada del fuente de WinUI, con `TestLasMedidasDeWindowsSalenDeWinUI`.
+2. ~~**El arnés para Windows**: catálogo de pantallas, «hoy» y candidatas por el mismo camino, a 980 y a 760, con texto largo.~~ `make candidatas-windows` y `make galeria-windows`, con una letra de las medidas de Segoe.
+3. ~~**«Arranca · Windows» en Compilar**: abrir la aplicación en el Windows 11 de GitHub y guardar capturas.~~ **Se deja**: la abre, la recorre por accesibilidad y la retrata, en claro y en oscuro.
+4. ~~**La auditoría**: cada pantalla medida contra la tabla, con lo que se aparta en rojo.~~ Abajo. **Impeccable no se ha pasado todavía**: va con la galería de la Tanda A, sobre la ventana ya pintada.
+5. ~~Ficha del método (ADR) y deudas que salgan.~~
+
+## La auditoría de partida (2026-12-18)
+
+Dos fuentes, y dicen cosas distintas: **el medidor** compara cada pieza con las tablas de WinUI
+(`make medir-windows`; el informe entero queda en `frontend/capturas/auditoria-windows.md`), y **las
+capturas de la aplicación de verdad** en un Windows 11 de GitHub enseñan lo que una medida no dice.
+
+### Lo que el medidor da por fuera: 18 medidas de 49
+
+| Pieza | Mide | WinUI | De dónde sale | Tanda |
+|---|---|---|---|---|
+| Panel de navegación, ancho | 240 | 320 | `OpenPaneLength` | A |
+| Icono de la fila de navegación | 18 y 14 | 16 | `NavigationViewItemOnLeftIconBoxHeight` | A |
+| Botón, relleno a los lados | 12 | 11 | `ButtonPadding` | A |
+| Campo de texto, alto | 30 | 32 | `TextControlThemePadding` más su línea | A |
+| Campo de texto, relleno izquierdo | 12 | 10 | `TextControlThemePadding` | A |
+| Desplegable de Ajustes, alto | 30 | 32 | `ComboBoxMinHeight` | A |
+| Pestaña, relleno a los lados | 10 | 12 | `SelectorBarItemPadding` | A |
+| Tarjeta de formulario (`.grupo`), radio | 8 | 4 | `ControlCornerRadius` | A |
+| Deslizador, alto | 20 | 32 | `SliderHorizontalHeight` | C |
+| Botones de la ficha: alto 24, sin borde ni relleno | — | 32, 1, 11 | `ButtonPadding` | B |
+| Fila de la lista, radio | 0 | 4 | `ListViewItemCornerRadius` | B |
+| Tarjeta de ajuste, relleno | 12 y 16 | 16 | `SettingsCardPadding` | D |
+| Aviso, alto mínimo | 20 y 40 | 48 | `InfoBarMinHeight` | D |
+| Aviso, radio | 0 | 4 | `ControlCornerRadius` | D |
+
+**La casilla no se ha medido**: no sale en ninguna de las pantallas que el medidor recorre.
+
+Lo que cuadra: la barra de título (48, la alta), el botón de plegar (40), la fila de navegación (36,
+radio 4, letra 14), el indicador de la fila elegida (3 × 16, radio 2), el título de la página (28), el
+interruptor (40 × 20, pomo de 12), la marca de la pestaña (3) y la tarjeta de ajuste (mínimo 68, radio
+4, descripción a 12).
+
+### Lo que enseñan las capturas reales, y una medida no
+
+1. **La fila elegida va teñida de oro.** En WinUI es un gris muy leve (`SubtleFillColorSecondary`,
+   negro al 3,5 %) y **lo único con color es el indicador**, que aquí va en tinta. Es la decisión del
+   acento, entera.
+2. **La pestaña elegida lleva relleno y marca**, las dos cosas. En la `SelectorBar` de WinUI sólo hay
+   marca: es decir lo mismo dos veces.
+3. **Las cabeceras de grupo van a 12 y en gris.** `NavigationViewItemHeader` es de 14 y seminegra.
+4. **La barra de título no lleva el icono de la aplicación.** El control `TitleBar` lo pone, de 16,
+   antes del nombre. Choca con la ADR 0065 —que quitó la marca de la barra lateral— sólo en apariencia:
+   aquello era un lockup y esto es el icono de ventana que lleva cualquier aplicación de Windows.
+5. **«← Volver» es un botón del contenido con una flecha escrita.** En Windows 11 el botón de atrás va
+   en la barra de título, antes del de plegar.
+6. **Los avisos no son un `InfoBar`.** Unos son texto suelto con un triángulo y otros una tarjeta con
+   una barra de color a la izquierda; el de WinUI es una banda de 48 con fondo teñido según la gravedad,
+   borde, radio 4 e icono, **y sin barra lateral**. La ADR 0064 daba esa barra por suya.
+7. **La barra lateral se ve plana.** La ventana se pide translúcida y en la captura no hay material
+   detrás. Puede que no lo haya o que la captura no lo retrate: es de la Tanda G.
+8. **El antetítulo «BÓVEDA» en versalitas** no es de Windows; allí eso lo dice una ruta de migas.
+9. **La ficha no se ha vestido**: las acciones de arriba son tres botones sueltos, y los de ver y
+   copiar van sin marco. Es lo que macOS estrenó en la Tanda B y aquí sale tal cual.
+
+Lo que va bien y conviene no romper: la capa del contenido con su esquina redondeada sobre el fondo de
+la ventana, los tres botones de la ventana, el título a 28, el interruptor y la tarjeta de ajuste.
+
+### Lo que la simulación no decía bien
+
+Los textos. Con la letra de esta máquina salían hasta un 28 % más anchos que en Windows; con Selawik,
+un 5 %. Todo lo que se decidió en noviembre sobre qué cabía se decidió con el primer error.
 
 ## Las tandas
 
@@ -64,7 +128,7 @@ Cada una: auditar → galería → elige → escribir → puertas → publicar �
 
 ## Lo que no sé todavía
 
-- Si GitHub deja capturar la ventana en su Windows 11.
+- ~~Si GitHub deja capturar la ventana en su Windows 11.~~ Sí, y recorrerla también (2026-12-18).
 - Si el acento del sistema cumple contraste con cualquier color que alguien elija: habrá que poner un suelo.
 - Si el menú de Snap sale con Wails v2. WebView2 trae una vía nueva que hay que probar.
 - Cuánto tardará: no tengo base para decirlo hasta acabar la Entrega 0.

@@ -5,6 +5,32 @@ dejó aunque se pierda la conversación.
 
 Plantilla al final.
 
+## 2026-12-18 (mediodía) — El rediseño de Windows: el plan y la Entrega 0
+
+- **El cliente pidió repetir en Windows el método de macOS, antes del inglés**, y volver a auditarlo contra
+  el sistema de hoy. Ocho preguntas contestadas: mismo marcado, todo lo visual se puede replantear **y el
+  acento también**, una versión por tanda, lo nativo al final, y después GNOME y KDE. Plan en
+  `docs/rediseno-windows.md`, método en la ADR 0086. Rama `windows-0`.
+- **Las medidas salen del fuente de WinUI**: 3.752 recursos cosechados con su revisión
+  (`herramientas/medidas-winui`), y una guarda que ata cada token de la hoja a su recurso. Mutada tres
+  veces, roja las tres.
+- **La aplicación de verdad se abre, se recorre y se retrata en un Windows 11 de GitHub.** «Compilar» gana
+  `sonda_de`, que baja las aplicaciones de una pasada anterior y no compila. Cinco sondas para llegar: la
+  bienvenida de Windows tapaba la pantalla, el menú Inicio después, y `FindWindow` no encontraba nada
+  porque PowerShell convierte `$null` en cadena vacía.
+- **El puerto de depuración no se puede abrir**: el cargador de WebView2 de Wails lo bloquea a propósito.
+  Se recorre por UI Automation, que funciona —y React se entera de lo que se escribe por ahí—.
+- **La simulación de Windows llevaba una letra hasta un 28 % más ancha.** Medido contra la captura real.
+  Ahora se dibuja con Selawik, sólo en la página de la prueba.
+- **La auditoría**: 18 medidas fuera de WinUI de 49, y nueve cosas que sólo enseña la captura real —la
+  fila elegida teñida, la pestaña dicha dos veces, los avisos que no son un `InfoBar`—.
+- El arnés de galerías sirve ya a los dos sistemas. El recorrido de capturas llevaba escrito el botón de
+  plegar de macOS y se caía con Windows.
+- **Empezada la Tanda A**: diez candidatas escritas —el acento del sistema con tres muestras y su suelo de
+  contraste, el panel, las medidas, las cabeceras, la pestaña y el icono de ventana—. Falta su galería y
+  que elija.
+- **Sin pasar**: `make comprobar` y `make e2e` sobre la rama.
+
 ## 2026-12-18 (mañana) — La Tanda G, vista en macOS 26 y publicada en la 2.93.0
 
 - **El vidrio se enciende en macOS 26 y se ve**: la máquina de GitHub contesta `1` y, ampliando el mismo recorte

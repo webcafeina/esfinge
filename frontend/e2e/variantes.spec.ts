@@ -220,6 +220,41 @@ test.describe("Variantes", () => {
                 c.marginTop,
                 c.order,
                 c.color,
+                // **Lo que toca una candidata de escala** (Windows, ADR 0086): el radio,
+                // la letra, el relleno de los lados y el alto que se declara. Ninguna
+                // cambia sola; el alto y el ancho *medidos* sí —una cuenta atrás mueve
+                // el ancho de su texto—, y por eso no entran.
+                c.borderTopLeftRadius,
+                c.fontSize,
+                c.fontWeight,
+                c.paddingLeft,
+                c.minHeight,
+                c.borderTopColor,
+              ].join("|"),
+            );
+          }
+          // **Y el marco, que hasta Windows no lo pintaba ninguna candidata de sólo
+          // hoja.** En macOS las del marco traían guion —movían filas—, así que las
+          // delataba la firma del DOM; una que ensancha el panel o cambia cómo se
+          // pinta la fila elegida no mueve ni un elemento, y sin esto salía por «no ha
+          // hecho nada» con el trabajo hecho. Aquí sí entra el tamaño: en el marco no
+          // hay nada que cambie solo.
+          for (const e of Array.from(
+            document.querySelectorAll(".lateral, .lateral *, .barra-titulo, .barra-titulo *, .herramientas, .herramientas *, .zona"),
+          )) {
+            const c = getComputedStyle(e);
+            const antes = getComputedStyle(e, "::before");
+            piezas.push(
+              [
+                c.width,
+                c.height,
+                c.backgroundColor,
+                c.color,
+                c.borderTopLeftRadius,
+                c.fontSize,
+                c.fontWeight,
+                c.paddingLeft,
+                antes.backgroundColor,
               ].join("|"),
             );
           }
@@ -274,8 +309,10 @@ test.describe("Variantes", () => {
         // `readFileSync` de un fichero que no existe tumbaría la pasada entera.
         const guiones = piezasDe(variante).filter((p) => existsSync(join(DONDE, `${p}.js`)));
         if (guiones.length) {
+          // Las ayudas comunes son de cada carpeta: la de Windows no tiene por qué
+          // traer las tres de macOS, y leer una que no existe tumbaría la pasada.
           for (const ayuda of ["comun.js", "comun-b.js", "comun-d.js"]) {
-            await page.addScriptTag({ content: envuelto(ayuda) });
+            if (existsSync(join(DONDE, ayuda))) await page.addScriptTag({ content: envuelto(ayuda) });
           }
           for (const p of guiones) await page.addScriptTag({ content: envuelto(`${p}.js`) });
         }

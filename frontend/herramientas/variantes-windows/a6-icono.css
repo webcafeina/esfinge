@@ -1,0 +1,13 @@
+/* El icono de la aplicación en la barra de título, como lo pone el control `TitleBar`:
+ * 16 de lado (`TitleBarIconMaxHeight`) y 16 de aire detrás (`TitleBarIconMargin`). */
+.icono-de-ventana {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-left: 12px;
+  border-radius: 3px;
+}
+
+:root[data-sistema="windows"][data-barra="propia"] .icono-de-ventana + .titulo-ventana {
+  margin-left: 16px;
+}

@@ -1,0 +1,14 @@
+/* La pestaña elegida como en la `SelectorBar`: **sin relleno**
+ * (`SelectorBarItemBackgroundSelected` es transparente). Lo elegido lo dicen la marca
+ * de debajo y la tinta; las demás van en el gris del texto secundario. */
+:root[data-sistema="windows"] .segmentado button[aria-selected="true"] {
+  background: transparent;
+}
+
+:root[data-sistema="windows"] .segmentado button:not([aria-selected="true"]) {
+  color: var(--apagado);
+}
+
+:root[data-sistema="windows"] .segmentado button:not([aria-selected="true"]):hover {
+  color: var(--tinta);
+}

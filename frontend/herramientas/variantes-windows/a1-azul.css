@@ -1,0 +1,23 @@
+/* Muestra: el azul con el que viene Windows 11 (#0078d4). Lo que aquí va escrito a mano, en la aplicación lo daría Windows. */
+:root[data-sistema="windows"] {
+  --ac-relleno: #0067c0;
+  --ac-vivo: #1a76c6;
+  --ac-sobre: #ffffff;
+  --ac-linea: #0067c0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-sistema="windows"]:not([data-tema="claro"]) {
+    --ac-relleno: #4cc2ff;
+    --ac-vivo: #48b2e9;
+    --ac-sobre: #000000;
+    --ac-linea: #4cc2ff;
+  }
+}
+
+:root[data-sistema="windows"][data-tema="oscuro"] {
+  --ac-relleno: #4cc2ff;
+  --ac-vivo: #48b2e9;
+  --ac-sobre: #000000;
+  --ac-linea: #4cc2ff;
+}

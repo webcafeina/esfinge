@@ -111,6 +111,12 @@ que arranca lo dice «Compilar»**: abre la aplicación en macOS 15 y en macOS 2
 y deja su rastro y una captura en los artefactos `arranque-macos-*`. `gh workflow run compilar.yml --ref rama`
 sirve para una rama sin tocar `main`.
 
+**Y desde el 2026-12-18 también en Windows, y recorrida** (ADR 0086): «Arranca · Windows» la abre en un
+Windows 11 de GitHub, **pulsa cada pantalla por UI Automation** —crea la bóveda, guarda una entrada, abre su
+ficha— y la retrata en claro y en oscuro (`herramientas/arranca-en-windows.ps1`, artefacto
+`arranque-windows-arm64`). Con `-f sonda_de=<pasada que ya compiló>` **no compila nada**: baja sus
+aplicaciones y las abre, en dos minutos. La de `amd64` es un Windows Server y sólo abre y retrata.
+
 ## Decisiones tomadas con el cliente
 
 No se cambian sin preguntar.
@@ -3001,6 +3007,41 @@ no se mezclan iconos recorría la barra lateral entera: **pasaba suelta y fallab
 completa**, porque con la bóveda abierta aparecen filas que otras pruebas dejaron ahí y una lleva un
 icono de la casa. No es un fallo del aspecto: es una prueba que no nombra lo que vigila. Se nombran
 las siete secciones que siempre están.
+
+**La simulación de un sistema se dibuja con la letra de esta máquina, y eso miente en lo que más se
+mira.** (2026-12-18.) `?sistema=windows` pide «Segoe UI Variable», que aquí no existe, y el navegador
+caía en DejaVu Sans: **entre un 15 y un 28 % más ancha**, medido contra la aplicación de verdad —«Generar
+una contraseña» a 28 px son 298 allí y 382 aquí—. Todas las galerías de Windows de noviembre se dibujaron
+así, y sobre ellas se decidió qué cabía. Las capturas, las candidatas y el medidor llevan ahora **Selawik**
+—la letra abierta de Microsoft con las medidas de Segoe—, puesta **sólo en la página de la prueba**
+(`frontend/e2e/letra-de-windows.ts`), y el arnés **afirma que está cargada antes de retratar**:
+`document.fonts.check` contesta que sí también para una familia que nadie ha declarado. Dos cosas que quedan: las
+pruebas de `windows.spec.ts` siguen con DejaVu (en `deuda.md`), y **macOS tiene el mismo problema sin
+medir**. La regla: **una simulación es fiel en lo que el CSS decide y no en lo que pone la máquina** — la
+letra, el suavizado, las barras de desplazamiento—, y eso se mide una vez contra el sistema de verdad.
+
+**A la ventana de Wails no se le puede abrir el puerto de depuración, y es a propósito.** (2026-12-18.)
+Para llevar la aplicación de verdad con Playwright en Windows se probó `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS`
+y después la política del registro, y el webview arrancó las dos veces sin el argumento. Está en su
+fuente —`go-webview2`, `preventEnvAndRegistryOverrides`—: **vacía la variable y anula la política** antes
+de crear el entorno. No se fuerza: en un gestor de contraseñas eso es una virtud. Lo que sí funciona es
+**UI Automation**, que es como lee la ventana un lector de pantalla, y con ella React se entera de lo que
+se escribe (`ValuePattern.SetValue`). Costó dos sondas que se habrían ahorrado **leyendo el cargador
+antes** — es la regla de «el código de la dependencia está en el disco», otra vez.
+
+**En PowerShell, `$null` pasado a un parámetro `string` de un P/Invoke llega como cadena vacía.**
+`FindWindow('EsfingeVentana', $null)` no busca «cualquier título»: busca una ventana **sin título**, no la
+encuentra, y el guion dice que la aplicación no tiene ventana con la ventana delante. El parámetro se
+declara `IntPtr` y se pasa `[IntPtr]::Zero`. Y de la misma sonda: **la máquina de Windows 11 de GitHub
+arranca con la bienvenida de Windows a pantalla completa** y, al cerrarla, con el menú Inicio abierto, así
+que una copia de pantalla retrata eso; la foto se le pide **a la ventana** (`PrintWindow`).
+
+**Un recorrido de capturas que nombra un botón por su rótulo sólo sirve para el sistema con el que se
+escribió.** El de plegar la barra se llama «Ocultar la barra lateral» en macOS, GNOME y KDE y «Plegar el
+menú» en Windows —son dos botones del mismo marcado y el CSS enseña uno—, y `capturas.spec.ts` llevaba el
+primero a fuego: el día que se pidió con `CAPTURAS_SISTEMA=windows` se comió noventa segundos de plazo y se
+llevó por delante la prueba siguiente. Se pide **el que se vea**. Al abrir un arnés a otro sistema, buscar
+los rótulos que cambian con él.
 
 ## Lo que Windows y GNOME dejaron escrito para KDE
 

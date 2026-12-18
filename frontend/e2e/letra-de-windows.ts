@@ -21,10 +21,14 @@ import type { Page } from "@playwright/test";
  */
 const AQUI = join(dirname(fileURLToPath(import.meta.url)), "letras", "selawik");
 
-const PESOS: [number, string][] = [
-  [400, "selawk.woff2"],
-  [600, "selawksb.woff2"],
-  [700, "selawkb.woff2"],
+// **El 500 va con la seminegra.** Segoe UI Variable es una letra variable y dibuja
+// el 500 de los rótulos a medio camino; Selawik son tres pesos sueltos, y con el 500
+// sin dueño el navegador elige el 400: los rótulos de los campos salían en fina
+// cuando en la captura de verdad se leen claramente más gruesos que el cuerpo.
+const PESOS: [string, string][] = [
+  ["400", "selawk.woff2"],
+  ["500 600", "selawksb.woff2"],
+  ["700", "selawkb.woff2"],
 ];
 const FAMILIAS = ["Segoe UI Variable Text", "Segoe UI Variable Display", "Segoe UI"];
 

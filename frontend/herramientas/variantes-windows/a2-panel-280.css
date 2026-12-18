@@ -1,0 +1,5 @@
+/* El panel de navegación a 280. WinUI abre el suyo a 320 de serie
+ * (`OpenPaneLength`); hoy mide 240 desde la ADR 0064. */
+:root[data-sistema="windows"] {
+  --barra-lateral: 280px;
+}

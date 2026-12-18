@@ -1,0 +1,23 @@
+/* Muestra: el amarillo de la paleta de Windows (#ffb900): el caso que no se lee, con el suelo puesto. Lo que aquí va escrito a mano, en la aplicación lo daría Windows. */
+:root[data-sistema="windows"] {
+  --ac-relleno: #db9f00;
+  --ac-vivo: #dfa91a;
+  --ac-sobre: #2b2b31;
+  --ac-linea: var(--acento);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-sistema="windows"]:not([data-tema="claro"]) {
+    --ac-relleno: #ffd873;
+    --ac-vivo: #e9c66b;
+    --ac-sobre: #000000;
+    --ac-linea: #ffd873;
+  }
+}
+
+:root[data-sistema="windows"][data-tema="oscuro"] {
+  --ac-relleno: #ffd873;
+  --ac-vivo: #e9c66b;
+  --ac-sobre: #000000;
+  --ac-linea: #ffd873;
+}
