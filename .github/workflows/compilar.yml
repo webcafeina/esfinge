@@ -369,6 +369,21 @@ jobs:
       - name: Abrirla y mirar si sigue viva
         run: bash herramientas/arranca-en-mac.sh bajado/Esfinge.app arranque ${{ matrix.vidrio }}
 
+      # **La salida de emergencia también se abre**: `ESFINGE_SIN_VIDRIO` es lo que se le
+      # dice a alguien si el vidrio da guerra, y una salida que nunca se ha probado no es
+      # una salida. Solo donde el vidrio se enciende; sin él tiene que quedarse en 0, que
+      # es «nadie lo ha pedido».
+      - name: Y sin vidrio también abre
+        if: matrix.vidrio == '1'
+        run: ESFINGE_SIN_VIDRIO=1 bash herramientas/arranca-en-mac.sh bajado/Esfinge.app arranque/sin-vidrio 0
+
+      # Y otra vez con él, ya en caliente: el primer arranque de una máquina recién
+      # creada paga lo suyo, así que para comparar lo que tarda con y sin vidrio se
+      # comparan este y el de arriba, no el primero.
+      - name: Y otra vez con vidrio, en caliente
+        if: matrix.vidrio == '1'
+        run: bash herramientas/arranca-en-mac.sh bajado/Esfinge.app arranque/en-caliente 1
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -2,7 +2,7 @@
 #
 # ¿Esfinge arranca en este Mac? Lo corre «Compilar» en las máquinas de GitHub.
 #
-#   herramientas/arranca-en-mac.sh ruta/Esfinge.app carpeta-de-salida [1|-1]
+#   herramientas/arranca-en-mac.sh ruta/Esfinge.app carpeta-de-salida [1|-1|0]
 #
 # Que el trabajo de macOS pase en verde solo dice que el Objective-C compila: la
 # 2.9.1 compilaba y se cerraba al abrirse. Esto la abre, comprueba que sigue viva a
@@ -10,7 +10,8 @@
 # y deja el rastro del arranque y una captura.
 #
 # El tercer argumento es lo que tiene que contestar: 1 en macOS 26 y posteriores, -1
-# antes. Sin él solo se dice.
+# antes, y 0 —nadie lo ha pedido— con `ESFINGE_SIN_VIDRIO` puesto, que se hereda del
+# entorno de quien llama. Sin él solo se dice.
 set -euo pipefail
 
 app="$1"
@@ -52,6 +53,8 @@ grep -q "OnDomReady" "$salida/rastro.log" || {
 }
 contesta="$(sed -n 's/.*vidrio de los controles = \(-\{0,1\}[0-9]*\).*/\1/p' "$salida/rastro.log" | tail -1)"
 echo "vidrio de los controles: ${contesta:-sin respuesta}"
+# Lo que tarda en pintarse, para poder comparar arranques entre sí.
+sed -E -n 's/^([0-9:.]+) .*(OnStartup: dentro|OnDomReady).*/\2 a las \1/p' "$salida/rastro.log"
 if [ -n "$quiere" ] && [ "$contesta" != "$quiere" ]; then
   echo "::error::el vidrio de los controles contesta «${contesta:-nada}» y en este macOS tenía que ser «$quiere»"
   exit 1
