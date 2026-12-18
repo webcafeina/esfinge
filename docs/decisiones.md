@@ -98,7 +98,7 @@ Cada ficha lleva Contexto, Decisión, Alternativas descartadas, Consecuencias y 
 | [0082](adr/0082-ajustes-por-filas.md) | Ajustes, por filas: General, la bóveda en tres tarjetas y los canales sin tripas | 2026-12-16 | «General» sustituye a Apariencia y Actualizaciones y es donde se abre; la bóveda se parte en **lo que se ajusta, lo que se hace una vez y borrarla**; lo que se lee una vez va detrás de un botón y **lo que va mal, no**; la cuenta y el registro, en filas. La marca se va de Ajustes. |
 | [0083](adr/0083-proyectos-y-compartir.md) | Proyectos y compartir: un «•••» por fila, el acceso en su pantalla y la huella en grande | 2026-12-17 | aceptada · matiza la 0050 |
 | [0084](adr/0084-cuenta-puertas-e-historial.md) | La cuenta por pasos, la bóveda cerrada como puerta y el historial por días | 2026-12-17 | aceptada |
-| [0085](adr/0085-el-vidrio-de-verdad.md) | El vidrio de verdad en los controles de macOS, con la imitación como reserva | 2026-12-17 | aceptada y publicada en la 2.93.0; vista en macOS 26 en las máquinas de GitHub, sin ver en su Mac |
+| [0085](adr/0085-el-vidrio-de-verdad.md) | El vidrio de verdad en los controles de macOS, con la imitación como reserva | 2026-12-17 | aceptada y publicada en la 2.93.0; vista en macOS 26 en GitHub y en su Mac |
 
 ## Cuándo escribir una
 

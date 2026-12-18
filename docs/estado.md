@@ -55,9 +55,8 @@ leyendo los siete secretos de Tempero, y la rama `tanda-g` junta en `main` (sigu
 
 **Por dónde se sigue, en este orden:**
 
-1. **Que lo vea en su Mac**, que se actualiza solo: el vidrio con su fondo y en oscuro, y **las burbujas del
-   interruptor y del deslizador al pulsarlos**, que es lo único que no sale en una captura. Si algo se ve raro,
-   pedirle la captura antes de la segunda hipótesis; la salida es `ESFINGE_SIN_VIDRIO=1`.
+1. ~~Que lo vea en su Mac.~~ **Visto el 2026-12-18: «Creo que se ve bien».** No dijo qué miró, así que las
+   burbujas al pulsar y el tema oscuro no constan por su nombre; la salida sigue siendo `ESFINGE_SIN_VIDRIO=1`.
 2. **El inglés** (ADR 0069).
 3. Al abrir sesión, las tiendas: winget (los once PRs), Chocolatey (de la 2.90.0 en adelante, en moderación).
 

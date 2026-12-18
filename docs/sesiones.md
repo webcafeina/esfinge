@@ -20,7 +20,7 @@ Plantilla al final.
 - Tiendas: Chrome y Firefox sirven la 2.92.1; Chocolatey aprobó la 2.89.1; winget validado, espera moderador.
 - **Se le enseñó la página con las capturas y dijo que adelante: publicada la 2.93.0.** El VPS al día, leyendo
   Tempero. winget cayó por el fork sin sincronizar y salió al relanzar solo su trabajo (PR 510273).
-- **Queda que lo vea en su Mac**, sobre todo las burbujas al pulsar, y después el inglés.
+- **Visto en su Mac: «Creo que se ve bien».** Lo siguiente es el inglés.
 
 ## 2026-12-17 (última hora) — La Tanda G, escrita; falta verla en macOS 26
 

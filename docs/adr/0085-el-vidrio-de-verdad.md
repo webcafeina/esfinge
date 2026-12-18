@@ -79,5 +79,6 @@ vencidos con la máquina cargada —en `deuda.md`—.
 
 **Publicada en la 2.93.0** (2026-12-18).
 
-**Sin comprobar todavía**: las burbujas al pulsar —el interruptor y el deslizador—, que no salen en una captura;
-y cómo se ve en el Mac del cliente, con su fondo y en tema oscuro.
+**Y visto en su Mac** (2026-12-18, con la 2.93.0 ya actualizada, con sus palabras: «Creo que se ve bien»). Es un
+visto bueno de conjunto: **no dijo qué miró**, así que las burbujas al pulsar —el interruptor y el deslizador—
+y el tema oscuro siguen sin constar por su nombre.
