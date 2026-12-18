@@ -177,6 +177,105 @@ export const VARIANTES = [
       lista: "Arriba a la izquierda, entre el botón de plegar y «Esfinge».",
     },
   },
+  // ------------------------------------------------------------------ Tanda B
+  //
+  // La bóveda. **Aquí sí hay guiones**: tres de las seis proponen marcado —la regla que
+  // hoy esconde la lista, las migas del título y el botón de atrás— y una hoja no lo
+  // puede fingir. El marcado de la lista junto a la ficha ya es el de los cuatro
+  // sistemas desde la ADR 0078; lo que falta en Windows es encenderlo.
+  {
+    id: "b1-al-lado",
+    ronda: 2,
+    titulo: "La lista y la ficha, al lado",
+    pregunta: "¿Abrir una entrada es irse de la lista?",
+    porque:
+      "Es lo que macOS tiene desde su Tanda B y lo que en Windows hacen Correo y Configuración " +
+      "(la `ListDetailsView` del Community Toolkit): la lista se queda a la izquierda, estrecha, con " +
+      "la abierta marcada como la fila del panel. Pasar de una entrada a otra es un clic, y «Nueva», " +
+      "buscar y las clases siguen a la vista.",
+    pega:
+      "A 980 de ancho la ficha se queda en unos 420 píxeles. Y con la ventana estrecha no caben las " +
+      "dos: ahí se queda como hoy, con su «← Volver».",
+    mirar: {
+      ficha: "La lista a la izquierda con la abierta marcada, y la barra de arriba que no se va.",
+      estrecha: "Con la ventana estrecha, igual que hoy.",
+    },
+  },
+  {
+    id: "b2-migas",
+    ronda: 2,
+    titulo: "El título dice el camino",
+    pregunta: "¿Dónde estoy, y cómo vuelvo?",
+    porque:
+      "«Personal › Brevo», como la cabecera de cualquier página de Configuración (una " +
+      "`BreadcrumbBar`). El nombre de la entrada pasa a ser lo más grande de la pantalla —hoy va a 14, " +
+      "como el rótulo de un campo—, y **pulsar «Personal» es volver**, así que «← Volver» y el " +
+      "antetítulo dejan de hacer falta.",
+    pega:
+      "Es marcado nuevo en la barra de herramientas, para los cuatro sistemas. Y un nombre largo se " +
+      "corta con puntos suspensivos.",
+    mirar: {
+      ficha: "El título, y lo que desaparece debajo: «← Volver» y el nombre repetido.",
+      estrecha: "Con la ventana estrecha.",
+    },
+  },
+  {
+    id: "b4-volver-en-la-barra",
+    ronda: 2,
+    titulo: "«Volver», en la barra de título",
+    pregunta: "¿Dónde va el botón de atrás?",
+    porque:
+      "En Windows 11 el botón de atrás vive en la barra de título, antes del de plegar el panel " +
+      "(`TitleBar`, 40 de ancho), y sólo aparece cuando hay adónde volver. Hoy es un botón del " +
+      "contenido con una flecha escrita.",
+    pega:
+      "Es marcado nuevo en la barra de título. Si eliges la lista al lado, este botón sólo saldría con " +
+      "la ventana estrecha.",
+    mirar: {
+      ficha: "Arriba a la izquierda, antes de las tres rayas. Y la fila de acciones, sin «← Volver».",
+    },
+  },
+  {
+    id: "b3-filas",
+    ronda: 2,
+    titulo: "Las filas, como una lista de Windows",
+    pregunta: "¿La lista es una tarjeta con rayas, o filas sueltas?",
+    porque:
+      "Un `ListView` de WinUI no lleva tarjeta ni filetes: cada fila tiene su radio de 4 y 40 de " +
+      "alto, y se tiñe de un gris muy leve al pasar el puntero. Es como se ven las listas de Correo " +
+      "o de la Tienda.",
+    pega: "Sin el marco, una lista de dos entradas se lee menos como «una cosa»; gana con muchas.",
+    mirar: {
+      lista: "Las filas, sin tarjeta ni rayas.",
+    },
+  },
+  {
+    id: "b5-sin-antetitulo",
+    ronda: 2,
+    titulo: "Sin «BÓVEDA» encima del título",
+    pregunta: "¿El título lleva antetítulo?",
+    porque:
+      "El antetítulo en versalitas se eligió para macOS (ADR 0077). En Windows una página dice su " +
+      "nombre y nada más; de quién cuelga lo dice el panel, con la fila marcada al lado.",
+    pega: "Dentro de un proyecto el antetítulo dice «Proyecto», y eso sí distingue: habría que mirarlo ahí.",
+    mirar: {
+      lista: "El título, solo.",
+    },
+  },
+  {
+    id: "b6-nombre",
+    ronda: 2,
+    titulo: "El nombre de la entrada, más grande",
+    pregunta: "¿Qué es lo primero que se lee en una ficha?",
+    porque:
+      "Hoy el nombre va a 14 en negrita, igual que «Usuario» o «Contraseña», y «Credencial» flota " +
+      "debajo como otro bloque. Aquí el nombre va a 20 en seminegra (`SubtitleTextBlock`) y su clase " +
+      "pegada debajo, como una leyenda.",
+    pega: "Si eliges el título con el camino, el nombre ya está arriba y esto sobra.",
+    mirar: {
+      ficha: "«Brevo» y «Credencial», encima de la tarjeta.",
+    },
+  },
 ];
 
 /** Cada ronda declara su título, su entradilla y las pantallas que enseña. */
@@ -217,6 +316,37 @@ export const RONDAS = {
       ["cifrar", "Cifrar o descifrar", "Con el campo de la clave enfocado."],
       ["generar", "Generar", "El deslizador es donde más acento hay junto."],
       ["ajustes-general", "Ajustes · General", "Un interruptor encendido y un aviso con su botón."],
+    ],
+  },
+  2: {
+    titulo: "Windows · Tanda B · la bóveda",
+    entradilla:
+      "La pantalla donde se vive. <strong>Cada candidata contesta una pregunta distinta</strong>; " +
+      "tres de ellas —la lista al lado, el camino en el título y «Volver» en la barra— contestan a " +
+      "la misma desde sitios distintos: cómo se sale de una entrada. Se pueden combinar. Dibujado con " +
+      "una letra de las medidas de Segoe.",
+    enteras: true,
+    decidir: [
+      [
+        "¿La lista se queda al abrir una entrada?",
+        "Recomiendo que **sí**: es lo que ya tienes en macOS y lo que más cambia el día a día.",
+      ],
+      [
+        "¿El título dice el camino («Personal › Brevo»)?",
+        "Recomiendo que **sí**: resuelve de una vez el nombre pequeño, «← Volver» y el antetítulo.",
+      ],
+      [
+        "¿«Volver» en la barra de título?",
+        "**Sólo si no eliges el camino en el título**: con él, volver ya es pulsar «Personal».",
+      ],
+      ["¿Las filas sueltas, sin tarjeta?", "La dejaría **como está**: con pocas entradas la tarjeta ordena más."],
+      ["¿Sin «BÓVEDA» encima del título?", "Recomiendo que **sí** en la personal; dentro de un proyecto lo miramos aparte."],
+      ["¿El nombre de la entrada más grande?", "**Sólo si no eliges el camino en el título.**"],
+    ],
+    pantallas: [
+      ["lista", "La bóveda", "La lista, como se ve al entrar."],
+      ["ficha", "Una ficha", "Dentro de una credencial: es donde más cambia."],
+      ["estrecha", "Con la ventana estrecha", "A 760 de ancho, con el panel plegado."],
     ],
   },
 };

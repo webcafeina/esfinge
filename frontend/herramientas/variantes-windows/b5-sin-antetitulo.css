@@ -1,0 +1,6 @@
+/* **Sin «BÓVEDA» encima del título.** El antetítulo en versalitas es de macOS (ADR
+ * 0077); en Windows una página dice su nombre y nada más, y dónde cuelga lo dice el
+ * panel, que tiene la fila marcada justo al lado. */
+:root[data-sistema="windows"] .herramientas .antetitulo {
+  display: none;
+}

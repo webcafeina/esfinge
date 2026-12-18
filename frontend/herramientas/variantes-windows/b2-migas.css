@@ -1,0 +1,49 @@
+/* **El título dice el camino**: la bóveda, apagada y pulsable, y la entrada, en tinta.
+ * En WinUI una miga mide 14 (`BreadcrumbBarItemThemeFontSize`) y su flecha 12; de
+ * cabecera de página va al tamaño del título, que es como la usa Configuración —eso
+ * no sale de un recurso, sale de mirar esa aplicación—. */
+:root[data-sistema="windows"] .herramientas .titulo[data-migas="si"] .antetitulo {
+  display: none;
+}
+
+:root[data-sistema="windows"] .herramientas .titulo[data-migas="si"] h1 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+:root[data-sistema="windows"] .herramientas .miga {
+  flex: none;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  font: inherit;
+  color: var(--apagado);
+}
+
+:root[data-sistema="windows"] .herramientas .miga:hover {
+  background: none;
+  color: var(--tinta);
+}
+
+:root[data-sistema="windows"] .herramientas .miga-flecha {
+  flex: none;
+  color: var(--apagado);
+  font-weight: 400;
+}
+
+:root[data-sistema="windows"] .herramientas .miga-aqui {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Lo que el título ya dice, fuera de la ficha: su nombre y el botón de volver. */
+:root[data-sistema="windows"] .zona:has(.titulo[data-migas="si"]) .con-ficha > .panel > h2,
+:root[data-sistema="windows"] .zona:has(.titulo[data-migas="si"]) .con-ficha .volver {
+  display: none;
+}

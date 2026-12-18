@@ -1,0 +1,10 @@
+/* Con el botón de atrás en la barra de título (`TitleBarBackButtonWidth`: 40), el
+ * «← Volver» del contenido sobra. Se esconde, no se quita: es de los cuatro sistemas. */
+:root[data-sistema="windows"][data-atras="si"] .con-ficha .volver {
+  display: none;
+}
+
+/* El de plegar deja de llevar el margen de primero de la fila: ahora es el segundo. */
+:root[data-sistema="windows"][data-barra="propia"] .boton-atras + .boton-menu {
+  margin-left: 0;
+}

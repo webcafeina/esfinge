@@ -55,8 +55,17 @@ contra el sistema de diseño de hoy. El orden ha cambiado: **Windows → GNOME �
 - **Las dos puertas, en verde** (`make comprobar`; `make e2e`, 481 pasadas). **Y vista en un Windows 11 de GitHub**, compilada de la rama (pasada 50291863450). **Publicada con su sí**: los 37 ficheros en la publicación, el VPS en
   la 2.94.0 leyendo la bóveda de Tempero, Chocolatey subido y el PR de winget abierto y sin `Needs-CLA`.
   `windows-0` está junta en `main`. **Falta que la vea en su Windows**, que es lo que cierra la tanda.
-- **Después, la Tanda B: la bóveda.** Con ella van dos cosas que las capturas vieron y no se han decidido:
-  «← Volver» en la barra de título y el antetítulo en versalitas.
+- **La Tanda B, la bóveda, está empezada** (2026-12-18, rama `windows-b`): **seis candidatas escritas** en
+  `frontend/herramientas/variantes-windows` —`b1-al-lado` (la lista junto a la ficha, el marcado de la
+  ADR 0078 encendido en Windows), `b2-migas` («Personal › Brevo» en el título), `b3-filas` (filas de
+  `ListView`, sin tarjeta), `b4-volver-en-la-barra` (el botón de atrás del `TitleBar`), `b5-sin-antetitulo`
+  y `b6-nombre`— y su ronda en el catálogo (la **2**), con sus seis preguntas y la recomendación.
+  **Lo siguiente, en este orden**: retratarlas (`GALERIA_RONDA=2 make candidatas-windows`), **mirar las
+  capturas una a una** —ninguna está revisada: `b1` borra con un guion la regla que hoy esconde la lista
+  y hay que ver que lo hace; `b2` y `b4` montan marcado sobre lo pintado—, corregir, montar la galería,
+  enseñársela y parar a que elija. Las medidas de las migas salen de
+  `BreadcrumbBar_themeresources.xaml` en la revisión fijada (14 de letra, flecha de 12); que de cabecera
+  vayan a 28 es lo que hace Configuración, no un recurso.
 - Impeccable, sin pasar.
 
 ## Lo anterior: la Tanda G, publicada en la 2.93.0 (2026-12-18)

@@ -1,0 +1,108 @@
+/* **La lista no se va al abrir una entrada**: se queda a la izquierda, estrecha, con la
+ * abierta marcada. Es la `ListDetailsView` del Community Toolkit —Correo, Configuración—
+ * y lo que macOS tiene desde su Tanda B (ADR 0078). El marcado ya es el de los cuatro. */
+
+/* La ventana estrecha se queda como hoy: una entrada ocupa la pantalla. */
+:root[data-sistema="windows"] .ventana[data-ventana="estrecha"] .panel:has(> .con-ficha) > *:not(.con-ficha) {
+  display: none;
+}
+
+:root[data-sistema="windows"] .ventana[data-ventana="ancha"] .con-ficha {
+  display: grid;
+  /* Un tercio, con un suelo: a 980 de ventana salen 232, lo que mide el panel menos su sangría. */
+  grid-template-columns: max(232px, calc((100% - 16px) / 3)) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+:root[data-sistema="windows"] .ventana[data-ventana="ancha"] .con-ficha > .columna-lista {
+  display: block;
+}
+
+:root[data-sistema="windows"] .ventana[data-ventana="ancha"] .con-ficha > .columna-lista .lista-boveda {
+  margin: 0;
+}
+
+/* En una columna estrecha la fila se apila: de una línea el nombre se corta. */
+:root[data-sistema="windows"] .ventana[data-ventana="ancha"] .con-ficha .lista-boveda button {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "marca nombre" "marca nota";
+  gap: 0 12px;
+  align-items: center;
+  height: auto;
+  padding: 8px 12px;
+  text-align: left;
+}
+
+:root[data-sistema="windows"] .ventana[data-ventana="ancha"] .con-ficha .lista-boveda .monograma {
+  grid-area: marca;
+}
+
+:root[data-sistema="windows"] .ventana[data-ventana="ancha"] .con-ficha .lista-boveda .nombre {
+  grid-area: nombre;
+}
+
+:root[data-sistema="windows"] .ventana[data-ventana="ancha"] .con-ficha .lista-boveda .nota {
+  grid-area: nota;
+  margin-left: 0;
+  max-width: none;
+  text-align: left;
+  font-size: var(--texto-chico);
+}
+
+:root[data-sistema="windows"] .ventana[data-ventana="ancha"] .con-ficha .lista-boveda .clase {
+  display: none;
+}
+
+/* **La fila abierta, como la elegida del panel**: teñida del oro y con su indicador en
+ * tinta (`ListViewItemSelectionIndicator`: 3 × 16, radio 1,5). Es la misma pregunta
+ * —«¿dónde estoy?»— una columna más allá. */
+:root[data-sistema="windows"] .ventana[data-ventana="ancha"] .con-ficha .lista-boveda button[aria-current="true"] {
+  background: var(--relleno-tenue);
+}
+
+:root[data-sistema="windows"] .ventana[data-ventana="ancha"] .con-ficha .lista-boveda button[aria-current="true"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 16px;
+  margin-top: -8px;
+  border-radius: 1.5px;
+  background: var(--acento);
+}
+
+/* «Volver» sobra con la lista al lado. Se esconde: en la estrecha sigue siendo la salida. */
+:root[data-sistema="windows"] .ventana[data-ventana="ancha"] .con-ficha .volver {
+  display: none;
+}
+
+/* Y el panel deja de topar en 720 cuando lleva las dos columnas. */
+:root[data-sistema="windows"] .ventana[data-ventana="ancha"] .panel:has(> .con-ficha),
+:root[data-sistema="windows"] .ventana[data-ventana="ancha"] .con-ficha > .panel {
+  max-width: none;
+}
+
+/* Cada columna se desplaza por su lado, como en Correo. */
+:root[data-sistema="windows"] .ventana[data-ventana="ancha"] .contenido > div:has(> .panel > .con-ficha),
+:root[data-sistema="windows"] .ventana[data-ventana="ancha"] .panel:has(> .con-ficha) {
+  height: 100%;
+}
+
+:root[data-sistema="windows"] .ventana[data-ventana="ancha"] .panel:has(> .con-ficha) > * {
+  flex-shrink: 0;
+}
+
+:root[data-sistema="windows"] .ventana[data-ventana="ancha"] .panel > .con-ficha {
+  flex: 0 1 auto;
+  min-height: 260px;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+:root[data-sistema="windows"] .ventana[data-ventana="ancha"] .con-ficha > * {
+  max-height: 100%;
+  overflow-y: auto;
+}

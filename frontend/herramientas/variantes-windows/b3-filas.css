@@ -1,0 +1,25 @@
+/* **Las filas, como las de un `ListView`**: cada una con su radio de 4
+ * (`ListViewItemCornerRadius`) y 40 de alto (`ListViewItemMinHeight`), sin filetes
+ * entre ellas y sin la tarjeta alrededor. Al pasar el puntero, el gris casi invisible
+ * de WinUI (`SubtleFillColorSecondary`). */
+:root[data-sistema="windows"] .lista-boveda {
+  display: grid;
+  gap: 2px;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  background: none;
+}
+
+:root[data-sistema="windows"] .lista-boveda button {
+  min-height: 40px;
+  border-radius: 4px;
+}
+
+:root[data-sistema="windows"] .lista-boveda li + li button {
+  border-top: 0;
+}
+
+:root[data-sistema="windows"] .lista-boveda button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--tinta) 4%, transparent);
+}

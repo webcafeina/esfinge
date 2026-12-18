@@ -1,0 +1,14 @@
+/* **El nombre de la entrada, a tamaño de subtítulo** (`SubtitleTextBlockFontSize`: 20,
+ * seminegra), y su clase pegada debajo, como una leyenda. Hoy el nombre va a 14 en
+ * negrita, lo mismo que el rótulo de un campo, y «Credencial» flota a 24 de él como si
+ * fuera otro bloque. */
+:root[data-sistema="windows"] .con-ficha > .panel > h2 {
+  font-size: var(--titulo);
+  line-height: 28px;
+  font-weight: 600;
+}
+
+:root[data-sistema="windows"] .con-ficha > .panel > h2 + .nota {
+  margin-top: -20px;
+  font-size: var(--texto-chico);
+}

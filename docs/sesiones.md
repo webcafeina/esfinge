@@ -22,6 +22,8 @@ Plantilla al final.
 - **Vista en un Windows 11 de GitHub**, compilada de la rama y recorrida, y enseñada con el antes al lado.
 - **Publicada en la 2.94.0 con su sí**: `windows-0` junta en `main`, los 37 ficheros, el VPS al día leyendo
   la bóveda de Tempero, Chocolatey subido y winget con su PR sin `Needs-CLA`. **Falta su Windows.**
+- **Empezada la Tanda B** en `windows-b`: seis candidatas de la bóveda escritas y su ronda en el catálogo.
+  **Sin retratar ni revisar**; se paró ahí a petición suya.
 
 ## 2026-12-18 (mediodía) — El rediseño de Windows: el plan y la Entrega 0
 
