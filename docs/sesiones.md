@@ -26,10 +26,12 @@ Plantilla al final.
   fila elegida teñida, la pestaña dicha dos veces, los avisos que no son un `InfoBar`—.
 - El arnés de galerías sirve ya a los dos sistemas. El recorrido de capturas llevaba escrito el botón de
   plegar de macOS y se caía con Windows.
-- **Empezada la Tanda A**: diez candidatas escritas —el acento del sistema con tres muestras y su suelo de
-  contraste, el panel, las medidas, las cabeceras, la pestaña y el icono de ventana—. Falta su galería y
-  que elija.
-- **Sin pasar**: `make comprobar` y `make e2e` sobre la rama.
+- **Empezada la Tanda A**: diez candidatas —el acento del sistema con tres muestras y su suelo de
+  contraste, el panel, las medidas, las cabeceras, la pestaña y el icono de ventana— y **su galería,
+  enseñada**, con seis preguntas y una recomendación en cada una. **Falta que elija.**
+- La letra de la simulación abría huecos dentro de las palabras: el navegador se lanza sin ajuste a la
+  rejilla cuando retrata Windows. Y la primera galería enfrentaba el «hoy» con otra pantalla: fuera.
+- **`make comprobar`, en verde** sobre la rama. **Sin pasar**: `make e2e`. Impeccable, tampoco.
 
 ## 2026-12-18 (mañana) — La Tanda G, vista en macOS 26 y publicada en la 2.93.0
 

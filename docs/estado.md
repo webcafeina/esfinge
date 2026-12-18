@@ -44,8 +44,14 @@ contra el sistema de diseño de hoy. El orden ha cambiado: **Windows → GNOME �
   compilar.yml --ref rama -f sonda_de=<pasada ya compilada>` lo hace sin compilar, en dos minutos); la
   simulación se dibuja con una letra de las medidas de Segoe; y el medidor dice qué se aparta de WinUI:
   **18 medidas de 49**.
-- **Lo siguiente es la Tanda A**: el marco, la escala y el acento. Su galería es lo primero que tiene que
-  ver él.
+- **La Tanda A está esperando su elección** (2026-12-18): la galería de la primera ronda está enseñada
+  —diez candidatas, seis preguntas—. La grande es **el oro frente al color de acento de cada Windows**;
+  las otras, el ancho del panel, las medidas de WinUI, las cabeceras, la pestaña sin relleno y el icono en
+  la barra de título. Se monta con `GALERIA_RONDA=1 make candidatas-windows`; las candidatas viven en
+  `frontend/herramientas/variantes-windows`. **Con lo que elija**: escribirlo en `sistema-windows.css` —y
+  en Go, si elige el acento del sistema: leerlo del registro y medirlo—, reescribir las aserciones de
+  `windows.spec.ts` con la letra nueva, puertas, captura real en GitHub, su sí y la versión.
+- `make comprobar`, en verde sobre la rama. `make e2e`, sin pasar. Impeccable, sin pasar.
 
 ## Lo anterior: la Tanda G, publicada en la 2.93.0 (2026-12-18)
 
