@@ -1,25 +1,41 @@
 # ¿Esfinge arranca en este Windows? Lo corre «Compilar» en las máquinas de GitHub.
 #
-#   herramientas/arranca-en-windows.ps1 -Exe ruta\Esfinge.exe -Salida carpeta [-ConCDP]
+#   herramientas/arranca-en-windows.ps1 -Exe ruta\Esfinge.exe -Salida carpeta [-Oscuro]
 #
 # Es la pareja de `arranca-en-mac.sh`, y existe por lo mismo con más motivo: Esfinge
 # estuvo **trece versiones sin abrirse en Windows** (de la 2.72.0 a la 2.86.0) con
-# todo en verde, porque compilar no es arrancar y aquí no hay ningún Windows. Esto
-# la abre, comprueba que sigue viva a los quince segundos y que la ventana ha
-# terminado de cargar, y deja el rastro del arranque y una captura de la pantalla.
+# todo en verde, porque compilar no es arrancar y aquí no hay ningún Windows.
 #
-# **La captura es lo que no se sabe si se puede** en una máquina de GitHub: si no
-# hay escritorio que retratar, avisa y sigue. Que la ventana cargó lo dice el
-# rastro, no la foto.
+# Hace dos cosas, y **solo la primera decide**:
 #
-# `-ConCDP` arranca el webview con el puerto de depuración abierto, para saber si
-# un Playwright puede llevar la aplicación de verdad y retratar sus pantallas. **Es
-# una sonda y no la comprobación**: con ese puerto abierto ya no es el arranque que
-# tendrá nadie, así que va en una segunda pasada y nunca en la que decide.
+#   1. La abre, comprueba que sigue viva a los quince segundos y que la ventana ha
+#      terminado de cargar. Si no, falla.
+#   2. La retrata y **la recorre**: pulsa cada fila de la barra lateral y cada pestaña
+#      de Ajustes y guarda una imagen de cada pantalla. Es lo único con lo que se ve
+#      la aplicación de verdad —la letra de Windows, la barra de título, el material—
+#      sin pedirle a nadie que la abra. Si algo de esto no sale, **avisa y sigue**.
+#
+# **Cómo se recorre, y por qué no de otra forma.** Lo cómodo sería abrirle al webview
+# el puerto de depuración y llevarlo con Playwright. No se puede, y está bien que no
+# se pueda: el cargador de WebView2 de Wails **vacía a propósito**
+# `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` y con eso anula también la política del
+# registro (`preventEnvAndRegistryOverrides`, en su `webviewloader/env_create.go`). Se
+# probó por los dos caminos el 2026-12-18 y el webview arrancó sin el argumento. En un
+# gestor de contraseñas eso es una virtud: nadie de fuera le abre un puerto. Así que se
+# recorre como lo haría un lector de pantalla, por **UI Automation**, que no necesita
+# nada de la aplicación.
+#
+# **Y la foto se le pide a la ventana, no a la pantalla** (`PrintWindow`): la máquina de
+# Windows 11 de GitHub arranca con la bienvenida de Windows delante y, al quitarla, deja
+# el menú Inicio abierto encima. Una copia de la pantalla retrata lo que esté arriba; la
+# ventana se retrata a sí misma esté donde esté. La pantalla se guarda también, aparte:
+# es la única que enseña la sombra y lo que hay detrás.
+#
+# `-Oscuro` pone Windows en tema oscuro mientras dura y lo devuelve al acabar.
 param(
     [Parameter(Mandatory)][string]$Exe,
     [Parameter(Mandatory)][string]$Salida,
-    [switch]$ConCDP
+    [switch]$Oscuro
 )
 $ErrorActionPreference = 'Stop'
 
@@ -35,12 +51,17 @@ foreach ($viejo in 'rastro.log', 'arranque.log') {
 }
 
 $so = Get-CimInstance Win32_OperatingSystem
-Write-Host "── $($so.Caption) · $($so.Version) · $env:PROCESSOR_ARCHITECTURE"
+Write-Host "── $($so.Caption) · $($so.Version) · $env:PROCESSOR_ARCHITECTURE · tema $(if ($Oscuro) { 'oscuro' } else { 'claro' })"
+
+$personalizar = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
+if ($Oscuro) {
+    New-Item -Path $personalizar -Force | Out-Null
+    Set-ItemProperty -Path $personalizar -Name AppsUseLightTheme -Value 0 -Type DWord
+}
 
 # **La máquina de Windows 11 de GitHub arranca con la bienvenida de Windows delante**
-# —«Choose privacy settings for your device»—, a pantalla completa y por encima de
-# todo: la ventana de Esfinge existe y es visible, y en la foto no sale. Se cierra
-# quien la pinta, y solo allí: en el equipo de una persona no se mata nada.
+# —«Choose privacy settings for your device»—. Se cierra quien la pinta, y solo allí:
+# en el equipo de una persona no se mata nada.
 if ($env:GITHUB_ACTIONS -eq 'true') {
     foreach ($estorbo in 'CloudExperienceHost', 'WWAHost', 'UserOOBEBroker') {
         Get-Process -Name $estorbo -ErrorAction SilentlyContinue | ForEach-Object {
@@ -51,66 +72,169 @@ if ($env:GITHUB_ACTIONS -eq 'true') {
 }
 
 $env:ESFINGE_DIAGNOSTICO = '1'
-if ($ConCDP) {
-    # Por dos caminos, porque el primero no bastó: Wails ya le pasa argumentos suyos al
-    # webview y con eso la variable de entorno no llegó. La política del registro es la
-    # que WebView2 documenta para depurar una aplicación ya instalada, por nombre de
-    # ejecutable. Las dos se quitan al acabar.
-    $argumentos = '--remote-debugging-port=9222 --remote-allow-origins=*'
-    $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = $argumentos
-    $politica = 'HKCU:\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
-    New-Item -Path $politica -Force | Out-Null
-    Set-ItemProperty -Path $politica -Name (Split-Path -Leaf $Exe) -Value $argumentos
-}
 $proceso = Start-Process -FilePath $Exe -PassThru
 Start-Sleep -Seconds 15
 $viva = -not $proceso.HasExited
 
-# La sonda, antes de la foto: si el puerto contesta, qué páginas enseña. Y si no
-# contesta, **con qué argumentos arrancó el webview**, que es lo que separa «no le
-# llegó el argumento» de «le llegó y no abre el puerto».
-if ($ConCDP) {
-    $contesta = $false
-    foreach ($sitio in '127.0.0.1', 'localhost') {
-        try {
-            $version = Invoke-RestMethod -TimeoutSec 5 "http://${sitio}:9222/json/version"
-            Write-Host "puerto de depuración: contesta en $sitio · $($version.Browser)"
-            Invoke-RestMethod -TimeoutSec 5 "http://${sitio}:9222/json/list" |
-                ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8NoBOM (Join-Path $Salida 'cdp.json')
-            $contesta = $true
-            break
-        } catch {
-            Write-Host "puerto de depuración: no contesta en $sitio · $($_.Exception.Message)"
-        }
-    }
-    if (-not $contesta) {
-        Get-CimInstance Win32_Process -Filter "name='msedgewebview2.exe'" |
-            Where-Object { $_.CommandLine -notmatch '--type=' } |
-            ForEach-Object { Write-Host "webview: $($_.CommandLine)" }
-    }
-    Remove-Item -Path $politica -Force -ErrorAction SilentlyContinue
-    Remove-Item Env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS -ErrorAction SilentlyContinue
-}
-
-# Qué hay encima: si la foto no enseña Esfinge, esto dice quién la tapa.
-Get-Process | Where-Object { $_.MainWindowTitle } |
-    ForEach-Object { Write-Host "ventana a la vista: $($_.Name) · «$($_.MainWindowTitle)»" }
-
+# ── De aquí al veredicto, nada puede tirar el guion: es retratar, no comprobar. ──
+$retratadas = 0
 try {
     Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-    $pantalla = [System.Windows.Forms.SystemInformation]::VirtualScreen
-    $mapa = New-Object System.Drawing.Bitmap $pantalla.Width, $pantalla.Height
-    $lienzo = [System.Drawing.Graphics]::FromImage($mapa)
-    $lienzo.CopyFromScreen($pantalla.Left, $pantalla.Top, 0, 0, $mapa.Size)
-    $mapa.Save((Join-Path $Salida 'ventana.png'), [System.Drawing.Imaging.ImageFormat]::Png)
-    $lienzo.Dispose(); $mapa.Dispose()
-    Write-Host "captura: $($pantalla.Width)×$($pantalla.Height)"
+    Add-Type -Namespace Esfinge -Name Win -MemberDefinition @'
+[DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string clase, string titulo);
+[DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint banderas);
+[DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+[DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int como);
+[DllImport("user32.dll")] public static extern void keybd_event(byte tecla, byte scan, uint banderas, UIntPtr extra);
+[StructLayout(LayoutKind.Sequential)] public struct RECT { public int Izq, Arriba, Der, Abajo; }
+'@
+
+    # La clase de la ventana es nuestra (`claseDeLaVentana`, en main.go).
+    $ventana = [Esfinge.Win]::FindWindow('EsfingeVentana', $null)
+    if ($ventana -eq [IntPtr]::Zero) { throw 'no hay ninguna ventana de la clase EsfingeVentana' }
+
+    function Retratar([string]$nombre) {
+        $r = New-Object Esfinge.Win+RECT
+        [void][Esfinge.Win]::GetWindowRect($ventana, [ref]$r)
+        $mapa = New-Object System.Drawing.Bitmap ($r.Der - $r.Izq), ($r.Abajo - $r.Arriba)
+        $lienzo = [System.Drawing.Graphics]::FromImage($mapa)
+        $dc = $lienzo.GetHdc()
+        # 2 = PW_RENDERFULLCONTENT: sin eso, un webview sale en negro.
+        $salio = [Esfinge.Win]::PrintWindow($ventana, $dc, 2)
+        $lienzo.ReleaseHdc($dc); $lienzo.Dispose()
+        if ($salio) {
+            $mapa.Save((Join-Path $Salida "$nombre.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+            $script:retratadas++
+        } else {
+            Write-Host "::warning::La ventana no se ha dejado retratar ($nombre)"
+        }
+        $mapa.Dispose()
+    }
+
+    Retratar 'ventana'
+
+    # La pantalla, con Esfinge delante si se deja: Escape cierra el menú Inicio, y la
+    # tecla Alt es lo que hace que Windows acepte que otro proceso traiga una ventana
+    # al frente.
+    try {
+        [System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+        [Esfinge.Win]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero)
+        [void][Esfinge.Win]::ShowWindow($ventana, 9)
+        [void][Esfinge.Win]::SetForegroundWindow($ventana)
+        [Esfinge.Win]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero)
+        Start-Sleep -Milliseconds 800
+        $pantalla = [System.Windows.Forms.SystemInformation]::VirtualScreen
+        $mapa = New-Object System.Drawing.Bitmap $pantalla.Width, $pantalla.Height
+        $lienzo = [System.Drawing.Graphics]::FromImage($mapa)
+        $lienzo.CopyFromScreen($pantalla.Left, $pantalla.Top, 0, 0, $mapa.Size)
+        $mapa.Save((Join-Path $Salida 'escritorio.png'), [System.Drawing.Imaging.ImageFormat]::Png)
+        $lienzo.Dispose(); $mapa.Dispose()
+        Write-Host "escritorio: $($pantalla.Width)×$($pantalla.Height)"
+    } catch {
+        Write-Host "::warning::No se ha podido capturar la pantalla: $($_.Exception.Message)"
+    }
+    Get-Process | Where-Object { $_.MainWindowTitle } |
+        ForEach-Object { Write-Host "ventana a la vista: $($_.Name) · «$($_.MainWindowTitle)»" }
+
+    # ── El recorrido, por UI Automation ──
+    Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+    $AE = [System.Windows.Automation.AutomationElement]
+    $TIPO = [System.Windows.Automation.ControlType]
+    $raiz = $AE::FromHandle($ventana)
+    $todo = [System.Windows.Automation.TreeScope]::Descendants
+
+    function Buscar([string]$nombre, $tipo) {
+        $porNombre = New-Object System.Windows.Automation.PropertyCondition($AE::NameProperty, $nombre)
+        $porTipo = New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, $tipo)
+        $raiz.FindFirst($todo, (New-Object System.Windows.Automation.AndCondition($porNombre, $porTipo)))
+    }
+    function Pulsar($pieza) {
+        $patron = $null
+        if ($pieza.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$patron)) {
+            $patron.Invoke(); return $true
+        }
+        if ($pieza.TryGetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern, [ref]$patron)) {
+            $patron.Select(); return $true
+        }
+        return $false
+    }
+    function Fichero([string]$texto) {
+        ($texto.ToLowerInvariant() -replace '[^a-z0-9áéíóúñü]+', '-').Trim('-')
+    }
+
+    # Chromium no arma su árbol de accesibilidad hasta que alguien pregunta: la primera
+    # búsqueda puede volver vacía sin que falte nada.
+    $ajustes = $null
+    foreach ($intento in 1..12) {
+        $ajustes = Buscar 'Ajustes' $TIPO::Button
+        if ($ajustes) { break }
+        Start-Sleep -Milliseconds 500
+    }
+    if (-not $ajustes) { throw 'UI Automation no encuentra la barra lateral: no hay recorrido' }
+
+    # Qué se alcanza por aquí, escrito: es lo que dice si un recorrido más largo es posible.
+    $nombrables = New-Object System.Windows.Automation.OrCondition(
+        (New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, $TIPO::Button)),
+        (New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, $TIPO::TabItem)),
+        (New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, $TIPO::Edit)))
+    $raiz.FindAll($todo, $nombrables) | Select-Object -First 200 | ForEach-Object {
+        "$($_.Current.ControlType.ProgrammaticName)`t$($_.Current.Name)"
+    } | Set-Content -Encoding utf8NoBOM (Join-Path $Salida 'alcanzable.txt')
+
+    $orden = 0
+    foreach ($fila in 'Cifrar o descifrar', 'Generar', 'Historial', 'Proyectos', 'Ajustes', 'Personal') {
+        $boton = Buscar $fila $TIPO::Button
+        if (-not $boton -or -not (Pulsar $boton)) {
+            Write-Host "::warning::No se ha podido ir a «$fila»"
+            continue
+        }
+        Start-Sleep -Milliseconds 900
+        $orden++
+        Retratar ('{0:d2}-{1}' -f $orden, (Fichero $fila))
+
+        if ($fila -eq 'Ajustes') {
+            $pestanas = $raiz.FindAll($todo,
+                (New-Object System.Windows.Automation.PropertyCondition($AE::ControlTypeProperty, $TIPO::TabItem)))
+            foreach ($pestana in $pestanas) {
+                $rotulo = $pestana.Current.Name
+                if (-not (Pulsar $pestana)) { continue }
+                Start-Sleep -Milliseconds 700
+                $orden++
+                Retratar ('{0:d2}-ajustes-{1}' -f $orden, (Fichero $rotulo))
+            }
+        }
+    }
+
+    # **Y la pregunta que decide si se podrá recorrer también la bóveda**: ¿React se
+    # entera de un valor puesto por accesibilidad? Si el botón de seguir se activa, sí.
+    $maestra = Buscar 'Contraseña maestra' $TIPO::Edit
+    $repetir = Buscar 'Repítela' $TIPO::Edit
+    $seguir = Buscar 'Seguir' $TIPO::Button
+    if ($maestra -and $repetir -and $seguir) {
+        $antes = $seguir.Current.IsEnabled
+        foreach ($campo in $maestra, $repetir) {
+            $valor = $null
+            if ($campo.TryGetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern, [ref]$valor)) {
+                $valor.SetValue('una frase larga solo para esta foto 2026')
+            }
+        }
+        Start-Sleep -Milliseconds 700
+        $seguir = Buscar 'Seguir' $TIPO::Button
+        Write-Host "escribir por accesibilidad: «Seguir» activo antes=$antes · después=$($seguir.Current.IsEnabled)"
+        $orden++
+        Retratar ('{0:d2}-crear-la-boveda-con-la-maestra-puesta' -f $orden)
+    } else {
+        Write-Host 'escribir por accesibilidad: no se han encontrado los campos de crear la bóveda'
+    }
 } catch {
-    Write-Host "::warning::No se ha podido capturar la pantalla: $($_.Exception.Message)"
+    Write-Host "::warning::El retrato se ha quedado a medias: $($_.Exception.Message)"
 }
+Write-Host "── imágenes guardadas: $retratadas"
 
 Copy-Item (Join-Path $config '*.log') $Salida -ErrorAction SilentlyContinue
 if ($viva) { Stop-Process -Id $proceso.Id -Force -ErrorAction SilentlyContinue }
+if ($Oscuro) { Set-ItemProperty -Path $personalizar -Name AppsUseLightTheme -Value 1 -Type DWord }
 
 $rastro = Join-Path $Salida 'rastro.log'
 Write-Host "── viva a los quince segundos: $(if ($viva) { 'sí' } else { 'no' })"

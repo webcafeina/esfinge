@@ -453,14 +453,14 @@ jobs:
           ./herramientas/arranca-en-windows.ps1 -Exe $exe.FullName -Salida arranque
           exit $LASTEXITCODE
 
-      # La sonda: con el puerto de depuración del webview abierto, ¿se deja llevar por
-      # un Playwright? Si falla no tira nada: no es el arranque de nadie.
-      - name: Y con el puerto de depuración abierto
+      # Y en tema oscuro, que es la otra mitad de lo que hay que mirar. No decide nada:
+      # si la primera pasada abrió, ésta es para las fotos.
+      - name: Y otra vez, con Windows en oscuro
         shell: pwsh
         continue-on-error: true
         run: |
           $exe = Get-ChildItem bajado -Recurse -Filter Esfinge.exe | Select-Object -First 1
-          ./herramientas/arranca-en-windows.ps1 -Exe $exe.FullName -Salida arranque/con-cdp -ConCDP
+          ./herramientas/arranca-en-windows.ps1 -Exe $exe.FullName -Salida arranque/oscuro -Oscuro
           exit $LASTEXITCODE
 
       - uses: actions/upload-artifact@v4
