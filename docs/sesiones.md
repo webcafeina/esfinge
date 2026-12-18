@@ -5,7 +5,7 @@ dejó aunque se pierda la conversación.
 
 Plantilla al final.
 
-## 2026-12-18 (mañana) — La Tanda G, vista en macOS 26; falta su sí
+## 2026-12-18 (mañana) — La Tanda G, vista en macOS 26 y publicada en la 2.93.0
 
 - **El vidrio se enciende en macOS 26 y se ve**: la máquina de GitHub contesta `1` y, ampliando el mismo recorte
   de las dos capturas, la cápsula de plegar es translúcida con su canto de luz; en macOS 15, blanca maciza.
@@ -18,7 +18,9 @@ Plantilla al final.
   confirmó forzando el cruce. La otra, plazos vencidos con la máquina cargada, sin causa vista: a `deuda.md`.
 - **Las puertas enteras sobre la rama, en verde**: 477 pruebas de interfaz.
 - Tiendas: Chrome y Firefox sirven la 2.92.1; Chocolatey aprobó la 2.89.1; winget validado, espera moderador.
-- **Se le enseñó la página con las capturas y se le preguntó por la 2.93.0.** Nada junto en `main` todavía.
+- **Se le enseñó la página con las capturas y dijo que adelante: publicada la 2.93.0.** El VPS al día, leyendo
+  Tempero. winget cayó por el fork sin sincronizar y salió al relanzar solo su trabajo (PR 510273).
+- **Queda que lo vea en su Mac**, sobre todo las burbujas al pulsar, y después el inglés.
 
 ## 2026-12-17 (última hora) — La Tanda G, escrita; falta verla en macOS 26
 

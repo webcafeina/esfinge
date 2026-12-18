@@ -29,36 +29,37 @@ corrección en la [ADR 0066](adr/0066-el-marco-en-windows.md).
 **Y confirmado: la 2.86.0 abre en su Windows** (2026-12-04, con sus palabras: «Perfecto. Se
 abre.»). Con eso no queda ningún sistema sin ver.
 
-## Lo último: la Tanda G, comprobada y sin publicar, en la rama `tanda-g` (2026-12-18)
+## Lo último: la Tanda G, publicada en la 2.93.0 (2026-12-18)
 
-El vidrio de verdad en los controles de macOS ([ADR 0085](adr/0085-el-vidrio-de-verdad.md)). Todo está en la
-rama **`tanda-g`**, empujada; `main` lleva hasta el arreglo del interruptor de «Dónde se guarda» (`ab05c0e`),
-que sale en esta misma versión.
+El vidrio de verdad en los controles de macOS ([ADR 0085](adr/0085-el-vidrio-de-verdad.md)), con el arreglo del
+interruptor de «Dónde se guarda». **Publicada con su sí**: los 37 ficheros en la publicación, el VPS en la 2.93.0
+leyendo los siete secretos de Tempero, y la rama `tanda-g` junta en `main` (sigue en el remoto, sin borrar).
 
-**Lo comprobado el 2026-12-18:**
+**Lo comprobado antes de publicar:**
 
 - **En macOS 26 el vidrio se enciende y se ve** (pasada 50148801094): contesta `1` y en la captura la cápsula de
   plegar es el material del sistema; en macOS 15, la imitación.
 - **Con `ESFINGE_SIN_VIDRIO=1` abre en macOS 26**, y **no arranca más lento con vidrio** —2,2 s contra 2,9 s, en
   caliente— (pasada 50253534218). «Compilar» abre ya la aplicación tres veces en macOS 26.
-- **Las puertas enteras sobre la rama**: `make comprobar` en verde y `make e2e` con 477 pasadas y ninguna roja.
-- De paso, **una prueba del servidor que dependía del segundo en que arrancaba**, arreglada; y un intermitente
-  por carga de la máquina, en `deuda.md`.
+- **Las puertas enteras**: `make comprobar` en verde y `make e2e` con 477 pasadas y ninguna roja.
+
+**Cómo quedaron los canales:**
+
+- **winget cayó a la primera** —el fork sin sincronizar, que es lo que dice su propio error— y salió al
+  relanzar solo ese trabajo tras `gh repo sync webcafeina/winget-pkgs`: PR **510273**, con el CLA firmado por el
+  flujo. **Hay once PRs nuestros abiertos allí**, de la 2.87.0 a ésta, todos validados y esperando a un
+  moderador: Esfinge sigue sin haber entrado nunca.
+- **Chrome** admitió el paquete (`PENDING_REVIEW`) y **Firefox** lo tiene esperando aprobación. Esta versión no
+  cambia `navegador/`.
+- Chocolatey, el AUR, el tap de Homebrew y la web, en verde.
 
 **Por dónde se sigue, en este orden:**
 
-1. **Su sí para publicar.** Se le enseñó la página con las dos capturas —privada,
-   https://claude.ai/artifact/A7L2Cb6HRLXxqBvQypMXxG— y se le preguntó si se junta en `main` y se publica como
-   **2.93.0**. Sin ese sí no se junta ni se publica.
-2. Con el sí: juntar `tanda-g` en `main`, etiqueta `v2.93.0`, `git pull --rebase` cuando el bot comprometa la
-   tabla del README, y el VPS con `herramientas/actualizar-vps.sh 2.93.0`.
-3. **Que lo vea en su Mac**: el vidrio con su fondo, en oscuro, y las burbujas del interruptor y del deslizador al
-   pulsarlos, que es lo único que no sale en una captura.
-4. Luego, el inglés (ADR 0069).
-
-**Las tiendas con la 2.92.1** (miradas el 2026-12-18): Chrome y Firefox la sirven; Chocolatey aprobó la 2.89.1 el
-día 16 y tiene de la 2.90.0 a la 2.92.1 en moderación con sus pruebas pasadas; winget (PR 509775) pasó la
-validación, tiene el CLA firmado y espera a un moderador.
+1. **Que lo vea en su Mac**, que se actualiza solo: el vidrio con su fondo y en oscuro, y **las burbujas del
+   interruptor y del deslizador al pulsarlos**, que es lo único que no sale en una captura. Si algo se ve raro,
+   pedirle la captura antes de la segunda hipótesis; la salida es `ESFINGE_SIN_VIDRIO=1`.
+2. **El inglés** (ADR 0069).
+3. Al abrir sesión, las tiendas: winget (los once PRs), Chocolatey (de la 2.90.0 en adelante, en moderación).
 
 ## La Tanda F, publicada en la 2.92.1 (2026-12-17)
 

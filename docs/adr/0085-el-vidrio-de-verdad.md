@@ -77,5 +77,7 @@ saltadas y ninguna roja. La primera pasada de `make comprobar` cayó en `servido
 dos causas distintas: una prueba del freno por IP que dependía del segundo en que arrancaba —arreglada— y plazos
 vencidos con la máquina cargada —en `deuda.md`—.
 
+**Publicada en la 2.93.0** (2026-12-18).
+
 **Sin comprobar todavía**: las burbujas al pulsar —el interruptor y el deslizador—, que no salen en una captura;
 y cómo se ve en el Mac del cliente, con su fondo y en tema oscuro.
