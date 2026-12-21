@@ -39,6 +39,13 @@ on:
         description: "Número de una pasada ya compilada: abre sus aplicaciones de Windows sin compilar."
         type: string
         default: ""
+      # **Sólo el guion de actualizar de Windows**, sin comprobar ni compilar nada:
+      # dos minutos. Es la misma lección que `sonda_de`, para la otra cosa que sólo
+      # existe en Windows.
+      solo_guion:
+        description: "Sólo ejecuta el guion de actualizar en Windows; no comprueba ni compila."
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -47,7 +54,8 @@ jobs:
   comprobar:
     name: Comprobaciones
     # Con `sonda_de` no se compila: saltándose esto se salta todo lo que cuelga de aquí.
-    if: ${{ inputs.sonda_de == '' }}
+    # Con `solo_guion`, tampoco.
+    if: ${{ inputs.sonda_de == '' && !inputs.solo_guion }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
