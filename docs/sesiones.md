@@ -32,6 +32,13 @@ Plantilla al final.
   control donde sólo una pestaña lleva nombre: a «Credenciales» le quedaban 11 px de 88. Arreglado en
   la hoja de macOS, con una prueba que **mide el rótulo** en los cinco aspectos; mutada, roja sólo en
   macOS. La que había medía que la barra cabe, y cabía.
+- **Vista en un Windows 11 de GitHub**, compilada de la rama, y enseñada en una página con las capturas.
+- **Publicada en la 2.95.0 con su sí, al tercer intento.** El primero cayó en la puerta por un
+  intermitente que no era de la tanda: al abrir un proyecto la ventana pidió el buzón antes de que Go
+  repusiera la sesión (leído en la traza; abierto en `deuda.md`). El segundo pasó la puerta, compiló
+  todo y **«Publicar» se negó**: bajando todos los artefactos se había llevado el informe de pruebas
+  del intento caído. Borrado ese informe, el tercero publicó. El flujo ya lo excluye, con su guarda.
+- **El VPS, en la 2.95.0**, leyendo Tempero; Chocolatey subido y el PR de winget abierto.
 - De paso, las tiendas: Chocolatey sirve la 2.92.1 con la 2.94.0 en moderación; winget, doce PRs
   abiertos y ninguno con `Needs-CLA`.
 

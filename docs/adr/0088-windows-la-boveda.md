@@ -1,6 +1,6 @@
 # ADR 0088 · Windows, Tanda B: la bóveda, con la lista junto a la entrada
 
-**Fecha:** 2026-12-21 · **Estado:** aceptada; escrita en `windows-b`, sin publicar
+**Fecha:** 2026-12-21 · **Estado:** aceptada; publicada en la 2.95.0
 
 ## Contexto
 
@@ -125,7 +125,7 @@ de ventana (ADR 0064).
 
 **No comprobado:**
 
-- **Su Windows.**
+- **Su Windows**, ya con la 2.95.0 publicada: es lo que cierra la tanda.
 - **El botón de atrás en un Windows de verdad**: el recorrido de GitHub no estrecha la ventana, así que
   esa mitad sólo está vista en la simulación.
 - **«Compartir» de verdad en la fila de acciones**: la prueba pone un botón de usar y tirar con su

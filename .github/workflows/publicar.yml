@@ -883,8 +883,15 @@ jobs:
       # catálogo: la puerta de abajo y el cuerpo de la publicación salen de él.
       - uses: actions/setup-go@v5
         with: { go-version: "1.27", cache-dependency-path: go.sum }
+      # **Todo menos el informe de la puerta.** Sin nombre, esta acción baja **todos**
+      # los artefactos de la pasada, y si la puerta cayó una vez ahí sigue su
+      # `informe-pruebas`: relanzar los trabajos caídos lo metía en los adjuntos como
+      # una carpeta `frontend/`, y la guarda de abajo —con razón— se negaba a publicar.
+      # Pasó con la 2.95.0: un intermitente tiró la puerta y **relanzar ya no podía
+      # funcionar nunca**. El patrón es un minimatch y admite la negación (leído en su
+      # fuente). Lo vigila `TestPublicarNoBajaLosInformesDeLaPuerta`.
       - uses: actions/download-artifact@v4
-        with: { path: adjuntos, merge-multiple: true }
+        with: { path: adjuntos, merge-multiple: true, pattern: "!informe-*" }
 
       # El SHA256SUMS que trae el trabajo de la línea de comandos solo cubre sus
       # seis binarios. Aquí se rehace sobre todo lo que se publica —el DMG, el

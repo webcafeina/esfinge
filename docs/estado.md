@@ -76,7 +76,13 @@ contra el sistema de diseño de hoy. El orden ha cambiado: **Windows → GNOME �
     y en oscuro. El botón de atrás no: ese recorrido no estrecha la ventana.
   - **Y en el mismo commit, un arreglo de macOS** que vio él en su Mac: el selector de clases de la bóveda
     recortaba el nombre de la elegida (ficha saldada en `deuda.md`).
-  - **Lo siguiente**: enseñársela, **su sí**, y la versión (2.95.0); después, su Windows y su Mac.
+  - **Publicada en la 2.95.0 con su sí** (2026-12-21), al tercer intento y por dos causas que no eran de
+    la tanda: un intermitente del buzón tiró la puerta, y al relanzar se coló en los adjuntos el informe
+    de pruebas del intento caído (las dos en `deuda.md`; la segunda, saldada). **Los 37 ficheros** en la
+    publicación, **el VPS en la 2.95.0** leyendo los siete secretos de Tempero, Chocolatey subido y el PR
+    de winget abierto (513124) sin `Needs-CLA`. `windows-b` está junta en `main`.
+  - **Falta**: que la vea en su Windows —también la flecha de atrás, que en GitHub no se retrató— y el
+    selector de clases en su Mac. Después, la Tanda C.
 - Impeccable, sin pasar.
 
 ## Lo anterior: la Tanda G, publicada en la 2.93.0 (2026-12-18)

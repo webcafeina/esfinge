@@ -2689,6 +2689,16 @@ tres a 560— y la prueba exige que **ninguna fila quede coja**, que es lo que l
 palabras: «el reparto deja una fila coja: 5 + 1». En macOS las seis caben en una fila, así que esto
 **es de un sistema y vive en su hoja**.
 
+**Relanzar una publicación caída en la puerta se envenenaba con el informe del intento anterior.**
+(2026-12-21.) «Publicar» junta sus adjuntos con un `download-artifact` sin nombre, que baja **todos**
+los artefactos de la pasada; y la puerta, cuando cae, sube `informe-pruebas`. Al relanzar los
+trabajos caídos ese informe sigue ahí, se baja con lo demás y aparece una carpeta `frontend/` entre
+los adjuntos. La guarda del catálogo se negó a publicar —bien hecho— y se perdió un intento con todo
+compilado. **Ese camino no se había recorrido nunca**: hasta la 2.95.0, una puerta caída se arreglaba
+con otra etiqueta. Ahora la descarga excluye los informes y una prueba compara las dos listas. Y la
+regla de método: **el `--failed` de un relanzamiento no parte de cero**, hereda lo que dejó el
+intento anterior.
+
 **Una regla escrita para «todos los menús horizontales» se aplica también al que no es como los
 demás.** (2026-12-21.) En macOS los segmentos de un control segmentado se reparten el ancho a partes
 iguales —lo pidió el cliente viendo «Texto / Ficheros»—, y en el de las clases de la bóveda **sólo la

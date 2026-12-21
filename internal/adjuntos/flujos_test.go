@@ -681,3 +681,66 @@ func TestLaVersionDelInstaladorNoSeEscribeAMano(t *testing.T) {
 		}
 	}
 }
+
+// TestPublicarNoBajaLosInformesDeLaPuerta.
+//
+// «Publicar» junta sus adjuntos bajando **todos** los artefactos de la pasada
+// (`download-artifact` sin nombre), y la puerta sube uno más cuando cae: el informe de
+// las pruebas. Los dos hechos por separado están bien; juntos hacían que **relanzar una
+// publicación caída en la puerta no pudiera funcionar**: el informe del intento
+// anterior sigue en la pasada, se baja con lo demás y la guarda del catálogo se niega
+// a publicar una carpeta `frontend/`. Costó un intento de la 2.95.0 (2026-12-21).
+//
+// Son dos listas —lo que se sube al fallar y lo que se baja para publicar— en el mismo
+// fichero, así que se comparan: todo artefacto que sólo existe cuando algo falla tiene
+// que quedar fuera del patrón de quien lo baja todo.
+func TestPublicarNoBajaLosInformesDeLaPuerta(t *testing.T) {
+	yaml := leer(t, filepath.Join("..", "..", ".github", "workflows", "publicar.yml"))
+
+	// Lo que se sube sólo cuando algo falla.
+	subida := regexp.MustCompile(`(?s)uses: actions/upload-artifact@v\d+\s+if: failure\(\)\s+with:\s+name: (\S+)`)
+	var alFallar []string
+	for _, m := range subida.FindAllStringSubmatch(yaml, -1) {
+		alFallar = append(alFallar, strings.Trim(m[1], `"'`))
+	}
+	if len(alFallar) == 0 {
+		t.Fatal("no encuentro ningún artefacto que se suba con `if: failure()`: o la puerta ya no " +
+			"deja su informe, o esta prueba no sabe leerlo y no está comprobando nada")
+	}
+
+	// Quien lo baja todo: `download-artifact` sin `name:`.
+	bajada := regexp.MustCompile(`uses: actions/download-artifact@v\d+\s+with: \{([^}]*)\}`)
+	elPatron := regexp.MustCompile(`pattern:\s*"([^"]*)"`)
+	bajanTodo := 0
+	for _, m := range bajada.FindAllStringSubmatch(yaml, -1) {
+		if strings.Contains(m[1], "name:") {
+			continue
+		}
+		bajanTodo++
+		p := elPatron.FindStringSubmatch(m[1])
+		if p == nil {
+			t.Errorf("un `download-artifact` baja todos los artefactos sin patrón (%s): se lleva "+
+				"también %v, que sólo existen cuando un intento anterior falló", strings.TrimSpace(m[1]), alFallar)
+			continue
+		}
+		// El patrón es un minimatch: con `!` delante casa con lo que **no** casa el resto.
+		if !strings.HasPrefix(p[1], "!") {
+			t.Errorf("el patrón %q no es una exclusión: aquí se baja todo menos los informes", p[1])
+			continue
+		}
+		for _, nombre := range alFallar {
+			fuera, err := filepath.Match(strings.TrimPrefix(p[1], "!"), nombre)
+			if err != nil {
+				t.Fatalf("el patrón %q no se puede leer: %v", p[1], err)
+			}
+			if !fuera {
+				t.Errorf("el patrón %q no deja fuera %q, que se sube cuando la puerta cae: al "+
+					"relanzar, acabaría entre los adjuntos de la publicación", p[1], nombre)
+			}
+		}
+	}
+	if bajanTodo == 0 {
+		t.Error("ningún `download-artifact` baja todos los artefactos: si «Publicar» ya no junta " +
+			"así sus adjuntos, esta prueba no comprueba nada y hay que rehacerla")
+	}
+}
