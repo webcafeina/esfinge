@@ -29,11 +29,34 @@ corrección en la [ADR 0066](adr/0066-el-marco-en-windows.md).
 **Y confirmado: la 2.86.0 abre en su Windows** (2026-12-04, con sus palabras: «Perfecto. Se
 abre.»). Con eso no queda ningún sistema sin ver.
 
-## Abierto y por delante de la Tanda C: la actualización sola de Windows (2026-12-21)
+## Lo primero al volver: la 2.95.1 se quedó publicándose (2026-12-21, 15:25)
+
+Con su «Sí, publica», `actualizar-windows` está **junta en `main`** (`814405b`) y la etiqueta **`v2.95.1`
+empujada**. La publicación es la pasada **50818541171** y **no se esperó a que terminara**. Las dos
+puertas locales pasaron antes sobre la rama: `make comprobar` y `make e2e` (507 pasadas, ninguna roja).
+
+**Lo que hay que mirar, por orden:**
+
+1. `gh run view 50818541171 --json status,conclusion,attempt` y, si algo cayó, qué trabajo. Si es la
+   puerta y hay que relanzar con `gh run rerun --failed`, **es la primera vez que corre el patrón
+   `!informe-*`** de la descarga de adjuntos: mirar que «Publicar» no se queje de una carpeta `frontend`.
+2. Que el paso **«El guion de actualización, en un Windows de verdad»** haya corrido en los dos trabajos
+   de Windows de `publicar.yml`: es su estreno en una publicación.
+3. Los **37 ficheros** en la publicación y que no sea borrador.
+4. `herramientas/actualizar-vps.sh 2.95.1`, y la primera línea de su salida.
+5. `git pull` —el flujo compromete la tabla de descargas del README—.
+6. Chocolatey, winget (CLA), las dos tiendas de extensiones, AUR y el tap.
+
+**Y decírselo a él**: su Windows no llega a la 2.95.1 solo —su 2.95.0 lleva el guion viejo—; la instala
+con `Esfinge-2.95.1-windows-arm64-instalador.exe` de la publicación, y lo que dice si el arreglo
+funciona es **la actualización siguiente**. Si esa vez falla, ahora hay qué leer:
+`%TEMP%\esfinge-actualizar.log`.
+
+## El arreglo de la 2.95.1: la actualización sola de Windows (2026-12-21)
 
 **En Windows, Esfinge no se actualizaba sola**: el guion que cambia la versión se colgaba en su espera.
 Lo vio él al pasar a la 2.95.0 —la ventana cerrada, sin volver, y una pestaña `find "3152"`— y está
-**reproducido y arreglado en la rama `actualizar-windows`, sin juntar y sin publicar**. La ficha entera,
+**reproducido y arreglado; va en la 2.95.1**. La ficha entera,
 en [`deuda.md`](deuda.md) («Sin comprobar», la primera).
 
 - **La causa medida**: lanzado sin consola, cada programa del guion estrena la suya y su `find` no
@@ -43,10 +66,12 @@ en [`deuda.md`](deuda.md) («Sin comprobar», la primera).
   rápida: `gh workflow run compilar.yml --ref <rama> -f solo_guion=true`.
 - **En la misma rama**: la carrera del buzón al conmutar de bóveda (saldada), el puerto de las pruebas
   de la extensión (8794) y la espera del historial.
-- **Lo que falta**: su sí para publicarlo —sería la **2.95.1**—, pasar antes las dos puertas sobre la
-  rama, y verlo en su Windows. **Ojo con cómo se prueba**: su 2.95.0 lleva el guion viejo, así que a
-  la versión del arreglo llega con el instalador a mano, y lo que dice si funciona es **la actualización
-  siguiente a ésa**.
+- **Mutado en GitHub**: deshecha cada una de las cuatro piezas en una rama de usar y tirar, la prueba
+  se puso roja por cada una. La de las comillas pasaba en verde hasta añadir la carpeta con coma **y sin
+  espacio**.
+- **Lo que falta**: verlo en su Windows. **Ojo con cómo se prueba**: su 2.95.0 lleva el guion viejo,
+  así que a la 2.95.1 llega con el instalador a mano, y lo que dice si funciona es **la actualización
+  siguiente a ésa**. Sin probar: el instalador de verdad, que pide permiso de administrador.
 
 ## Ahora: el rediseño de la ventana de Windows (desde el 2026-12-18)
 

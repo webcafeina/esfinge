@@ -24,11 +24,16 @@ Plantilla al final.
   avisar, y los tres caminos que conmutan avisan lo último. La prueba pregunta en el instante del aviso.
 - **De paso**: otro proyecto del VPS ocupó el 8793 y tiró `make comprobar`; las pruebas de la extensión
   van al 8794 desde un solo sitio. Y «el historial va por días» cayó una vez en la tanda completa.
-- **Todo en la rama `actualizar-windows`, sin juntar y sin publicar.** Falta su sí para una versión.
+- **Las cuatro piezas, mutadas en GitHub y rojas las cuatro**; la de las comillas, sólo tras añadir la
+  carpeta con coma y sin espacio.
+- **Las dos puertas en verde sobre la rama** (`make comprobar`; `make e2e`, 507 pasadas), y con su «Sí,
+  publica»: junta en `main` (`814405b`) y **`v2.95.1` empujada** a las 15:25. Pasada **50818541171**.
+- **Se cerró sin esperar a la publicación**, a petición suya.
 
-**Siguiente acción**: con su sí, juntar en `main` y publicar la 2.95.1. **En su Windows la primera vez
-es con el instalador a mano** —la 2.95.0 lleva el guion viejo—; lo que prueba el arreglo es la
-actualización siguiente a ésa.
+**Siguiente acción**: mirar la pasada 50818541171 y seguir la lista de «Lo primero al volver» de
+`estado.md` —ficheros, el paso del guion en Windows, VPS, `git pull`, tiendas—. **En su Windows la
+primera vez es con el instalador a mano** —la 2.95.0 lleva el guion viejo—; lo que prueba el arreglo es
+la actualización siguiente a ésa. Después, la Tanda C.
 
 ## 2026-12-21 — Windows, Tanda B: la galería, eligió, y la bóveda escrita
 
