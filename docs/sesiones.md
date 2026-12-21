@@ -5,6 +5,24 @@ dejó aunque se pierda la conversación.
 
 Plantilla al final.
 
+## 2026-12-21 (última hora) — La 2.95.1 comprobada, y winget pide cambios por primera vez
+
+- **La 2.95.1 salió en verde a la primera**: 37 ficheros, el paso del guion de actualizar corriendo en
+  los dos Windows de la publicación —su estreno—, VPS al día leyendo Tempero, Chocolatey sirviéndola.
+- **winget revisó el paquete entero por primera vez** (PR #513124) y pidió esquema 1.28.0, un
+  `PrivacyUrl` que cubra a los agentes, y el título «New package: …».
+- **La política de privacidad no nombraba a los agentes.** Escrito el apartado, enseñado a él y
+  publicado con su sí. Pidió además las dos cosas que se le señalaron: **quitar dos notas viejas** y
+  **la política en inglés** (`web/privacy.html`, que dice que manda la española).
+- **Guarda nueva**: `TestLaPoliticaEnInglesSigueALaEspanola`, mutada tres veces, roja las tres.
+- **Publicado y comprobado preguntando al resultado**: las dos páginas, los repositorios de Linux en
+  la 2.95.1 y la política en la API de AMO.
+- **En winget**: commit con el esquema y el enlace sobre el PR de la 2.95.1 (#513291), título
+  cambiado, respuesta al revisor en inglés y **trece PRs viejos cerrados**. Eran trece y no ocho: la
+  lista que se miró al abrir sesión estaba cortada a ocho.
+- **El flujo pone ya el título** con `--prtitle`, leído en la documentación de `wingetcreate`.
+- **Queda**: esperar al revisor; que él vea la Tanda B en su Windows y en su Mac; la Tanda C.
+
 ## 2026-12-21 (tarde) — La actualización sola de Windows no funcionaba, y por qué
 
 - **Lo contó él**: al pasar a la 2.95.0 en su Windows la ventana se cerró, no volvió, y quedó una

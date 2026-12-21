@@ -428,7 +428,12 @@ jobs:
           # El mismo testigo para `gh`, que es quien firma el CLA más abajo. Por el
           # entorno y nunca como argumento, por lo de siempre.
           $env:GH_TOKEN = $env:TOKEN
-          .\wingetcreate.exe submit recetas\winget
+          # **El título lo pide su plantilla y lo pidió un revisor** (2026-12-21, en el #513124):
+          # «New package: Publisher.Name version X.Y.Z» mientras el paquete no exista allí. El día
+          # que Esfinge entre en winget pasa a ser «Update: Webcafeina.Esfinge to X.Y.Z» — **y
+          # entonces cambia también la búsqueda de abajo**, la que encuentra el PR para firmar el
+          # CLA, que lo busca por este título. Las dos las compara una prueba.
+          .\wingetcreate.exe submit --prtitle "New package: Webcafeina.Esfinge version $env:VERSION_QUE_SUBE" recetas\winget
           # **Y mirar el código de salida, que PowerShell no para por él.** `$ErrorActionPreference`
           # solo cubre los cmdlets: un `.exe` que devuelve 1 sigue adelante como si nada. La
           # primera versión de esto imprimió «✓ manifiestos mandados» **sobre un envío que había

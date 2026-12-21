@@ -200,6 +200,18 @@ Al escribirlo apareció lo mismo en un tercer sitio: `herramientas/capturas.mjs`
 **versión 1** del aviso, así que desde que subió a 2 todas las capturas del panel salían del aviso. Ahora lee
 el número del código.
 
+**Y desde el 2026-12-21 la política nombra a los agentes y tiene traducción al inglés.** Lo destapó el
+revisor de winget, que pide un `PrivacyUrl` que cubra «local vault storage, browser extension communication,
+and AI-agent access»: la página existía desde septiembre y **no decía una palabra de los agentes**, que
+entraron en octubre (ADR 0054). El apartado nuevo cuenta qué recibe un agente sin preguntar, qué no recibe
+nunca, la excepción del código de un solo uso, y lo que de verdad es de privacidad: **que lo recibido entra en
+la conversación de un modelo y eso lo trata quien da el agente, no nosotros**. `web/privacy.html` es la
+traducción entera —la ficha de Chocolatey ya se devolvió una vez por el idioma— y **dice que manda la
+española**: dos textos legales sin jerarquía son dos políticas. Lo decidió el cliente con el texto delante.
+Las dos se comparan en `TestLaPoliticaEnInglesSigueALaEspanola` —apartados, anclas, puntos de lista y fecha—,
+que no dice que la traducción sea buena sino que **no le falta un trozo**. Y lo que hay que saber antes de
+tocar esa página: **empujarla cambia la ficha de Firefox sola**, por `fichas.yml`.
+
 **Sin comprobar:**
 
 - **Nada de la subida a las tiendas contra las tiendas de verdad**: las direcciones de la API v2 de

@@ -46,25 +46,32 @@ descargas del README traída con `git pull` (`62ad40f`). Lo que se miró, y cóm
 `Esfinge-2.95.1-windows-arm64-instalador.exe`, y lo que dice si el arreglo funciona es **la actualización
 siguiente**. Si esa vez falla, hay qué leer: `%TEMP%\esfinge-actualizar.log`.
 
-### winget: la primera revisión con cambios pedidos, y qué falta (2026-12-21)
+### winget: la primera revisión con cambios pedidos, atendida (2026-12-21)
 
 En el PR de la 2.95.0 (**#513124**) un revisor —`huvubb`— **bajó los dos instaladores, comprobó sus
 sumas** y pidió tres cosas. Es la primera vez que alguien revisa el paquete entero en vez de dejarlo en
-cola:
+cola. **Las tres están hechas, con el sí del cliente**, y ahora **toca esperar a que conteste**:
 
-1. **El esquema 1.6.0 está retirado**: pide el **1.28.0** en los tres manifiestos. **Hecho en las
-   plantillas** (`empaquetado/winget/`), y los tres rellenos con la 2.95.1 **validan contra los esquemas
-   1.28.0 de Microsoft** —el validador se comprobó con un manifiesto roto, que caza—. El `wingetcreate`
-   que fija el flujo es el 1.28.1.0, así que lo entiende. **Vale para la versión siguiente**: los PRs ya
-   abiertos llevan el 1.6.0 dentro.
-2. **`PrivacyUrl`** (su política 1.5.1), que cubra la bóveda local, la extensión **y el acceso de los
-   agentes**. La política existe y responde —`https://esfinge.webcafeina.com/privacidad.html`—, pero
-   **no nombra a los agentes ni una vez**. **Sin decidir con él**: añadir ese apartado es texto público a
-   su nombre, y esa página tiene que decir lo mismo que `docs/seguridad.md`.
-3. Menor: que el título del PR empiece por «New package: ».
+1. **Esquema 1.28.0** en vez del 1.6.0, que está retirado: en las plantillas (`empaquetado/winget/`) y
+   en el PR de la 2.95.1. Los rellenos validan contra los esquemas de Microsoft.
+2. **`PrivacyUrl`**, que cubra también a los agentes. La política **no los nombraba**: ahora tiene
+   «Si dejas que un agente de IA use tu bóveda», con los campos sacados del tipo que cruza el canal
+   (`agente.Entrada`) y no de memoria. Y **está también en inglés** —`web/privacy.html`, traducción
+   entera que dice que manda la española—, con `TestLaPoliticaEnInglesSigueALaEspanola` comparando las
+   dos. De paso se fueron dos notas de «Esto llega con la próxima versión», falsas desde hacía meses.
+   **Publicada y comprobada**: las dos páginas responden con el apartado, los repositorios de Linux
+   siguen en la 2.95.1, y **la ficha de Firefox lleva la política nueva** —preguntado a la API de AMO,
+   no al verde del flujo—.
+3. **El título** «New package: …», puesto a mano en el PR y, desde ahora, por el flujo (`--prtitle`).
 
-**Sin hacer, porque es hacia fuera y es suyo decidirlo**: corregir el PR abierto de la 2.95.1 (#513291),
-contestar al revisor y cerrar los PRs viejos, que siguen abiertos desde la 2.90.1.
+**El PR que queda es el #513291 (2.95.1)**, con un commit encima que lleva el esquema y el enlace, y una
+respuesta al revisor en inglés. **Los trece PRs anteriores de Esfinge están cerrados** (de la 2.87.0 a
+la 2.95.0), cada uno apuntando al #513291. El de Apolo no se tocó.
+
+**Lo que hay que mirar al volver**: si el #513291 revalida tras el commit —se quedó sin etiquetas, que
+es lo normal mientras corre—, si vuelve a pedir el CLA y qué contesta el revisor. **Y lo que no está
+resuelto**: cada versión nueva abre **otro PR**, así que publicar con éste en revisión vuelve a dejar
+dos (en `deuda.md`).
 
 ## El arreglo de la 2.95.1: la actualización sola de Windows (2026-12-21)
 

@@ -2185,6 +2185,13 @@ dos lo mismo que lo declarado en las tiendas. Viven en `web/privacidad.html` y `
 y las enlazan las fichas de Chrome y Firefox: cambiar lo que la extensión hace con los datos sin tocar las
 dos es publicar una política falsa.
 
+**Y esa página son tres cosas más desde el 2026-12-21**, que no se ven mirándola. **Tiene traducción**,
+`web/privacy.html`, que dice que manda la española y que cambia **en el mismo commit**: las compara
+`TestLaPoliticaEnInglesSigueALaEspanola`. **Empujarla cambia la ficha de Firefox sola** —`fichas.yml` sube
+la copia en texto—, así que es publicar en dos sitios. Y **la enlaza el manifiesto de winget**
+(`PrivacyUrl`), cuyo revisor la leyó entera: fue quien vio que **no nombraba a los agentes**, tres meses
+después de que entraran. Una política se relee **al añadir una puerta**, no al cambiar la extensión.
+
 **Y en la extensión no hay `innerHTML`**: los dibujos pasan por `dibujar` (`dibujo.ts`). Eran nuestros e
 inofensivos, pero es lo primero que marca la revisión de Mozilla. Y **Mozilla compila el código fuente y
 lo compara byte a byte**: si la extensión importa un fichero nuevo de fuera de `navegador/`, hay que
