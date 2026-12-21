@@ -71,8 +71,12 @@ contra el sistema de diseño de hoy. El orden ha cambiado: **Windows → GNOME �
   - **Siete pruebas nuevas** en `windows.spec.ts` y **doce mutaciones, rojas las doce**.
   - **Sin decidir**: el antetítulo «Proyecto» dentro de un proyecto —se queda—, y los demás «← Volver»
     del contenido (papelera, llevar, compartir, buzón), que con `atras.ts` son una línea cada uno.
-  - **Lo siguiente**: las dos puertas, «Compilar» sobre la rama para verla en un Windows 11 de GitHub,
-    enseñársela, **su sí**, y la versión (2.95.0).
+  - **Las dos puertas, en verde** (`make comprobar`; `make e2e`, 507 pasadas), y **vista en un Windows 11
+    de GitHub**, compilada de la rama (pasada 50773774359, `d17d2b9`): la lista junto a la ficha, en claro
+    y en oscuro. El botón de atrás no: ese recorrido no estrecha la ventana.
+  - **Y en el mismo commit, un arreglo de macOS** que vio él en su Mac: el selector de clases de la bóveda
+    recortaba el nombre de la elegida (ficha saldada en `deuda.md`).
+  - **Lo siguiente**: enseñársela, **su sí**, y la versión (2.95.0); después, su Windows y su Mac.
 - Impeccable, sin pasar.
 
 ## Lo anterior: la Tanda G, publicada en la 2.93.0 (2026-12-18)

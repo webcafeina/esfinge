@@ -117,9 +117,17 @@ de ventana (ADR 0064).
   un proyecto no cabe a 980** —el nombre se corta y «Quién tiene acceso…» se parte—; es de antes y va a
   la Tanda E.
 
+- **La aplicación de verdad, compilada de la rama y abierta en un Windows 11 de GitHub** («Compilar»,
+  pasada 50773774359, commit `d17d2b9`): recorrida por accesibilidad y retratada en claro y en oscuro.
+  Se ven la lista junto a la ficha con la abierta marcada, el nombre a 20 con «Credencial» debajo, el
+  título sin antetítulo y la fila de acciones en una línea. Las once comprobaciones de esa pasada, en
+  verde, también las de macOS 15 y 26.
+
 **No comprobado:**
 
-- **La aplicación de verdad en un Windows**, ni el de GitHub ni el suyo.
+- **Su Windows.**
+- **El botón de atrás en un Windows de verdad**: el recorrido de GitHub no estrecha la ventana, así que
+  esa mitad sólo está vista en la simulación.
 - **«Compartir» de verdad en la fila de acciones**: la prueba pone un botón de usar y tirar con su
   rótulo, porque sólo sale con cuenta.
 - **Impeccable** no se ha pasado sobre estas pantallas.
