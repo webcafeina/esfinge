@@ -3074,6 +3074,35 @@ declara `IntPtr` y se pasa `[IntPtr]::Zero`. Y de la misma sonda: **la máquina 
 arranca con la bienvenida de Windows a pantalla completa** y, al cerrarla, con el menú Inicio abierto, así
 que una copia de pantalla retrata eso; la foto se le pide **a la ventana** (`PrintWindow`).
 
+**Un `cmd` lanzado sin consola hace que cada programa que llama estrene la suya, y uno no vuelve.**
+(2026-12-21.) El guion que cambia Esfinge por la versión nueva en Windows se lanzaba con
+DETACHED_PROCESS, que es lo que parece pedir «que no se vea y que sobreviva». Sin consola que heredar,
+`tasklist`, `find` y `timeout` reciben **cada uno una nueva** —en Windows 11, una pestaña de Windows
+Terminal— y el `find` de la espera **no termina nunca**: el guion se queda en su primera vuelta, la
+ventana ya cerrada, sin instalar ni reabrir. Lo vio el cliente al pasar a la 2.95.0 —una pestaña vacía
+titulada `find "3152"`— y se reprodujo igual en los dos Windows de GitHub. Con **CREATE_NO_WINDOW** los
+hijos heredan una consola oculta y el mismo guion funciona. **Por qué ese `find` no acaba no se sabe**;
+lo medido es eso. Y del mismo guion, tres cosas que sólo dijo ejecutarlo: **`timeout` no espera** con
+la entrada en `nul` —cincuenta vueltas en dos segundos y medio, o sea instalar con Esfinge viva—;
+**`exec` sólo entrecomilla un argumento si lleva espacios**, y a `cmd` también le parten la ruta la
+coma, el punto y coma y el igual; y **un `.cmd` en UTF-8 se lee en la página de códigos de la consola**,
+así que una ruta con tilde no se encuentra sin `chcp 65001` delante. Las tres rutas llevan el nombre de
+usuario de Windows, que no elige Esfinge.
+
+**Y lo que de verdad hay que aprenderse: ese guion llevaba meses sin que nadie lo hubiera ejecutado.**
+Sus pruebas **leían lo que decía**, porque aquí no hay Windows, y la vez anterior que falló —la
+2.75.0— se diagnosticó **por el título de una consola**: «el `find` de GNU». Es probable que fuera este
+mismo cuelgue. Ahora `TestActualizarEnUnWindowsDeVerdad` lo corre en las dos máquinas de GitHub con la
+forma de producción entera —un proceso hace de Esfinge, llama a lo mismo que la aplicación y se muere—
+y `gh workflow run compilar.yml -f solo_guion=true` lo hace en dos minutos, sin compilar nada. Tres
+detalles de esa prueba que costaron una vuelta cada uno: **llamar a un `.cmd` desde otro sin `call` no
+vuelve**, así que el instalador de mentira tiene que ser un `.exe` —es el binario de la propia prueba,
+copiado con otro nombre—; **`t.TempDir()` lleva dentro el nombre de la subprueba**, con sus comas y
+sus tildes, y tres variantes «fallaban» por su carpeta y no por lo que probaban; y **mutar las comillas
+seguía en verde** porque la carpeta difícil llevaba un espacio, que es justo el caso que `exec` ya
+resuelve solo. Y al vencer el plazo la prueba **retrata qué procesos siguen vivos**: eso fue lo que
+convirtió «se cuelga» en «se cuelga en el `find`» a la primera.
+
 **Un recorrido de capturas que nombra un botón por su rótulo sólo sirve para el sistema con el que se
 escribió.** El de plegar la barra se llama «Ocultar la barra lateral» en macOS, GNOME y KDE y «Plegar el
 menú» en Windows —son dos botones del mismo marcado y el CSS enseña uno—, y `capturas.spec.ts` llevaba el

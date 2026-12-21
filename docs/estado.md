@@ -29,6 +29,25 @@ corrección en la [ADR 0066](adr/0066-el-marco-en-windows.md).
 **Y confirmado: la 2.86.0 abre en su Windows** (2026-12-04, con sus palabras: «Perfecto. Se
 abre.»). Con eso no queda ningún sistema sin ver.
 
+## Abierto y por delante de la Tanda C: la actualización sola de Windows (2026-12-21)
+
+**En Windows, Esfinge no se actualizaba sola**: el guion que cambia la versión se colgaba en su espera.
+Lo vio él al pasar a la 2.95.0 —la ventana cerrada, sin volver, y una pestaña `find "3152"`— y está
+**reproducido y arreglado en la rama `actualizar-windows`, sin juntar y sin publicar**. La ficha entera,
+en [`deuda.md`](deuda.md) («Sin comprobar», la primera).
+
+- **La causa medida**: lanzado sin consola, cada programa del guion estrena la suya y su `find` no
+  termina. Con consola oculta, funciona. Va con tres arreglos más del mismo guion (`ping` por `timeout`,
+  comillas a mano, UTF-8) y con el rastro en `%TEMP%\esfinge-actualizar.log`.
+- **La prueba**: `TestActualizarEnUnWindowsDeVerdad`, en los dos Windows de GitHub. Para una vuelta
+  rápida: `gh workflow run compilar.yml --ref <rama> -f solo_guion=true`.
+- **En la misma rama**: la carrera del buzón al conmutar de bóveda (saldada), el puerto de las pruebas
+  de la extensión (8794) y la espera del historial.
+- **Lo que falta**: su sí para publicarlo —sería la **2.95.1**—, pasar antes las dos puertas sobre la
+  rama, y verlo en su Windows. **Ojo con cómo se prueba**: su 2.95.0 lleva el guion viejo, así que a
+  la versión del arreglo llega con el instalador a mano, y lo que dice si funciona es **la actualización
+  siguiente a ésa**.
+
 ## Ahora: el rediseño de la ventana de Windows (desde el 2026-12-18)
 
 Cerrado macOS, el cliente pidió **repetir el método en Windows antes del inglés**, y volver a auditarlo

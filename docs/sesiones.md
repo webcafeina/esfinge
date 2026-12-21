@@ -5,6 +5,31 @@ dejó aunque se pierda la conversación.
 
 Plantilla al final.
 
+## 2026-12-21 (tarde) — La actualización sola de Windows no funcionaba, y por qué
+
+- **Lo contó él**: al pasar a la 2.95.0 en su Windows la ventana se cerró, no volvió, y quedó una
+  pestaña de terminal vacía titulada `find "3152"`.
+- **Reproducido en los dos Windows de GitHub** ejecutando el guion como lo lanza la aplicación: se
+  cuelga en su espera. El retrato de procesos al vencer el plazo dijo cuál: `cmd` vivo, `find` vivo
+  debajo, `tasklist` muerto. **Sin consola (DETACHED_PROCESS) cada hijo estrena la suya y ese `find` no
+  acaba**; con consola oculta (CREATE_NO_WINDOW) el mismo guion funciona. El porqué no se ha averiguado.
+- **El arreglo, cuatro piezas**: consola oculta; `ping` en vez de `timeout`, que no esperaba nada;
+  la línea de órdenes entrecomillada a mano (`cmd /d /s /c ""ruta""`); y `chcp 65001` antes de las
+  rutas. Más el rastro: cada paso queda en `%TEMP%\esfinge-actualizar.log`, y el `.cmd` sale con CRLF.
+- **`TestActualizarEnUnWindowsDeVerdad`**: un proceso hace de Esfinge, llama a
+  `prepararElCambioEnWindows` y se muere; el guion tiene que esperar, instalar y reabrir solo. Tres
+  carpetas. Mutada pieza a pieza en ramas de usar y tirar (`mut-guion-*`, borradas).
+- **«Compilar» gana `solo_guion`** y un trabajo suelto de la puerta: dos minutos por vuelta.
+- **La carrera del buzón, saldada**: volvió a tirar «Compilar». `cambiarBoveda` se parte en poner y
+  avisar, y los tres caminos que conmutan avisan lo último. La prueba pregunta en el instante del aviso.
+- **De paso**: otro proyecto del VPS ocupó el 8793 y tiró `make comprobar`; las pruebas de la extensión
+  van al 8794 desde un solo sitio. Y «el historial va por días» cayó una vez en la tanda completa.
+- **Todo en la rama `actualizar-windows`, sin juntar y sin publicar.** Falta su sí para una versión.
+
+**Siguiente acción**: con su sí, juntar en `main` y publicar la 2.95.1. **En su Windows la primera vez
+es con el instalador a mano** —la 2.95.0 lleva el guion viejo—; lo que prueba el arreglo es la
+actualización siguiente a ésa.
+
 ## 2026-12-21 — Windows, Tanda B: la galería, eligió, y la bóveda escrita
 
 - **La Tanda A, cerrada**: vio la 2.94.0 en su Windows y no hubo nada que apuntar.
