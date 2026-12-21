@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Política de privacidad · Esfinge</title>
-    <meta name="description" content="Qué datos toca Esfinge y su extensión del navegador, adónde van y qué se guarda." />
+    <meta name="description" content="Qué datos toca Esfinge, su extensión del navegador y un agente de IA al que dejes usarla, adónde van y qué se guarda." />
     <link rel="icon" href="imagenes/icono.png" />
     <link rel="stylesheet" href="estilo.css" />
   </head>
@@ -15,6 +15,10 @@
       docs/seguridad.md. Si cambia lo que la extensión hace con los datos, se cambia
       aquí, sube VERSION_DEL_AVISO (navegador/src/consentimiento.ts) y se actualizan
       las fichas. ADR 0033.
+
+      **Y tiene traducción: privacy.html**, que existe porque las tiendas con moderación
+      humana la leen en inglés. Lo que cambie aquí cambia allí en el mismo commit; lo
+      vigila TestLaPoliticaEnInglesSigueALaEspanola (internal/adjuntos).
     -->
     <header class="contenedor barra">
       <a class="lockup" href="./"><img src="imagenes/icono.png" alt="" />Esfinge</a>
@@ -31,7 +35,11 @@
     <main class="contenedor seccion">
       <article class="lectura documento">
         <h1>Política de privacidad</h1>
-        <p class="apagado">Última actualización: 30 de septiembre de 2026.</p>
+        <p class="apagado">Última actualización: 21 de diciembre de 2026.</p>
+        <p class="apagado" lang="en">
+          This policy in English:
+          <a href="privacy.html" hreflang="en">esfinge.webcafeina.com/privacy.html</a>
+        </p>
 
         <p class="entradilla">
           <strong>Usada en tu ordenador, Esfinge no recoge ningún dato tuyo.</strong> Todo lo que
@@ -41,8 +49,9 @@
           cifrada y no podemos abrirla.
         </p>
         <p>
-          Esta política cubre la aplicación Esfinge —para macOS, Windows y Linux— y su extensión
-          para Chrome, Edge, Brave, Vivaldi, Opera y Firefox.
+          Esta política cubre la aplicación Esfinge —para macOS, Windows y Linux—, su extensión
+          para Chrome, Edge, Brave, Vivaldi, Opera y Firefox, y lo que pasa
+          <a href="#agentes">si dejas que un agente de IA use tu bóveda</a>.
         </p>
         <h2>Quién responde de tus datos</h2>
         <p>
@@ -208,6 +217,67 @@
         </ul>
         <p>Las dos primeras se apagan en sus Ajustes; la tercera, dejando la cuenta.</p>
 
+        <h2 id="agentes">Si dejas que un agente de IA use tu bóveda</h2>
+        <p>
+          Esfinge puede atender a un agente de IA —Claude Desktop o Claude Code, por ejemplo— para
+          que busque una cuenta, copie una contraseña o guarde una nueva por ti.
+          <strong>Viene apagado.</strong> Se enciende en Ajustes, y ningún agente entra hasta que lo
+          permites en la ventana de Esfinge.
+        </p>
+        <p>
+          <strong>El agente habla con Esfinge dentro de tu ordenador.</strong> Por ese canal no sale
+          nada a internet y Webcafeína no recibe nada.
+        </p>
+        <p>
+          <strong>Pero lo que el agente recibe entra en su conversación</strong>, y esa conversación
+          la trata quien te da el agente —Anthropic, si es Claude—, con su política de privacidad y
+          no con ésta. Por eso importa qué recibe:
+        </p>
+        <ul>
+          <li>
+            <strong>Sin preguntarte</strong>: cómo se llaman tus bóvedas, también las de proyecto, y
+            de cada entrada el título, el usuario, los sitios, la carpeta, las etiquetas, de qué
+            clase es, cuándo se cambió y si tiene contraseña y segundo factor. También cuáles
+            comparten contraseña, sin decir cuál es. Es la lista de dónde tienes cuenta.
+          </li>
+          <li>
+            <strong>Nunca</strong>: una contraseña, la semilla de un código, el número de una tarjeta
+            o de un documento, el texto de una nota, tu dirección o tu teléfono. Cuando pide una
+            contraseña, Esfinge la copia al portapapeles y a él le dice solo que está copiada.
+          </li>
+          <li>
+            <strong>Con una excepción, el código de un solo uso</strong>, que sí se le enseña: caduca
+            en treinta segundos y no sirve sin la contraseña.
+          </li>
+          <li>
+            <strong>Y lo que le dictes tú.</strong> Si le pides que guarde una contraseña que le has
+            escrito, ya estaba en su conversación. Si la genera Esfinge, no la ve.
+          </li>
+        </ul>
+        <p>
+          <strong>Cada secreto te lo pregunta Esfinge en su ventana</strong>, con el nombre del agente
+          que lo pide y la bóveda de la que sale. Puedes aprobar esa vez, cinco minutos o hasta que lo
+          quites; borrar una entrada también te lo pregunta. <strong>Lo que se le da queda apuntado
+          dentro de tu bóveda, cifrado</strong>: lo lees tú en Ajustes y nadie más.
+        </p>
+        <p>Dos cosas más, dichas como son:</p>
+        <ul>
+          <li>
+            <strong>El permiso es de este ordenador, no de un programa.</strong> Si autorizas un
+            agente, otro que instales después entra con el mismo permiso. Se retira en Ajustes, y se
+            retira para todos.
+          </li>
+          <li>
+            <strong>Contra un agente que puede ejecutar órdenes en tu ordenador, el portapapeles no
+            es una frontera</strong>: puede leerlo. Lo que protege entonces es que cada uso te lo
+            pregunte Esfinge y quede apuntado.
+          </li>
+        </ul>
+        <p>
+          Nosotros no tenemos nada de esto que borrar. Lo que un agente haya recibido está en su
+          conversación, y se borra allí.
+        </p>
+
         <h2 id="cuenta">Si creas una cuenta</h2>
         <p>
           Con una cuenta, tu bóveda está en todos tus equipos. <strong>Se cifra en tu ordenador antes
@@ -275,10 +345,6 @@
           cualquier alojamiento. No hay analítica ni publicidad.
         </p>
         <h3>Si compartes una copia</h3>
-        <p class="apagado">
-          Esto llega con la próxima versión de Esfinge. Se cuenta ya para que se pueda leer antes de
-          usarlo.
-        </p>
         <p>
           Esfinge deja <strong>mandarle una copia de una contraseña a otra persona</strong>. Va cifrada
           hacia ella y solo ella puede abrirla: nosotros llevamos el sobre cerrado.
@@ -313,10 +379,6 @@
         </p>
 
         <h3>Si alguien te da acceso a una bóveda suya</h3>
-        <p class="apagado">
-          Esto llega con la próxima versión de Esfinge. Se cuenta ya para que se pueda leer antes de
-          usarlo.
-        </p>
         <p>
           Una copia es una foto fija. Esfinge deja también <strong>dar acceso a una bóveda de proyecto
           entera</strong>, y entonces esa bóveda <strong>sigue viva</strong>: lo que cambie una persona

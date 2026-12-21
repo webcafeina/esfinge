@@ -5,11 +5,13 @@
 
 Política de privacidad
 
-Última actualización: 30 de septiembre de 2026.
+Última actualización: 21 de diciembre de 2026.
+
+This policy in English: esfinge.webcafeina.com/privacy.html
 
 Usada en tu ordenador, Esfinge no recoge ningún dato tuyo. Todo lo que toca se queda ahí, y Webcafeína no recibe nada: ni contraseñas, ni direcciones, ni estadísticas de uso. Si creas una cuenta para tener tu bóveda en varios equipos, lo que guardamos y por qué está más abajo: tu bóveda viaja cifrada y no podemos abrirla.
 
-Esta política cubre la aplicación Esfinge —para macOS, Windows y Linux— y su extensión para Chrome, Edge, Brave, Vivaldi, Opera y Firefox.
+Esta política cubre la aplicación Esfinge —para macOS, Windows y Linux—, su extensión para Chrome, Edge, Brave, Vivaldi, Opera y Firefox, y lo que pasa si dejas que un agente de IA use tu bóveda.
 
 Quién responde de tus datos
 
@@ -101,6 +103,32 @@ La aplicación solo sale a internet para estas cosas:
 
 Las dos primeras se apagan en sus Ajustes; la tercera, dejando la cuenta.
 
+Si dejas que un agente de IA use tu bóveda
+
+Esfinge puede atender a un agente de IA —Claude Desktop o Claude Code, por ejemplo— para que busque una cuenta, copie una contraseña o guarde una nueva por ti. Viene apagado. Se enciende en Ajustes, y ningún agente entra hasta que lo permites en la ventana de Esfinge.
+
+El agente habla con Esfinge dentro de tu ordenador. Por ese canal no sale nada a internet y Webcafeína no recibe nada.
+
+Pero lo que el agente recibe entra en su conversación, y esa conversación la trata quien te da el agente —Anthropic, si es Claude—, con su política de privacidad y no con ésta. Por eso importa qué recibe:
+
+- Sin preguntarte: cómo se llaman tus bóvedas, también las de proyecto, y de cada entrada el título, el usuario, los sitios, la carpeta, las etiquetas, de qué clase es, cuándo se cambió y si tiene contraseña y segundo factor. También cuáles comparten contraseña, sin decir cuál es. Es la lista de dónde tienes cuenta.
+
+- Nunca: una contraseña, la semilla de un código, el número de una tarjeta o de un documento, el texto de una nota, tu dirección o tu teléfono. Cuando pide una contraseña, Esfinge la copia al portapapeles y a él le dice solo que está copiada.
+
+- Con una excepción, el código de un solo uso, que sí se le enseña: caduca en treinta segundos y no sirve sin la contraseña.
+
+- Y lo que le dictes tú. Si le pides que guarde una contraseña que le has escrito, ya estaba en su conversación. Si la genera Esfinge, no la ve.
+
+Cada secreto te lo pregunta Esfinge en su ventana, con el nombre del agente que lo pide y la bóveda de la que sale. Puedes aprobar esa vez, cinco minutos o hasta que lo quites; borrar una entrada también te lo pregunta. Lo que se le da queda apuntado dentro de tu bóveda, cifrado: lo lees tú en Ajustes y nadie más.
+
+Dos cosas más, dichas como son:
+
+- El permiso es de este ordenador, no de un programa. Si autorizas un agente, otro que instales después entra con el mismo permiso. Se retira en Ajustes, y se retira para todos.
+
+- Contra un agente que puede ejecutar órdenes en tu ordenador, el portapapeles no es una frontera: puede leerlo. Lo que protege entonces es que cada uso te lo pregunte Esfinge y quede apuntado.
+
+Nosotros no tenemos nada de esto que borrar. Lo que un agente haya recibido está en su conversación, y se borra allí.
+
 Si creas una cuenta
 
 Con una cuenta, tu bóveda está en todos tus equipos. Se cifra en tu ordenador antes de salir, con una clave que sale de tu contraseña maestra, y así llega a nuestro servidor: nosotros no tenemos esa clave ni tu contraseña, así que no podemos leer nada de lo que hay dentro, ni recuperarlo si las pierdes.
@@ -143,8 +171,6 @@ No guardamos tu dirección IP en claro. Para frenar a quien pruebe contraseñas 
 
 Si compartes una copia
 
-Esto llega con la próxima versión de Esfinge. Se cuenta ya para que se pueda leer antes de usarlo.
-
 Esfinge deja mandarle una copia de una contraseña a otra persona. Va cifrada hacia ella y solo ella puede abrirla: nosotros llevamos el sobre cerrado. Lo que sí vemos es a quién se la mandas —su dirección de correo—, y eso hay que decirlo aunque no podamos leer nada de lo que va dentro.
 
 Si esa dirección todavía no tiene cuenta de Esfinge, le mandamos una invitación. Es un correo a alguien que no es cliente nuestro, y lleva tu dirección dentro: le decimos quién le quiere mandar algo, porque un correo anónimo pidiendo darse de alta no lo abre nadie. Tres cosas de ese correo:
@@ -160,8 +186,6 @@ Si esa dirección todavía no tiene cuenta de Esfinge, le mandamos una invitaci�
 La base para tratar la dirección de quien recibe es ejecutar el contrato contigo, que eres quien nos pide que le llegue (art. 6.1.b), y nuestro interés legítimo en que ese aviso se pueda entregar (art. 6.1.f). Quien reciba una invitación puede ignorarla —sin cuenta no le llega nada— o escribirnos a info@webcafeina.com para que borremos su dirección antes de los treinta días.
 
 Si alguien te da acceso a una bóveda suya
-
-Esto llega con la próxima versión de Esfinge. Se cuenta ya para que se pueda leer antes de usarlo.
 
 Una copia es una foto fija. Esfinge deja también dar acceso a una bóveda de proyecto entera, y entonces esa bóveda sigue viva: lo que cambie una persona le llega a las demás, como entre dos ordenadores tuyos. Sigue cifrada de punta a punta y nosotros no podemos leerla.
 

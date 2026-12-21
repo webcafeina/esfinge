@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy policy · Esfinge</title>
+    <meta name="description" content="What data Esfinge, its browser extension and an AI agent you let use it touch, where it goes and what is kept." />
+    <link rel="icon" href="imagenes/icono.png" />
+    <link rel="stylesheet" href="estilo.css" />
+  </head>
+  <body>
+    <!--
+      **Esto es la traducción de privacidad.html, y tiene que decir lo mismo.** La que
+      manda es la española: si cambia un apartado allí, cambia aquí en el mismo commit.
+      Lo vigila TestLaPoliticaEnInglesSigueALaEspanola (internal/adjuntos), que compara
+      los apartados y la fecha de las dos. ADR 0033.
+    -->
+    <header class="contenedor barra">
+      <a class="lockup" href="./"><img src="imagenes/icono.png" alt="" />Esfinge</a>
+      <nav aria-label="Main">
+        <a href="./#descargar">Install</a>
+        <a href="./#extension">Extension</a>
+        <a href="privacy.html" aria-current="page">Privacy</a>
+        <a href="condiciones.html">Terms</a>
+        <a href="soporte.html">Support</a>
+        <a href="https://github.com/webcafeina/esfinge">GitHub</a>
+      </nav>
+    </header>
+
+    <main class="contenedor seccion">
+      <article class="lectura documento">
+        <h1>Privacy policy</h1>
+        <p class="apagado">Last updated: 21 December 2026.</p>
+        <p class="apagado" lang="es">
+          Esta política en español:
+          <a href="privacidad.html" hreflang="es">esfinge.webcafeina.com/privacidad.html</a>
+        </p>
+        <p class="apagado">
+          This is a translation of the Spanish policy. Esfinge itself, its website and its support
+          are in Spanish, and if the two texts ever differ, the Spanish one is the one that applies.
+        </p>
+
+        <p class="entradilla">
+          <strong>Used on your computer, Esfinge collects no data about you.</strong> Everything it
+          touches stays there, and Webcafeína receives nothing: no passwords, no addresses, no usage
+          statistics. <strong>If you create an account</strong> to have your vault on several
+          devices, what we keep and why is <a href="#cuenta">further down</a>: your vault travels
+          encrypted and we cannot open it.
+        </p>
+        <p>
+          This policy covers the Esfinge application —for macOS, Windows and Linux—, its extension
+          for Chrome, Edge, Brave, Vivaldi, Opera and Firefox, and what happens
+          <a href="#agentes">if you let an AI agent use your vault</a>.
+        </p>
+        <h2>Who is responsible for your data</h2>
+        <p>
+          <strong>Webcafeína S.L.U.</strong>, tax ID <strong>B10463990</strong>, with registered address at Calle Santa Cristina S/N, Edificio Embarcadero, Local A2, 10195 Cáceres, Spain, and entered in the
+          Companies Register of Cáceres, Volume 957, Book 784, Sheet 49, Page CC-13926, Entry 1. On this page we call it Webcafeína. For anything related to
+          your data, including exercising your rights:
+          <a href="mailto:info@webcafeina.com">info@webcafeina.com</a>.
+        </p>
+        <p>
+          <strong>Without an account, what Esfinge touches stays on your computer and we process
+          nothing</strong>, so everything below about legal bases, retention and rights refers to the account.
+          This website uses no cookies and no analytics either; it is hosted by GitHub, which sees your IP address like
+          any host does.
+        </p>
+
+        <h2>The browser extension</h2>
+
+        <h3>What data it touches</h3>
+        <p>To fill in and save passwords, the extension reads on <strong>https</strong> pages:</p>
+        <ul>
+          <li><strong>Sign-in forms</strong>: the username or email, the password and the one-time code you type or it fills in.</li>
+          <li><strong>The address of the page</strong>, to know which site the accounts belong to.</li>
+          <li>
+            <strong>And when a site asks for a passkey</strong>, to sign in or to create one: the
+            site, the random value it sends to be signed and, when creating, the account name it
+            proposes. For that, and only for that, Esfinge places a piece <strong>inside</strong> the
+            page, not isolated from it.
+          </li>
+        </ul>
+        <p>It does not read the rest of the content of pages, nor your history, nor your bookmarks.</p>
+
+        <h3>Passkeys</h3>
+        <p>
+          If you keep passkeys in Esfinge, the extension offers yours when a site asks for one. To
+          find out that the site is asking, it has to <strong>look from inside the page</strong>,
+          and that is different from everything else it does: the rest runs isolated, where the
+          page cannot see it.
+        </p>
+        <p>
+          <strong>The private key of a passkey never leaves your vault.</strong> When you accept, the
+          signature is made where the vault is —in the application, or in the browser if you use your
+          account— and the site receives only <strong>the finished signature</strong>, which is what it
+          would receive from a passkey kept in your operating system. It is never sent to anyone else.
+        </p>
+        <p>
+          <strong>And when a site offers to create a passkey, Esfinge can create it.</strong> The key is
+          generated on your computer, kept <strong>inside your vault</strong> like any other
+          entry, and the site receives only <strong>the public part</strong> and an identifier — what it
+          needs to recognise you next time. It asks you before doing it. Bear in mind that
+          from then on <strong>that passkey is your way into that account</strong>: it syncs to your
+          devices if you use an account, and you can take it out of Esfinge with the encrypted passkey export.
+        </p>
+        <p>
+          So that sites offer to create passkeys, Esfinge tells them that this browser can
+          store them, also when your computer has no fingerprint reader or face recognition: the
+          one storing them is Esfinge. If you turn passkeys off in the application's Settings, it stops
+          answering that.
+        </p>
+        <p>
+          If you have no passkey saved for that site, Esfinge <strong>does nothing</strong> and the
+          browser asks as if it were not there. And to know on which sites it can offer one with the
+          vault locked, the browser keeps <strong>only the list of domains</strong> that have a
+          passkey, while the browser is open: no accounts, no usernames, no keys.
+        </p>
+        <p>
+          All of this can be <strong>turned off</strong> in the Settings of the Esfinge application, and your
+          passkeys stay saved all the same.
+        </p>
+
+        <h3>Where it goes</h3>
+        <p>
+          <strong>Without an account, only to the Esfinge application, on your own computer</strong>, through the
+          channel browsers have for talking to installed programs (native messaging).
+          So the extension <strong>does not connect to the internet</strong>.
+        </p>
+        <p>
+          <strong>If you sign in to your Esfinge account in the extension</strong>, it no longer needs the
+          application: it keeps your vault in the browser and syncs it with our account
+          server, just as the application does. <strong>The vault leaves the browser encrypted</strong>, with
+          a key derived from your master password, and the server cannot read it. What reaches it
+          is what is described in <a href="#cuenta">If you create an account</a>: your email, the encrypted
+          vault and the name of this browser —for example, “Chrome on Mac”— in the list of your
+          devices. It is the only connection the extension makes.
+        </p>
+        <p>
+          <strong>And from the panel you can send a copy of a password to another person</strong>,
+          as from the application. Then the server also receives <strong>the address of the person
+          receiving it</strong>, and the envelope, sealed. It is described in
+          <a href="#cuenta">If you share a copy</a>.
+        </p>
+        <p>
+          <strong>And if someone gives you access to a project vault of theirs</strong>, the extension can
+          open it here: it keeps it <strong>encrypted</strong> in the browser, like yours, and what
+          you save inside <strong>goes up to that person's account</strong> and not to yours. If they only let you
+          view it, the extension does not offer to save anything in it. It is described in
+          <a href="#cuenta">If someone gives you access to a vault of theirs</a>.
+        </p>
+        <p>
+          In no case does it download code, or carry analytics or third-party services.
+        </p>
+
+        <h3>What it keeps</h3>
+        <ul>
+          <li>
+            <strong>In the extension's storage</strong>: that you have accepted the data notice,
+            with the date, and the permission Esfinge gives it to talk to it.
+          </li>
+          <li>
+            <strong>With an account, in addition</strong>: your vault, <strong>encrypted</strong>, and the last version
+            that matched the server, also encrypted; your email; the session with the server,
+            encrypted with your vault key; and the “this browser is trusted” token —in
+            the clear, as in the application—, which saves asking you for a code every time. While the vault is open, its key lives
+            <strong>only in the browser's memory</strong>, and it goes away when you lock it, after fifteen
+            minutes without use or when you close the browser.
+          </li>
+          <li>
+            <strong>In memory, for a moment</strong>: when you submit a form, the password waits
+            at most two minutes for you to decide whether to save it, and the username you type on a
+            two-step page, five minutes. <strong>They are never written to disk.</strong>
+          </li>
+          <li>
+            <strong>And a vault that is not yours</strong>, if someone has given you access to it and you open it
+            here: encrypted, like yours, and with its last version from the server.
+          </li>
+          <li>
+            The sites where you ask it not to offer to save are noted <strong>inside your
+            vault, encrypted</strong>, not in the browser.
+          </li>
+        </ul>
+
+        <h3>What each permission is for</h3>
+        <ul>
+          <li><code>nativeMessaging</code>: talking to the Esfinge application on your computer.</li>
+          <li><code>storage</code>: keeping that you have accepted the notice, Esfinge's permission and, with an account, your encrypted vault.</li>
+          <li><code>alarms</code>: checking every minute whether the vault is still open, so the icon can say so, and with an account, syncing it and locking it if it is not used.</li>
+          <li><code>favicon</code> (Chrome only): showing the site's icon in the panel from the browser's cache, without downloading it.</li>
+          <li>Access to <code>https</code> pages: finding sign-in forms and filling them in, finding out when a site asks for a passkey, and with an account, talking to our account server.</li>
+          <li>Running WebAssembly: deriving your vault key from your password (Argon2id) inside the browser, with an account.</li>
+        </ul>
+
+        <h3>Before you accept</h3>
+        <p>
+          The first time you open the extension's panel it explains all of this. <strong>Until you
+          accept it, it reads no page and talks neither to Esfinge nor to the server.</strong> If this
+          policy changes in what the extension does with your data, it asks you again: it happened
+          when accounts came to the extension, and again when passkeys did.
+        </p>
+
+        <h2>The Esfinge application</h2>
+        <p>
+          Your passwords and your encrypted files live <strong>on your computer</strong>, in a vault
+          encrypted with your master password. Without an account there is no copy on any server: neither
+          Webcafeína nor anyone else can open it.
+        </p>
+        <p>The application only goes out to the internet for these things:</p>
+        <ul>
+          <li><strong>Checking for updates</strong>, once a day, by asking GitHub which is the
+            latest version. GitHub sees your IP address and the version you have installed; we
+            receive none of that.</li>
+          <li><strong>The icon of each site in your vault</strong>, requested directly from the site itself and
+            never from an intermediary. Each site sees your IP, as if you visited it.</li>
+          <li><strong>If you create an account, syncing your vault</strong> with our server, encrypted.</li>
+        </ul>
+        <p>The first two are turned off in its Settings; the third, by leaving the account.</p>
+
+        <h2 id="agentes">If you let an AI agent use your vault</h2>
+        <p>
+          Esfinge can serve an AI agent —Claude Desktop or Claude Code, for example— so that it
+          looks up an account, copies a password or saves a new one for you.
+          <strong>It comes turned off.</strong> You turn it on in Settings, and no agent gets in until you
+          allow it in the Esfinge window.
+        </p>
+        <p>
+          <strong>The agent talks to Esfinge inside your computer.</strong> Nothing goes out to the
+          internet through that channel and Webcafeína receives nothing.
+        </p>
+        <p>
+          <strong>But what the agent receives enters its conversation</strong>, and that conversation
+          is handled by whoever provides the agent —Anthropic, if it is Claude—, under their privacy policy and
+          not this one. That is why what it receives matters:
+        </p>
+        <ul>
+          <li>
+            <strong>Without asking you</strong>: the names of your vaults, project vaults included, and
+            for each entry its title, username, sites, folder, tags, what kind of entry it
+            is, when it was last changed and whether it has a password and a second factor. Also which
+            ones share a password, without saying what it is. It is the list of where you have accounts.
+          </li>
+          <li>
+            <strong>Never</strong>: a password, the seed of a code, the number of a card
+            or of a document, the text of a note, your address or your phone number. When it asks for a
+            password, Esfinge copies it to the clipboard and tells the agent only that it has been copied.
+          </li>
+          <li>
+            <strong>With one exception, the one-time code</strong>, which is shown to it: it expires
+            in thirty seconds and is no use without the password.
+          </li>
+          <li>
+            <strong>And whatever you dictate to it.</strong> If you ask it to save a password you have
+            typed to it, that was already in its conversation. If Esfinge generates it, the agent does not see it.
+          </li>
+        </ul>
+        <p>
+          <strong>Esfinge asks you about every secret in its window</strong>, with the name of the agent
+          asking and the vault it comes from. You can approve that one time, for five minutes or until you
+          withdraw it; deleting an entry asks you too. <strong>What is given to it is recorded
+          inside your vault, encrypted</strong>: you read it in Settings and nobody else does.
+        </p>
+        <p>Two more things, said as they are:</p>
+        <ul>
+          <li>
+            <strong>The permission belongs to this computer, not to a program.</strong> If you authorise one
+            agent, another you install later gets in with the same permission. It is withdrawn in Settings, and it is
+            withdrawn for all of them.
+          </li>
+          <li>
+            <strong>Against an agent that can run commands on your computer, the clipboard is not
+            a boundary</strong>: it can read it. What protects you then is that Esfinge asks you about
+            every use and that it is recorded.
+          </li>
+        </ul>
+        <p>
+          We have none of this to delete. What an agent has received is in its
+          conversation, and it is deleted there.
+        </p>
+
+        <h2 id="cuenta">If you create an account</h2>
+        <p>
+          With an account, your vault is on all your devices. <strong>It is encrypted on your computer before
+          it leaves</strong>, with a key derived from your master password, and that is how it reaches our
+          server: we have neither that key nor your password, so <strong>we cannot read
+          anything inside it</strong>, nor recover it if you lose them.
+        </p>
+        <h3>On what legal basis</h3>
+        <ul>
+          <li><strong>To provide the service</strong> —your email, your encrypted vault, your devices and the
+            sessions—: the <strong>performance of the contract</strong> you accept when creating the account
+            (Art. 6(1)(b) GDPR). Without an email there is no way to identify you or to send you the codes.</li>
+          <li><strong>To protect it</strong> —the rate limits per IP and per account, the security notices and
+            the log of the latest account activity—: our <strong>legitimate interest</strong> in the
+            service not being broken into or used against its owner (Art. 6(1)(f)).</li>
+          <li><strong>To notify you</strong> of changes to the service or to the terms, and of
+            any security incident that affects you: the performance of the contract and our
+            legal obligations (Arts. 6(1)(b) and 6(1)(c)). <strong>Email is the only channel we
+            have with you</strong>, and that is also how we would tell you about a breach.</li>
+        </ul>
+        <p>
+          We make no automated decisions about you, we do not profile you and there is no advertising.
+        </p>
+        <h3>Age</h3>
+        <p>
+          The account is for people over <strong>fourteen</strong>, the age from which
+          Spanish law allows consenting to the processing of one's own data. If we learn that an account belongs
+          to someone younger, we will delete it.
+        </p>
+
+        <h3>What we keep</h3>
+        <ul>
+          <li><strong>Your email</strong> and when you created the account.</li>
+          <li><strong>Your vault, encrypted</strong>: the current one, the ten previous versions and the last one of each of the previous thirty days, to be able to undo a mistake when merging the changes of two devices.</li>
+          <li><strong>Your devices</strong>: the name of each computer or browser you sign in with and when you last used it.</li>
+          <li><strong>The last two hundred events of the account</strong>: sign-ups, sign-ins
+            —failed ones too—, new or forgotten devices, password changes and recoveries,
+            with the date and the name of the device.</li>
+          <li><strong>To check that it is you</strong>: the salt and the parameters with which your Esfinge
+            derives the access key, a fingerprint of that key and another of your having the vault —never your
+            password—, and the codes we send you, which expire after ten minutes.</li>
+          <li><strong>The recovery envelope</strong> of your vault, which <strong>only your recovery
+            key opens</strong>. We keep it so that you can recover the account from a new
+            device, and we hand it to whoever proves they have access to your email: that is why your mailbox
+            matters as much as your keys.</li>
+          <li>For each version of your vault, <strong>its size and its fingerprint</strong>, to know whether it has
+            changed without having to open it.</li>
+          <li><strong>If you share copies</strong>: your two public keys —so that others can
+            encrypt to you and check your signature—, and <strong>the envelopes sent to you</strong>,
+            until you save or discard them. The envelopes are encrypted to you:
+            <strong>we cannot open them</strong>, nor do we know what is inside or who they come from.
+            There is room for fifty.</li>
+        </ul>
+        <p>
+          <strong>If you start creating an account and do not finish</strong>, the code expires after ten
+          minutes and your address is deleted from our database within the following hour, by itself. What we cannot
+          delete is the email we already sent you: that one is in your mailbox, and Google keeps for thirty days
+          the record of having sent it, below.
+        </p>
+        <p>
+          <strong>We do not keep your IP address in the clear.</strong> To slow down anyone trying passwords
+          we count a pseudonymised fingerprint of it, which is deleted after two or three days. That is still
+          personal data, so we say so: it is not anonymity, it is that we need no more.
+          <strong>Cloudflare, which hosts the server, does see the IP of every request</strong>, like
+          any host. There is no analytics and no advertising.
+        </p>
+        <h3>If you share a copy</h3>
+        <p>
+          Esfinge lets you <strong>send a copy of a password to another person</strong>. It goes encrypted
+          to them and only they can open it: we carry the sealed envelope.
+          <strong>What we do see is who you send it to</strong> —their email address—, and that has
+          to be said even though we cannot read anything of what is inside.
+        </p>
+        <p>
+          <strong>If that address does not yet have an Esfinge account, we send it an invitation.</strong>
+          It is an email to someone who is not a customer of ours, and <strong>it carries your address inside</strong>:
+          we tell them who wants to send them something, because nobody opens an anonymous email asking them to
+          sign up. Three things about that email:
+        </p>
+        <ul>
+          <li><strong>It carries nothing of the secret</strong>, nor anything to obtain it with. The copy does not leave your
+            Esfinge until that person has an account and their own keys; meanwhile it waits
+            <strong>inside your vault, encrypted</strong>, and we cannot read it either.</li>
+          <li><strong>It is sent once</strong>, and only if you ask for it by sending the copy. We keep that
+            address for <strong>thirty days</strong> —just enough not to send another— and then it is deleted
+            by itself. We use it for nothing else, we add it to no list and we send it no advertising.</li>
+          <li>Since each account can invite <strong>five addresses a day</strong>, this is no use
+            for sending mail in bulk. Whoever tries loses the account.</li>
+          <li>Like all our emails, <strong>it carries the Esfinge icon</strong>, with what that
+            tells whoever serves the image: it is explained below, in “Who else is involved”.</li>
+        </ul>
+        <p>
+          The basis for processing the recipient's address is <strong>performing the contract</strong>
+          with you, who are the one asking us for it to reach them (Art. 6(1)(b)), and our <strong>legitimate
+          interest</strong> in that notice being deliverable (Art. 6(1)(f)). Whoever receives an invitation
+          can ignore it —without an account nothing reaches them— or write to us at
+          <a href="mailto:info@webcafeina.com">info@webcafeina.com</a> so that we delete their address
+          before the thirty days are up.
+        </p>
+
+        <h3>If someone gives you access to a vault of theirs</h3>
+        <p>
+          A copy is a snapshot. Esfinge also lets you <strong>give access to a whole project
+          vault</strong>, and then that vault <strong>stays alive</strong>: what one person changes
+          reaches the others, as between two computers of yours. It is still encrypted end to end and
+          we cannot read it.
+        </p>
+        <p>
+          <strong>What we do keep is who can get into what.</strong> For each shared vault
+          we have the list of accounts with access and what each one can do —view or edit—, because that is
+          what lets us say no to whoever must not get in. That is information even though the content
+          cannot be read: it says that those accounts work together on something. It has to be said, as we say
+          who you send a copy to.
+        </p>
+        <p>
+          Two more things worth knowing before using it:
+        </p>
+        <ul>
+          <li><strong>“View only” is enforced by us, not by the encryption.</strong> Whoever can view it
+            has what it takes to decrypt it —it is the only way they can read it—, so they can change their
+            own copy; what they cannot do is make that change reach anyone, because the server rejects their
+            upload.</li>
+          <li><strong>Removing access does not delete what was already downloaded.</strong> From that moment they stop
+            receiving changes, and whatever was on their computer stays there: we cannot get into
+            anybody's computer, and promising otherwise would be lying. What we do is change the
+            vault key, so that what comes afterwards cannot be opened with the old one.</li>
+        </ul>
+        <p>
+          The basis is the same as for sharing a copy: <strong>performing the contract</strong> with you
+          (Art. 6(1)(b)). The access list is deleted with the vault, or when you remove the access.
+        </p>
+
+        <h3>Who else is involved</h3>
+        <ul>
+          <li><strong>Cloudflare</strong> hosts the server. Account data is stored in data centres in the <strong>European Union</strong>.</li>
+          <li><strong>Google Workspace</strong> delivers the emails, because it is the one already running
+            Webcafeína's mail: it is not a new third party, it is the one that was already there. It sees your address, the code, the name
+            of the device you sign in from and which notice it is —a sign-in, a password change,
+            a deletion—, and <strong>keeps for thirty days the record of having sent them</strong>. They used
+            to be sent by Resend, which also kept <strong>a copy of the whole email</strong> for another
+            thirty days, in the United States; that no longer happens.</li>
+          <li><strong>A server of ours in Paris</strong> is the one that passes them to Google. It is not a
+            third party —we run it— but the email passes through it, so it has to be said:
+            <strong>it keeps none of them</strong>, neither their content nor who they go to. It is there because the account
+            server, which lives on Cloudflare, cannot deliver the email itself.</li>
+          <li><strong>GitHub</strong> hosts our website, and that is where <strong>the icon our
+            emails carry</strong> comes from. To show it, your mail program requests it, and whoever serves that image
+            finds out that the email has been opened: with the time and your IP address, except in Gmail, which
+            requests it for you. <strong>The emails read just the same with images blocked</strong>, and none
+            carries anything that tells us whether you have opened it: we use no tracking marks.</li>
+        </ul>
+        <p>
+          Both are companies from the <strong>United States</strong>, and each stores things in a
+          different place:
+        </p>
+        <ul>
+          <li>
+            <strong>Your account and your encrypted vault are stored in the European Union</strong>, on Cloudflare.
+            It is required in the server's code and checked by a test, not a preference that
+            could be changed without noticing. Even so, the server <strong>runs</strong> in the
+            data centre closest to whoever uses it: if you sign in from outside the EU, your
+            request is served there even though your data stays stored here.
+          </li>
+          <li>
+            <strong>The emails leave from Europe, but their record may end up outside it.</strong> The
+            server of ours that delivers them is in <strong>Paris</strong>, and keeps none. Google
+            delivers them and keeps for thirty days the record of having done so; <strong>we have not fixed
+            which region it stores them in at rest</strong>, so that record may be outside the European
+            Union. It holds your address and which notice it is — <strong>not the code</strong>, which goes
+            in the body of the email and not in the delivery record.
+          </li>
+        </ul>
+        <p>
+          Both do it as our processors, with the contract the GDPR requires, and both cover
+          the transfers with <strong>the European Commission's standard contractual clauses</strong>
+          and with their adherence to the <strong>EU–US Data Privacy Framework</strong>.
+        </p>
+        <h3>What for and until when</h3>
+        <p>
+          Only to give you the service you ask for —having your vault on your devices— and to protect it. We
+          keep it while you have the account. <strong>When you delete it, it is deleted from our databases
+          right then</strong>: the vault and its versions, your devices, your sessions and your account events. And
+          there are two things that survive for a while and do not depend on us:
+          <strong>Cloudflare keeps recovery copies for up to thirty days</strong>, and Google, the
+          record of the emails we already sent you, another thirty. We also send you a last email confirming the deletion. What
+          you have on your devices stays on them.
+        </p>
+        <p>And before that, each thing lasts what it lasts:</p>
+        <ul>
+          <li><strong>The codes</strong>: ten minutes.</li>
+          <li><strong>The fingerprint of your IP</strong>, the one the rate limits use: two days.</li>
+          <li><strong>The previous versions of your vault</strong>: the last ten and one per day of the
+            last month.</li>
+          <li><strong>The account notices</strong>: the last two hundred.</li>
+          <li><strong>The sessions of your devices</strong>: they expire after thirty days without use, and at
+            most after ninety.</li>
+          <li><strong>The “this device is trusted” permission</strong>, which saves asking you for a code
+            every time: ninety days.</li>
+          <li><strong>Your devices</strong>: until you forget them in Settings or delete the account.</li>
+          <li><strong>The envelopes sent to you</strong>: until you save or discard them.</li>
+          <li><strong>The address of whoever you invite</strong>, if they had no account: thirty days.</li>
+        </ul>
+        <p>
+          Previous versions are trimmed <strong>every time you upload the vault</strong>, so if
+          a device stops syncing, its versions wait there for the next upload.
+        </p>
+        <h3>What you can ask for</h3>
+        <p>
+          <strong>From Esfinge's own Settings</strong>, without asking us and without waiting:
+          see your devices and take the session away from any of them, <strong>take with you everything we hold about your
+          account</strong> in a file, leave the account on one device and <strong>delete it entirely</strong>
+          from the server.
+        </p>
+        <p>
+          That covers access, portability and erasure, and the file you take with you holds your
+          email, your devices, your account events and your encrypted vault. You also have the right to
+          <strong>rectify</strong> whatever is inaccurate and to <strong>restrict</strong> or
+          <strong>object to</strong> a processing. For any of them, write to us at
+          <a href="mailto:info@webcafeina.com">info@webcafeina.com</a>: we answer within one
+          month, and we will ask you to do it from the account's address so as not to hand your data
+          to someone else.
+        </p>
+        <p>
+          And if you think we are not doing it right, you can lodge a complaint with the
+          <a href="https://www.aepd.es">Spanish Data Protection Agency (AEPD)</a>.
+        </p>
+
+        <h2>Deleting what there is</h2>
+        <p>
+          Uninstalling the extension deletes what it keeps in the browser. What belongs to the application —the
+          vault, the history and the preferences— is deleted from Esfinge itself or by removing its
+          configuration folder. Without an account, Webcafeína has no data of yours to delete; with
+          an account, see <a href="#cuenta">what you can ask for</a>. If you have any doubt, write to us at
+          <a href="mailto:info@webcafeina.com">info@webcafeina.com</a>.
+        </p>
+      </article>
+    </main>
+
+    <footer class="pie">
+      <div class="contenedor">
+        <span class="firma"><span class="barrita" aria-hidden="true">▍</span> webcafeína</span>
+        <nav aria-label="Footer">
+          <a href="privacy.html">Privacy</a>
+          <a href="condiciones.html">Terms</a>
+          <a href="soporte.html">Support</a>
+          <a href="https://github.com/webcafeina/esfinge">Code</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
