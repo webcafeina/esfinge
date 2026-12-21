@@ -114,6 +114,10 @@ func TestActualizarEnUnWindowsDeVerdad(t *testing.T) {
 		// vaya entre comillas; y la tilde y la eñe no sobreviven si el guion se lee en
 		// la página de códigos de la consola.
 		{"con espacio, coma, tilde y eñe en la ruta", "Peña, José María"},
+		// **Y la coma sin ningún espacio**, que es el caso que de verdad parte la línea:
+		// con un espacio en la ruta `exec` ya la entrecomilla él, y la coma queda
+		// dentro. Lo dijo mutar las comillas con sólo el caso de arriba: seguía en verde.
+		{"con coma y sin espacio en la ruta", "Peña,José"},
 	} {
 		t.Run(caso.nombre, func(t *testing.T) {
 			// No `t.TempDir()`: lleva dentro el nombre de la subprueba, y entonces las dos
