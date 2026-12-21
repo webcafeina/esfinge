@@ -654,7 +654,7 @@ func (a *App) laCompartida(dueno, ref string) (boveda.Compartida, bool) {
 func (a *App) conmutarACompartida(p *boveda.Boveda, dueno, ref, nombre, permiso string, llavePrincipal []byte, deUnaPersona bool) {
 	a.alCerrarLaBoveda()
 	a.ponerActivaDe(dueno, ref, nombre, permiso, llavePrincipal)
-	a.cambiarBoveda(p)
+	a.ponerLaBoveda(p)
 	// Lo mismo que en `conmutarA`: el reloj del bloqueo solo lo mueve quien está
 	// delante de la ventana.
 	if deUnaPersona {
@@ -662,6 +662,8 @@ func (a *App) conmutarACompartida(p *boveda.Boveda, dueno, ref, nombre, permiso 
 	}
 	a.buscarIconosSiProcede(a.ctx)
 	a.alAbrirLaBoveda(p)
+	// Y el aviso, lo último: ver `ponerLaBoveda`.
+	a.avisarDeLaBoveda()
 }
 
 // VolverALaBovedaPersonal cierra el proyecto abierto y **deja la personal abierta**,
@@ -706,12 +708,14 @@ func (a *App) volverALaPersonal(deUnaPersona bool) error {
 	// **El estado completo antes del aviso**, que es la trampa de siempre:
 	// `cambiarBoveda` avisa a la ventana y la ventana contesta preguntando el estado.
 	a.ponerActiva("", "", nil)
-	a.cambiarBoveda(p)
+	a.ponerLaBoveda(p)
 	if deUnaPersona {
 		a.Actividad()
 	}
 	a.buscarIconosSiProcede(a.ctx)
 	a.alAbrirLaBoveda(p)
+	// **Y la sesión también es estado**: el aviso va lo último. Ver `ponerLaBoveda`.
+	a.avisarDeLaBoveda()
 	return nil
 }
 
@@ -842,7 +846,7 @@ func (a *App) conmutarA(p *boveda.Boveda, ref, nombre string, llavePrincipal []b
 	// barra de herramientas se queda sin decir en qué bóveda se trabaja hasta el
 	// siguiente aviso, que puede no llegar nunca.
 	a.ponerActiva(ref, nombre, llavePrincipal)
-	a.cambiarBoveda(p)
+	a.ponerLaBoveda(p)
 	if deUnaPersona {
 		a.marcarProyectoUsado(ref)
 		a.Actividad()
@@ -853,6 +857,10 @@ func (a *App) conmutarA(p *boveda.Boveda, ref, nombre string, llavePrincipal []b
 	// la identidad ni la posesión, que son de la personal — lo decide
 	// `alAbrirLaBoveda`, no esta función.
 	a.alAbrirLaBoveda(p)
+	// **Y el aviso, lo último**, cuando también la sesión está otra vez en su sitio:
+	// antes salía desde `cambiarBoveda`, tres líneas más arriba, y la ventana
+	// preguntaba por el buzón antes de que hubiera con qué pedirlo.
+	a.avisarDeLaBoveda()
 }
 
 // marcarProyectoUsado apunta en la personal cuándo se abrió, que es por lo que se

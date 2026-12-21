@@ -36,6 +36,11 @@ type sistemaFalso struct {
 	// correcto es no borrar nada, porque no se puede saber si sigue siendo
 	// nuestro lo que hay.
 	leerFalla bool
+
+	// alAvisar corre **en el momento del aviso**, que es cuando la ventana de verdad
+	// contesta preguntando. Sirve para comprobar que el estado ya está completo
+	// entonces, y no un instante después. Se llama sin el candado puesto.
+	alAvisar func(evento string, datos any)
 }
 
 func (s *sistemaFalso) PonerEnPortapapeles(texto string) error {
@@ -96,6 +101,13 @@ func (s *sistemaFalso) vecesQueHaPreguntadoDondeGuardar() int {
 // Avisar apunta los eventos. El candado hace falta porque la comprobación de
 // actualizaciones avisa desde su propia gorrutina.
 func (s *sistemaFalso) Avisar(evento string, datos any) {
+	s.mu.Lock()
+	gancho := s.alAvisar
+	s.mu.Unlock()
+	if gancho != nil {
+		gancho(evento, datos)
+	}
+
 	s.mu.Lock()
 	defer s.mu.Unlock()
 

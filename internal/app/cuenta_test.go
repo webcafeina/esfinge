@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -1290,6 +1291,77 @@ func TestUnProyectoLlegaAlOtroEquipo(t *testing.T) {
 	}
 	if got := titulosDe(t, a.a); got != "Mi banco" {
 		t.Fatalf("la bóveda personal del primer equipo tiene %q", got)
+	}
+}
+
+// **Cuando la ventana se entera de que ha cambiado la bóveda, ya hay sesión.**
+//
+// Avisar a la ventana es que la ventana va a preguntar: rehace la sección y pide el
+// buzón. Al conmutar, la sesión de la cuenta se vacía y se repone, y el aviso salía
+// **entre medias**; en ese hueco `Buzon` contestaba «Abre la bóveda de la cuenta para
+// hacer esto» con la bóveda abierta. Tiró dos pasadas de GitHub el 2026-12-21.
+//
+// **No se espera a tener suerte con la carrera**: se pregunta en el mismo instante
+// del aviso, que es el único momento que no depende de lo rápida que sea la máquina.
+// Aquí el hueco son cien milisegundos de Go contra el repintado de un navegador, y no
+// se ve nunca; en una máquina cargada sí.
+func TestAlAvisarDeUnCambioDeBovedaYaHaySesion(t *testing.T) {
+	raiz := servidorDeCuentas(t)
+	e := nuevoEquipo(t, raiz)
+	crearCuenta(t, raiz, e, correoDePrueba(), maestraFuerte)
+	alDia(t, e.a, time.Now())
+	ref, err := e.a.CrearProyecto("Acme")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var mu sync.Mutex
+	avisos := 0
+	var sinSesion []string
+	paso := ""
+	e.s.mu.Lock()
+	e.s.alAvisar = func(evento string, datos any) {
+		// Sólo los avisos de que hay una bóveda **abierta**: al cerrarla no hay
+		// sesión, y es lo correcto.
+		if abierta, _ := datos.(bool); evento != EventoEstadoBoveda || !abierta {
+			return
+		}
+		mu.Lock()
+		defer mu.Unlock()
+		avisos++
+		if _, err := e.a.sesionDeCuenta(); err != nil {
+			sinSesion = append(sinSesion, paso+": "+err.Error())
+		}
+	}
+	e.s.mu.Unlock()
+
+	for _, p := range []struct {
+		nombre string
+		hacer  func() error
+	}{
+		{"al abrir el proyecto", func() error { return e.a.AbrirProyecto(ref) }},
+		{"al volver a la personal", e.a.VolverALaBovedaPersonal},
+		{"al abrirlo otra vez", func() error { return e.a.AbrirProyecto(ref) }},
+		{"al volver de nuevo", e.a.VolverALaBovedaPersonal},
+	} {
+		mu.Lock()
+		paso = p.nombre
+		mu.Unlock()
+		if err := p.hacer(); err != nil {
+			t.Fatalf("%s: %v", p.nombre, err)
+		}
+	}
+
+	mu.Lock()
+	defer mu.Unlock()
+	// **Que haya mirado algo**: si conmutar dejara de avisar, esta prueba pasaría en
+	// verde sin haber preguntado ni una vez.
+	if avisos < 4 {
+		t.Fatalf("sólo han salido %d avisos de bóveda abierta en cuatro cambios: la prueba no está mirando lo que dice", avisos)
+	}
+	if len(sinSesion) > 0 {
+		t.Errorf("la ventana se enteró del cambio sin que hubiera sesión con la que pedir nada:\n  %s",
+			strings.Join(sinSesion, "\n  "))
 	}
 }
 

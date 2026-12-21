@@ -684,8 +684,26 @@ func (a *App) olvidarEntrada() {
 	a.cu.mu.Unlock()
 }
 
-// cambiarBoveda deja `b` como la bóveda abierta, cerrando la que hubiera.
+// cambiarBoveda deja `b` como la bóveda abierta, cerrando la que hubiera, **y avisa
+// a la ventana**. Quien todavía tenga algo que dejar puesto después —la sesión de la
+// cuenta, al conmutar— usa `ponerLaBoveda` y avisa él al final.
 func (a *App) cambiarBoveda(b *boveda.Boveda) {
+	a.ponerLaBoveda(b)
+	a.avisarDeLaBoveda()
+}
+
+// ponerLaBoveda es `cambiarBoveda` **sin el aviso**.
+//
+// Existe porque avisar a la ventana es que la ventana va a preguntar, y al conmutar
+// entre bóvedas de una cuenta quedaba una cosa por poner cuando salía el aviso: **la
+// sesión**. `alCerrarLaBoveda` la vacía y `alAbrirLaBoveda` la repone, pero entre
+// medias iban el aviso y cien milisegundos de trabajo —apuntar el proyecto como
+// usado es abrir la bóveda personal—. La ventana rehace la sección, pide el buzón en
+// ese hueco y Go le contesta «Abre la bóveda de la cuenta para hacer esto» con la
+// bóveda abierta delante. Para quien la usa no pasaba nada —ese error se traga y el
+// buzón se vuelve a pedir—, pero **tiró dos pasadas de GitHub el 2026-12-21**, una de
+// ellas la publicación de la 2.95.0: sólo se ve con la máquina lenta.
+func (a *App) ponerLaBoveda(b *boveda.Boveda) {
 	// **Y se cierra la válvula del agente** (ADR 0054). Un «durante cinco minutos» se
 	// dio mirando una bóveda concreta —y una entrada concreta de ella—, así que no
 	// puede sobrevivir a que el suelo cambie: cerrar, abrir, entrar en un proyecto o
@@ -700,7 +718,6 @@ func (a *App) cambiarBoveda(b *boveda.Boveda) {
 	if antes != nil && antes != b {
 		antes.Cerrar()
 	}
-	a.avisarDeLaBoveda()
 }
 
 // quedarseCon apunta la cuenta en este equipo, con la sesión sellada con la clave
