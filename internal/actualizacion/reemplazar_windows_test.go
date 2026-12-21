@@ -1,13 +1,53 @@
 package actualizacion
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 )
+
+// lanzarCon arranca el guion con las banderas de creación que se le digan, para
+// poder comparar la forma de producción con las candidatas. Lo demás es lo mismo
+// que hace `lanzarSuelto`.
+func lanzarCon(banderas uint32, nombre string, args ...string) error {
+	orden := exec.Command(nombre, args...)
+	orden.Dir = os.TempDir()
+	orden.SysProcAttr = &syscall.SysProcAttr{CreationFlags: banderas, HideWindow: true}
+	if err := orden.Start(); err != nil {
+		return err
+	}
+	return orden.Process.Release()
+}
+
+const (
+	sinConsola    = syscall.CREATE_NEW_PROCESS_GROUP | 0x00000008 // DETACHED_PROCESS: la de producción
+	consolaOculta = syscall.CREATE_NEW_PROCESS_GROUP | 0x08000000 // CREATE_NO_WINDOW
+)
+
+// quienSigueVivo retrata los procesos de consola que hay en la máquina, con su
+// padre y su línea de órdenes. Es lo que convierte «se ha colgado» en «se ha
+// colgado en éste».
+func quienSigueVivo() string {
+	guion := `Get-CimInstance Win32_Process | Where-Object { $_.Name -match '^(cmd|find|findstr|tasklist|timeout|ping|conhost|OpenConsole|WindowsTerminal)\.exe$' } | Sort-Object CreationDate | ForEach-Object { '{0,6} <- {1,6}  {2,-14} {3}' -f $_.ProcessId, $_.ParentProcessId, $_.Name, $_.CommandLine }`
+	out, err := exec.Command("powershell", "-NoProfile", "-NonInteractive", "-Command", guion).CombinedOutput()
+	if err != nil {
+		return fmt.Sprintf("(no he podido preguntar: %v)\n%s", err, out)
+	}
+	return string(out)
+}
+
+// matarLoQueCuelgueDe para el árbol de un guion que se ha quedado esperando, para
+// no dejar procesos colgados en la máquina ni ficheros sujetos.
+func matarLoQueCuelgueDe(nombreDelGuion string) {
+	guion := `Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'cmd.exe' -and $_.CommandLine -like '*` + nombreDelGuion + `*' } | ForEach-Object { taskkill /F /T /PID $_.ProcessId }`
+	_ = exec.Command("powershell", "-NoProfile", "-NonInteractive", "-Command", guion).Run()
+}
 
 // **El guion de Windows, ejecutado.**
 //
@@ -25,15 +65,32 @@ import (
 // Las rutas llevan **un espacio**, como `C:\Program Files`, que es donde vive la
 // aplicación de verdad.
 func TestElGuionDeWindowsCorreDeVerdad(t *testing.T) {
-	for _, caso := range []struct {
-		nombre  string
-		prepara func(string) string
+	// Las tres piezas de la espera que pueden colgarse, cada una con su recambio.
+	conPing := func(g string) string {
+		// `timeout` exige una consola de la que leer; `ping` no exige nada.
+		return strings.ReplaceAll(g, "timeout /t 1 /nobreak >nul", "ping -n 2 127.0.0.1 >nul")
+	}
+	sinTuberia := func(g string) string {
+		// La misma pregunta sin tubería: a un fichero, y se busca en el fichero.
+		return regexp.MustCompile(`2>nul \| find ("\d+") >nul`).ReplaceAllString(conPing(g),
+			`>"%~dp0vivo.txt" 2>nul & findstr /c:$1 "%~dp0vivo.txt" >nul`)
+	}
+	crlf := ConFinesDeLineaDeWindows
+	for i, caso := range []struct {
+		nombre   string
+		prepara  func(string) string
+		banderas uint32
 		// La forma que no es la de producción se ejecuta para **saber** qué hace, no
 		// para exigirle nada: lo que diga queda en el registro de la prueba.
 		exigida bool
 	}{
-		{"con los finales de línea de Windows, que es como sale", ConFinesDeLineaDeWindows, true},
-		{"con saltos de línea a secas, que es como salía", func(g string) string { return g }, false},
+		{"como sale: sin consola", crlf, 0, true},
+		{"con saltos de línea a secas, como salía", func(g string) string { return g }, 0, false},
+		{"con consola oculta", crlf, consolaOculta, false},
+		{"sin consola y con ping", func(g string) string { return crlf(conPing(g)) }, sinConsola, false},
+		{"con consola oculta y con ping", func(g string) string { return crlf(conPing(g)) }, consolaOculta, false},
+		{"sin consola, con ping y sin tubería", func(g string) string { return crlf(sinTuberia(g)) }, sinConsola, false},
+		{"con consola oculta, con ping y sin tubería", func(g string) string { return crlf(sinTuberia(g)) }, consolaOculta, false},
 	} {
 		t.Run(caso.nombre, func(t *testing.T) {
 			carpeta := t.TempDir()
@@ -59,12 +116,21 @@ func TestElGuionDeWindowsCorreDeVerdad(t *testing.T) {
 			murio := make(chan time.Time, 1)
 			go func() { _ = vivo.Wait(); murio <- time.Now() }()
 
-			guion := filepath.Join(carpeta, "actualizar-prueba.cmd")
+			nombreDelGuion := fmt.Sprintf("actualizar-prueba-%d-%d.cmd", os.Getpid(), i)
+			guion := filepath.Join(carpeta, nombreDelGuion)
 			contenido := caso.prepara(GuionDeWindows(instalador, aplicacion, vivo.Process.Pid))
 			if err := os.WriteFile(guion, []byte(contenido), 0o700); err != nil {
 				t.Fatal(err)
 			}
-			if err := lanzarSuelto("cmd", "/c", guion); err != nil {
+			// La de producción pasa por `lanzarSuelto`, para que sea **la de verdad** y
+			// no una copia de sus banderas.
+			var err error
+			if caso.banderas == 0 {
+				err = lanzarSuelto("cmd", "/c", guion)
+			} else {
+				err = lanzarCon(caso.banderas, "cmd", "/c", guion)
+			}
+			if err != nil {
 				t.Fatal(err)
 			}
 
@@ -75,7 +141,8 @@ func TestElGuionDeWindowsCorreDeVerdad(t *testing.T) {
 				return string(b)
 			}
 			acabo := false
-			for limite := time.Now().Add(90 * time.Second); time.Now().Before(limite); time.Sleep(250 * time.Millisecond) {
+			// El proceso vive cinco segundos: un guion que funciona acaba en diez.
+			for limite := time.Now().Add(45 * time.Second); time.Now().Before(limite); time.Sleep(250 * time.Millisecond) {
 				if _, err := os.Stat(guion); os.IsNotExist(err) {
 					acabo = true
 					break
@@ -87,7 +154,9 @@ func TestElGuionDeWindowsCorreDeVerdad(t *testing.T) {
 			}
 			t.Logf("el rastro:\n%s", leeRastro())
 			if !acabo {
-				falla("a los 90 segundos el guion sigue en el disco: no ha llegado a su última línea")
+				t.Logf("quién sigue vivo (proceso <- padre):\n%s", quienSigueVivo())
+				matarLoQueCuelgueDe(nombreDelGuion)
+				falla("a los 45 segundos el guion sigue en el disco: no ha llegado a su última línea")
 				return
 			}
 
@@ -99,8 +168,8 @@ func TestElGuionDeWindowsCorreDeVerdad(t *testing.T) {
 				falla("el guion acabó y el proceso que tenía que esperar sigue vivo")
 				return
 			}
-			info, err := os.Stat(instalado)
-			if err != nil {
+			info, errInstalado := os.Stat(instalado)
+			if err := errInstalado; err != nil {
 				falla("el instalador no ha corrido: %v", err)
 				return
 			}

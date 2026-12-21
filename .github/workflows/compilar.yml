@@ -104,6 +104,34 @@ jobs:
           path: frontend/playwright-report/
           retention-days: 7
 
+  # **El guion que cambia Esfinge por la versión nueva, ejecutado en un Windows.**
+  # Es lo único de la actualización que sólo existe allí y que desde el VPS no se
+  # puede más que leer: ha fallado dos veces en el equipo del cliente, y la segunda
+  # —la 2.95.0— se reprodujo aquí a la primera, colgado en su espera.
+  #
+  # **Va suelto, sin colgar de las comprobaciones**: no compila nada, tarda dos
+  # minutos, y lo que dice no depende de que lo demás esté en verde. Así una vuelta
+  # de diagnóstico no cuesta la media hora de la puerta.
+  guion-de-actualizar:
+    name: Guion de actualizar · Windows · ${{ matrix.arq }}
+    if: ${{ inputs.sonda_de == '' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arq: amd64, os: windows-latest }
+          - { arq: arm64, os: windows-11-arm }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27"
+      - name: El guion de actualización, en un Windows de verdad
+        shell: bash
+        run: go test ./internal/actualizacion/ -count=1 -v -run 'Windows'
+
   aplicacion:
     name: Aplicación · ${{ matrix.nombre }}
     needs: comprobar
@@ -232,15 +260,6 @@ jobs:
         if: startsWith(matrix.plataforma, 'windows/')
         shell: bash
         run: bash herramientas/nsis.sh
-
-      # **El guion que cambia Esfinge por la versión nueva, ejecutado.** Es lo único de
-      # la actualización que sólo existe en Windows y que desde el VPS no se puede más
-      # que leer; ha fallado dos veces en el equipo del cliente. Aquí corre de verdad,
-      # contra un instalador y una aplicación de mentira.
-      - name: El guion de actualización, en un Windows de verdad
-        if: startsWith(matrix.plataforma, 'windows/')
-        shell: bash
-        run: go test ./internal/actualizacion/ -count=1 -v -run 'Windows'
 
       - name: Construir la interfaz
         working-directory: frontend
