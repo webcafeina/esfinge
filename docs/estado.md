@@ -29,28 +29,42 @@ corrección en la [ADR 0066](adr/0066-el-marco-en-windows.md).
 **Y confirmado: la 2.86.0 abre en su Windows** (2026-12-04, con sus palabras: «Perfecto. Se
 abre.»). Con eso no queda ningún sistema sin ver.
 
-## Lo primero al volver: la 2.95.1 se quedó publicándose (2026-12-21, 15:25)
+## La 2.95.1 está publicada y comprobada (2026-12-21, por la tarde)
 
-Con su «Sí, publica», `actualizar-windows` está **junta en `main`** (`814405b`) y la etiqueta **`v2.95.1`
-empujada**. La publicación es la pasada **50818541171** y **no se esperó a que terminara**. Las dos
-puertas locales pasaron antes sobre la rama: `make comprobar` y `make e2e` (507 pasadas, ninguna roja).
+La pasada **50818541171** acabó **en verde a la primera**: 37 ficheros, sin borrador, y la tabla de
+descargas del README traída con `git pull` (`62ad40f`). Lo que se miró, y cómo quedó:
 
-**Lo que hay que mirar, por orden:**
+- **El paso nuevo corrió en la publicación**, que era su estreno: `TestActualizarEnUnWindowsDeVerdad`
+  pasa en los dos Windows —amd64 y ARM— con sus tres carpetas.
+- **El VPS está en la 2.95.1**, con la suma comprobada y leyendo «Tempero»; la primera línea no es el
+  aviso de «esto puede estar viejo».
+- **Chocolatey sirve la 2.95.1**, aprobada el mismo día. Las dos tiendas de extensiones, el AUR y el tap,
+  sin avisos.
+- **Sigue sin estrenar** el patrón `!informe-*` de la descarga de adjuntos: no hubo que relanzar nada.
 
-1. `gh run view 50818541171 --json status,conclusion,attempt` y, si algo cayó, qué trabajo. Si es la
-   puerta y hay que relanzar con `gh run rerun --failed`, **es la primera vez que corre el patrón
-   `!informe-*`** de la descarga de adjuntos: mirar que «Publicar» no se queje de una carpeta `frontend`.
-2. Que el paso **«El guion de actualización, en un Windows de verdad»** haya corrido en los dos trabajos
-   de Windows de `publicar.yml`: es su estreno en una publicación.
-3. Los **37 ficheros** en la publicación y que no sea borrador.
-4. `herramientas/actualizar-vps.sh 2.95.1`, y la primera línea de su salida.
-5. `git pull` —el flujo compromete la tabla de descargas del README—.
-6. Chocolatey, winget (CLA), las dos tiendas de extensiones, AUR y el tap.
+**Su Windows no llega a la 2.95.1 solo** —su 2.95.0 lleva el guion viejo—: la instala con
+`Esfinge-2.95.1-windows-arm64-instalador.exe`, y lo que dice si el arreglo funciona es **la actualización
+siguiente**. Si esa vez falla, hay qué leer: `%TEMP%\esfinge-actualizar.log`.
 
-**Y decírselo a él**: su Windows no llega a la 2.95.1 solo —su 2.95.0 lleva el guion viejo—; la instala
-con `Esfinge-2.95.1-windows-arm64-instalador.exe` de la publicación, y lo que dice si el arreglo
-funciona es **la actualización siguiente**. Si esa vez falla, ahora hay qué leer:
-`%TEMP%\esfinge-actualizar.log`.
+### winget: la primera revisión con cambios pedidos, y qué falta (2026-12-21)
+
+En el PR de la 2.95.0 (**#513124**) un revisor —`huvubb`— **bajó los dos instaladores, comprobó sus
+sumas** y pidió tres cosas. Es la primera vez que alguien revisa el paquete entero en vez de dejarlo en
+cola:
+
+1. **El esquema 1.6.0 está retirado**: pide el **1.28.0** en los tres manifiestos. **Hecho en las
+   plantillas** (`empaquetado/winget/`), y los tres rellenos con la 2.95.1 **validan contra los esquemas
+   1.28.0 de Microsoft** —el validador se comprobó con un manifiesto roto, que caza—. El `wingetcreate`
+   que fija el flujo es el 1.28.1.0, así que lo entiende. **Vale para la versión siguiente**: los PRs ya
+   abiertos llevan el 1.6.0 dentro.
+2. **`PrivacyUrl`** (su política 1.5.1), que cubra la bóveda local, la extensión **y el acceso de los
+   agentes**. La política existe y responde —`https://esfinge.webcafeina.com/privacidad.html`—, pero
+   **no nombra a los agentes ni una vez**. **Sin decidir con él**: añadir ese apartado es texto público a
+   su nombre, y esa página tiene que decir lo mismo que `docs/seguridad.md`.
+3. Menor: que el título del PR empiece por «New package: ».
+
+**Sin hacer, porque es hacia fuera y es suyo decidirlo**: corregir el PR abierto de la 2.95.1 (#513291),
+contestar al revisor y cerrar los PRs viejos, que siguen abiertos desde la 2.90.1.
 
 ## El arreglo de la 2.95.1: la actualización sola de Windows (2026-12-21)
 
