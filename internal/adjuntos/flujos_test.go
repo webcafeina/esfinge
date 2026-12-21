@@ -767,8 +767,8 @@ func TestElGuionDeActualizarSeEjecutaEnWindowsEnLosDosFlujos(t *testing.T) {
 	// Y que la prueba que se llama exista y sea la de Windows: un paso que corre un
 	// `-run` que no casa con nada sale en verde sin haber hecho nada.
 	prueba := leer(t, filepath.Join("..", "actualizacion", "reemplazar_windows_test.go"))
-	if !strings.Contains(prueba, "func TestElGuionDeWindowsCorreDeVerdad(") {
-		t.Error("reemplazar_windows_test.go ya no trae TestElGuionDeWindowsCorreDeVerdad: el paso de los " +
+	if !strings.Contains(prueba, "func TestActualizarEnUnWindowsDeVerdad(") {
+		t.Error("reemplazar_windows_test.go ya no trae TestActualizarEnUnWindowsDeVerdad: el paso de los " +
 			"flujos seguiría en verde sin ejecutar el guion")
 	}
 }

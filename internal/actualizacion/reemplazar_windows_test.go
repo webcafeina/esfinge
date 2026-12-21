@@ -2,39 +2,68 @@ package actualizacion
 
 import (
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	"strings"
-	"syscall"
 	"testing"
 	"time"
 )
 
-// lanzarCon arranca el guion con las banderas de creación que se le digan, para
-// poder comparar la forma de producción con las candidatas. Lo demás es lo mismo
-// que hace `lanzarSuelto`.
-func lanzarCon(banderas uint32, nombre string, args ...string) error {
-	orden := exec.Command(nombre, args...)
-	orden.Dir = os.TempDir()
-	orden.SysProcAttr = &syscall.SysProcAttr{CreationFlags: banderas, HideWindow: true}
-	if err := orden.Start(); err != nil {
-		return err
-	}
-	return orden.Process.Release()
-}
+// **La actualización de Windows, ejecutada.**
+//
+// Las pruebas de `reemplazar_test.go` leen lo que el guion dice, porque donde se
+// escriben no hay ningún Windows. Y eso deja sin probar lo único que importa: que
+// `cmd` lo entienda y haga las cuatro cosas en orden. Ha fallado dos veces en el
+// equipo del cliente —la 2.75.0 y la 2.95.0— y las dos se supo por él.
+//
+// Aquí corre de verdad, en las máquinas de Windows de GitHub, y **con la forma de
+// producción entera**: un proceso que hace de Esfinge llama a
+// `prepararElCambioEnWindows` —lo mismo que llama la aplicación— con su propio
+// PID, y se muere. Lo que queda es el guion, solo, esperando a que ese proceso
+// desaparezca para lanzar un instalador y una aplicación de mentira, que sólo dejan
+// una marca.
+//
+// Los tres papeles los hace **el binario de esta misma prueba**, copiado con otro
+// nombre: el instalador y la aplicación tienen que ser un `.exe`, porque llamar a
+// un `.cmd` desde otro sin `call` no vuelve —la primera versión de esta prueba los
+// hizo así y el guion se acababa en el instalador—.
 
 const (
-	sinConsola    = syscall.CREATE_NEW_PROCESS_GROUP | 0x00000008 // DETACHED_PROCESS: la de producción
-	consolaOculta = syscall.CREATE_NEW_PROCESS_GROUP | 0x08000000 // CREATE_NO_WINDOW
+	// Quien lleva esto en el entorno hace de Esfinge: prepara el cambio y se muere.
+	papelDeEsfinge = "ESFINGE_PRUEBA_HAGO_DE_ESFINGE"
+	// Y quien se llama así sólo deja una marca al lado, con lo que le pasaron.
+	deMentira = "de mentira"
 )
+
+func TestMain(m *testing.M) {
+	yo, _ := os.Executable()
+	switch {
+	case strings.Contains(filepath.Base(yo), deMentira):
+		// El nombre manda sobre el entorno: el instalador y la aplicación heredan el
+		// entorno de quien hace de Esfinge.
+		_ = os.WriteFile(yo+".txt", []byte(strings.Join(os.Args[1:], " ")+"\n"), 0o600)
+		os.Exit(0)
+	case os.Getenv(papelDeEsfinge) != "":
+		// Trae las dos rutas. La ventana de verdad se cierra a los 400 ms; aquí son
+		// tres segundos para que la espera del guion dé más de una vuelta.
+		rutas := strings.SplitN(os.Getenv(papelDeEsfinge), "|", 2)
+		if err := prepararElCambioEnWindows(rutas[0], rutas[1], os.Getpid()); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		time.Sleep(3 * time.Second)
+		os.Exit(0)
+	}
+	os.Exit(m.Run())
+}
 
 // quienSigueVivo retrata los procesos de consola que hay en la máquina, con su
 // padre y su línea de órdenes. Es lo que convierte «se ha colgado» en «se ha
-// colgado en éste».
+// colgado en éste», y lo que dijo el 2026-12-21 que era el `find`.
 func quienSigueVivo() string {
-	guion := `Get-CimInstance Win32_Process | Where-Object { $_.Name -match '^(cmd|find|findstr|tasklist|timeout|ping|conhost|OpenConsole|WindowsTerminal)\.exe$' } | Sort-Object CreationDate | ForEach-Object { '{0,6} <- {1,6}  {2,-14} {3}' -f $_.ProcessId, $_.ParentProcessId, $_.Name, $_.CommandLine }`
+	guion := `Get-CimInstance Win32_Process | Where-Object { $_.Name -match '^(cmd|find|tasklist|timeout|ping|chcp|conhost|OpenConsole|WindowsTerminal)\.exe$' } | Sort-Object CreationDate | ForEach-Object { '{0,6} <- {1,6}  {2,-14} {3}' -f $_.ProcessId, $_.ParentProcessId, $_.Name, $_.CommandLine }`
 	out, err := exec.Command("powershell", "-NoProfile", "-NonInteractive", "-Command", guion).CombinedOutput()
 	if err != nil {
 		return fmt.Sprintf("(no he podido preguntar: %v)\n%s", err, out)
@@ -42,169 +71,145 @@ func quienSigueVivo() string {
 	return string(out)
 }
 
-// matarLoQueCuelgueDe para el árbol de un guion que se ha quedado esperando, para
-// no dejar procesos colgados en la máquina ni ficheros sujetos.
-func matarLoQueCuelgueDe(nombreDelGuion string) {
-	guion := `Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'cmd.exe' -and $_.CommandLine -like '*` + nombreDelGuion + `*' } | ForEach-Object { taskkill /F /T /PID $_.ProcessId }`
+// matarLosGuiones para los guiones de actualizar que se hayan quedado esperando,
+// con lo que cuelgue de ellos, para no dejar procesos en la máquina.
+func matarLosGuiones() {
+	guion := `Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'cmd.exe' -and $_.CommandLine -like '*\actualizar-*.cmd*' } | ForEach-Object { taskkill /F /T /PID $_.ProcessId }`
 	_ = exec.Command("powershell", "-NoProfile", "-NonInteractive", "-Command", guion).Run()
 }
 
-// **El guion de Windows, ejecutado.**
-//
-// Las pruebas de `reemplazar_test.go` leen lo que el guion dice, porque donde se
-// escriben no hay ningún Windows. Y eso deja sin probar lo único que importa: que
-// `cmd` lo entienda y haga las cuatro cosas en orden. Este guion ha fallado ya dos
-// veces en el equipo del cliente —la 2.75.0 y la 2.95.0— y las dos se supo por él.
-//
-// Aquí corre de verdad, en la máquina de Windows de GitHub, **lanzado como lo lanza
-// producción** (`lanzarSuelto`, sin consola y suelto) y contra un instalador y una
-// aplicación de mentira que sólo dejan una marca. Lo que tiene que esperar es un
-// proceso vivo, no un número inventado: con un PID que no existe el `find` falla en
-// la primera vuelta y la espera no se ejercita.
-//
-// Las rutas llevan **un espacio**, como `C:\Program Files`, que es donde vive la
-// aplicación de verdad.
-func TestElGuionDeWindowsCorreDeVerdad(t *testing.T) {
-	// Las tres piezas de la espera que pueden colgarse, cada una con su recambio.
-	conPing := func(g string) string {
-		// `timeout` exige una consola de la que leer; `ping` no exige nada.
-		return strings.ReplaceAll(g, "timeout /t 1 /nobreak >nul", "ping -n 2 127.0.0.1 >nul")
+func copiar(t *testing.T, de, a string) {
+	t.Helper()
+	origen, err := os.Open(de)
+	if err != nil {
+		t.Fatal(err)
 	}
-	sinTuberia := func(g string) string {
-		// La misma pregunta sin tubería: a un fichero, y se busca en el fichero.
-		return regexp.MustCompile(`2>nul \| find ("\d+") >nul`).ReplaceAllString(conPing(g),
-			`>"%~dp0vivo.txt" 2>nul & findstr /c:$1 "%~dp0vivo.txt" >nul`)
+	defer origen.Close()
+	destino, err := os.OpenFile(a, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o700)
+	if err != nil {
+		t.Fatal(err)
 	}
-	crlf := ConFinesDeLineaDeWindows
-	for i, caso := range []struct {
-		nombre   string
-		prepara  func(string) string
-		banderas uint32
-		// La forma que no es la de producción se ejecuta para **saber** qué hace, no
-		// para exigirle nada: lo que diga queda en el registro de la prueba.
-		exigida bool
+	if _, err := io.Copy(destino, origen); err != nil {
+		t.Fatal(err)
+	}
+	if err := destino.Close(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestActualizarEnUnWindowsDeVerdad(t *testing.T) {
+	yo, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, caso := range []struct {
+		nombre string
+		// La carpeta hace de carpeta temporal **y** de carpeta de la aplicación. En
+		// un equipo de verdad la temporal lleva dentro el nombre de usuario de
+		// Windows, que no elige Esfinge.
+		carpeta string
 	}{
-		{"como sale: sin consola", crlf, 0, true},
-		{"con saltos de línea a secas, como salía", func(g string) string { return g }, 0, false},
-		{"con consola oculta", crlf, consolaOculta, false},
-		{"sin consola y con ping", func(g string) string { return crlf(conPing(g)) }, sinConsola, false},
-		{"con consola oculta y con ping", func(g string) string { return crlf(conPing(g)) }, consolaOculta, false},
-		{"sin consola, con ping y sin tubería", func(g string) string { return crlf(sinTuberia(g)) }, sinConsola, false},
-		{"con consola oculta, con ping y sin tubería", func(g string) string { return crlf(sinTuberia(g)) }, consolaOculta, false},
+		{"en una carpeta corriente", "esfinge"},
+		// El espacio es `C:\Program Files`; la coma parte una línea de `cmd` que no
+		// vaya entre comillas; y la tilde y la eñe no sobreviven si el guion se lee en
+		// la página de códigos de la consola.
+		{"con espacio, coma, tilde y eñe en la ruta", "Peña, José María"},
 	} {
 		t.Run(caso.nombre, func(t *testing.T) {
-			carpeta := t.TempDir()
-			instalado := filepath.Join(carpeta, "instalado.txt")
-			abierta := filepath.Join(carpeta, "abierta.txt")
-			instalador := filepath.Join(carpeta, "instalador de mentira.cmd")
-			aplicacion := filepath.Join(carpeta, "aplicacion de mentira.cmd")
-			escribe := func(camino, cuerpo string) {
-				t.Helper()
-				if err := os.WriteFile(camino, []byte(strings.ReplaceAll(cuerpo, "\n", "\r\n")), 0o700); err != nil {
-					t.Fatal(err)
-				}
-			}
-			// El instalador apunta con qué argumento lo llamaron, que tiene que ser `/S`.
-			escribe(instalador, "@echo off\n>\""+instalado+"\" echo %1\n")
-			escribe(aplicacion, "@echo off\n>\""+abierta+"\" echo abierta\nexit\n")
-
-			// Lo que el guion espera: un proceso que vive unos segundos.
-			vivo := exec.Command("ping", "-n", "5", "127.0.0.1")
-			if err := vivo.Start(); err != nil {
-				t.Fatal(err)
-			}
-			murio := make(chan time.Time, 1)
-			go func() { _ = vivo.Wait(); murio <- time.Now() }()
-
-			nombreDelGuion := fmt.Sprintf("actualizar-prueba-%d-%d.cmd", os.Getpid(), i)
-			guion := filepath.Join(carpeta, nombreDelGuion)
-			contenido := caso.prepara(GuionDeWindows(instalador, aplicacion, vivo.Process.Pid))
-			if err := os.WriteFile(guion, []byte(contenido), 0o700); err != nil {
-				t.Fatal(err)
-			}
-			// La de producción pasa por `lanzarSuelto`, para que sea **la de verdad** y
-			// no una copia de sus banderas.
-			var err error
-			if caso.banderas == 0 {
-				err = lanzarSuelto("cmd", "/c", guion)
-			} else {
-				err = lanzarCon(caso.banderas, "cmd", "/c", guion)
-			}
+			// No `t.TempDir()`: lleva dentro el nombre de la subprueba, y entonces las dos
+			// carpetas tendrían coma y tilde.
+			raiz, err := os.MkdirTemp("", "esf")
 			if err != nil {
 				t.Fatal(err)
 			}
+			t.Cleanup(func() { _ = os.RemoveAll(raiz) })
+			carpeta := filepath.Join(raiz, caso.carpeta)
+			if err := os.MkdirAll(carpeta, 0o700); err != nil {
+				t.Fatal(err)
+			}
+			instalador := filepath.Join(carpeta, "Instalador "+deMentira+".exe")
+			aplicacion := filepath.Join(carpeta, "Esfinge "+deMentira+".exe")
+			copiar(t, yo, instalador)
+			copiar(t, yo, aplicacion)
 
-			// Termina cuando se borra a sí mismo, que es su última línea.
-			rastro := filepath.Join(carpeta, "esfinge-actualizar.log")
-			leeRastro := func() string {
-				b, _ := os.ReadFile(rastro)
+			// Quien hace de Esfinge: prepara el cambio como la aplicación y se muere.
+			esfinge := exec.Command(yo)
+			esfinge.Env = append(os.Environ(),
+				papelDeEsfinge+"="+instalador+"|"+aplicacion,
+				"TMP="+carpeta, "TEMP="+carpeta)
+			esfinge.Stderr = os.Stderr
+			if err := esfinge.Run(); err != nil {
+				t.Fatalf("quien hace de Esfinge no ha podido preparar el cambio: %v", err)
+			}
+			murio := time.Now()
+
+			guiones := func() []string {
+				g, _ := filepath.Glob(filepath.Join(carpeta, "actualizar-*.cmd"))
+				return g
+			}
+			rastro := func() string {
+				b, _ := os.ReadFile(filepath.Join(carpeta, "esfinge-actualizar.log"))
 				return string(b)
 			}
+			// **Que el guion haya existido**: si no se llegó a escribir ahí, «ya no
+			// está» no querría decir que ha terminado.
+			if rastro() == "" && len(guiones()) == 0 {
+				t.Fatalf("no hay ni guion ni rastro en %s: el cambio no se ha preparado ahí", carpeta)
+			}
+
+			// Termina cuando se borra a sí mismo, que es su última línea. El proceso ya
+			// ha muerto: un guion que funciona acaba en un par de segundos.
 			acabo := false
-			// El proceso vive cinco segundos: un guion que funciona acaba en diez.
 			for limite := time.Now().Add(45 * time.Second); time.Now().Before(limite); time.Sleep(250 * time.Millisecond) {
-				if _, err := os.Stat(guion); os.IsNotExist(err) {
+				if len(guiones()) == 0 {
 					acabo = true
 					break
 				}
 			}
-			falla := t.Errorf
-			if !caso.exigida {
-				falla = func(formato string, args ...any) { t.Logf("(sólo se apunta) "+formato, args...) }
-			}
-			t.Logf("el rastro:\n%s", leeRastro())
+			t.Logf("el rastro:\n%s", rastro())
 			if !acabo {
 				t.Logf("quién sigue vivo (proceso <- padre):\n%s", quienSigueVivo())
-				matarLoQueCuelgueDe(nombreDelGuion)
-				falla("a los 45 segundos el guion sigue en el disco: no ha llegado a su última línea")
-				return
+				matarLosGuiones()
+				t.Fatal("a los 45 segundos el guion sigue en el disco: no ha llegado a su última línea")
 			}
 
-			// 1. Esperó: el instalador corre **después** de que el proceso muera.
-			var cuando time.Time
-			select {
-			case cuando = <-murio:
-			case <-time.After(10 * time.Second):
-				falla("el guion acabó y el proceso que tenía que esperar sigue vivo")
-				return
+			// 1. Esperó: el instalador corre **después** de que muera quien hacía de Esfinge.
+			marca := instalador + ".txt"
+			info, err := os.Stat(marca)
+			if err != nil {
+				t.Fatalf("el instalador no ha corrido: %v", err)
 			}
-			info, errInstalado := os.Stat(instalado)
-			if err := errInstalado; err != nil {
-				falla("el instalador no ha corrido: %v", err)
-				return
-			}
-			if info.ModTime().Before(cuando.Add(-500 * time.Millisecond)) {
-				falla("el instalador corrió %v antes de que muriera el proceso: no esperó",
-					cuando.Sub(info.ModTime()))
+			if info.ModTime().Before(murio.Add(-500 * time.Millisecond)) {
+				t.Errorf("el instalador corrió %v antes de que se cerrara Esfinge: no esperó", murio.Sub(info.ModTime()))
 			}
 			// 2. Y lo llamó en silencio.
-			if b, _ := os.ReadFile(instalado); !strings.Contains(string(b), "/S") {
-				falla("el instalador recibió %q en vez de /S", strings.TrimSpace(string(b)))
+			if b, _ := os.ReadFile(marca); strings.TrimSpace(string(b)) != "/S" {
+				t.Errorf("el instalador recibió %q en vez de /S", strings.TrimSpace(string(b)))
 			}
 			// 3. Volvió a abrir la aplicación. `start` no espera, así que se le da un respiro.
 			abrio := false
 			for limite := time.Now().Add(15 * time.Second); time.Now().Before(limite); time.Sleep(250 * time.Millisecond) {
-				if _, err := os.Stat(abierta); err == nil {
+				if _, err := os.Stat(aplicacion + ".txt"); err == nil {
 					abrio = true
 					break
 				}
 			}
 			if !abrio {
-				falla("la aplicación no se ha vuelto a abrir")
+				t.Error("la aplicación no se ha vuelto a abrir")
 			}
 			// 4. Y lo dejó escrito, paso a paso y en orden.
-			r := leeRastro()
+			r := rastro()
 			por := 0
 			for _, apunte := range []string{"Empieza", "Lanzo el instalador", "ha vuelto con el codigo 0", "Abierta de nuevo"} {
 				i := strings.Index(r[por:], apunte)
 				if i < 0 {
-					falla("al rastro le falta %q, o no va en su sitio", apunte)
+					t.Errorf("al rastro le falta %q, o no va en su sitio", apunte)
 					break
 				}
 				por += i + len(apunte)
 			}
 			if strings.Contains(r, "sigue vivo") {
-				falla("el rastro dice que se cansó de esperar a un proceso que duraba cinco segundos")
+				t.Error("el rastro dice que se cansó de esperar a un proceso que duraba tres segundos")
 			}
 		})
 	}

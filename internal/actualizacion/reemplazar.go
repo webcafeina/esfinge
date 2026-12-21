@@ -97,8 +97,15 @@ func reemplazarseEnWindows(instalador string) error {
 	if err != nil {
 		return err
 	}
+	return prepararElCambioEnWindows(instalador, yo, os.Getpid())
+}
 
-	guion, err := escribirGuion("actualizar-*.cmd", ConFinesDeLineaDeWindows(GuionDeWindows(instalador, yo, os.Getpid())))
+// prepararElCambioEnWindows escribe el guion y lo lanza suelto. Está aparte de
+// `reemplazarseEnWindows` para que la prueba que corre en un Windows de verdad
+// pueda llamar **a esto mismo** con un instalador y una aplicación de mentira, en
+// vez de a una copia de sus tres líneas.
+func prepararElCambioEnWindows(instalador, aplicacion string, pid int) error {
+	guion, err := escribirGuion("actualizar-*.cmd", ConFinesDeLineaDeWindows(GuionDeWindows(instalador, aplicacion, pid)))
 	if err != nil {
 		return err
 	}
@@ -132,7 +139,7 @@ rem actualizarse y se borra solo al terminar.
 
 rem **El PATH se fija al del sistema, y no es una precaución de más.**
 rem
-rem Este guion llama a «tasklist», a «find» y a «timeout» por su nombre, y en un
+rem Este guion llama a «tasklist», a «find» y a «ping» por su nombre, y en un
 rem Windows con Git instalado —o con MSYS, o con coreutils— los tres pueden
 rem resolverse a sus homónimos de Unix, que están antes en el PATH. Con el «find»
 rem de GNU, «find "1234"» no filtra nada: busca un directorio llamado 1234, falla,
@@ -148,6 +155,12 @@ rem así queda cubierto también lo que se añada después, que es justo lo que
 rem nadie se acuerda de revisar.
 set "PATH=%%SystemRoot%%\System32;%%SystemRoot%%;%%SystemRoot%%\System32\Wbem"
 
+rem **De aquí para abajo este fichero se lee como UTF-8**, que es como está
+rem escrito. Sin esto «cmd» lo lee en la página de códigos de la consola, y las
+rem rutas de más abajo llevan el nombre de usuario de Windows: con una tilde o una
+rem eñe dentro —«C:\Users\José»— el instalador no se encontraría.
+chcp 65001 >nul
+
 rem **Cada paso queda apuntado**, al lado de este guion: en la carpeta temporal,
 rem «esfinge-actualizar.log». Este guion corre sin nadie delante y sin consola, y
 rem hasta el 2026-12-21 no dejaba nada escrito: cuando el cliente se encontro una
@@ -159,9 +172,15 @@ set "RASTRO=%%~dp0esfinge-actualizar.log"
 
 rem Esperar a que la ventana se cierre: mientras corre, sus ficheros están
 rem bloqueados y el instalador no podría reemplazarlos.
+rem
+rem **El segundo de espera es un «ping», no un «timeout».** «timeout» exige una
+rem consola de la que leer, y este guion corre con la entrada en «nul»: contesta
+rem «Input redirection is not supported» y vuelve en el acto. Medido el 2026-12-21
+rem en un Windows de GitHub: las 50 vueltas en dos segundos y medio, o sea que
+rem instalaba con Esfinge todavía viva.
 for /l %%%%i in (1,1,50) do (
   tasklist /fi "PID eq %[3]d" 2>nul | find "%[3]d" >nul || goto :instalar
-  timeout /t 1 /nobreak >nul
+  ping -n 2 127.0.0.1 >nul
 )
 >>"%%RASTRO%%" echo [%%date%% %%time%%] Tras 50 vueltas el proceso %[3]d sigue vivo. Instalo igualmente
 

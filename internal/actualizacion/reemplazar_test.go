@@ -1,6 +1,7 @@
 package actualizacion
 
 import (
+	"os"
 	"regexp"
 	"strings"
 	"testing"
@@ -45,7 +46,7 @@ func TestElGuionDeWindowsNoSeFiaDelPATH(t *testing.T) {
 	if donde == nil {
 		t.Fatal("el PATH se fija sólo dentro de un comentario")
 	}
-	for _, orden := range []string{"tasklist", "find ", "timeout "} {
+	for _, orden := range []string{"tasklist", "find ", "ping ", "chcp "} {
 		if i := strings.Index(sinComentarios, orden); i >= 0 && i < donde[0] {
 			t.Errorf("%q se llama antes de fijar el PATH", strings.TrimSpace(orden))
 		}
@@ -167,5 +168,88 @@ func TestElGuionDeWindowsApuntaCadaPaso(t *testing.T) {
 				break
 			}
 		}
+	}
+}
+
+// sinLosComentarios deja del guion sólo lo que `cmd` ejecuta.
+func sinLosComentarios(guion string) string {
+	var out []string
+	for _, linea := range strings.Split(guion, "\n") {
+		if !strings.HasPrefix(strings.ToLower(strings.TrimSpace(linea)), "rem") {
+			out = append(out, linea)
+		}
+	}
+	return strings.Join(out, "\n")
+}
+
+// **La espera no usa `timeout`.**
+//
+// `timeout` exige una consola de la que leer y este guion corre con la entrada en
+// `nul`: contesta «Input redirection is not supported» y vuelve en el acto. Medido
+// en un Windows de GitHub el 2026-12-21: las cincuenta vueltas de la espera en dos
+// segundos y medio, y el instalador lanzado con el proceso todavía vivo. El segundo
+// lo da un `ping`, que no pide nada.
+func TestElGuionDeWindowsNoEsperaConTimeout(t *testing.T) {
+	guion := sinLosComentarios(GuionDeWindows(`C:\t\i.exe`, `C:\t\a.exe`, 4321))
+	if strings.Contains(strings.ToLower(guion), "timeout") {
+		t.Error("el guion vuelve a esperar con «timeout», que sin consola no espera nada")
+	}
+	if !strings.Contains(guion, "ping -n 2 127.0.0.1 >nul") {
+		t.Error("la espera ya no lleva su segundo: sin él da las cincuenta vueltas en lo que tarda «tasklist»")
+	}
+}
+
+// **Las rutas se leen como UTF-8 antes de usarse.**
+//
+// El guion se escribe en UTF-8 y `cmd` lo lee en la página de códigos de la
+// consola: con una tilde o una eñe en el nombre de usuario de Windows —que va
+// dentro de la ruta del instalador—, el instalador no se encuentra. `chcp 65001`
+// tiene que ir **antes** de la primera línea que nombra una ruta.
+func TestElGuionDeWindowsLeeSusRutasEnUTF8(t *testing.T) {
+	guion := sinLosComentarios(GuionDeWindows(`C:\Users\José\i.exe`, `C:\Users\José\a.exe`, 4321))
+	pagina := strings.Index(guion, "chcp 65001")
+	ruta := strings.Index(guion, `C:\Users\José`)
+	if pagina < 0 {
+		t.Fatal("el guion no pasa a UTF-8: una ruta con tilde no se encontraría")
+	}
+	if ruta < 0 {
+		t.Fatal("el guion no nombra la ruta del instalador: esta prueba no está mirando nada")
+	}
+	if pagina > ruta {
+		t.Error("«chcp 65001» va después de la primera ruta, que es cuando ya no sirve")
+	}
+}
+
+// **El guion se lanza con una consola oculta, y no sin consola.**
+//
+// Sin consola (DETACHED_PROCESS) cada programa que el guion llama estrena la suya,
+// y el `find` de la espera no termina nunca: así se quedó la actualización a la
+// 2.95.0 en el Windows del cliente, y así se reprodujo en los dos de GitHub. Lo que
+// de verdad lo prueba es `TestActualizarEnUnWindowsDeVerdad`, que sólo corre allí;
+// ésta lee el fuente para que cambiar la bandera se vea también desde aquí.
+//
+// Y la línea de órdenes va entrecomillada a mano: `exec` sólo pone comillas si hay
+// espacios, y a `cmd` también le parte la ruta una coma.
+func TestElGuionDeWindowsSeLanzaConConsolaOculta(t *testing.T) {
+	b, err := os.ReadFile("grupo_windows.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var codigo []string
+	for _, linea := range strings.Split(string(b), "\n") {
+		if !strings.HasPrefix(strings.TrimSpace(linea), "//") {
+			codigo = append(codigo, linea)
+		}
+	}
+	fuente := strings.Join(codigo, "\n")
+	if !strings.Contains(fuente, "const consolaOculta = 0x08000000") ||
+		!strings.Contains(fuente, "syscall.CREATE_NEW_PROCESS_GROUP | consolaOculta") {
+		t.Error("el guion ya no se lanza con CREATE_NO_WINDOW")
+	}
+	if strings.Contains(fuente, "0x00000008") || strings.Contains(fuente, "DETACHED_PROCESS") {
+		t.Error("el guion vuelve a lanzarse sin consola (DETACHED_PROCESS): su «find» se queda colgado")
+	}
+	if !strings.Contains(fuente, "`cmd /d /s /c \"\"` + orden.Args[2] + `\"\"`") {
+		t.Error("la línea de órdenes ya no entrecomilla la ruta del guion: con una coma en la carpeta temporal, «cmd» no lo encuentra")
 	}
 }
