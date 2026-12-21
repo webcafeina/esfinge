@@ -197,7 +197,13 @@ test("el historial va por días, con el nombre en una línea", async ({ page }) 
   const altos = await page.locator(".historial li:visible").evaluateAll((l) => l.map((e) => Math.round(e.getBoundingClientRect().height)));
   expect(Math.max(...altos) - Math.min(...altos), altos.join(" ")).toBeLessThanOrEqual(1);
   const largo = page.locator(".historial .nombre", { hasText: "Contrato firmado" });
-  expect(await largo.evaluate((e) => e.scrollWidth > e.clientWidth), "el nombre largo cabe: no prueba nada").toBe(true);
+  // **Se espera a que desborde, no se mira una vez**: la medida va justo detrás de un
+  // cambio de tamaño de la ventana, y `evaluate` es una foto. Cayó una vez en la tanda
+  // completa (2026-12-21, tema claro) y pasa siempre suelta; qué había en ese instante
+  // no se llegó a ver. Lo que se afirma es lo mismo: que el nombre largo no cabe.
+  await expect
+    .poll(() => largo.evaluate((e) => e.scrollWidth > e.clientWidth), { message: "el nombre largo cabe: no prueba nada" })
+    .toBe(true);
   await expect(largo).toHaveAttribute("title", /definitivo/);
 });
 

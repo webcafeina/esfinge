@@ -3,6 +3,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { SERVIDOR } from "./puerto";
 import { Boveda } from "../src/nucleo/boveda";
 import { Cliente } from "../src/nucleo/cliente";
 import { derivarAcceso } from "../src/nucleo/cuenta";
@@ -23,7 +24,6 @@ import type { Entrada } from "../src/nucleo/entrada";
  */
 
 const EXTENSION = fileURLToPath(new URL("../dist/pruebas", import.meta.url));
-const SERVIDOR = "http://127.0.0.1:8793";
 const MAESTRA = "una maestra larga para la extensión con cuenta";
 const CORREO = `extension-${Date.now()}@ejemplo.com`;
 const CORREO_QUE_MANDA = `manda-${Date.now()}@ejemplo.com`;

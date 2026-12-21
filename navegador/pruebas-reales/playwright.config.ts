@@ -1,4 +1,5 @@
 import { defineConfig } from "@playwright/test";
+import { PUERTO } from "./puerto";
 
 /**
  * La extensión **cargada de verdad** en un Chromium, contra el servidor de cuentas
@@ -9,8 +10,6 @@ import { defineConfig } from "@playwright/test";
  * Antes de empezar se compila la extensión en modo pruebas (`preparar.ts`), que
  * apunta al servidor local y sale en `dist/pruebas`, lejos de la que se publica.
  */
-export const PUERTO = 8793;
-
 export default defineConfig({
   testDir: ".",
   workers: 1,
