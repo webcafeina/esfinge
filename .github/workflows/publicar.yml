@@ -291,6 +291,13 @@ jobs:
         shell: bash
         run: go test ./internal/app/ -run 'Manifiest|Chromium|Perfil|Windows|Registro' -v
 
+      # **El guion que cambia Esfinge por la versión nueva, ejecutado**, con un
+      # instalador y una aplicación de mentira. El porqué está en `compilar.yml`, que
+      # lleva el mismo paso para que no se estrene con una etiqueta.
+      - name: El guion de actualización, en un Windows de verdad
+        shell: bash
+        run: go test ./internal/actualizacion/ -count=1 -v -run 'Windows'
+
       # **NSIS vive en `herramientas/nsis.sh`**, porque lo necesitan dos flujos: éste
       # para armar el instalador y `compilar.yml` para que una errata del guion no se
       # descubra con la etiqueta ya empujada. El porqué de cada paso está allí.

@@ -744,3 +744,31 @@ func TestPublicarNoBajaLosInformesDeLaPuerta(t *testing.T) {
 			"así sus adjuntos, esta prueba no comprueba nada y hay que rehacerla")
 	}
 }
+
+// TestElGuionDeActualizarSeEjecutaEnWindowsEnLosDosFlujos.
+//
+// El guion que cambia Esfinge por la versión nueva sólo existe en Windows, y lo que
+// lo ejecuta de verdad es una prueba que **sólo compila allí**
+// (`reemplazar_windows_test.go`). Si ningún trabajo de Windows la llama, vuelve a
+// ser un guion que nadie ha corrido nunca antes de que llegue al equipo de un
+// cliente — que es como falló en la 2.75.0 y en la 2.95.0.
+//
+// En los dos: «Compilar» para que no se estrene con una etiqueta, y «Publicar»
+// porque es lo que de verdad sale.
+func TestElGuionDeActualizarSeEjecutaEnWindowsEnLosDosFlujos(t *testing.T) {
+	llamada := regexp.MustCompile(`(?m)^\s*run: go test \./internal/actualizacion/ .*-run 'Windows'`)
+	for _, f := range []string{"compilar.yml", "publicar.yml"} {
+		yaml := leer(t, filepath.Join("..", "..", ".github", "workflows", f))
+		if !llamada.MatchString(yaml) {
+			t.Errorf("%s no ejecuta las pruebas de internal/actualizacion en Windows: el guion de "+
+				"actualizar saldría sin que nadie lo haya corrido", f)
+		}
+	}
+	// Y que la prueba que se llama exista y sea la de Windows: un paso que corre un
+	// `-run` que no casa con nada sale en verde sin haber hecho nada.
+	prueba := leer(t, filepath.Join("..", "actualizacion", "reemplazar_windows_test.go"))
+	if !strings.Contains(prueba, "func TestElGuionDeWindowsCorreDeVerdad(") {
+		t.Error("reemplazar_windows_test.go ya no trae TestElGuionDeWindowsCorreDeVerdad: el paso de los " +
+			"flujos seguiría en verde sin ejecutar el guion")
+	}
+}

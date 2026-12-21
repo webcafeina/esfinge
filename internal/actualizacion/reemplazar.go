@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"strings"
 )
 
 // El cambiazo no lo puede hacer la propia aplicación: mientras corre, su paquete
@@ -97,11 +98,26 @@ func reemplazarseEnWindows(instalador string) error {
 		return err
 	}
 
-	guion, err := escribirGuion("actualizar-*.cmd", GuionDeWindows(instalador, yo, os.Getpid()))
+	guion, err := escribirGuion("actualizar-*.cmd", ConFinesDeLineaDeWindows(GuionDeWindows(instalador, yo, os.Getpid())))
 	if err != nil {
 		return err
 	}
 	return lanzarSuelto("cmd", "/c", guion)
+}
+
+// ConFinesDeLineaDeWindows deja el guion con retorno de carro y salto de línea.
+//
+// Un `.cmd` con saltos de línea a secas **casi** funciona, que es lo malo: `cmd`
+// busca las etiquetas de un `goto` leyendo el fichero a trozos, y con finales de
+// Unix puede no encontrar una que caiga en mal sitio. Aquí hay un `goto :instalar`
+// del que cuelga todo, y dónde cae la etiqueta depende de lo que midan las rutas
+// de quien actualiza. Hasta el 2026-12-21 el guion se escribía con `\n`.
+//
+// **No está probado que eso haya fallado alguna vez**: se cambia porque es lo que
+// un `.cmd` tiene que llevar, y la prueba que lo ejecuta en un Windows de verdad
+// corre las dos formas y dice qué hace cada una.
+func ConFinesDeLineaDeWindows(guion string) string {
+	return strings.ReplaceAll(strings.ReplaceAll(guion, "\r\n", "\n"), "\n", "\r\n")
 }
 
 // GuionDeWindows escribe el guion que espera, instala y vuelve a abrir.
@@ -132,21 +148,34 @@ rem así queda cubierto también lo que se añada después, que es justo lo que
 rem nadie se acuerda de revisar.
 set "PATH=%%SystemRoot%%\System32;%%SystemRoot%%;%%SystemRoot%%\System32\Wbem"
 
+rem **Cada paso queda apuntado**, al lado de este guion: en la carpeta temporal,
+rem «esfinge-actualizar.log». Este guion corre sin nadie delante y sin consola, y
+rem hasta el 2026-12-21 no dejaba nada escrito: cuando el cliente se encontro una
+rem pestaña de terminal abierta y la version de antes, no habia forma de saber en
+rem que paso se habia quedado. Los apuntes van sin tildes a proposito: «cmd» lee
+rem este fichero en la pagina de codigos de la consola y las estropearia.
+set "RASTRO=%%~dp0esfinge-actualizar.log"
+>"%%RASTRO%%" echo [%%date%% %%time%%] Empieza. Espero a que se cierre el proceso %[3]d
+
 rem Esperar a que la ventana se cierre: mientras corre, sus ficheros están
 rem bloqueados y el instalador no podría reemplazarlos.
 for /l %%%%i in (1,1,50) do (
   tasklist /fi "PID eq %[3]d" 2>nul | find "%[3]d" >nul || goto :instalar
   timeout /t 1 /nobreak >nul
 )
+>>"%%RASTRO%%" echo [%%date%% %%time%%] Tras 50 vueltas el proceso %[3]d sigue vivo. Instalo igualmente
 
 :instalar
+>>"%%RASTRO%%" echo [%%date%% %%time%%] Lanzo el instalador: %[1]s
 "%[1]s" /S
+>>"%%RASTRO%%" echo [%%date%% %%time%%] El instalador ha vuelto con el codigo %%errorlevel%%
 
 rem Y se vuelve a abrir pase lo que pase: si el instalador no ha podido —porque
 rem hiciera falta permiso de administrador y nadie lo diera—, lo que hay en disco
 rem sigue siendo la versión de antes, que funciona. Quedarse sin aplicación es lo
 rem único que este guion no puede hacer.
 start "" "%[2]s"
+>>"%%RASTRO%%" echo [%%date%% %%time%%] Abierta de nuevo: %[2]s
 del "%%~f0"
 `, instalador, aplicacion, pid)
 }

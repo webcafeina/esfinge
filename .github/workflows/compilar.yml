@@ -233,6 +233,15 @@ jobs:
         shell: bash
         run: bash herramientas/nsis.sh
 
+      # **El guion que cambia Esfinge por la versión nueva, ejecutado.** Es lo único de
+      # la actualización que sólo existe en Windows y que desde el VPS no se puede más
+      # que leer; ha fallado dos veces en el equipo del cliente. Aquí corre de verdad,
+      # contra un instalador y una aplicación de mentira.
+      - name: El guion de actualización, en un Windows de verdad
+        if: startsWith(matrix.plataforma, 'windows/')
+        shell: bash
+        run: go test ./internal/actualizacion/ -count=1 -v -run 'Windows'
+
       - name: Construir la interfaz
         working-directory: frontend
         run: |

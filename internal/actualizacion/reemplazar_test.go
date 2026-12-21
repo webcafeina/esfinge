@@ -74,7 +74,17 @@ func TestElGuionDeWindowsVuelveAAbrirAunqueFalleElInstalador(t *testing.T) {
 	}
 
 	// Sin condición de por medio: ni un «if errorlevel», ni un «||», ni un salto.
-	entre := g[instala:abre]
+	//
+	// **Los apuntes del rastro no cuentan**: nombran el código de salida para
+	// dejarlo escrito, no para decidir nada con él. Se quitan esas líneas —las que
+	// empiezan por la redirección al rastro— y se mira lo que queda.
+	var queda []string
+	for _, linea := range strings.Split(g[instala:abre], "\n") {
+		if !strings.HasPrefix(strings.TrimSpace(linea), `>>"%RASTRO%"`) {
+			queda = append(queda, linea)
+		}
+	}
+	entre := strings.Join(queda, "\n")
 	for _, condicion := range []string{"errorlevel", "||", "goto"} {
 		if strings.Contains(strings.ToLower(entre), condicion) {
 			t.Errorf("entre instalar y abrir hay un %q: si el instalador falla, nadie recupera la aplicación", condicion)
@@ -95,6 +105,67 @@ func TestElGuionDeWindowsNoDejaNadaSinRellenar(t *testing.T) {
 	for _, loSuyo := range []string{`C:\i.exe`, `C:\a.exe`, "PID eq 99"} {
 		if !strings.Contains(g, loSuyo) {
 			t.Errorf("el guion no lleva %q", loSuyo)
+		}
+	}
+}
+
+// **El guion deja escrito por dónde va, y eso es lo único que se puede leer después.**
+//
+// Corre sin consola y sin nadie delante, en el Windows de otro. El 2026-12-21 el
+// cliente se encontró una pestaña de terminal abierta, la versión de antes, y
+// ninguna forma de saber si el guion se había quedado esperando, si el instalador
+// había pedido permiso o si ni siquiera había llegado a lanzarlo. Es la regla de
+// «un fallo mudo no se depura»: antes de la causa, la voz.
+//
+// Lo que se vigila es que **cada tramo tenga su apunte y en su sitio**: uno antes
+// de esperar, uno antes del instalador, uno después con su código, y uno después
+// de abrir. Un rastro que sólo dijera «empieza» no distinguiría ninguno de los
+// tres casos de arriba.
+func TestElGuionDeWindowsApuntaCadaPaso(t *testing.T) {
+	g := GuionDeWindows(`C:\Temp\inst.exe`, `C:\Archivos\Esfinge.exe`, 4321)
+
+	if !strings.Contains(g, `set "RASTRO=%~dp0esfinge-actualizar.log"`) {
+		t.Fatal("el guion no dice dónde deja su rastro")
+	}
+	pasos := []struct{ que, ancla string }{
+		{"el primer apunte, que estrena el fichero", `>"%RASTRO%" echo`},
+		{"la espera", `tasklist /fi "PID eq 4321"`},
+		{"el apunte de antes de instalar", "Lanzo el instalador"},
+		{"el instalador", `"C:\Temp\inst.exe" /S`},
+		{"el apunte con el código del instalador", "%errorlevel%"},
+		{"abrir la aplicación", `start "" "C:\Archivos\Esfinge.exe"`},
+		{"el apunte de después de abrir", "Abierta de nuevo"},
+		{"borrarse", `del "%~f0"`},
+	}
+	por := 0
+	for _, p := range pasos {
+		i := strings.Index(g[por:], p.ancla)
+		if i < 0 {
+			t.Fatalf("falta %s (%q), o no va después del paso anterior", p.que, p.ancla)
+		}
+		por += i + len(p.ancla)
+	}
+
+	// **El primero crea el fichero y los demás añaden.** Con `>` en todos, cada
+	// apunte borraría el anterior y quedaría sólo el último: justo el paso que
+	// menos falta hace saber.
+	if n := strings.Count(g, `>"%RASTRO%" echo`) - strings.Count(g, `>>"%RASTRO%" echo`); n != 1 {
+		t.Errorf("hay %d apuntes que estrenan el fichero; tiene que ser uno", n)
+	}
+
+	// **Y lo que se apunta va sin tildes ni eñes**: `cmd` lee el guion en la página
+	// de códigos de la consola, así que un apunte con acentos sale estropeado en el
+	// fichero que hay que leer para entender el fallo.
+	for _, linea := range strings.Split(g, "\n") {
+		l := strings.TrimSpace(linea)
+		if !strings.HasPrefix(l, `>"%RASTRO%"`) && !strings.HasPrefix(l, `>>"%RASTRO%"`) {
+			continue
+		}
+		for _, r := range l {
+			if r > 127 {
+				t.Errorf("un apunte del rastro lleva %q, que no es ASCII: %s", r, l)
+				break
+			}
 		}
 	}
 }
