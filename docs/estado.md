@@ -1,6 +1,6 @@
 # Estado
 
-Última actualización: **2026-12-18**
+Última actualización: **2026-12-21**
 
 **La 2.85.2 está publicada** (2026-12-04), con el VPS actualizado y comprobado leyendo la
 bóveda de Tempero, y **Firefox y Chrome subieron**. No había fallado por nuestra culpa: el
@@ -54,24 +54,24 @@ contra el sistema de diseño de hoy. El orden ha cambiado: **Windows → GNOME �
   rojas las ocho.
 - **Las dos puertas, en verde** (`make comprobar`; `make e2e`, 481 pasadas). **Y vista en un Windows 11 de GitHub**, compilada de la rama (pasada 50291863450). **Publicada con su sí**: los 37 ficheros en la publicación, el VPS en
   la 2.94.0 leyendo la bóveda de Tempero, Chocolatey subido y el PR de winget abierto y sin `Needs-CLA`.
-  `windows-0` está junta en `main`. **Falta que la vea en su Windows**, que es lo que cierra la tanda.
-- **La Tanda B, la bóveda, está empezada** (2026-12-18, rama `windows-b`): **seis candidatas escritas** en
-  `frontend/herramientas/variantes-windows` —`b1-al-lado` (la lista junto a la ficha, el marcado de la
-  ADR 0078 encendido en Windows), `b2-migas` («Personal › Brevo» en el título), `b3-filas` (filas de
-  `ListView`, sin tarjeta), `b4-volver-en-la-barra` (el botón de atrás del `TitleBar`), `b5-sin-antetitulo`
-  y `b6-nombre`— y su ronda en el catálogo (la **2**), con sus seis preguntas y la recomendación.
-  **Una primera pasada se paró a medias al cerrar la sesión**: en claro pasaron `hoy`, `b1`, `b3`, `b5` y
-  `b6`, y **`b2-migas` y `b4-volver-en-la-barra` agotaron sus dos minutos**. La causa **no está leída, es
-  una suposición**: las dos esconden «← Volver», y la escena de la ventana estrecha del recorrido espera
-  justo ese botón. Si es eso, se arregla en la escena —o quitándoles esa pantalla— y no en las candidatas.
-  Las 27 capturas que quedaron en `frontend/capturas/variantes-windows` son de esa pasada cortada: se
-  borran al repetir.
-  **Lo siguiente, en este orden**: retratarlas (`GALERIA_RONDA=2 make candidatas-windows`), **mirar las
-  capturas una a una** —ninguna está revisada: `b1` borra con un guion la regla que hoy esconde la lista
-  y hay que ver que lo hace; `b2` y `b4` montan marcado sobre lo pintado—, corregir, montar la galería,
-  enseñársela y parar a que elija. Las medidas de las migas salen de
-  `BreadcrumbBar_themeresources.xaml` en la revisión fijada (14 de letra, flecha de 12); que de cabecera
-  vayan a 28 es lo que hace Configuración, no un recurso.
+  `windows-0` está junta en `main`. ~~Falta que la vea en su Windows.~~ **Vista en su Windows el 2026-12-21** («Sí, la he visto en Windows»), sin nada que apuntar: la tanda está cerrada.
+- **La Tanda B, la bóveda, está en la galería y esperando a que elija** (2026-12-21, rama `windows-b`).
+  Ronda **2** del catálogo, **ocho candidatas**: seis piezas —`b1-al-lado` (la lista junto a la ficha, el
+  marcado de la ADR 0078 encendido en Windows), `b2-migas` («Personal › Brevo» en el título), `b3-filas`
+  (filas de `ListView`, sin tarjeta), `b4-volver-en-la-barra` (el botón de atrás del `TitleBar`),
+  `b5-sin-antetitulo` y `b6-nombre`— y **dos enteras** que las suman, porque tres de las piezas contestan a
+  lo mismo y sueltas no se ve la pantalla: `b7-lista-y-ficha` (b1 + b6 + b5, y b4 sólo con la ventana
+  estrecha) y `b8-el-camino` (b2 + b5, sin lista al lado). **Recomendado: `b7`**; el camino en el título
+  repite lo que la fila marcada ya dice cuando la lista está a la vista. Las 54 capturas están miradas.
+  Galería creada como página privada (`a4fa0cc3-50ce-4d0d-9b61-47719cef90e2`).
+  **Lo que agotaba el plazo de `b2` y `b4` era el recorrido, no las candidatas**, y eran dos cosas: la
+  escena estrecha esperaba *ver* «← Volver», que esas dos esconden a propósito (ahora espera a
+  `data-ventana="estrecha"`), y para salir de la ficha lo buscaba con `getByRole`, **que no cuenta lo
+  escondido** —decía «no hay» y se quedaba dentro esperando «Nueva»— (ahora por su clase, y pulsado por el
+  DOM). `b4` no pinta su botón con la lista al lado y la ventana ancha.
+  **Lo siguiente**: que elija; después, escribirlo —`b1` es CSS; `b4` y `b2` son marcado nuevo en los
+  cuatro sistemas—, pruebas con sus mutaciones, las puertas, «Compilar» en la rama, su sí y la versión.
+  Dentro de un proyecto el antetítulo dice «Proyecto»: sin mirar todavía.
 - Impeccable, sin pasar.
 
 ## Lo anterior: la Tanda G, publicada en la 2.93.0 (2026-12-18)

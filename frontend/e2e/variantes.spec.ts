@@ -518,7 +518,12 @@ test.describe("Variantes", () => {
       if (ESCENAS.has("estrecha")) {
         const ancha = page.viewportSize()!;
         await page.setViewportSize({ width: 760, height: ancha.height });
-        await dentro.getByRole("button", { name: "← Volver", exact: true }).waitFor();
+        // **La señal es la ventana, no el botón de volver.** Una candidata puede
+        // proponer justamente otro sitio para volver —las migas del título, el botón
+        // de atrás de la barra— y entonces esconde ése: esperarlo a la vista las daba
+        // por rotas, dos minutos cada una, por hacer lo que proponen (Windows, ronda 2).
+        await page.locator('.ventana[data-ventana="estrecha"]').waitFor();
+        await dentro.getByRole("button", { name: "Editar", exact: true }).waitFor();
         await aplicar();
         await foto("estrecha");
         await page.setViewportSize(ancha);
@@ -554,8 +559,14 @@ test.describe("Variantes", () => {
       // dentro de una entrada, y la escena se quedaba esperándola los dos minutos.
       const dejarlo = dentro.getByRole("button", { name: "← Dejarlo", exact: true });
       if (await dejarlo.count()) await dejarlo.first().click();
-      const volver = dentro.getByRole("button", { name: "← Volver", exact: true });
-      if (await volver.count()) await volver.first().click();
+      // **Y se busca por su clase, no por su papel**: `getByRole` no cuenta lo que no
+      // se ve, así que con el botón escondido decía «no hay» y la escena se quedaba
+      // dentro de la ficha esperando un «Nueva» que ahí no existe.
+      const volver = dentro.locator(".con-ficha .volver");
+      // **Se pulsa por el DOM y no con el ratón**, por lo mismo que arriba: si la
+      // candidata lo esconde, un clic de verdad esperaría a verlo. Lo que la candidata
+      // pone en su lugar pulsa este mismo botón, así que el camino es el suyo.
+      if (await volver.count()) await volver.first().evaluate((e) => (e as HTMLElement).click());
       await boton("Nueva").click();
       const personal = dentro.getByRole("tab", { name: "Dato personal", exact: true });
       if (await personal.count()) {

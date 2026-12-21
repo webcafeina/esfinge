@@ -276,6 +276,42 @@ export const VARIANTES = [
       ficha: "«Brevo» y «Credencial», encima de la tarjeta.",
     },
   },
+  // **Las dos enteras.** Las seis de arriba son piezas, y tres de ellas contestan a lo
+  // mismo desde sitios distintos, así que sueltas no se ve cómo queda la pantalla. Es
+  // la lección de la ronda 8 de macOS: nadie vio las cuatro a la vez hasta escribirlas.
+  {
+    id: "b7-lista-y-ficha",
+    ronda: 2,
+    juntas: ["b1-al-lado", "b6-nombre", "b5-sin-antetitulo", "b4-volver-en-la-barra"],
+    titulo: "Entera · lista y ficha",
+    pregunta: "¿Cómo queda todo junto si la lista se queda?",
+    porque:
+      "La lista al lado, el nombre grande encima de su ficha, el título sin antetítulo y, sólo con la " +
+      "ventana estrecha, el botón de atrás en la barra de título. Es una `ListDetailsView`: el título " +
+      "sigue diciendo «Personal» porque no te has ido de la lista.",
+    pega: "Son dos marcados nuevos: la lista encendida en Windows y el botón de atrás.",
+    mirar: {
+      lista: "El título, solo.",
+      ficha: "Lista, ficha y el nombre grande. Sin botón de atrás: la lista está a la vista.",
+      estrecha: "Con la ventana estrecha: una columna, y la flecha arriba a la izquierda.",
+    },
+  },
+  {
+    id: "b8-el-camino",
+    ronda: 2,
+    juntas: ["b2-migas", "b5-sin-antetitulo"],
+    titulo: "Entera · el camino",
+    pregunta: "¿Y si abrir una entrada es entrar en ella?",
+    porque:
+      "Sin lista al lado: la ficha ocupa la pantalla y el título dice «Personal › Brevo», como una " +
+      "página de Configuración. Es la que menos cambia lo de hoy.",
+    pega: "Pasar de una entrada a otra sigue siendo volver y entrar.",
+    mirar: {
+      lista: "El título, solo.",
+      ficha: "El camino arriba, y la ficha a todo el ancho.",
+      estrecha: "Con la ventana estrecha, lo mismo.",
+    },
+  },
 ];
 
 /** Cada ronda declara su título, su entradilla y las pantallas que enseña. */
@@ -321,27 +357,24 @@ export const RONDAS = {
   2: {
     titulo: "Windows · Tanda B · la bóveda",
     entradilla:
-      "La pantalla donde se vive. <strong>Cada candidata contesta una pregunta distinta</strong>; " +
-      "tres de ellas —la lista al lado, el camino en el título y «Volver» en la barra— contestan a " +
-      "la misma desde sitios distintos: cómo se sale de una entrada. Se pueden combinar. Dibujado con " +
-      "una letra de las medidas de Segoe.",
+      "La pantalla donde se vive. Las seis primeras son <strong>piezas sueltas</strong>, y tres de " +
+      "ellas —la lista al lado, el camino en el título y «Volver» en la barra— contestan a lo mismo: " +
+      "cómo se sale de una entrada. Por eso al final van <strong>dos pantallas enteras</strong>, que " +
+      "es lo que de verdad se elige. Dibujado con una letra de las medidas de Segoe.",
     enteras: true,
     decidir: [
       [
-        "¿La lista se queda al abrir una entrada?",
-        "Recomiendo que **sí**: es lo que ya tienes en macOS y lo que más cambia el día a día.",
-      ],
-      [
-        "¿El título dice el camino («Personal › Brevo»)?",
-        "Recomiendo que **sí**: resuelve de una vez el nombre pequeño, «← Volver» y el antetítulo.",
+        "¿«Lista y ficha» o «El camino»?",
+        "Recomiendo **«Lista y ficha»**: es lo que ya tienes en macOS, y pasar de una entrada a otra " +
+          "es un clic. Con la lista a la vista, el camino en el título repite lo que la fila marcada ya dice.",
       ],
       [
         "¿«Volver» en la barra de título?",
-        "**Sólo si no eliges el camino en el título**: con él, volver ya es pulsar «Personal».",
+        "Recomiendo que **sí, y sólo con la ventana estrecha**, que es cuando hay adónde volver.",
       ],
-      ["¿Las filas sueltas, sin tarjeta?", "La dejaría **como está**: con pocas entradas la tarjeta ordena más."],
+      ["¿El nombre de la entrada más grande?", "Recomiendo que **sí**, si no eliges el camino."],
       ["¿Sin «BÓVEDA» encima del título?", "Recomiendo que **sí** en la personal; dentro de un proyecto lo miramos aparte."],
-      ["¿El nombre de la entrada más grande?", "**Sólo si no eliges el camino en el título.**"],
+      ["¿Las filas sueltas, sin tarjeta?", "La dejaría **como está**: con pocas entradas la tarjeta ordena más."],
     ],
     pantallas: [
       ["lista", "La bóveda", "La lista, como se ve al entrar."],
