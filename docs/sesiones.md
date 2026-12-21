@@ -5,6 +5,36 @@ dejó aunque se pierda la conversación.
 
 Plantilla al final.
 
+## 2026-12-21 — Windows, Tanda B: la galería, eligió, y la bóveda escrita
+
+- **La Tanda A, cerrada**: vio la 2.94.0 en su Windows y no hubo nada que apuntar.
+- **La galería de la ronda 2**, con ocho candidatas —seis piezas y dos enteras que las suman—. Dos
+  agotaban el plazo y **era el recorrido, no ellas**: la escena estrecha esperaba *ver* «← Volver», que
+  esas esconden, y lo buscaba con `getByRole`, que no cuenta lo escondido.
+- **Eligió** (ADR 0088): «Lista y ficha», «Volver» en la barra de título, el nombre de la entrada más
+  grande, sin «BÓVEDA» encima del título y las filas en su tarjeta.
+- **Escrito**: la lista junto a la entrada en `sistema-windows.css`, y el botón de atrás como **marcado
+  nuevo** en `BarraDeTitulo`, unido a la pantalla por `frontend/src/atras.ts`, por sección.
+- **La prueba del ancho más justo cazó dos fallos que la galería no enseñaba** —se retrató a 980, sin
+  cuenta y sin armar «Borrar»—: a 860 la fila de acciones se partía, y de ahí que las dos columnas
+  empiecen en **960**; y a 980 «Sí, a la papelera» caía a una segunda fila, así que esa fila ya no se
+  parte.
+- **Siete pruebas nuevas, doce mutaciones, rojas las doce.** `conUnaEntrada` pasa a `ayuda-capturas.ts`
+  y la prueba de macOS de «los otros tres sistemas» mira ya sólo GNOME y KDE.
+- **Las dos puertas, en verde**: `make comprobar` y `make e2e` con 497 pasadas y ninguna roja.
+- **Dentro de un proyecto la ficha con la lista al lado sale bien**, mirada a 980 y a 900. De paso: la
+  cabecera de un proyecto no cabe a 980 —ya estaba— y va a la Tanda E.
+- **Un inciso suyo: la bóveda «Webcafeína», marcada para el servidor, no salía en el VPS.** Había
+  funcionado: faltaba `esfinge boveda servidor recibir`, que es un paso que **la ventana no menciona**.
+  Lanzado; la bóveda se lee, de solo ver. A `deuda.md`.
+- **Otro inciso suyo, en su Mac: el selector de clases de la bóveda recortaba el nombre de la elegida**
+  —el glifo y, como mucho, una letra—. Era el reparto a partes iguales de la Tanda C aplicado a un
+  control donde sólo una pestaña lleva nombre: a «Credenciales» le quedaban 11 px de 88. Arreglado en
+  la hoja de macOS, con una prueba que **mide el rótulo** en los cinco aspectos; mutada, roja sólo en
+  macOS. La que había medía que la barra cabe, y cabía.
+- De paso, las tiendas: Chocolatey sirve la 2.92.1 con la 2.94.0 en moderación; winget, doce PRs
+  abiertos y ninguno con `Needs-CLA`.
+
 ## 2026-12-18 (tarde) — Windows, Tanda A: eligió, y el oro se queda
 
 - **Eligió sobre la galería** (ADR 0087): **el oro se queda** frente al acento de cada Windows, el panel

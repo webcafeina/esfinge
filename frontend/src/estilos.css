@@ -103,6 +103,13 @@ body {
   display: none;
 }
 
+/* Y el botón de atrás de la barra de título, lo mismo: lo enseña quien vuelve desde
+ * ahí —Windows, con la ventana estrecha—. Los demás tienen su «← Volver» en el
+ * contenido. */
+.boton-atras {
+  display: none;
+}
+
 .ventana > .lateral,
 .ventana > .zona {
   grid-row: 2;
@@ -3077,8 +3084,8 @@ select {
  *
  * **Aquí va apagada a propósito.** El marcado es el mismo en los cuatro sistemas
  * —lo vigila `TestElAspectoNoSeDecideEnElMarcado`— y quien la enciende es la hoja de
- * cada uno; hoy sólo la de macOS, que es la fase en la que estamos. Sin esta regla,
- * Windows, GNOME y KDE estrenarían de golpe una anatomía que su cliente no ha visto.
+ * cada uno: la de macOS (ADR 0078) y la de Windows (ADR 0088). Sin esta regla, GNOME
+ * y KDE estrenarían de golpe una anatomía que su cliente no ha visto.
  */
 .con-ficha > .columna-lista {
   display: none;

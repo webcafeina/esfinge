@@ -25,6 +25,7 @@ import {
   Segmentado,
   TarjetaAjuste,
 } from "./componentes";
+import { usaOfrecerAtras } from "./atras";
 import { Buzon, Compartir } from "./compartir";
 import { LineaSincro, usaCuenta } from "./cuenta";
 import { LlevarEntrada } from "./proyectos";
@@ -1129,6 +1130,14 @@ function Dentro({
     alCambiar();
   }
 
+  // **La ficha tiene adónde volver sólo cuando es lo que se ve.** Llevar, compartir,
+  // el buzón, el editor y la papelera sustituyen a la pantalla y traen su propia
+  // salida; con la ficha debajo, el botón de la barra de título cerraría una entrada
+  // que no está a la vista. Si se enseña o no lo decide la hoja de cada sistema.
+  const fichaALaVista =
+    mirando !== null && !llevando && !compartiendo && !enElBuzon && !editando && !enLaPapelera;
+  usaOfrecerAtras("boveda", fichaALaVista ? () => setMirando(null) : null);
+
   if (llevando) {
     return (
       <LlevarEntrada
@@ -1258,10 +1267,11 @@ function Dentro({
          capturas, y es lo que hacen Contraseñas, Mail y Contactos de macOS.
 
          **El marcado es el mismo en los cuatro sistemas** y la columna la enciende
-         cada hoja: hoy sólo la de macOS, así que en Windows, GNOME y KDE esto sigue
-         viéndose exactamente igual que antes —una pantalla que sustituye a la otra—
-         hasta que les toque su fase. Por eso «← Volver» **sigue en el marcado**: es
-         la única salida donde no hay columna. */
+         cada hoja: la de macOS y, desde el 2026-12-21, la de Windows a partir de 960
+         de ventana (ADR 0088). En GNOME y en KDE esto sigue siendo una pantalla que
+         sustituye a la otra hasta que les toque su fase. Por eso «← Volver» **sigue
+         en el marcado**: es la única salida donde no hay columna — salvo en Windows,
+         que con la ventana estrecha la lleva a la barra de título (`atras.ts`). */
       <div className="con-ficha" ref={conLaFicha}>
         <div className="columna-lista" aria-label="Entradas">
           <ul className="lista-boveda">{filas}</ul>

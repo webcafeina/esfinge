@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { obedecerEdicion } from "./ordenes";
 import { aplicarTema } from "./tema";
+import { usaAtras } from "./atras";
 import { cabeceraEsBarraDeTitulo, laPlataforma } from "./plataforma";
 import {
   alAbrirFichero,
@@ -114,6 +115,9 @@ export default function App() {
    * que se iba a hacer de todos modos.
    */
   const [tarea, setTarea] = useState<Tarea>("boveda");
+  // La salida de lo que se está viendo, si la tiene: la pinta la barra de título
+  // donde su sistema la lleva ahí (`atras.ts`).
+  const atras = usaAtras(tarea);
 
   /**
    * El panel de navegación, en los tres estados del NavigationView de WinUI.
@@ -511,6 +515,7 @@ export default function App() {
       <BarraDeTitulo
         panelAbierto={panel !== "compacto"}
         alMenu={() => (ancha ? setPlegado(!plegado) : setEncima(!encima))}
+        alVolver={atras}
       />
 
       <BarraLateral

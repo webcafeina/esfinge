@@ -105,10 +105,10 @@ un 5 %. Todo lo que se decidió en noviembre sobre qué cabía se decidió con e
 Cada una: auditar → galería → elige → escribir → puertas → publicar → su Windows → su ficha.
 
 - ~~**A · El marco, la escala y el acento.** Barra de título, `NavigationView`, plegado, y **oro frente a acento del sistema**. Decide todo lo demás.~~ **Elegida el 2026-12-18** ([ADR 0087](adr/0087-windows-el-marco-y-la-escala.md)): **el oro se queda**, el panel sigue en 240, entran las medidas de WinUI, las cabeceras y la fila elegida como en WinUI y el icono en la barra de título; la pestaña conserva su relleno. De lo que vieron las capturas quedan fuera de esta tanda, **sin decidir**: «← Volver» en la barra de título (5) y el antetítulo en versalitas (8), que van con la bóveda.
-- **B · La bóveda.** Lista, ficha, editor, y la lista junto a la entrada que macOS ya tiene.
+- ~~**B · La bóveda.** Lista, ficha, editor, y la lista junto a la entrada que macOS ya tiene.~~ **Elegida el 2026-12-21** ([ADR 0088](adr/0088-windows-la-boveda.md)): **la lista junto a la entrada**, desde 960 de ventana; el botón de atrás en la barra de título cuando no hay lista al lado; el nombre de la entrada a 20; la personal sin antetítulo; las filas se quedan en su tarjeta. Cierra los puntos 5 y 8 de las capturas. **Sin decidir**: el antetítulo «Proyecto» dentro de un proyecto, y los demás «← Volver» del contenido —papelera, llevar, compartir, buzón—, que van con la Tanda E.
 - **C · Cifrar o descifrar y Generar.** El conmutador, la tarjeta y el resultado.
 - **D · Ajustes.** Contra el patrón de Configuración: tarjetas, expansores, cabeceras, «Acerca de».
-- **E · Proyectos y compartir.**
+- **E · Proyectos y compartir.** **Visto el 2026-12-21, al mirar la ficha dentro de un proyecto**: a 980 la cabecera de un proyecto no cabe —el nombre se corta en «Cliente de la so…» y «Quién tiene acceso…» se parte en dos líneas—. No lo trajo la Tanda B: ya estaba, y se arregla aquí, en la E.
 - **F · Cuenta, puertas e historial.**
 - **G · Los materiales.** Mica de verdad bajo la ventana y lo que WebView2 deje. **Por pieza no se puede**: comprobado en la documentación de WebView2.
 - **H · El menú de Snap.** Primero en un artefacto con rastro; nunca a ciegas.

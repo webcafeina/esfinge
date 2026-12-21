@@ -220,3 +220,40 @@ export async function aCifrar(page: Page) {
   await page.locator(".lateral").getByRole("button", { name: "Cifrar o descifrar", exact: true }).click();
   await expect(page.getByLabel("Qué quieres cifrar"), "no se ha llegado a «Cifrar»").toBeVisible();
 }
+
+/**
+ * Deja una credencial en la bóveda y devuelve su título, abriéndola si hace falta.
+ *
+ * **Vive aquí y no dentro de una prueba porque varias la necesitan** —las de macOS y,
+ * desde su Tanda B, las de Windows—, y la primera
+ * versión de esto la creaba en una y la daba por puesta en la otra: corriendo la
+ * segunda sola —que es lo que se hace al mutar— se quedaba esperando veinte segundos
+ * una entrada que nadie había creado, y entonces el rojo **no dice si la mutación se
+ * ha cazado**. Una prueba que depende de otra no es una prueba, es media.
+ */
+export async function conUnaEntrada(page: Page, titulo: string) {
+  const dentro = page.locator(".contenido");
+  // **Se espera a que la bóveda conteste antes de preguntar nada**: su recuento se
+  // pinta con las entradas ya cargadas, el buscador antes. Y «¿está ya?» se pregunta
+  // esperando y no contando, que `count()` es una foto instantánea y contesta cero
+  // con las entradas en camino — así se crean copias de lo que ya estaba.
+  await dentro.getByText(/en total/).first().waitFor({ timeout: 20_000 });
+  const yaEsta = await page
+    .getByText(titulo)
+    .first()
+    .waitFor({ state: "visible", timeout: 4_000 })
+    .then(() => true)
+    .catch(() => false);
+  if (!yaEsta) {
+    await dentro.getByRole("button", { name: "Nueva", exact: true }).click();
+    await dentro.getByRole("tab", { name: "Credencial", exact: true }).click();
+    await page.locator("#boveda-titulo").fill(titulo);
+    await page.locator("#boveda-usuario").fill("alvaro@webcafeina.com");
+    await page.locator("#boveda-secreto").fill("una-contraseña-de-ejemplo");
+    await dentro.getByRole("button", { name: "Guardar", exact: true }).click();
+  }
+  await dentro.getByText(titulo).first().waitFor({ timeout: 20_000 });
+  await page.getByText(titulo).first().click();
+  await dentro.getByRole("button", { name: "Editar", exact: true }).waitFor({ timeout: 20_000 });
+  return dentro;
+}

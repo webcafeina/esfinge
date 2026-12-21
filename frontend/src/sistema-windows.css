@@ -76,6 +76,10 @@
    * Es el mismo reparto que escribe Go en `tokens.css`, y la única razón de que
    * esto esté a mano es que es una medida y no un color de la paleta. */
   --borde-bajo: rgb(0 0 0 / 0.1);
+
+  /* La columna de la lista junto a una entrada abierta (Tanda B): un tercio, con un
+   * suelo. A 980 de ventana salen 232. */
+  --columna-lista: max(232px, calc((100% - 16px) / 3));
 }
 
 @media (prefers-color-scheme: dark) {
@@ -1047,16 +1051,237 @@
  * Lo que queda vigilándolo es la prueba de las pestañas, que exige que ninguna fila
  * quede coja; si algún día vuelven a no caber, dirá el reparto con esas palabras. */
 
-/* **Aquí una entrada sigue ocupando la pantalla entera** (ADR 0078).
+/* ════════════════════════════════════════════════════════════════════════════
+   Tanda B · la bóveda (2026-12-21)
+
+   Lo que eligió el cliente sobre la galería de la ronda 2: **la lista se queda al
+   abrir una entrada**, el nombre de la entrada va grande sobre su ficha, el título
+   pierde el antetítulo y **volver vive en la barra de título**, sólo cuando hay
+   adónde. Las filas de la lista se quedan en su tarjeta.
+   ════════════════════════════════════════════════════════════════════════════ */
+
+/* ── La lista junto a la entrada abierta ──────────────────────────────────────
  *
- * Desde el 2026-12-11 la ficha vive **dentro** de la pantalla de la bóveda y no en
- * lugar de ella, para que en macOS —donde la lista se queda al lado— no
- * desaparezcan «Nueva», las clases y «Cerrar la bóveda»: sin ellas no había salida.
- * Aquí no hace falta, porque «← Volver» sigue a la vista, y este sistema tiene su
- * propia fase: hasta entonces se ve exactamente lo de antes.
+ * Es la `ListDetailsView` del Community Toolkit —Correo, Configuración— y lo que
+ * macOS tiene desde su Tanda B (ADR 0078). El marcado ya era el de los cuatro
+ * sistemas: `.columna-lista` va apagada en la base y aquí se enciende.
  *
- * Se esconde lo que acompaña a la lista, no la ficha. */
-:root[data-sistema="windows"] .panel:has(> .con-ficha) > *:not(.con-ficha) {
+ * **A partir de 960 de ventana, no de 860.** A 860 el panel se abre y se lleva 240:
+ * a la ficha le quedarían 300, y su fila de acciones —cuatro botones con cuenta—
+ * pide 395, medido. Se partía en dos, con «Borrar» debajo de «Editar». Lo cazó la
+ * prueba escrita para el ancho más justo, no la galería, que se retrató a 980. Así
+ * que entre 860 y 960 el panel está abierto y la entrada ocupa la pantalla, que es
+ * lo que hace esa vista cuando no le caben las dos (`CompactModeThresholdWidth`).
+ *
+ * **El 960 está en dos sitios —aquí y en el bloque de debajo— y tienen que casar**:
+ * en cada ancho hay lista al lado o botón de atrás, nunca los dos ni ninguno. Una
+ * media query no lee variables; lo vigila una prueba que recorre los anchos. */
+@media (min-width: 960px) {
+  :root[data-sistema="windows"] .con-ficha {
+    display: grid;
+    grid-template-columns: var(--columna-lista) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+
+  :root[data-sistema="windows"] .con-ficha > .columna-lista {
+    display: block;
+  }
+
+  :root[data-sistema="windows"] .con-ficha > .columna-lista .lista-boveda {
+    margin: 0;
+  }
+
+  /* En una columna estrecha la fila se apila: de una línea el nombre se corta en
+   * «Bre…» y la fila deja de decir cuál es cuál. */
+  :root[data-sistema="windows"] .con-ficha .lista-boveda button {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "marca nombre" "marca nota";
+    gap: 0 12px;
+    align-items: center;
+    height: auto;
+    padding: 8px 12px;
+    text-align: left;
+  }
+
+  :root[data-sistema="windows"] .con-ficha .lista-boveda .monograma {
+    grid-area: marca;
+  }
+
+  :root[data-sistema="windows"] .con-ficha .lista-boveda .nombre {
+    grid-area: nombre;
+  }
+
+  :root[data-sistema="windows"] .con-ficha .lista-boveda .nota {
+    grid-area: nota;
+    margin-left: 0;
+    max-width: none;
+    text-align: left;
+    font-size: var(--texto-chico);
+  }
+
+  /* El glifo del tipo sobra aquí: el monograma ya distingue las filas. */
+  :root[data-sistema="windows"] .con-ficha .lista-boveda .clase {
+    display: none;
+  }
+
+  /* **La fila abierta, como la elegida del panel**: teñida del oro y con su indicador
+   * en tinta (`ListViewItemSelectionIndicator`: 3 × 16, radio 1,5). Es la misma
+   * pregunta —«¿dónde estoy?»— una columna más allá, y resolverla de dos formas en la
+   * misma ventana se nota. */
+  :root[data-sistema="windows"] .con-ficha .lista-boveda button[aria-current="true"] {
+    background: var(--relleno-tenue);
+  }
+
+  :root[data-sistema="windows"] .con-ficha .lista-boveda button[aria-current="true"]::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 3px;
+    height: 16px;
+    margin-top: -8px;
+    border-radius: 1.5px;
+    background: var(--acento);
+  }
+
+  /* Y el panel deja de topar en 720 cuando lleva las dos columnas: con el tope, a la
+   * ficha le quedaban 472. */
+  :root[data-sistema="windows"] .panel:has(> .con-ficha),
+  :root[data-sistema="windows"] .con-ficha > .panel {
+    max-width: none;
+  }
+
+  /* **Cada columna se desplaza por su lado**, como en Correo. Sin esto la lista entera
+   * va en la página, y con ochenta entradas abrir una de abajo dibuja la ficha muy por
+   * encima de lo que se ve: es lo que le pasó a macOS en la 2.88.0. Encoge y no crece. */
+  :root[data-sistema="windows"] .contenido > div:has(> .panel > .con-ficha),
+  :root[data-sistema="windows"] .panel:has(> .con-ficha) {
+    height: 100%;
+  }
+
+  :root[data-sistema="windows"] .panel:has(> .con-ficha) > * {
+    flex-shrink: 0;
+  }
+
+  :root[data-sistema="windows"] .panel > .con-ficha {
+    flex: 0 1 auto;
+    min-height: 260px;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  :root[data-sistema="windows"] .con-ficha > * {
+    max-height: 100%;
+    overflow-y: auto;
+  }
+
+  /* **La fila de acciones no se parte, y lo que cede es el botón más largo.**
+   *
+   * Con cuenta son cuatro —«Llevar a otra bóveda», «Compartir», «Editar», «Borrar»—
+   * y caben justas: 395 de los 399 que deja la ficha a 960, medido. Pero «Borrar»
+   * armado es «Sí, a la papelera», 58 más ancho, y entonces **caía a una segunda
+   * fila: el botón que hay que confirmar se iba de debajo del puntero**, también a
+   * 980, que es como abre la ventana. Lo dijo medirlo a los anchos justos; en la
+   * galería, sin cuenta y sin armar, no se veía.
+   *
+   * Así que aquí la fila es de una línea, y el primero —el más largo y el que menos
+   * se pulsa— se acorta con puntos suspensivos lo que haga falta. Sólo pasa mientras
+   * «Borrar» está armado y por debajo de unos 1040 de ventana. */
+  :root[data-sistema="windows"] .con-ficha > .panel > .boveda-barra {
+    flex-wrap: nowrap;
+  }
+
+  :root[data-sistema="windows"] .con-ficha > .panel > .boveda-barra > .crece + button:not(:last-child) {
+    display: block;
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* La ficha lleva dentro el sitio del anillo de foco, que si no lo recorta la columna:
+   * sale lo mismo que entra, así que nada se mueve. */
+  :root[data-sistema="windows"] .con-ficha > .panel {
+    margin: -4px;
+    padding: 4px;
+    max-height: calc(100% + 8px);
+  }
+}
+
+/* **Por debajo, una entrada ocupa la pantalla**, como hasta ahora: se esconde lo que
+ * acompaña a la lista, no la ficha. */
+@media (max-width: 959.98px) {
+  :root[data-sistema="windows"] .panel:has(> .con-ficha) > *:not(.con-ficha) {
+    display: none;
+  }
+}
+
+/* ── Volver, en la barra de título ────────────────────────────────────────────
+ *
+ * `TitleBarBackButtonWidth`: 40. Va antes del de plegar y **sólo sale cuando hay
+ * adónde volver**: con una entrada abierta y sin lista al lado. Con la lista a la
+ * vista, salir es pulsar otra fila.
+ *
+ * El «← Volver» del contenido sobra en los dos casos. Se esconde, no se quita: en
+ * GNOME y en KDE sigue siendo la salida. */
+:root[data-sistema="windows"] .con-ficha .volver {
+  display: none;
+}
+
+@media (max-width: 959.98px) {
+  :root[data-sistema="windows"][data-barra="propia"] .boton-atras {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radio);
+    background: transparent;
+    color: var(--tinta);
+    --wails-draggable: no-drag;
+  }
+}
+
+:root[data-sistema="windows"][data-barra="propia"] .boton-atras svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.1;
+}
+
+:root[data-sistema="windows"][data-barra="propia"] .boton-atras:hover:not(:disabled) {
+  background: var(--boton-encima);
+}
+
+/* ── El nombre de la entrada ──────────────────────────────────────────────────
+ *
+ * A tamaño de subtítulo (`SubtitleTextBlockFontSize`: 20, seminegra), con su clase
+ * pegada debajo como una leyenda. Iba a 14 en negrita, lo mismo que el rótulo de un
+ * campo, y «Credencial» flotaba a 24 de él como si fuera otro bloque. */
+:root[data-sistema="windows"] .con-ficha > .panel > h2 {
+  font-size: var(--titulo);
+  line-height: 28px;
+  font-weight: 600;
+}
+
+:root[data-sistema="windows"] .con-ficha > .panel > h2 + .nota {
+  margin-top: -20px;
+  font-size: var(--texto-chico);
+}
+
+/* ── Sin «BÓVEDA» encima del título ───────────────────────────────────────────
+ *
+ * El antetítulo en versalitas se eligió para macOS (ADR 0077). En Windows una página
+ * dice su nombre y nada más; de quién cuelga lo dice el panel, con la fila marcada
+ * al lado.
+ *
+ * **Dentro de un proyecto se queda**: ahí dice «Proyecto», el título es el nombre de
+ * un cliente y eso sí distingue. Está sin decidir. */
+:root[data-sistema="windows"] .herramientas:not(.en-proyecto) .antetitulo {
   display: none;
 }
 

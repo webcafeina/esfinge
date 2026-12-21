@@ -1211,6 +1211,22 @@
   flex: 0 0 auto;
 }
 
+/* **Y salvo el que sólo nombra a la elegida** —las clases de la bóveda—, que tampoco
+ * reparte (2026-12-21).
+ *
+ * Ahí siete pestañas son un glifo y la elegida lleva glifo y nombre: a partes iguales
+ * le toca lo mismo que a las demás, 42 px, y **al nombre le quedaban 11 de los 88 que
+ * pide**. Se veía el glifo y, como mucho, la primera letra. Así estuvo desde que entró
+ * el reparto, en la Tanda C, hasta que lo vio el cliente en su Mac.
+ *
+ * No lo cazaba nada: la prueba de esa barra mide que **la barra cabe en su columna**,
+ * y cabe —el carril mide lo que suman sus contenidos, que es justo por lo que repartirlo
+ * le quita a una lo que les da a las otras—; y el rótulo recorta lo que no le cabe, así
+ * que nada se sale de ninguna caja. Lo que hay que medir es el rótulo. */
+:root[data-sistema="darwin"] .segmentado.compacto > button {
+  flex: 0 0 auto;
+}
+
 /* ----------------------------------- cuando el material del sistema no cuadra
  *
  * Bajo vidrio la barra lateral no lleva fondo propio: el material **es** el fondo.

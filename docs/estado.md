@@ -55,23 +55,24 @@ contra el sistema de diseño de hoy. El orden ha cambiado: **Windows → GNOME �
 - **Las dos puertas, en verde** (`make comprobar`; `make e2e`, 481 pasadas). **Y vista en un Windows 11 de GitHub**, compilada de la rama (pasada 50291863450). **Publicada con su sí**: los 37 ficheros en la publicación, el VPS en
   la 2.94.0 leyendo la bóveda de Tempero, Chocolatey subido y el PR de winget abierto y sin `Needs-CLA`.
   `windows-0` está junta en `main`. ~~Falta que la vea en su Windows.~~ **Vista en su Windows el 2026-12-21** («Sí, la he visto en Windows»), sin nada que apuntar: la tanda está cerrada.
-- **La Tanda B, la bóveda, está en la galería y esperando a que elija** (2026-12-21, rama `windows-b`).
-  Ronda **2** del catálogo, **ocho candidatas**: seis piezas —`b1-al-lado` (la lista junto a la ficha, el
-  marcado de la ADR 0078 encendido en Windows), `b2-migas` («Personal › Brevo» en el título), `b3-filas`
-  (filas de `ListView`, sin tarjeta), `b4-volver-en-la-barra` (el botón de atrás del `TitleBar`),
-  `b5-sin-antetitulo` y `b6-nombre`— y **dos enteras** que las suman, porque tres de las piezas contestan a
-  lo mismo y sueltas no se ve la pantalla: `b7-lista-y-ficha` (b1 + b6 + b5, y b4 sólo con la ventana
-  estrecha) y `b8-el-camino` (b2 + b5, sin lista al lado). **Recomendado: `b7`**; el camino en el título
-  repite lo que la fila marcada ya dice cuando la lista está a la vista. Las 54 capturas están miradas.
-  Galería creada como página privada (`a4fa0cc3-50ce-4d0d-9b61-47719cef90e2`).
-  **Lo que agotaba el plazo de `b2` y `b4` era el recorrido, no las candidatas**, y eran dos cosas: la
-  escena estrecha esperaba *ver* «← Volver», que esas dos esconden a propósito (ahora espera a
-  `data-ventana="estrecha"`), y para salir de la ficha lo buscaba con `getByRole`, **que no cuenta lo
-  escondido** —decía «no hay» y se quedaba dentro esperando «Nueva»— (ahora por su clase, y pulsado por el
-  DOM). `b4` no pinta su botón con la lista al lado y la ventana ancha.
-  **Lo siguiente**: que elija; después, escribirlo —`b1` es CSS; `b4` y `b2` son marcado nuevo en los
-  cuatro sistemas—, pruebas con sus mutaciones, las puertas, «Compilar» en la rama, su sí y la versión.
-  Dentro de un proyecto el antetítulo dice «Proyecto»: sin mirar todavía.
+- **La Tanda B, la bóveda, está elegida y escrita** (2026-12-21, rama `windows-b`, [ADR 0088](adr/0088-windows-la-boveda.md)).
+  Eligió sobre la galería de la ronda 2 (`a4fa0cc3-50ce-4d0d-9b61-47719cef90e2`): **«Lista y ficha»** frente
+  a «El camino», **«Volver» en la barra de título**, el nombre de la entrada más grande, **sin «BÓVEDA»**
+  encima del título y las filas en su tarjeta, como están.
+  - **Lo escrito**: en Windows la lista se queda a la izquierda de la entrada abierta **desde 960 de
+    ventana** —la ventana abre a 980—, con la abierta marcada como la fila del panel; por debajo, la
+    entrada ocupa la pantalla y **el botón de atrás sale en la barra de título**, antes del de plegar. El
+    nombre va a 20 en seminegra y la personal no lleva antetítulo.
+  - **Marcado nuevo en los cuatro**: el botón de atrás de `BarraDeTitulo`, que sólo enseña Windows. Lo une
+    a la pantalla `frontend/src/atras.ts`, **por sección** —las secciones se esconden y no se desmontan—.
+  - **Dos cosas que la galería no enseñaba y cazó la prueba del ancho más justo**: a 860 la fila de
+    acciones de la ficha se partía —de ahí el 960— y a 980, con cuenta, «Borrar» armado («Sí, a la
+    papelera») **caía a una segunda fila**. Ahora esa fila no se parte y cede «Llevar a otra bóveda».
+  - **Siete pruebas nuevas** en `windows.spec.ts` y **doce mutaciones, rojas las doce**.
+  - **Sin decidir**: el antetítulo «Proyecto» dentro de un proyecto —se queda—, y los demás «← Volver»
+    del contenido (papelera, llevar, compartir, buzón), que con `atras.ts` son una línea cada uno.
+  - **Lo siguiente**: las dos puertas, «Compilar» sobre la rama para verla en un Windows 11 de GitHub,
+    enseñársela, **su sí**, y la versión (2.95.0).
 - Impeccable, sin pasar.
 
 ## Lo anterior: la Tanda G, publicada en la 2.93.0 (2026-12-18)

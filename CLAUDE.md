@@ -164,6 +164,15 @@ No se cambian sin preguntar.
   fila elegida **sin negrita** como en un `NavigationView`, y **el icono de la aplicación en la barra de
   título**, que no es la marca volviendo al cromo (0065) sino el icono de ventana de cualquier programa
   de Windows. Las candidatas del acento se quedan en `frontend/herramientas/variantes-windows`.
+  **Y en Windows la lista se queda junto a la entrada abierta** (ADR 0088, 2026-12-21), como en macOS:
+  eligió «Lista y ficha» frente a las migas en el título. **Desde 960 de ventana, no desde 860** —a 860
+  el panel abierto deja a la ficha sin sitio para su fila de acciones—, y ese número está en **dos media
+  queries que tienen que casar**: en cada ancho hay lista al lado o **botón de atrás en la barra de
+  título**, nunca los dos ni ninguno. El botón va en el marcado de los cuatro y lo une a la pantalla
+  `frontend/src/atras.ts`, **por sección** y no global: las secciones se esconden sin desmontarse, y uno
+  global cerraría desde Ajustes una entrada que no se ve. La personal va **sin antetítulo**; dentro de
+  un proyecto «Proyecto» se queda. Y **la fila de acciones de la ficha no se parte**: «Borrar» armado es
+  58 más ancho y caía a otra fila, fuera de debajo del puntero.
 - **Y desde el 2026-11-30 KDE tiene la suya** (ADR 0074), que cierra la nativización: hasta entonces
   Plasma veía el aspecto de GNOME. Lo que hay que saber sin abrir la ficha: **KDE no es un sistema,
   es un escritorio sobre Linux**, así que su hoja **refina a la de GNOME** y se importa después —lo
@@ -2679,6 +2688,15 @@ y una huérfana debajo y se lee como un fallo. En Windows van en rejilla de `aut
 tres a 560— y la prueba exige que **ninguna fila quede coja**, que es lo que la mutación dice con esas
 palabras: «el reparto deja una fila coja: 5 + 1». En macOS las seis caben en una fila, así que esto
 **es de un sistema y vive en su hoja**.
+
+**Una regla escrita para «todos los menús horizontales» se aplica también al que no es como los
+demás.** (2026-12-21.) En macOS los segmentos de un control segmentado se reparten el ancho a partes
+iguales —lo pidió el cliente viendo «Texto / Ficheros»—, y en el de las clases de la bóveda **sólo la
+elegida lleva nombre**: a partes iguales le tocaban 42 px, con 11 para un nombre que pide 88. Se veía
+el glifo y una letra, una semana, hasta que lo vio él en su Mac. Dos cosas. **La prueba que había
+medía la caja de fuera** —que la barra cabe en su columna— y un rótulo con `overflow: hidden` no se
+sale de ninguna: lo que se recorta por dentro no lo ve ninguna medida de desborde, hay que medir el
+rótulo. Y **esa prueba iba a `/`**, o sea al aspecto de esta máquina; la nueva nombra los cinco.
 
 **Una biblioteca del sistema cargada «de forma segura» puede ser la versión que no sirve.**
 (2026-11-23.) `SetWindowSubclass` y `DefSubclassProc` sólo se exportan **por su nombre** en la versión

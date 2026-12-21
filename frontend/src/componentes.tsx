@@ -1735,10 +1735,13 @@ function GlifoDeVentana({ nombre, children }: { nombre: string; children: ReactN
 export function BarraDeTitulo({
   panelAbierto,
   alMenu,
+  alVolver,
 }: {
   /** Para decir en el botón si lo que va a hacer es abrir o cerrar el panel. */
   panelAbierto?: boolean;
   alMenu?: () => void;
+  /** Sólo cuando la pantalla que se ve tiene adónde volver (`atras.ts`). */
+  alVolver?: () => void;
 }) {
   const [maximizada, setMaximizada] = useState(false);
 
@@ -1793,6 +1796,31 @@ export function BarraDeTitulo({
           alineado con la columna de iconos. Con el botón encima del panel, la
           barra y el panel se leen como dos piezas pegadas en vez de una.
           Lleva `no-drag` como los de la derecha: si no, pulsarlo arrastraría. */}
+      {/* **El botón de atrás, antes del de plegar** (Windows, Tanda B), que es donde
+          lo pone el `TitleBar` de Windows 11, y sólo cuando hay adónde volver. Va en
+          el marcado de los cuatro sistemas y lo enseña la hoja de quien lo lleve; los
+          demás conservan su «← Volver» en el contenido. El doble clic se queda aquí:
+          dos pulsaciones seguidas sobre un botón no son maximizar la ventana. */}
+      {alVolver && (
+        <button
+          type="button"
+          className="boton-atras"
+          onClick={alVolver}
+          onDoubleClick={(e) => e.stopPropagation()}
+          aria-label="Volver"
+          title="Volver"
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path
+              d="M14 8H2.5M7 3.5 2.5 8 7 12.5"
+              stroke="currentColor"
+              fill="none"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+      )}
       {alMenu && (
         <button
           type="button"

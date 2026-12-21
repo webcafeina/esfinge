@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { abrirLaBoveda, pasarLaBienvenida } from "./ayuda-capturas";
+import { abrirLaBoveda, conUnaEntrada, pasarLaBienvenida } from "./ayuda-capturas";
 
 /**
  * El aspecto de macOS 27 Golden Gate (ADR 0068), medido.
@@ -431,42 +431,6 @@ test("con vidrio, un tema distinto del equipo le devuelve el fondo a la barra la
 });
 
 /**
- * Deja una credencial en la bóveda y devuelve su título, abriéndola si hace falta.
- *
- * **Vive aquí y no dentro de una prueba porque dos la necesitan**, y la primera
- * versión de esto la creaba en una y la daba por puesta en la otra: corriendo la
- * segunda sola —que es lo que se hace al mutar— se quedaba esperando veinte segundos
- * una entrada que nadie había creado, y entonces el rojo **no dice si la mutación se
- * ha cazado**. Una prueba que depende de otra no es una prueba, es media.
- */
-async function conUnaEntrada(page: Page, titulo: string) {
-  const dentro = page.locator(".contenido");
-  // **Se espera a que la bóveda conteste antes de preguntar nada**: su recuento se
-  // pinta con las entradas ya cargadas, el buscador antes. Y «¿está ya?» se pregunta
-  // esperando y no contando, que `count()` es una foto instantánea y contesta cero
-  // con las entradas en camino — así se crean copias de lo que ya estaba.
-  await dentro.getByText(/en total/).first().waitFor({ timeout: 20_000 });
-  const yaEsta = await page
-    .getByText(titulo)
-    .first()
-    .waitFor({ state: "visible", timeout: 4_000 })
-    .then(() => true)
-    .catch(() => false);
-  if (!yaEsta) {
-    await dentro.getByRole("button", { name: "Nueva", exact: true }).click();
-    await dentro.getByRole("tab", { name: "Credencial", exact: true }).click();
-    await page.locator("#boveda-titulo").fill(titulo);
-    await page.locator("#boveda-usuario").fill("alvaro@webcafeina.com");
-    await page.locator("#boveda-secreto").fill("una-contraseña-de-ejemplo");
-    await dentro.getByRole("button", { name: "Guardar", exact: true }).click();
-  }
-  await dentro.getByText(titulo).first().waitFor({ timeout: 20_000 });
-  await page.getByText(titulo).first().click();
-  await dentro.getByRole("button", { name: "Editar", exact: true }).waitFor({ timeout: 20_000 });
-  return dentro;
-}
-
-/**
  * La lista no se va al abrir una entrada (ADR 0078).
  *
  * **Esta guarda nació porque no se cayó ninguna.** Al escribir las dos columnas, las
@@ -529,20 +493,31 @@ test("al abrir una entrada, la lista se queda al lado y la abierta va marcada", 
   await expect(dentro.locator(".con-ficha .volver")).toBeHidden();
 });
 
-test("y en los otros tres sistemas la entrada sigue ocupando la ventana", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/?sistema=windows");
-  await pasarLaBienvenida(page);
-  await abrirLaBoveda(page);
+// **Eran tres y son dos**: Windows la enciende desde su Tanda B (2026-12-21), con la
+// ventana ancha, y lo vigila `windows.spec.ts`. Se recorren los dos que quedan, que
+// hasta entonces esta prueba sólo miraba Windows y daba los otros por vistos.
+for (const [nombre, consulta] of [
+  ["GNOME", "sistema=linux&escritorio=gnome"],
+  ["KDE", "sistema=linux&escritorio=kde"],
+] as const) {
+  test(`y en ${nombre} la entrada sigue ocupando la ventana`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(`/?${consulta}`);
+    await pasarLaBienvenida(page);
+    await abrirLaBoveda(page);
 
-  const dentro = await conUnaEntrada(page, "Brevo macOS");
+    const dentro = await conUnaEntrada(page, "Brevo macOS");
 
-  // El marcado es el mismo —la columna **está** en el DOM— y lo que decide es la
-  // hoja. Por eso se pregunta por lo que se ve, no por lo que hay.
-  await expect(dentro.locator(".columna-lista")).toHaveCount(1);
-  await expect(dentro.locator(".columna-lista")).toBeHidden();
-  await expect(dentro.locator(".con-ficha .volver")).toBeVisible();
-});
+    // El marcado es el mismo —la columna **está** en el DOM— y lo que decide es la
+    // hoja. Por eso se pregunta por lo que se ve, no por lo que hay.
+    await expect(dentro.locator(".columna-lista")).toHaveCount(1);
+    await expect(dentro.locator(".columna-lista")).toBeHidden();
+    await expect(dentro.locator(".con-ficha .volver")).toBeVisible();
+    // Y el botón de atrás de la barra de título es de Windows: aquí está y no se ve.
+    await expect(page.locator(".barra-titulo .boton-atras")).toHaveCount(1);
+    await expect(page.locator(".barra-titulo .boton-atras")).toBeHidden();
+  });
+}
 
 /**
  * Con una entrada abierta no se pierde nada de la bóveda (2026-12-11).

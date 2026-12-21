@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { ICONOS_FLUENT } from "../src/iconos-fluent";
+import { abrirLaBoveda, conUnaEntrada, pasarLaBienvenida } from "./ayuda-capturas";
 import { conLaLetraDeWindows, laLetraDeWindowsEstaPuesta } from "./letra-de-windows";
 
 /**
@@ -551,4 +552,294 @@ test("el icono de ventana está en el marcado de todos y sólo lo enseña Window
     await expect(icono, `${aspecto}: el icono no está en el marcado`).toHaveCount(1);
     await expect(icono, `${aspecto}: el icono de ventana se ve`).toBeHidden();
   }
+});
+
+// ════════════════════════════════════════════════════════════════════════════
+// Tanda B · la bóveda (2026-12-21)
+//
+// Lo que eligió el cliente sobre la galería de la ronda 2. Cada prueba **nombra la
+// relación que vigila** —una caja contra otra, un valor contra su token— y no una
+// coordenada, y fija ella el ancho de la ventana: la de serie de esta tanda mide 820,
+// que es estrecha, y media tanda habla de la ancha.
+// ════════════════════════════════════════════════════════════════════════════
+
+const ENTRADA = "Brevo Windows";
+const OTRA = "Hacienda Windows";
+
+/**
+ * Desde qué ancho de ventana caben la lista y la ficha. **Es el número de la hoja**
+ * (`sistema-windows.css`, dos media queries), escrito aquí una vez: si allí se mueve
+ * uno de los dos y no el otro, lo dice «en cada ancho hay una salida, y sólo una».
+ */
+const DOS_COLUMNAS = 960;
+
+/**
+ * La bóveda abierta en Windows, con una entrada a la vista y otra en la lista.
+ *
+ * **Se monta con la ventana ancha y después se lleva a su ancho**, que es además el
+ * gesto de quien la estrecha: con el panel plegado sus filas no dicen su nombre, y
+ * abrir la bóveda desde ahí es otro camino.
+ */
+async function conUnaFicha(page: Page, anchoDeVentana: number) {
+  await page.setViewportSize({ width: 1200, height: 720 });
+  await enWindows(page);
+  await pasarLaBienvenida(page);
+  await abrirLaBoveda(page);
+  // La segunda primero: `conUnaEntrada` deja abierta la que crea, y la que se quiere
+  // a la vista es la otra. Con la lista al lado, salir de una es pulsar la otra.
+  await conUnaEntrada(page, OTRA);
+  const dentro = await conUnaEntrada(page, ENTRADA);
+  await expect(dentro.locator(".con-ficha > .panel h2")).toHaveText(ENTRADA);
+  await page.setViewportSize({ width: anchoDeVentana, height: 720 });
+  await expect(page.locator(".ventana")).toHaveAttribute(
+    "data-ventana",
+    anchoDeVentana >= 860 ? "ancha" : "estrecha",
+  );
+  return dentro;
+}
+
+test("con la ventana ancha, la lista se queda al lado de la entrada abierta", async ({ page }) => {
+  const dentro = await conUnaFicha(page, 1000);
+  const columna = dentro.locator(".columna-lista");
+  const ficha = dentro.locator(".con-ficha > .panel");
+
+  // 1. La lista sigue ahí y **acaba antes de donde empieza la ficha**.
+  await expect(columna).toBeVisible();
+  const lista = (await columna.boundingBox())!;
+  const laFicha = (await ficha.boundingBox())!;
+  expect(lista.x + lista.width, "la lista se mete en la ficha").toBeLessThanOrEqual(laFicha.x + 4);
+
+  // 2. Es **la columna estrecha de las dos**, y con sitio para un nombre: un tercio,
+  // con su suelo. Se compara una con otra; el número exacto sale de `--columna-lista`.
+  expect(lista.width, "la lista no es la columna estrecha").toBeLessThan(laFicha.width);
+  expect(lista.width, "la lista se queda sin sitio para un nombre").toBeGreaterThanOrEqual(232);
+
+  // 3. La abierta va marcada **como la fila elegida del panel**: el mismo relleno y
+  // su indicador, que es la misma pregunta —«¿dónde estoy?»— una columna más allá.
+  const marcada = columna.locator('button[aria-current="true"]');
+  await expect(marcada).toHaveCount(1);
+  await expect(marcada).toContainText(ENTRADA);
+  const delPanel = page.locator('.lateral nav button[aria-current="page"]');
+  expect(
+    await marcada.evaluate((e) => getComputedStyle(e).backgroundColor),
+    "la fila abierta no se tiñe como la del panel",
+  ).toBe(await delPanel.evaluate((e) => getComputedStyle(e).backgroundColor));
+  const indicador = await marcada.evaluate((e) => {
+    const c = getComputedStyle(e, "::before");
+    return { ancho: c.width, alto: c.height, color: c.backgroundColor };
+  });
+  expect(indicador.ancho, "la fila abierta no lleva indicador").toBe("3px");
+  expect(indicador.alto).toBe("16px");
+  expect(indicador.color).toBe(await variable(page, "--acento"));
+
+  // 4. **Desde aquí se sigue trabajando**: buscar, «Nueva» y las clases no se van. Es
+  // lo que macOS perdió en su primera versión de esto, sin que cayera ninguna prueba.
+  await expect(dentro.getByRole("button", { name: "Nueva", exact: true })).toBeVisible();
+  await expect(page.locator("#boveda-buscar")).toBeVisible();
+
+  // 5. Salir es pulsar otra fila: ni «← Volver» ni botón de atrás, que no hay adónde.
+  await expect(dentro.locator(".con-ficha .volver")).toBeHidden();
+  await expect(page.locator(".barra-titulo .boton-atras")).toHaveCount(1);
+  await expect(page.locator(".barra-titulo .boton-atras")).toBeHidden();
+  await columna.locator("button", { hasText: OTRA }).click();
+  await expect(ficha.locator("h2")).toHaveText(OTRA);
+  await expect(columna.locator('button[aria-current="true"]')).toContainText(OTRA);
+});
+
+test("con la lista al lado, la fila de acciones no se parte ni se sale, tampoco con «Borrar» armado", async ({
+  page,
+}) => {
+  // **En los anchos más justos en que hay dos columnas**, que es donde se rompe: el
+  // panel se lleva 240 y a la ficha le queda lo que deje la lista. Con sitio de sobra
+  // la prueba no diría nada. Y 980 es como abre la ventana.
+  //
+  // **Con los datos del caso malo**, que no son los de la galería: con cuenta hay un
+  // cuarto botón, «Compartir», y «Borrar» armado dice «Sí, a la papelera», 58 más
+  // ancho. Con tres y sin armar cabe todo desde 860 y esto pasaría con el fallo
+  // dentro: a 980, el botón que hay que confirmar caía a una segunda fila, fuera de
+  // debajo del puntero.
+  const dentro = await conUnaFicha(page, DOS_COLUMNAS);
+  const ficha = dentro.locator(".con-ficha > .panel");
+  await expect(dentro.locator(".columna-lista"), "a este ancho ya no hay dos columnas").toBeVisible();
+
+  // «Compartir» sólo sale con cuenta, y aquí no la hay: un botón de usar y tirar, en
+  // su sitio y con su rótulo, que es lo único suyo que ocupa.
+  await ficha.locator(".boveda-barra").evaluate((barra) => {
+    const editar = [...barra.querySelectorAll("button")].find((b) => b.textContent === "Editar")!;
+    const compartir = editar.cloneNode(true) as HTMLElement;
+    compartir.textContent = "Compartir";
+    editar.before(compartir);
+  });
+
+  const medir = () =>
+    ficha.evaluate((f) => {
+      const tope = f.getBoundingClientRect().right;
+      const botones = [...f.querySelectorAll(".boveda-barra button")].filter((b) => b.getBoundingClientRect().width > 0);
+      const ultimo = botones[botones.length - 1].getBoundingClientRect();
+      return {
+        filas: [...new Set(botones.map((b) => Math.round(b.getBoundingClientRect().top)))],
+        fuera: botones
+          .filter((b) => b.getBoundingClientRect().right > tope + 0.5)
+          .map((b) => (b.textContent ?? "").trim()),
+        // El que cede es el primero; los demás dicen su rótulo entero.
+        cortados: botones
+          .slice(1)
+          .filter((b) => b.scrollWidth > b.clientWidth + 1)
+          .map((b) => (b.textContent ?? "").trim()),
+        derecha: Math.round(ultimo.right),
+        arriba: Math.round(ultimo.top),
+      };
+    });
+
+  for (const ancho of [DOS_COLUMNAS, 980]) {
+    await page.setViewportSize({ width: ancho, height: 720 });
+    const antes = await medir();
+    expect(antes.filas, `a ${ancho}: las acciones se parten en filas`).toHaveLength(1);
+    expect(antes.fuera, `a ${ancho}: se salen de la ficha`).toEqual([]);
+
+    // Armado: **el botón se queda donde estaba**, en su fila y con su canto derecho.
+    await dentro.getByRole("button", { name: "Borrar", exact: true }).click();
+    await expect(dentro.getByRole("button", { name: "Sí, a la papelera", exact: true })).toBeVisible();
+    const armado = await medir();
+    expect(armado.filas, `a ${ancho}, armado: las acciones se parten en filas`).toHaveLength(1);
+    expect(armado.fuera, `a ${ancho}, armado: se salen de la ficha`).toEqual([]);
+    expect(armado.cortados, `a ${ancho}, armado: se corta un rótulo que no es el primero`).toEqual([]);
+    expect(armado.arriba, `a ${ancho}: el botón armado cambia de fila`).toBe(antes.arriba);
+    expect(armado.derecha, `a ${ancho}: el botón armado se mueve`).toBe(antes.derecha);
+
+    // Y se desarma, que el paso siguiente parte de «Borrar»: abrir la otra entrada y
+    // volver monta la ficha de nuevo, que es lo que hace quien se arrepiente.
+    await dentro.locator(".columna-lista button", { hasText: OTRA }).click();
+    await dentro.locator(".columna-lista button", { hasText: ENTRADA }).click();
+    await expect(dentro.getByRole("button", { name: "Borrar", exact: true })).toBeVisible();
+    await ficha.locator(".boveda-barra").evaluate((barra) => {
+      if ([...barra.querySelectorAll("button")].some((b) => b.textContent === "Compartir")) return;
+      const editar = [...barra.querySelectorAll("button")].find((b) => b.textContent === "Editar")!;
+      const compartir = editar.cloneNode(true) as HTMLElement;
+      compartir.textContent = "Compartir";
+      editar.before(compartir);
+    });
+  }
+});
+
+test("en cada ancho hay una salida, y sólo una: la lista al lado o el botón de atrás", async ({ page }) => {
+  // Las dos cuelgan del mismo umbral, escrito en dos media queries. Desalineadas, en
+  // una franja de anchos saldrían las dos —dos formas de salir— o **ninguna**, que
+  // es una entrada de la que no se puede volver: «← Volver» aquí va escondido.
+  const dentro = await conUnaFicha(page, 1200);
+  const lista = dentro.locator(".columna-lista");
+  const atras = page.locator(".barra-titulo .boton-atras");
+  for (const ancho of [760, 859, 860, DOS_COLUMNAS - 1, DOS_COLUMNAS, 1200]) {
+    await page.setViewportSize({ width: ancho, height: 720 });
+    const dos = ancho >= DOS_COLUMNAS;
+    await expect(lista, `a ${ancho}: la lista`).toBeVisible({ visible: dos });
+    await expect(atras, `a ${ancho}: el botón de atrás`).toBeVisible({ visible: !dos });
+    // Y lo que acompaña a la lista va con ella: sin columna, la entrada ocupa la pantalla.
+    await expect(dentro.getByRole("button", { name: "Nueva", exact: true }), `a ${ancho}: «Nueva»`).toBeVisible({
+      visible: dos,
+    });
+  }
+});
+
+test("con la ventana estrecha, una entrada ocupa la pantalla y se vuelve desde la barra de título", async ({
+  page,
+}) => {
+  const dentro = await conUnaFicha(page, 760);
+
+  // Una columna: ni lista al lado ni la barra de la lista.
+  await expect(dentro.locator(".columna-lista")).toHaveCount(1);
+  await expect(dentro.locator(".columna-lista")).toBeHidden();
+  await expect(dentro.getByRole("button", { name: "Nueva", exact: true })).toBeHidden();
+
+  // **El botón de atrás, antes del de plegar** y de su mismo tamaño: es su vecino en
+  // el `TitleBar` de Windows 11 (`TitleBarBackButtonWidth`: 40).
+  const atras = page.locator(".barra-titulo .boton-atras");
+  await expect(atras).toBeVisible();
+  await expect(atras).toHaveAccessibleName("Volver");
+  const a = (await atras.boundingBox())!;
+  const plegar = (await page.locator(".barra-titulo .boton-menu").boundingBox())!;
+  expect(a.width).toBe(40);
+  expect(a.height, "no mide lo que el de plegar").toBe(plegar.height);
+  expect(a.x + a.width, "no va antes del de plegar").toBeLessThanOrEqual(plegar.x);
+  expect(plegar.x - (a.x + a.width), "queda un hueco entre los dos").toBeLessThanOrEqual(1);
+
+  // Y es **la única salida que se ve**: el del contenido se esconde, que dos botones
+  // para lo mismo es decirlo dos veces.
+  await expect(dentro.locator(".con-ficha .volver")).toBeHidden();
+
+  // Pulsarlo vuelve a la lista, y se va con ella: ya no hay adónde volver.
+  await atras.click();
+  await expect(dentro.getByRole("button", { name: "Nueva", exact: true })).toBeVisible();
+  await expect(dentro.locator(".con-ficha")).toHaveCount(0);
+  await expect(page.locator(".barra-titulo .boton-atras")).toHaveCount(0);
+});
+
+test("el botón de atrás sólo está mientras la ficha es lo que se ve", async ({ page }) => {
+  // Las secciones se esconden y no se desmontan, así que la ficha sigue montada
+  // mientras se mira otra cosa: con una salida que no supiera de quién es, el botón
+  // saldría en Ajustes y cerraría una entrada que no se ve.
+  const dentro = await conUnaFicha(page, 760);
+  const atras = page.locator(".barra-titulo .boton-atras");
+  await expect(atras).toBeVisible();
+
+  await seccion(page, "Ajustes").click();
+  await expect(page.locator(".herramientas h1")).toHaveText("Ajustes");
+  await expect(atras, "sale en Ajustes").toHaveCount(0);
+
+  // De vuelta, la entrada sigue abierta y el botón con ella.
+  await page.locator(".lateral nav button").first().click();
+  await expect(dentro.locator(".con-ficha > .panel h2")).toHaveText(ENTRADA);
+  await expect(atras).toBeVisible();
+
+  // Y el editor trae su propia salida —«← Dejarlo»—: ahí tampoco.
+  await dentro.getByRole("button", { name: "Editar", exact: true }).click();
+  await expect(page.locator("#boveda-titulo")).toBeVisible();
+  await expect(atras, "sale en el editor").toHaveCount(0);
+  await dentro.getByRole("button", { name: "← Dejarlo", exact: true }).click();
+  await expect(atras).toBeVisible();
+});
+
+test("el nombre de la entrada es lo que más se lee de su ficha", async ({ page }) => {
+  const dentro = await conUnaFicha(page, 1000);
+  const ficha = dentro.locator(".con-ficha > .panel");
+  const nombre = ficha.locator("h2");
+  const medida = (l: Locator) =>
+    l.evaluate((e) => {
+      const c = getComputedStyle(e);
+      return { letra: parseFloat(c.fontSize), peso: c.fontWeight };
+    });
+
+  // `SubtitleTextBlockFontSize`: 20, seminegra. Iba a 14, como el rótulo de un campo.
+  const delNombre = await medida(nombre);
+  const delRotulo = await medida(ficha.locator(".grupo label").first());
+  expect(delNombre.letra).toBe(20);
+  expect(delNombre.peso).toBe("600");
+  expect(delNombre.letra, "el nombre no destaca sobre los rótulos").toBeGreaterThan(delRotulo.letra);
+
+  // Y su clase es **su leyenda, no otro bloque**: pegada debajo y más pequeña.
+  const clase = ficha.locator("h2 + .nota");
+  await expect(clase).toHaveText("Credencial");
+  const n = (await nombre.boundingBox())!;
+  const c = (await clase.boundingBox())!;
+  const tarjeta = (await ficha.locator(".grupo").first().boundingBox())!;
+  const pegada = c.y - (n.y + n.height);
+  expect(pegada, "la clase se separa del nombre").toBeLessThanOrEqual(8);
+  expect(pegada, "la clase pisa al nombre").toBeGreaterThanOrEqual(0);
+  expect(tarjeta.y - (c.y + c.height), "la clase queda más cerca de la tarjeta que del nombre").toBeGreaterThan(pegada);
+  expect((await medida(clase)).letra).toBeLessThan(delNombre.letra);
+});
+
+test("en la bóveda personal el título va sin antetítulo", async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 720 });
+  await enWindows(page);
+  await pasarLaBienvenida(page);
+  await abrirLaBoveda(page);
+  // Está en el marcado —es de los cuatro, y macOS lo enseña— y aquí no se ve.
+  const antetitulo = page.locator(".herramientas .antetitulo");
+  await expect(antetitulo).toHaveCount(1);
+  await expect(antetitulo).toBeHidden();
+  await expect(page.locator(".herramientas h1")).toHaveText("Personal");
+  // Y sigue siendo de macOS: la misma pantalla, allí, lo lleva.
+  await page.goto("/?sistema=darwin");
+  await expect(page.locator(".herramientas .antetitulo")).toBeVisible();
 });

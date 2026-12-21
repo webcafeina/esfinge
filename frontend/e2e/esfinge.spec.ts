@@ -2378,6 +2378,59 @@ test("las clases de la bóveda caben en su barra", async ({ page }) => {
   expect(errores, errores.join(" | ")).toEqual([]);
 });
 
+// **Lo que la de arriba no mide: que el nombre de la elegida se lea.**
+//
+// En macOS estuvo una semana recortado —el glifo y, como mucho, la primera letra—
+// con la prueba de arriba en verde: la barra cabía, y el rótulo recorta lo que no le
+// cabe (`overflow: hidden`), así que nada se salía de ninguna caja. Y `toContainText`
+// pasa igual con el texto a la vista que con once píxeles de él. Aquí se mide el
+// rótulo, **en cada aspecto por su nombre** —la de arriba va a `/`, que es el de esta
+// máquina— y con cada clase elegida, que la que falla es siempre la del nombre largo.
+for (const [aspecto, direccion] of [
+  ["macOS", "/?sistema=darwin"],
+  ["Windows", "/?sistema=windows"],
+  ["GNOME", "/?sistema=linux&escritorio=gnome"],
+  ["KDE", "/?sistema=linux&escritorio=kde"],
+  ["la base", "/?sistema=base"],
+] as const) {
+  test(`en ${aspecto}, la clase elegida dice su nombre entero`, async ({ page }) => {
+    await page.goto(direccion);
+    await conLaBovedaAbierta(page);
+    const barra = page.locator(".contenido .segmentado.compacto");
+    const clases = ["Todo", "Credenciales", "Notas", "Tarjetas", "Identidades", "Datos personales", "Llaves de acceso", "Wi-Fi"];
+    for (const ancho of [760, 980, 1400]) {
+      await page.setViewportSize({ width: ancho, height: 620 });
+      for (const nombre of clases) {
+        const pestana = barra.getByRole("tab", { name: nombre, exact: true });
+        await pestana.click();
+        const rotulo = pestana.locator(".rotulo");
+        // El rótulo se abre en 280 ms, así que se espera — y lo que se espera es
+        // **que el texto quepa**, no que la caja haya terminado de moverse.
+        await expect
+          .poll(() => rotulo.evaluate((r) => (r as HTMLElement).scrollWidth - (r as HTMLElement).clientWidth), {
+            message: `«${nombre}» a ${ancho}: al nombre le faltan píxeles para leerse entero`,
+            timeout: 3000,
+          })
+          .toBeLessThanOrEqual(1);
+        // Y que haya texto que leer: un rótulo vacío o a ancho cero también «cabe».
+        const m = await rotulo.evaluate((r) => ({ ancho: (r as HTMLElement).clientWidth }));
+        expect(m.ancho, `«${nombre}» a ${ancho}: el nombre no mide nada`).toBeGreaterThan(15);
+        // La opacidad llega en 200 ms por su cuenta: se espera, que medirla a mitad
+        // de camino dice 0,3 y no dice nada.
+        await expect(rotulo, `«${nombre}» a ${ancho}: el nombre no se ve`).toHaveCSS("opacity", "1");
+        // Y la barra sigue cabiendo donde va: darle a la elegida lo que pide no
+        // puede ser a costa de sacar el carril de su columna.
+        const b = await barra.evaluate((el) => ({
+          mide: Math.round(el.getBoundingClientRect().width),
+          cabe: el.parentElement ? el.parentElement.clientWidth : 0,
+        }));
+        expect(b.mide, `«${nombre}» a ${ancho}: la barra no cabe: ${JSON.stringify(b)}`).toBeLessThanOrEqual(b.cabe);
+      }
+    }
+    await barra.getByRole("tab", { name: "Todo", exact: true }).click();
+  });
+}
+
 // **Va la última del fichero a propósito**: deja la bóveda borrada, y quien venga
 // detrás —el otro tema— la crea otra vez con `conLaBovedaAbierta`. Ponerla antes
 // obligaría a todas las demás a saber si les toca crear o abrir, que es
