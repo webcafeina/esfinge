@@ -2,6 +2,28 @@
 
 Última actualización: **2026-12-22**
 
+**La 2.96.0 está publicada** (2026-12-22): la Tanda C de Windows (ADR 0089). Publicación con sus 37
+adjuntos, **el VPS al día y leyendo la bóveda de Tempero**, Chrome y Firefox subidas y en revisión,
+Chocolatey subida a su moderación, el AUR y la web servidos. **Dos canales no salieron con ella**:
+
+- **Homebrew**: el trabajo «Las recetas cargan en un Mac» se canceló a los quince minutos **sin
+  máquina** (`runner` vacío), por segunda vez en el día. Relanzado suelto
+  (`gh workflow run canales.yml -f version=2.96.0 -f canal=homebrew`); **si esta línea no dice que
+  salió, mirarlo y relanzarlo**. No hay nada que arreglar de nuestro lado.
+- **winget, y esto sí era nuestro**: «Schema header not found». Al pasar las plantillas del esquema
+  1.6.0 al 1.28.0 (2026-12-21) no se les puso la cabecera `# yaml-language-server: $schema=…`, que su
+  validador exige desde el 1.10. Aquello se comprobó contra los esquemas JSON —el camino de al lado— y
+  `wingetcreate` no corre aquí. **Arreglado en `main`**: la cabecera en las tres plantillas, el flujo
+  les quita la nota de plantilla como a las demás recetas —decían que no llegaba y salió en trece
+  PRs—, y `TestLosManifiestosDeWingetEmpiezanPorSuEsquema`, mutada cuatro veces. **Sin comprobar con
+  el validador de verdad**: lo dirá el primer envío. **Y la 2.96.0 no se manda a winget, decidido por
+  el cliente**: el #513291 (2.95.1) está validado y esperando a un moderador, y otro envío abriría un
+  segundo PR. Ojo: **la próxima publicación lo abrirá sola** (en `deuda.md`).
+
+**Falta que la vea en su Windows**: la zona de soltar con ficheros, la marca de «hecho» del botón de
+copiar, el carril de «Conectar un programa» y la tarjeta de aprobar a un agente. En el macOS de GitHub
+la rama no llegó a abrirse («Arranca» se saltó sin máquina); la publicación sí compiló y armó el DMG.
+
 **La 2.85.2 está publicada** (2026-12-04), con el VPS actualizado y comprobado leyendo la
 bóveda de Tempero, y **Firefox y Chrome subieron**. No había fallado por nuestra culpa: el
 trabajo de macOS se quedó **tres veces sin máquina** el 2026-12-01 —`runner` vacío, cancelado

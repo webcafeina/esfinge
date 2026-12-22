@@ -1,6 +1,8 @@
 # Plantilla: `herramientas/rellenar` pone la versión, los nombres y las sumas de los dos
 # instaladores. Lo de antes de la primera línea en blanco no llega al manifiesto.
 
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+
 PackageIdentifier: Webcafeina.Esfinge
 PackageVersion: "{{VERSION}}"
 InstallerType: nullsoft

@@ -27,9 +27,16 @@ Plantilla al final.
 - **Un inciso suyo**: una bóveda de proyecto compartida que no le salía a la otra persona. Un acceso
   llega al buzón —«Te han mandado (1)», en la barra de Personal— y hay que aceptarlo. Resuelto por
   su lado antes de averiguar más.
-- **Queda**: comprometer, verla en el Windows de GitHub, publicar con su sí, el VPS y su Windows; que
-  vea además la marca de «hecho» del botón de copiar y el carril de «Conectar un programa»; winget
-  (#513291) esperando a un moderador.
+- **Vista en el Windows 11 de GitHub** con `sonda_de` —el trabajo de macOS se quedó sin máquina y
+  «Arranca» se saltó— y **publicada como la 2.96.0 con su sí**. VPS al día leyendo Tempero; Chrome,
+  Firefox y Chocolatey subidas.
+- **winget falló por algo nuestro**: las plantillas pasaron ayer al esquema 1.28.0 sin la cabecera
+  que ese esquema exige. Se había comprobado contra los esquemas JSON, que no lo dicen. Arreglado
+  con su prueba; **la 2.96.0 no se manda**, decidido por él, para no abrir un segundo PR.
+- **Homebrew sin máquina de Mac**, dos veces en el día. Relanzado suelto.
+- **Queda**: su Windows (ficheros en la zona de soltar, la marca de «hecho», el carril de «Conectar
+  un programa», la tarjeta de un agente); Homebrew si no salió; winget (#513291) esperando a un
+  moderador, y decidir qué hace la próxima publicación con él.
 
 ## 2026-12-21 (noche) — La Tanda C de Windows, escrita; y lo que quedaba «sin tocar», también
 

@@ -61,3 +61,68 @@ func TestElTituloDelPRDeWingetLoEncuentraElCLA(t *testing.T) {
 		}
 	}
 }
+
+// **Cada manifiesto de winget empieza por la cabecera de su esquema, y dice el suyo.**
+//
+// Desde el esquema 1.10 el validador de winget exige `# yaml-language-server: $schema=…` arriba
+// del manifiesto, y `wingetcreate submit` valida antes de abrir el PR. Las plantillas pasaron del
+// 1.6.0 al 1.28.0 el 2026-12-21 —lo pidió un revisor— **sin la cabecera**, y la publicación
+// siguiente (la 2.96.0) no pudo mandarse: «Schema header not found», tres veces.
+//
+// # Por qué no lo vio nadie
+//
+// Aquel cambio se comprobó validando los rellenos **contra los esquemas JSON de Microsoft**, que
+// es el camino de al lado: el esquema dice qué campos valen, no que el fichero tenga que nombrarlo.
+// Y `wingetcreate` no corre en esta máquina. Lo que se afirma aquí es lo que ese validador mira y
+// se puede mirar sin él: que la cabecera **es la primera línea de lo que llega**, y que su tipo y su
+// versión **son los del propio manifiesto** —si no casan, el error es otro, «mismatch»—.
+//
+// Y la tercera pata: **que el flujo les quite la nota de plantilla**. Sin eso la cabecera queda
+// debajo de una nota nuestra, y la nota —que decía que no llegaba— salía publicada en el PR.
+func TestLosManifiestosDeWingetEmpiezanPorSuEsquema(t *testing.T) {
+	cabecera := regexp.MustCompile(`^# yaml-language-server: \$schema=https://aka\.ms/winget-manifest\.(\w+)\.([0-9.]+)\.schema\.json$`)
+	campo := func(texto, nombre string) string {
+		m := regexp.MustCompile(`(?m)^` + nombre + `: (\S+)$`).FindStringSubmatch(texto)
+		if m == nil {
+			return ""
+		}
+		return m[1]
+	}
+	plantillas := []string{
+		"Webcafeina.Esfinge.yaml",
+		"Webcafeina.Esfinge.locale.es-ES.yaml",
+		"Webcafeina.Esfinge.installer.yaml",
+	}
+	for _, nombre := range plantillas {
+		plantilla := leer(t, "../../empaquetado/winget/"+nombre)
+		// Lo mismo que hace el `awk` del flujo: fuera lo de antes de la primera línea en blanco.
+		_, llega, hay := strings.Cut(plantilla, "\n\n")
+		if !hay {
+			t.Fatalf("%s: no tiene la nota de plantilla seguida de una línea en blanco", nombre)
+		}
+		primera, _, _ := strings.Cut(llega, "\n")
+		m := cabecera.FindStringSubmatch(primera)
+		if m == nil {
+			t.Errorf("%s: lo primero que llega a winget es %q y tiene que ser la cabecera del esquema; "+
+				"sin ella `wingetcreate submit` contesta «Schema header not found» y no abre el PR", nombre, primera)
+			continue
+		}
+		if tipo := campo(llega, "ManifestType"); m[1] != tipo {
+			t.Errorf("%s: la cabecera nombra el esquema %q y el manifiesto es de tipo %q", nombre, m[1], tipo)
+		}
+		if version := campo(llega, "ManifestVersion"); m[2] != version {
+			t.Errorf("%s: la cabecera nombra el esquema %s y el manifiesto dice ManifestVersion %s", nombre, m[2], version)
+		}
+	}
+
+	// Y el bucle que quita las notas tiene que alcanzar a estos tres.
+	yaml := leer(t, "../../.github/workflows/canales.yml")
+	bucle := regexp.MustCompile(`(?m)^\s*for f in (.*); do\n\s*awk 'quitando`).FindStringSubmatch(yaml)
+	if bucle == nil {
+		t.Fatal("no encuentro el bucle del flujo que quita la nota de cada plantilla, o cambió de forma")
+	}
+	if !strings.Contains(bucle[1], "recetas/winget/") {
+		t.Errorf("el bucle que quita las notas no pasa por los manifiestos de winget (%s): la cabecera "+
+			"del esquema quedaría debajo de una nota nuestra, y la nota saldría en el PR", bucle[1])
+	}
+}

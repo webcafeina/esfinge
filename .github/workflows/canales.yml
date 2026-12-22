@@ -124,10 +124,19 @@ jobs:
           # mantiene la plantilla, y en un PKGBUILD del AUR o en una ficha de Chocolatey saldrían
           # publicadas. Es lo que hace Apolo, y por eso cada plantilla empieza con su comentario y
           # una línea vacía.
-          for f in recetas/aur/PKGBUILD recetas/choco/esfinge.nuspec recetas/choco/tools/*.ps1; do
+          #
+          # **Y en winget no es sólo limpieza** (2026-12-22): desde el esquema 1.10 su validador
+          # exige que el manifiesto traiga la cabecera `# yaml-language-server: $schema=…`, y
+          # `wingetcreate submit` la busca **arriba**. Estos tres se quedaron fuera de este bucle
+          # —sus plantillas decían que la nota no llegaba, y llegaba: salió en trece PRs—, y al
+          # pasar del esquema 1.6.0 al 1.28.0 la 2.96.0 no se pudo mandar: «Schema header not
+          # found». La cabecera va en la plantilla, justo después de la nota, y aquí se quita la
+          # nota para que quede la primera.
+          for f in recetas/aur/PKGBUILD recetas/choco/esfinge.nuspec recetas/choco/tools/*.ps1 recetas/winget/*.yaml; do
             awk 'quitando && NF==0 { quitando=0; next } !quitando { print }' quitando=1 "$f" > "$f.limpio"
             mv "$f.limpio" "$f"
           done
+          head -2 recetas/winget/Webcafeina.Esfinge.yaml
           head -4 recetas/aur/PKGBUILD
       - uses: actions/upload-artifact@v4
         with: { name: recetas, path: recetas }

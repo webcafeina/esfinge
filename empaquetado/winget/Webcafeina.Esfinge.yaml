@@ -1,6 +1,8 @@
 # Plantilla: `herramientas/rellenar` pone la versión. Lo de antes de la primera línea en blanco
 # no llega al manifiesto.
 
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.version.1.28.0.schema.json
+
 PackageIdentifier: Webcafeina.Esfinge
 PackageVersion: "{{VERSION}}"
 DefaultLocale: es-ES
