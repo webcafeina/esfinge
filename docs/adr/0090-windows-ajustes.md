@@ -178,12 +178,17 @@ Cuatro cosas entran en el marcado de los cuatro sistemas ([ADR 0064](0064-window
 - **Las otras cuatro pestañas en oscuro y una bóveda de proyecto**, retratadas después del relleno a 15 y
   miradas de cerca: el acceso en los dos temas, dar acceso y la fila desplegada de la lista de proyectos.
 
+- **La aplicación de verdad en un Windows 11 ARM de GitHub** (2026-12-22, pasadas 51127749895 y, con
+  `sonda_de`, 51135330240): las cinco pestañas en claro y en oscuro, con Segoe de verdad. Las tarjetas
+  con su dibujo, la ficha de «Acerca de» con el icono de la aplicación y «Tu servidor» en su tarjeta se
+  ven como en la simulación. El icono de «Acerca de» sale de `/favicon.png` y **se ve** dentro de la
+  ventana de Wails.
+
 **Sin comprobar:**
 
-- **La aplicación de verdad en Windows 11.** Todo lo de arriba es la simulación con la letra de las medidas
-  de Segoe. Falta «Compilar» en la rama y sus capturas, y falta su Windows.
+- **Su Windows.** Y de la aplicación de verdad, **las listas**: equipos, navegadores permitidos, sitios y
+  el registro de lo que ha salido. El Windows de GitHub no tiene cuenta ni nada conectado, así que ahí no
+  salen; sólo están vistas en la simulación.
 - **Los diecisiete dibujos, uno a uno, en la aplicación de verdad.** El cliente los aceptó el
   2026-12-22 sobre la tabla de arriba y la galería, y aceptó también que «Acerca de» cambie en los
   cuatro sistemas; verlos puestos en su Windows sigue pendiente.
-- **El icono de la aplicación dentro de la ventana de Wails**: sale de `/favicon.png`, el mismo fichero que
-  el de la barra de título, que sí se ha visto.

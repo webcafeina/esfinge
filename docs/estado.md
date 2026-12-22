@@ -22,8 +22,18 @@ ronda 5 (artefacto privado «Esfinge · Windows · Tanda D · Ajustes»). **Por 
    (claro y oscuro), dar acceso y la fila desplegada de la lista. Nada que corregir. Las tarjetas de
    proyecto toman las medidas nuevas —la lista de quién tiene acceso sale como una tarjeta con filas— y
    siguen sin dibujo, que es de la Tanda E.
-5. **Lo siguiente**: comprometer **con su sí**; empujar la rama y «Compilar» en ella para las capturas
-   del Windows 11 de GitHub; publicar **con su sí**; el VPS; su Windows.
+5. **Comprometida y empujada** con su sí: `12ad8e3` en `windows-d`. No está en `main`.
+6. **Vista en un Windows 11 de GitHub** (2026-12-22, tarde). «Compilar» en la rama (pasada 51127749895):
+   comprobaciones, las dos aplicaciones de Windows, las dos de Linux, la línea de comandos y el guion de
+   actualizar, en verde; **macOS, cancelado a los quince minutos sin máquina**, y con él se saltó
+   «Arranca». Relanzado con `-f sonda_de=51127749895` (pasada 51135330240): los dos «Arranca · Windows»
+   en verde. Las cinco pestañas de Ajustes, en claro y en oscuro, miradas una a una y montadas en el
+   artefacto privado «Esfinge · Windows · Tanda D, la aplicación de verdad». **Lo que ese recorrido no
+   enseña**: las listas —equipos, navegadores, registro—, porque esa máquina no tiene cuenta, ni
+   navegador ni agentes conectados. **Y una cosa que se vio y no es de esta tanda**: la tarjeta «Cuenta y
+   sincronización» de quien no tiene cuenta sigue con su aspecto de antes (Tanda F).
+7. **Lo siguiente**: publicar **con su sí** (fundir en `main`, etiqueta, VPS); su Windows; la ADR 0090 a
+   «publicada».
 
 **Aceptadas por él el 2026-12-22 (tarde)** las tres cosas que estaban dichas y sin contestar: que
 **«Acerca de» cambia también en macOS, GNOME y KDE** —la versión y «Buscar ahora» bajan a esa ficha en
