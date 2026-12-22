@@ -183,10 +183,14 @@ contra el sistema de diseño de hoy. El orden ha cambiado: **Windows → GNOME �
       van 48—. Aquí llega a tiempo siempre; allí no. Arreglado con `conLaVentanaA`, que espera
       a `data-ventana`, y **provocando la carrera aquí** con React retrasado 400 ms: sin la
       espera cae con el mismo error que en GitHub. **Relanzada
-      después; si aquí no dice cómo salió, mirarlo** (`gh run list --workflow compilar.yml
-      --branch windows-c`).
-    - **Después**: verla en el Windows de GitHub (los artefactos `arranque-windows-*` de esa
-      pasada), publicar con su sí, el VPS y su Windows.
+      después: la puerta pasó en GitHub** y compilaron Linux y Windows; el trabajo de macOS se
+      canceló a los quince minutos **sin máquina** (`runner` vacío, como el 2026-12-01), así que
+      «Arranca» se saltó. La de Windows se sacó con `-f sonda_de=51033596866`: **abre en
+      Windows 11 ARM y en amd64**, y sus capturas —cifrar, generar, el editor y las cinco
+      pestañas de Ajustes, en claro y oscuro— están miradas y enseñadas (artefacto privado
+      `e8857a10-f082-444d-80b1-5ecf36c38208`). **Sin ver en macOS de GitHub** en esta rama.
+    - **Después**: publicar con su sí (fundir `windows-c` en `main` y etiquetar), el VPS y su
+      Windows.
   - **Y de paso, saldada la deuda del paso del servidor**: con una bóveda marcada «para el servidor», la
     ventana dice debajo de los dos interruptores «En el servidor hay que aceptarla, una vez:
     `esfinge boveda servidor recibir`». Va en la misma rama y sale con esta versión.
