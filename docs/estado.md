@@ -23,10 +23,11 @@ dibujos** de Fluent, y que **la publicación abriera su PR en winget** junto al 
   revisión y Firefox subida (versión 6908530); Chocolatey subida a su moderación (sirve la 2.96.0,
   aprobada hoy); **winget abrió el #514651** —el arreglo de la cabecera del esquema dejó pasar a
   `wingetcreate`, que es la primera vez que se comprueba—. `navegador/` no cambiaba en esta versión.
-- **Homebrew no salió con ella**: «Las recetas cargan en un Mac» se canceló sin máquina, y con ella el
-  tap y la comprobación final. **El tap sigue en la 2.96.0.** Relanzado suelto
-  (`gh workflow run canales.yml --ref main -f version=2.97.0 -f canal=homebrew`), hasta cuatro
-  intentos; **mirar cómo quedó** preguntándole al tap.
+- **Homebrew salió aparte**: en la publicación, «Las recetas cargan en un Mac» se canceló sin máquina,
+  y con ella el tap. Relanzado suelto (`gh workflow run canales.yml --ref main -f version=2.97.0 -f
+  canal=homebrew`, pasada 51163983342), **salió a la primera en un minuto**. **El tap sirve la 2.97.0**,
+  fórmula y cask, preguntado por la API: `raw.githubusercontent.com` siguió diciendo 2.96.0 un rato
+  después del empujón, por su caché.
 
 **Lo que queda de la Tanda D:**
 

@@ -26,10 +26,12 @@ Plantilla al final.
   —o sea que la cabecera del esquema, arreglada por la mañana sin poder probarla, deja pasar a
   `wingetcreate`—. **El AUR dice «✓» y no sirve nada**: es lo de siempre, no admite cuentas nuevas, y
   Arch se sirve del PKGBUILD de la web, que sí dice 2.97.0.
-- **Homebrew se quedó atrás** por lo mismo que la imagen de disco; relanzado suelto.
+- **Homebrew se quedó atrás** por lo mismo que la imagen de disco; relanzado suelto, salió a la primera.
+  El tap sirve la 2.97.0 — y `raw.githubusercontent.com` decía todavía 2.96.0, por su caché: se le
+  pregunta a la API.
 - **Deuda nueva**: una publicación entera espera a que GitHub dé un Mac.
 
-**Para retomar**: `docs/estado.md`, primer bloque. Mirar el tap de Homebrew y los dos PRs de winget;
+**Para retomar**: `docs/estado.md`, primer bloque. Mirar los dos PRs de winget;
 preguntarle por su Windows; y después, la Tanda E.
 
 ## 2026-12-22 (mediodía) — La Tanda D: Ajustes, auditada, elegida y escrita; sin puertas
