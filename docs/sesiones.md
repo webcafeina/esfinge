@@ -5,6 +5,48 @@ dejó aunque se pierda la conversación.
 
 Plantilla al final.
 
+## 2026-12-22 (mañana) — La Tanda C, con sus puertas; y la tarjeta que pide algo
+
+- **Lo que quedó sin comprobar la víspera, comprobado**: siete mutaciones sobre las dos pruebas
+  nuevas, rojas las siete; `make medir-windows`, de 14 medidas fuera a 10; y las tres puertas.
+- **`make e2e` trajo dos pruebas en rojo que no eran la ventana**: una medía el carácter de la zona de
+  soltar, que en Windows ya no se ve, y otra daba por hecho cuántos ficheros devuelve el diálogo de
+  desarrollo —suelta pasaba, en la tanda entera no—. Arregladas y mutadas.
+- **Al medir salió que quedaba un aviso con el aspecto de antes**: la tarjeta que pide algo (aprobar
+  a un agente, un navegador, los iconos). Se le dijo, **pidió verla en una galería** y aceptó lo
+  recomendado: la tarjeta entera como una barra.
+- **Retratar «hoy» para esa galería enseñó un defecto**: en la banda de arriba la tarjeta de Windows no
+  tenía relleno vertical ni caía en la columna de la página. No tenía ninguna captura.
+- **Una mutación corrigió a quien escribió el arreglo**: un prefijo en el selector que se creía
+  necesario no hacía nada. Quitado; mutada la línea que de verdad da el relleno.
+- **Las tres puertas, otra vez, en verde** con todo dentro: `make e2e`, 527 pruebas.
+- **Todo sigue sin comprometer** en `windows-c`, a falta de su sí.
+- **Queda**: comprometer, verla en el Windows de GitHub, publicar con su sí, el VPS y su Windows; que
+  vea además la marca de «hecho» del botón de copiar y el carril de «Conectar un programa»; winget
+  (#513291) esperando a un moderador.
+
+## 2026-12-21 (noche) — La Tanda C de Windows, escrita; y lo que quedaba «sin tocar», también
+
+- **Eligió las siete de la galería de la ronda 3**, con el carril en la segunda, y se escribieron en la
+  rama `windows-c` ([ADR 0089](adr/0089-windows-cifrar-y-generar.md)): la tarjeta contiene la pantalla,
+  las opciones de dentro en un carril, el deslizador a 32, los rótulos en peso normal, los avisos en su
+  barra —tres colores nuevos en Go, medidos—, los ficheros con dibujo y aspa, «Copiar» dentro del
+  resultado y la clave a 320. Siete pruebas nuevas y ocho mutaciones, rojas las ocho.
+- **Mientras elegía, la frase del paso del servidor**: con una bóveda marcada para el servidor, la
+  ventana dice la orden que hay que dar allí. Deuda saldada; tres mutaciones, rojas.
+- **Una cosa que no eligió**: el botón de copiar contesta con una marca de «hecho», porque con el
+  portapapeles funcionando salían dos barras verdes diciendo lo mismo. La galería no lo enseñaba.
+- **Se le señalaron dos cosas sin tocar y dijo «Haz lo que está sin tocar»**: los otros dos selectores
+  de dentro de un grupo pasan a carril, y los avisos de Ajustes a barra. La regla del carril cuelga
+  ahora del grupo y **trajo un quinto selector** que no estaba en la lista («Conectar un programa»).
+- **La prueba nueva de las barras cayó dos veces por algo verdadero**: un aviso anidado, hecho caja, se
+  montaba sobre la línea de encima; y el de la huella del servidor, sobre el botón de debajo.
+- **Se paró a petición suya, con todo sin comprometer.** Las tres puertas **no se han pasado**: se
+  lanzaron, y se pararon a mitad al llegar el segundo encargo. Las dos pruebas nuevas **no están
+  mutadas**. El orden de lo que falta está en `estado.md`, en el bloque de la Tanda C.
+- **Queda**: eso; su sí para comprometer y publicar; que vea en su Windows la Tanda B, la actualización
+  sola y esta tanda; winget (#513291) esperando al revisor.
+
 ## 2026-12-21 (última hora) — La 2.95.1 comprobada, y winget pide cambios por primera vez
 
 - **La 2.95.1 salió en verde a la primera**: 37 ficheros, el paso del guion de actualizar corriendo en

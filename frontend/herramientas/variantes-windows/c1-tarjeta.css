@@ -1,0 +1,44 @@
+/* **La tarjeta contiene la pantalla**, no sólo los campos.
+ *
+ * Hoy la tarjeta lleva los campos y fuera se quedan la frase de ayuda, el aviso de
+ * «si pierdes la clave…», el botón de la acción y lo que sale. Es lo que macOS cambió
+ * en su Tanda C (ADR 0081), y se hace igual: **sin mover un nodo**, pasando el aspecto
+ * de tarjeta del grupo a quien lo contiene.
+ *
+ * Con una diferencia que es de Windows: **el conmutador «Cifrar | Descifrar» se queda
+ * fuera y arriba**. En WinUI una `SelectorBar` es de la página —cambia lo que hay
+ * debajo— y no un control del formulario, así que la tarjeta es cada mitad y no el
+ * panel entero. En Generar no hay conmutador y la tarjeta es el panel. */
+:root[data-sistema="windows"] .contenido .panel.herramienta > .mitad,
+:root[data-sistema="windows"] .contenido .panel.herramienta:not(:has(> .mitad)) {
+  background: var(--tarjeta);
+  border: 1px solid var(--filete);
+  /* `ControlCornerRadius`: la tarjeta de un formulario es un control (ADR 0087). */
+  border-radius: var(--radio);
+  /* `SettingsCardPadding` 16. */
+  padding: 16px;
+  gap: 16px;
+}
+
+:root[data-sistema="windows"] .contenido .panel.herramienta > .grupo,
+:root[data-sistema="windows"] .contenido .panel.herramienta > .mitad > .grupo {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+
+/* El hueco entre el conmutador y su tarjeta: el de una `SelectorBar` con su contenido. */
+:root[data-sistema="windows"] .contenido .panel.herramienta:has(> .mitad) {
+  gap: 12px;
+}
+
+/* **El botón de la acción es el pie de la tarjeta**, a la derecha y sobre su filete:
+ * en WinUI lo que se pulsa de una tarjeta va a la derecha, igual que el control de
+ * una tarjeta de ajuste. */
+:root[data-sistema="windows"] .contenido .panel.herramienta > .mitad > .botones {
+  justify-content: flex-end;
+  border-top: 1px solid var(--filete);
+  margin-inline: -16px;
+  padding: 16px 16px 0;
+}

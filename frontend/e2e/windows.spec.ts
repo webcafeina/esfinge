@@ -1,6 +1,8 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { ICONOS_FLUENT } from "../src/iconos-fluent";
 import { abrirLaBoveda, conUnaEntrada, pasarLaBienvenida } from "./ayuda-capturas";
+import { conDatosDeEjemplo, irAAjustes } from "./escenas-de-ajustes";
+import { irAPuertas } from "./escenas-de-puertas";
 import { conLaLetraDeWindows, laLetraDeWindowsEstaPuesta } from "./letra-de-windows";
 
 /**
@@ -132,8 +134,12 @@ test("los controles y los radios son los de WinUI", async ({ page }) => {
 
   // **La tarjeta redondea a 4** (ADR 0087): es un control y lleva el radio de los
   // controles. Aquí ponía 8, que en WinUI es el radio de lo que flota.
-  const grupo = page.locator(".contenido .grupo:visible").first();
-  expect(await grupo.evaluate((g) => getComputedStyle(g).borderRadius)).toBe("4px");
+  //
+  // **Desde la Tanda C la tarjeta es la mitad entera y no el grupo de campos**
+  // (ADR 0089), así que se mide ahí: el grupo de dentro se quedó sin aspecto, y
+  // preguntarle a él diría «0» de algo que no es la tarjeta.
+  const tarjeta = page.locator(".contenido .panel.herramienta > .mitad:visible");
+  expect(await tarjeta.evaluate((g) => getComputedStyle(g).borderRadius)).toBe("4px");
 
   // **El campo mide lo que el botón de al lado**, 32, y arranca a 10 del borde. En
   // la base son 30 y 12, que es la medida de macOS: se afirma la relación —campo
@@ -842,4 +848,725 @@ test("en la bóveda personal el título va sin antetítulo", async ({ page }) =>
   // Y sigue siendo de macOS: la misma pantalla, allí, lo lleva.
   await page.goto("/?sistema=darwin");
   await expect(page.locator(".herramientas .antetitulo")).toBeVisible();
+});
+
+
+// ------------------------------------------------------------------------------
+// La Tanda C: «Cifrar o descifrar» y «Generar» (ADR 0089).
+//
+// Cada prueba **nombra la relación que vigila** —esta pieza dentro de aquélla, ésta
+// más ancha que la otra— y compara los colores con su token, no con un hexadecimal.
+
+/** La caja de un elemento, para comparar una con otra. */
+const caja = (l: Locator) =>
+  l.evaluate((e) => {
+    const r = e.getBoundingClientRect();
+    return { izq: r.left, der: r.right, arriba: r.top, abajo: r.bottom, ancho: r.width, alto: r.height };
+  });
+
+type Caja = Awaited<ReturnType<typeof caja>>;
+
+/** ¿La primera está entera dentro de la segunda? Con medio píxel de holgura por el redondeo. */
+const dentroDe = (a: Caja, b: Caja) =>
+  a.izq >= b.izq - 0.5 && a.der <= b.der + 0.5 && a.arriba >= b.arriba - 0.5 && a.abajo <= b.abajo + 0.5;
+
+/** Cifra un texto de verdad y espera a lo que sale. */
+async function conUnResultado(page: Page) {
+  await aCifrar(page);
+  await page.getByLabel("Qué quieres cifrar").fill("postgres://usuario:secreto@host/basededatos");
+  await page.locator("#clave-cifrar").fill("una-clave-de-pruebas-bien-larga-0123456789");
+  await page.locator(".contenido .panel:visible .mitad:visible button.principal", { hasText: "Cifrar" }).click();
+  await expect(page.locator(".contenido .panel:visible .resultado:visible"), "no ha salido el resultado").toBeVisible({
+    timeout: 20_000,
+  });
+}
+
+test("la tarjeta contiene la pantalla: los campos, el aviso y el botón; las pestañas de la página, fuera", async ({
+  page,
+}) => {
+  await enWindows(page);
+  await aCifrar(page);
+
+  const panel = page.locator(".contenido .panel.herramienta:visible");
+  const tarjeta = panel.locator("> .mitad:visible");
+  const laTarjeta = await caja(tarjeta);
+
+  // Es una tarjeta: el fondo y el trazo de las de aquí.
+  const pinta = await tarjeta.evaluate((e) => {
+    const s = getComputedStyle(e);
+    return { fondo: s.backgroundColor, borde: s.borderTopWidth, relleno: s.paddingLeft };
+  });
+  expect(pinta.fondo, "la mitad no lleva el fondo de una tarjeta").toBe(await variable(page, "--tarjeta"));
+  expect(pinta.borde).toBe("1px");
+  expect(pinta.relleno, "`SettingsCardPadding` es 16").toBe("16px");
+
+  // **Y el grupo de campos deja de serlo**, o habría una tarjeta dentro de otra.
+  const grupo = await tarjeta.locator("> .grupo").evaluate((e) => {
+    const s = getComputedStyle(e);
+    return { fondo: s.backgroundColor, borde: s.borderTopWidth, relleno: s.paddingLeft };
+  });
+  expect(grupo, "el grupo de campos sigue dibujándose como tarjeta").toEqual({
+    fondo: "rgba(0, 0, 0, 0)",
+    borde: "0px",
+    relleno: "0px",
+  });
+
+  // El aviso y el botón de la acción, **dentro**: es lo que antes quedaba suelto.
+  const aviso = await caja(tarjeta.locator("> p.aviso"));
+  const boton = await caja(tarjeta.locator("> .botones > button.principal"));
+  expect(dentroDe(aviso, laTarjeta), "el aviso queda fuera de la tarjeta").toBe(true);
+  expect(dentroDe(boton, laTarjeta), "el botón de la acción queda fuera de la tarjeta").toBe(true);
+
+  // **A la derecha, y debajo de todo lo demás**: es el pie de la tarjeta.
+  expect(boton.izq, "el botón de la acción no va a la derecha").toBeGreaterThan((laTarjeta.izq + laTarjeta.der) / 2);
+  expect(boton.arriba, "el botón de la acción no va debajo del aviso").toBeGreaterThanOrEqual(aviso.abajo);
+
+  // Y su fila lleva el filete de canto a canto: mide lo que la tarjeta por dentro.
+  const pie = await caja(tarjeta.locator("> .botones"));
+  expect(Math.round(pie.ancho), "el filete del pie no llega de canto a canto").toBe(Math.round(laTarjeta.ancho) - 2);
+
+  // **«Cifrar | Descifrar» se queda fuera y encima**: es de la página, no del formulario.
+  const pestanas = await caja(panel.locator("> .segmentado"));
+  expect(pestanas.abajo, "las pestañas de la página han entrado en la tarjeta").toBeLessThanOrEqual(laTarjeta.arriba);
+
+  // En «Generar» no hay pestañas, y la tarjeta es el panel.
+  await seccion(page, "Generar").click();
+  const generar = page.locator(".contenido .panel.herramienta:visible");
+  await expect(generar.locator("#largo")).toBeVisible();
+  expect(await generar.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(await variable(page, "--tarjeta"));
+  expect(dentroDe(await caja(generar.locator("#largo")), await caja(generar))).toBe(true);
+});
+
+test("lo que se elige dentro del formulario va en un carril, y lo que cambia la página no", async ({ page }) => {
+  await enWindows(page);
+  await aCifrar(page);
+
+  const panel = page.locator(".contenido .panel.herramienta:visible");
+  const dePagina = panel.locator("> .segmentado");
+  const deDentro = panel.locator(".grupo .segmentado:visible");
+
+  const carril = await deDentro.evaluate((e) => {
+    const s = getComputedStyle(e);
+    return { fondo: s.backgroundColor, borde: s.borderTopWidth, hueco: s.columnGap };
+  });
+  expect(carril.fondo, "las opciones de dentro no llevan carril").toBe(await variable(page, "--suave"));
+  expect(carril.borde).toBe("1px");
+  expect(carril.hueco, "`SegmentedItemSpacing` es 1").toBe("1px");
+
+  // La elegida, en el color de un control; y **las dos en peso normal**.
+  const elegida = deDentro.locator('button[aria-selected="true"]');
+  const laOtra = deDentro.locator('button[aria-selected="false"]').first();
+  expect(await elegida.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(await variable(page, "--boton"));
+  for (const [cual, boton] of [["la elegida", elegida], ["la otra", laOtra]] as const) {
+    expect(await boton.evaluate((e) => getComputedStyle(e).fontWeight), `${cual} no va en peso normal`).toBe("400");
+    expect(await alto(boton), `${cual} no mide 32`).toBe(32);
+  }
+
+  // La marca de acento, al ras del canto de abajo y **sin tocar el rótulo**.
+  expect(await elegida.evaluate((e) => getComputedStyle(e, "::after").bottom)).toBe("0px");
+
+  // El carril mide lo que sus opciones, no la tarjeta entera.
+  expect(await ancho(deDentro), "el carril se estira a todo lo ancho").toBeLessThan((await ancho(panel)) / 2);
+
+  // **Y las pestañas de la página siguen sin carril**: es lo que las distingue.
+  expect(await dePagina.evaluate((e) => getComputedStyle(e).backgroundColor), "las pestañas de la página llevan carril").toBe(
+    "rgba(0, 0, 0, 0)",
+  );
+  expect(await dePagina.evaluate((e) => getComputedStyle(e).borderTopWidth)).toBe("0px");
+
+  // «Qué caracteres», en «Generar», es lo mismo.
+  await seccion(page, "Generar").click();
+  const caracteres = page.locator(".contenido .panel.herramienta:visible .grupo .segmentado");
+  await expect(caracteres).toBeVisible();
+  expect(await caracteres.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(await variable(page, "--suave"));
+  // Sus tres rótulos caben en una línea cada uno.
+  for (const b of await caracteres.locator("button").all()) expect(await alto(b)).toBe(32);
+});
+
+test("el deslizador mide 32 sin margen de más, y los rótulos de los campos van en peso normal", async ({ page }) => {
+  await enWindows(page);
+  await seccion(page, "Generar").click();
+
+  const deslizador = page.locator(".contenido .panel:visible #largo");
+  await expect(deslizador).toBeVisible();
+  // `SliderHorizontalHeight`. El aire es el del control: con el margen que llevaba
+  // antes además, serían los 14 de abajo dos veces.
+  expect(await alto(deslizador)).toBe(32);
+  expect(await deslizador.evaluate((e) => getComputedStyle(e).marginBottom), "el deslizador conserva el margen puesto a mano").toBe(
+    "0px",
+  );
+
+  // **El pulgar, de 18** (`SliderHorizontalThumbWidth`). No se le puede preguntar al
+  // elemento —el pulgar vive en la sombra del control—, así que se le pregunta a la
+  // regla que lo viste, buscándola por lo que dice y no por dónde está.
+  const pulgar = await page.evaluate(() => {
+    for (const hoja of Array.from(document.styleSheets)) {
+      for (const regla of Array.from(hoja.cssRules)) {
+        if (!(regla instanceof CSSStyleRule)) continue;
+        if (regla.selectorText === ':root[data-sistema="windows"] input[type="range"]::-webkit-slider-thumb') {
+          return { ancho: regla.style.width, alto: regla.style.height, sube: regla.style.marginTop };
+        }
+      }
+    }
+    return null;
+  });
+  // Con el carril de 4, un pulgar de 18 se centra subiendo 7.
+  expect(pulgar, "no encuentro la regla del pulgar del deslizador").toEqual({ ancho: "18px", alto: "18px", sube: "-7px" });
+
+  // Los rótulos: en WinUI la negrita es de los títulos.
+  const pesoDe = (l: Locator) => l.evaluate((e) => getComputedStyle(e).fontWeight);
+  expect(await pesoDe(page.locator('.contenido .panel:visible label[for="largo"]')), "«Longitud» va en negrita").toBe("400");
+  await aCifrar(page);
+  expect(await pesoDe(page.locator('.contenido .panel:visible label[for="clave-cifrar"]')), "«Clave» va en negrita").toBe(
+    "400",
+  );
+});
+
+test("un aviso es una barra con su fondo y el mensaje en la tinta; el error de un campo sigue siendo texto", async ({
+  page,
+}) => {
+  await enWindows(page);
+  await aCifrar(page);
+
+  const tarjeta = page.locator(".contenido .panel.herramienta > .mitad:visible");
+  const aviso = tarjeta.locator("> p.aviso");
+  await expect(aviso).toBeVisible();
+
+  // **Tres de usar y tirar**, al lado del aviso de verdad: los estados que esta
+  // pantalla sólo enseña después de hacer algo, y el error pegado a un campo, que
+  // es el que **no** tiene que convertirse en barra.
+  await aviso.evaluate((e) => {
+    for (const [clase, texto] of [
+      ["exito", "Copiado al portapapeles"],
+      ["error", "No he podido usar el portapapeles"],
+      ["error pegado", "Esa clave no abre este contenido"],
+    ]) {
+      const p = document.createElement("p");
+      p.className = clase;
+      p.dataset.deMentira = clase;
+      p.textContent = texto;
+      e.after(p);
+    }
+  });
+
+  const tinta = await variable(page, "--tinta");
+  for (const [cual, selector, fondo, icono] of [
+    ["el aviso", "> p.aviso", "--fondo-aviso", "--aviso"],
+    ["el éxito", '> p[data-de-mentira="exito"]', "--fondo-exito", "--exito"],
+    ["el error", '> p[data-de-mentira="error"]', "--fondo-error", "--error"],
+  ] as const) {
+    const barra = tarjeta.locator(selector);
+    const s = await barra.evaluate((e) => {
+      const c = getComputedStyle(e);
+      const g = getComputedStyle(e, "::before");
+      return { fondo: c.backgroundColor, color: c.color, radio: c.borderRadius, borde: c.borderTopWidth, glifo: g.color };
+    });
+    expect(s.fondo, `${cual} no lleva su fondo`).toBe(await variable(page, fondo));
+    // **El mensaje, en el color del texto**: el del estado se queda en el icono.
+    expect(s.color, `${cual} escribe el mensaje en el color del estado`).toBe(tinta);
+    expect(s.glifo, `el icono de ${cual} no lleva el color de su estado`).toBe(await variable(page, icono));
+    expect(s.radio).toBe("4px");
+    expect(s.borde).toBe("1px");
+    expect(await alto(barra), `${cual} mide menos que una InfoBar`).toBeGreaterThanOrEqual(48);
+  }
+
+  // El error pegado a su campo: texto del color del error, sin fondo ni caja.
+  const pegado = await tarjeta.locator('> p[data-de-mentira="error pegado"]').evaluate((e) => {
+    const c = getComputedStyle(e);
+    return { fondo: c.backgroundColor, color: c.color, borde: c.borderTopWidth };
+  });
+  expect(pegado.fondo, "el error de un campo se ha convertido en barra").toBe("rgba(0, 0, 0, 0)");
+  expect(pegado.color).toBe(await variable(page, "--error"));
+  expect(pegado.borde).toBe("0px");
+});
+
+/**
+ * Lo que hace de un segmentado un carril, medido de una vez: el fondo y el borde del
+ * carril, la elegida en el color de un control, el peso, y **que quepa en una fila
+ * sin salirse**, que es lo que un `Segmented` no puede dejar de hacer.
+ */
+async function esUnCarril(page: Page, carril: Locator, donde: string) {
+  await expect(carril, `${donde}: no hay segmentado`).toBeVisible();
+  const s = await carril.evaluate((e) => {
+    const c = getComputedStyle(e);
+    const botones = [...e.querySelectorAll("button")].map((b) => {
+      const r = b.getBoundingClientRect();
+      return { arriba: Math.round(r.top), alto: r.height, peso: getComputedStyle(b).fontWeight, cortado: b.scrollWidth > b.clientWidth };
+    });
+    const madre = e.parentElement!.getBoundingClientRect();
+    const yo = e.getBoundingClientRect();
+    return {
+      fondo: c.backgroundColor,
+      borde: c.borderTopWidth,
+      hueco: c.columnGap,
+      botones,
+      seSale: e.scrollWidth > e.clientWidth || yo.right > madre.right + 0.5,
+      ancho: yo.width,
+      anchoDeLaMadre: madre.width,
+    };
+  });
+  expect(s.fondo, `${donde}: sigue vestido de pestaña, sin carril`).toBe(await variable(page, "--suave"));
+  expect(s.borde, `${donde}: el carril no lleva borde`).toBe("1px");
+  expect(s.hueco).toBe("1px");
+  expect(new Set(s.botones.map((b) => b.arriba)).size, `${donde}: las opciones se parten en filas`).toBe(1);
+  expect(s.seSale, `${donde}: el carril se sale de su sitio`).toBe(false);
+  for (const b of s.botones) {
+    expect(b.peso, `${donde}: una opción va en negrita`).toBe("400");
+    expect(b.alto, `${donde}: una opción no mide 32`).toBe(32);
+    expect(b.cortado, `${donde}: un rótulo sale cortado`).toBe(false);
+  }
+  const elegida = carril.locator('button[aria-selected="true"]');
+  expect(await elegida.evaluate((e) => getComputedStyle(e).backgroundColor), `${donde}: la elegida no se distingue`).toBe(
+    await variable(page, "--boton"),
+  );
+  return s;
+}
+
+test("los otros dos segmentados que eligen un valor van también en carril: la clase de una entrada y qué hacer con dos bóvedas", async ({
+  page,
+}) => {
+  // 1. «Qué es», al crear una entrada. Son seis opciones con rótulo, así que es el
+  //    carril más ancho de la aplicación: se mide **también a la ventana mínima**.
+  await enWindows(page);
+  await abrirLaBoveda(page);
+  const dentro = page.locator(".contenido");
+  await dentro.getByRole("button", { name: "Nueva", exact: true }).click();
+  await page.locator("#boveda-titulo").waitFor();
+  const queEs = dentro.locator(".panel:visible .grupo .segmentado");
+  for (const anchoDeVentana of [980, 760]) {
+    await page.setViewportSize({ width: anchoDeVentana, height: 720 });
+    const s = await esUnCarril(page, queEs, `«Qué es» a ${anchoDeVentana}`);
+    expect(s.botones, "«Qué es» no enseña las seis clases").toHaveLength(6);
+    // Mide lo que sus opciones, no el formulario entero.
+    expect(s.ancho, "el carril se estira a todo lo ancho").toBeLessThan(s.anchoDeLaMadre);
+  }
+  // Y sigue eligiendo: pulsar otra clase cambia el formulario de debajo.
+  await queEs.getByRole("tab", { name: "Nota", exact: true }).click();
+  await expect(queEs.locator('button[aria-selected="true"]')).toHaveText("Nota");
+  await dentro.getByRole("button", { name: "← Dejarlo", exact: true }).click();
+
+  // 2. «Juntarlas | Solo la de la cuenta», en el asistente de la cuenta. No vive en
+  //    un `.panel`, y por eso la regla cuelga del grupo y no de la pantalla.
+  await page.setViewportSize({ width: 980, height: 720 });
+  await irAPuertas(page, "pu-otra", "sistema=windows");
+  expect(await laLetraDeWindowsEstaPuesta(page), "la letra de Windows no está cargada").toBe(true);
+  const asistente = page.locator(".grupo").filter({ has: page.getByRole("tab", { name: "Juntarlas", exact: true }) });
+  const s = await esUnCarril(page, asistente.locator(".segmentado"), "«Juntarlas»");
+  expect(s.botones).toHaveLength(2);
+  // **Y su rótulo, en el mismo peso que los demás**: fuera de un panel se quedaba en
+  // negrita, al lado de un carril en peso normal.
+  const rotulo = asistente.locator("label").first();
+  await expect(rotulo).toBeVisible();
+  expect(await rotulo.evaluate((e) => getComputedStyle(e).fontWeight), "el rótulo del asistente va en negrita").toBe("400");
+});
+
+test("la tarjeta que pide algo es una barra entera: un solo icono, el mensaje en la tinta, con su relleno y en la columna de la página", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await conLaLetraDeWindows(page);
+  // A la ventana se le contesta lo justo para que salgan las tres clases de tarjeta
+  // a la vez: un navegador que pide permiso, un agente que pide una contraseña y la
+  // válvula abierta, que es la que lleva una nota y no un aviso. Y la de los iconos.
+  const cambia = (metodo: string, mas: Record<string, unknown>) =>
+    page.route(`**/api/${metodo}`, async (ruta) => {
+      const de = await ruta.fetch();
+      await ruta.fulfill({ json: { ...((await de.json()) as object), ...mas } });
+    });
+  await cambia("EstadoDelNavegador", { encendido: true, escuchando: true, pide: "Google Chrome" });
+  await cambia("EstadoDelAgente", {
+    encendido: true,
+    escuchando: true,
+    siempre: false,
+    valvula: { abierta: true, quedan: 240, usadas: 3, tope: 20, ultimos: ["Brevo"] },
+    quiere: {
+      quien: "Claude Code", que: "copiar-secreto", id: "1", titulo: "GitHub", cuando: new Date().toISOString(), boveda: "Personal", ref: "r1", porValvula: true,
+    },
+  });
+  await cambia("VerPreferencias", { descargarIconos: true, iconosAvisados: false });
+  await page.setViewportSize({ width: 980, height: 1000 });
+  await page.goto(WINDOWS);
+  expect(await laLetraDeWindowsEstaPuesta(page), "la letra de Windows no está cargada").toBe(true);
+  await aCifrar(page);
+
+  const fondo = await variable(page, "--fondo-aviso");
+  const tinta = await variable(page, "--tinta");
+  const esLaBarra = async (tarjeta: Locator, cual: string) => {
+    const s = await tarjeta.evaluate((e) => {
+      const c = getComputedStyle(e);
+      const icono = getComputedStyle(e, "::before");
+      const yo = e.getBoundingClientRect();
+      const titulo = e.querySelector(":scope > label")!;
+      const frase = e.querySelector(":scope > p.aviso");
+      const nota = e.querySelector(":scope > p.nota");
+      const botones = e.querySelector(":scope > .botones")!.getBoundingClientRect();
+      return {
+        fondo: c.backgroundColor,
+        filete: c.borderLeftWidth,
+        radio: c.borderRadius,
+        icono: { que: icono.content, color: icono.color, izq: icono.left },
+        titulo: { peso: getComputedStyle(titulo).fontWeight, color: getComputedStyle(titulo).color },
+        frase: frase && { color: getComputedStyle(frase).color, suIcono: getComputedStyle(frase, "::before").display },
+        nota: nota && getComputedStyle(nota).color,
+        trasElTitulo: titulo.nextElementSibling!.getBoundingClientRect().top - titulo.getBoundingClientRect().bottom,
+        aireArriba: titulo.getBoundingClientRect().top - yo.top,
+        aireAbajo: yo.bottom - botones.bottom,
+        izq: yo.left,
+        arriba: yo.top,
+        abajo: yo.bottom,
+      };
+    });
+    expect(s.fondo, `${cual}: no lleva el fondo de aviso`).toBe(fondo);
+    expect(s.filete, `${cual}: conserva el filete de la izquierda`).toBe("1px");
+    expect(s.radio).toBe("4px");
+    expect(s.icono.que, `${cual}: la barra no lleva su icono`).toContain("⚠");
+    expect(s.icono.color).toBe(await variable(page, "--aviso"));
+    expect(s.icono.izq, `${cual}: el icono no está a 16 del canto`).toBe("16px");
+    expect(s.titulo.peso, `${cual}: el título no va en seminegra`).toBe("600");
+    expect(s.titulo.color).toBe(tinta);
+    // Del título a lo de debajo, los 4 de una `InfoBar`: **igual en la banda que en
+    // Ajustes**, donde la regla de los rótulos le devolvía 8 de margen.
+    expect(s.trasElTitulo, `${cual}: el título va más suelto de lo que toca`).toBeLessThanOrEqual(5);
+    // **Un solo icono**: el de la frase diría lo mismo dos veces.
+    if (s.frase) {
+      expect(s.frase.color, `${cual}: la frase sigue escrita en ámbar`).toBe(tinta);
+      expect(s.frase.suIcono, `${cual}: hay dos iconos, el de la barra y el de la frase`).toBe("none");
+    }
+    // **Con su relleno**, que es lo que no tenía: el título tocaba el borde de arriba
+    // y los botones el de abajo.
+    expect(s.aireArriba, `${cual}: el título toca el borde de arriba`).toBeGreaterThanOrEqual(12);
+    expect(s.aireAbajo, `${cual}: los botones tocan el borde de abajo`).toBeGreaterThanOrEqual(12);
+    return s;
+  };
+
+  const banda = page.locator(".espera");
+  const tarjetas = banda.locator(".grupo.peligro");
+  await expect(tarjetas).toHaveCount(3);
+  const columna = page.locator(".contenido .panel.herramienta:visible");
+  for (const anchoDeVentana of [980, 760]) {
+    await page.setViewportSize({ width: anchoDeVentana, height: 1000 });
+    const medidas = [];
+    for (const [i, cual] of ["la del navegador", "la del agente", "la de la válvula"].entries()) {
+      medidas.push(await esLaBarra(tarjetas.nth(i), `${cual}, a ${anchoDeVentana}`));
+    }
+    // La de la válvula lleva una nota y no una frase de aviso: en el color medido
+    // sobre ese fondo, que es el del cuerpo.
+    expect(medidas[2].nota, "la nota de la válvula no va en el color del cuerpo").toBe(await variable(page, "--cuerpo"));
+    // **En la columna de la página**: empieza donde empieza lo de debajo.
+    const izqDeLaColumna = (await caja(columna)).izq;
+    for (const m of medidas) {
+      expect(Math.abs(m.izq - izqDeLaColumna), `a ${anchoDeVentana}: la tarjeta no cae en la columna de la página`).toBeLessThanOrEqual(1);
+    }
+    // Y se separan por su caja: ninguna toca a la siguiente.
+    for (let i = 1; i < medidas.length; i++) {
+      expect(medidas[i].arriba - medidas[i - 1].abajo, `a ${anchoDeVentana}: dos tarjetas se tocan`).toBeGreaterThanOrEqual(8);
+    }
+  }
+
+  // **La banda ya no es una banda**: una barra teñida dentro de una franja gris
+  // serían dos contenedores para una cosa.
+  const laBanda = await banda.evaluate((e) => {
+    const c = getComputedStyle(e);
+    return { fondo: c.backgroundColor, raya: c.borderBottomWidth };
+  });
+  expect(laBanda.fondo, "la banda conserva su fondo gris").toBe("rgba(0, 0, 0, 0)");
+  expect(laBanda.raya, "la banda conserva su raya").toBe("0px");
+
+  // Y la de los iconos, en Ajustes, es la misma barra.
+  await page.setViewportSize({ width: 980, height: 1000 });
+  await seccion(page, "Ajustes").click();
+  const deLosIconos = page.locator(".contenido .panel.ajustes:visible > .grupo.peligro");
+  await expect(deLosIconos).toBeVisible();
+  const s = await esLaBarra(deLosIconos, "la de los iconos");
+  expect(s.nota, "la nota de los iconos no va en el color del cuerpo").toBe(await variable(page, "--cuerpo"));
+});
+
+test("en Ajustes un aviso es una barra, y el que describe una tarjeta sigue siendo texto", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await conLaLetraDeWindows(page);
+  await conDatosDeEjemplo(page);
+  // Con biometría, para que salga la tarjeta de Touch ID con su frase en ámbar.
+  await page.route("**/api/EstadoBoveda", async (ruta) => {
+    const de = await ruta.fetch();
+    await ruta.fulfill({ json: { ...(await de.json()), existe: true, abierta: true, llaves: 2 } });
+  });
+  await page.route("**/api/EstadoDelDesbloqueo", (ruta) =>
+    ruta.fulfill({ json: { hay: true, nombre: "Touch ID", puesto: false, sugerir: false } }),
+  );
+
+  const panel = page.locator(".contenido .panel.ajustes:visible");
+  const tinta = async () => variable(page, "--tinta");
+  const esBarra = async (barra: Locator, cual: string, fondo: string, icono: string) => {
+    await expect(barra, `${cual}: no está`).toBeVisible();
+    const s = await barra.evaluate((e) => {
+      const c = getComputedStyle(e);
+      const g = getComputedStyle(e, "::before");
+      return { fondo: c.backgroundColor, color: c.color, radio: c.borderRadius, borde: c.borderTopWidth, glifo: g.color, glifoIzq: g.left };
+    });
+    expect(s.fondo, `${cual} sigue siendo una línea de texto`).toBe(await variable(page, fondo));
+    expect(s.color, `${cual} escribe el mensaje en el color del estado`).toBe(await tinta());
+    expect(s.glifo, `el icono de ${cual} no lleva el color de su estado`).toBe(await variable(page, icono));
+    expect(s.glifoIzq, `el icono de ${cual} no está a 16 del canto`).toBe("16px");
+    expect(s.radio).toBe("4px");
+    expect(s.borde).toBe("1px");
+    expect(await alto(barra), `${cual} mide menos que una InfoBar`).toBeGreaterThanOrEqual(48);
+    // **Y no se monta sobre lo de al lado**, que es lo que le pasa a una caja puesta
+    // donde antes había una línea: se mide contra el hermano de arriba y el de abajo.
+    const huecos = await barra.evaluate((e) => {
+      const yo = e.getBoundingClientRect();
+      const antes = e.previousElementSibling?.getBoundingClientRect();
+      const despues = e.nextElementSibling?.getBoundingClientRect();
+      return {
+        arriba: antes && antes.height ? yo.top - antes.bottom : 99,
+        abajo: despues && despues.height ? despues.top - yo.bottom : 99,
+      };
+    });
+    expect(huecos.arriba, `${cual} va pegada a lo de encima`).toBeGreaterThanOrEqual(8);
+    expect(huecos.abajo, `${cual} va pegada a lo de debajo`).toBeGreaterThanOrEqual(8);
+  };
+
+  // Agentes: el aviso suelto entre tarjetas.
+  await irAAjustes(page, "Agentes", "sistema=windows");
+  expect(await laLetraDeWindowsEstaPuesta(page), "la letra de Windows no está cargada").toBe(true);
+  const deAgentes = panel.locator("p.aviso").filter({ hasText: "acaba en la conversación de su modelo" });
+  await esBarra(deAgentes, "el aviso de los agentes", "--fondo-aviso", "--aviso");
+
+  // **Y «Conectar un programa»**, que lleva las dos cosas dentro: el programa se
+  // elige en un carril —vive en un grupo, como los otros cuatro— y su receta avisa
+  // con una barra, aunque cuelgue tres niveles por debajo del bloque.
+  await panel.locator("button", { hasText: "Cómo se hace" }).click();
+  const programas = await esUnCarril(page, panel.locator(".conectar > .segmentado"), "«Conectar un programa»");
+  expect(programas.botones).toHaveLength(4);
+  await esBarra(
+    panel.locator(".conectar p.aviso").filter({ hasText: "vuelve a guardarlo y a abrirlo" }),
+    "el aviso del paquete",
+    "--fondo-aviso",
+    "--aviso",
+  );
+
+  // Con dos de usar y tirar al lado, que son los estados que Ajustes sólo enseña
+  // después de hacer algo: lo que contesta «Buscar ahora» y un error.
+  await deAgentes.evaluate((e) => {
+    for (const [clase, texto] of [
+      ["exito", "Tienes la última versión"],
+      ["error", "No he podido preguntar"],
+    ]) {
+      const p = document.createElement("p");
+      p.className = clase;
+      p.dataset.deMentira = clase;
+      p.textContent = texto;
+      e.after(p);
+    }
+  });
+  await esBarra(panel.locator('p[data-de-mentira="exito"]'), "el éxito", "--fondo-exito", "--exito");
+  await esBarra(panel.locator('p[data-de-mentira="error"]'), "el error", "--fondo-error", "--error");
+
+  // Cuenta: los dos que no son hijos directos de ningún bloque —el de debajo del
+  // campo del servidor y el de su huella, que sólo sale con un correo puesto y sin
+  // comparar—. Son los que, hechos caja, se montaban sobre la línea de encima.
+  await page.route("**/api/VerPreferencias", async (ruta) => {
+    const de = await ruta.fetch();
+    await ruta.fulfill({
+      json: { ...(await de.json()), correoDelServidor: "servidor@ejemplo.com", huellaDelServidor: "" },
+    });
+  });
+  await irAAjustes(page, "Cuenta", "sistema=windows");
+  await esBarra(
+    panel.locator("p.aviso").filter({ hasText: "quien entre en él abre las bóvedas" }),
+    "lo que cuesta el servidor",
+    "--fondo-aviso",
+    "--aviso",
+  );
+  await esBarra(
+    panel.locator("p.aviso").filter({ hasText: "Falta comparar su huella" }),
+    "el de la huella del servidor",
+    "--fondo-aviso",
+    "--aviso",
+  );
+
+  // Bóveda: **el de Touch ID no**. Es la descripción de su tarjeta dicha en ámbar, y
+  // una barra ahí sería una caja dentro de otra.
+  await irAAjustes(page, "Bóveda", "sistema=windows");
+  const deLaTarjeta = panel.locator(".ajuste > .aviso").filter({ hasText: "Protege de quien se siente delante" });
+  await expect(deLaTarjeta).toBeVisible();
+  const s = await deLaTarjeta.evaluate((e) => {
+    const c = getComputedStyle(e);
+    return { fondo: c.backgroundColor, color: c.color, borde: c.borderTopWidth };
+  });
+  expect(s.fondo, "la descripción de una tarjeta se ha convertido en barra").toBe("rgba(0, 0, 0, 0)");
+  expect(s.color).toBe(await variable(page, "--aviso"));
+  expect(s.borde).toBe("0px");
+});
+
+test("la clave mide 320 con su medidor, y el campo grande se queda entero", async ({ page }) => {
+  await enWindows(page);
+  await aCifrar(page);
+  await page.locator("#clave-cifrar").fill("una-clave-de-pruebas-bien-larga-0123456789");
+
+  const panel = page.locator(".contenido .panel.herramienta:visible");
+  const clave = await caja(panel.locator(".campo-con-ojo"));
+  const medidor = await caja(panel.locator(".medidor"));
+  const grande = await caja(page.getByLabel("Qué quieres cifrar"));
+
+  expect(clave.ancho, "la clave no mide el ancho de un campo de Ajustes").toBe(320);
+  // El medidor es de la clave: empieza y acaba donde ella.
+  expect(medidor.ancho, "el medidor no mide lo que su campo").toBe(clave.ancho);
+  expect(medidor.izq).toBe(clave.izq);
+  // Y el campo grande no se ha encogido con ella.
+  expect(grande.ancho, "el campo grande se ha quedado en el ancho de la clave").toBeGreaterThan(clave.ancho * 1.5);
+});
+
+/**
+ * Los cinco aspectos, por su nombre. **Una prueba que afirma algo sobre cómo se ve
+ * nombra el sistema**: sin nombrarlo mide el de esta máquina, que es GNOME.
+ */
+const LOS_CINCO = [
+  ["la base", "/?sistema=base"],
+  ["macOS", "/?sistema=darwin"],
+  ["GNOME", "/?sistema=linux&escritorio=gnome"],
+  ["KDE", "/?sistema=linux&escritorio=kde"],
+  ["Windows", WINDOWS],
+] as const;
+
+test("los ficheros: la zona lleva su dibujo centrado y cada fila un aspa, y cada pieza dobla a una sola", async ({
+  page,
+}) => {
+  await enWindows(page);
+  await aCifrar(page);
+
+  const panel = page.locator(".contenido .panel.herramienta:visible");
+  await panel.locator(".grupo .segmentado").getByRole("tab", { name: "Ficheros" }).click();
+  const zona = panel.locator(".soltar");
+  await expect(zona).toBeVisible();
+
+  // El dibujo, y no el carácter que cada letra pinta a su manera.
+  const dibujo = zona.locator("> .dibujo svg");
+  await expect(dibujo).toBeVisible();
+  await expect(zona.locator("> .icono")).toBeHidden();
+  const elDibujo = await caja(dibujo);
+  const laZona = await caja(zona);
+  expect([elDibujo.ancho, elDibujo.alto], "un `<svg>` sin medidas se estira hasta llenar la fila").toEqual([28, 28]);
+  // **Centrado en su zona**: es lo que el cliente corrigió en macOS, con el carácter.
+  expect(
+    Math.abs((elDibujo.izq + elDibujo.der) / 2 - (laZona.izq + laZona.der) / 2),
+    "el dibujo no está centrado en la zona de soltar",
+  ).toBeLessThanOrEqual(1);
+  // Es el de Fluent: de relleno y con su caja, no el trazado de la casa.
+  expect(await dibujo.getAttribute("fill")).toBe("currentColor");
+
+  // **El diálogo de desarrollo devuelve lo que haya en su carpeta**, y no un número
+  // fijo: nace con dos ficheros y las pruebas que cifran le van dejando sus `.esf`.
+  // Esto decía «dos» y pasaba suelta; en la tanda entera se encontraba seis.
+  await zona.click();
+  const filas = panel.locator(".lista-ficheros li");
+  await expect(filas.nth(1), "el diálogo de desarrollo no ha devuelto al menos dos ficheros").toBeVisible();
+  const cuantas = await filas.count();
+  for (const fila of await filas.all()) {
+    expect(await alto(fila), "la fila no mide lo que una de lista (`ListViewItemMinHeight`)").toBeGreaterThanOrEqual(40);
+    await expect(fila.locator(".quitar-verbo")).toBeHidden();
+    const aspa = fila.locator(".quitar-aspa");
+    await expect(aspa).toBeVisible();
+    expect([await ancho(aspa), await alto(aspa)]).toEqual([32, 32]);
+    // A la derecha de su nombre, y dentro de su fila.
+    expect(dentroDe(await caja(aspa), await caja(fila)), "el aspa se sale de su fila").toBe(true);
+    expect((await caja(aspa)).izq).toBeGreaterThanOrEqual((await caja(fila.locator(".nombre"))).der);
+  }
+
+  // **Un dibujo solo no dice qué hace**: el nombre es el verbo, y dice de qué fichero.
+  const primero = (await filas.first().locator(".nombre").textContent())!.trim();
+  await page.getByRole("button", { name: `Quitar ${primero}`, exact: true }).click();
+  await expect(filas, "el aspa no quita su fichero").toHaveCount(cuantas - 1);
+  await expect(filas.first().locator(".nombre")).not.toHaveText(primero);
+
+  // **Y en cada aspecto se ve una de cada pareja: nunca las dos ni ninguna.** Las
+  // piezas están en el marcado de los cuatro; quien enseñe una esconde a la otra.
+  for (const [nombre, url] of LOS_CINCO) {
+    await page.goto(url);
+    await aCifrar(page);
+    const aqui = page.locator(".contenido .panel.herramienta:visible");
+    await aqui.locator(".grupo .segmentado").getByRole("tab", { name: "Ficheros" }).click();
+    await expect(aqui.locator(".soltar")).toBeVisible();
+    const seVen = async (s: string) => aqui.locator(s).first().isVisible();
+    expect(
+      [await seVen(".soltar > .icono"), await seVen(".soltar > .dibujo")].filter(Boolean).length,
+      `en ${nombre}, la zona de soltar no enseña exactamente un icono`,
+    ).toBe(1);
+    await aqui.locator(".soltar").click();
+    await expect(aqui.locator(".lista-ficheros li").first()).toBeVisible();
+    expect(
+      [await seVen(".lista-ficheros .quitar-verbo"), await seVen(".lista-ficheros .quitar-aspa")].filter(Boolean).length,
+      `en ${nombre}, una fila no enseña exactamente una forma de quitarla`,
+    ).toBe(1);
+  }
+});
+
+test("copiar va dentro del resultado, es el único «Copiar» y deja un solo botón de oro", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await enWindows(page);
+  await conUnResultado(page);
+
+  const panel = page.locator(".contenido .panel.herramienta:visible");
+  const resultado = panel.locator(".bloque-resultado > .resultado");
+  const copiar = panel.locator(".bloque-resultado > .copiar-dentro");
+  await expect(copiar).toBeVisible();
+  await expect(panel.locator(".copiar-fuera"), "siguen los dos «Copiar» a la vez").toBeHidden();
+  await expect(panel.getByRole("button", { name: "Copiar", exact: true })).toHaveCount(1);
+
+  // **Dentro de lo que copia, arriba a la derecha**, y sin pisar el texto: el
+  // relleno del campo le deja su sitio entero.
+  //
+  // **Las dos cajas se miden en la misma vuelta.** Al salir el resultado la vista se
+  // desplaza hasta él, y medidas en dos llamadas cada una cae en un punto distinto
+  // del desplazamiento: decía «no está dentro» de un botón que lo estaba.
+  const [elCampo, elBoton] = await panel.locator(".bloque-resultado").evaluate((b) =>
+    [".resultado", ".copiar-dentro"].map((s) => {
+      const r = b.querySelector(`:scope > ${s}`)!.getBoundingClientRect();
+      return { izq: r.left, der: r.right, arriba: r.top, abajo: r.bottom, ancho: r.width, alto: r.height };
+    }),
+  );
+  expect(dentroDe(elBoton, elCampo), "«Copiar» no está dentro del resultado").toBe(true);
+  expect(elBoton.izq, "«Copiar» no va a la derecha").toBeGreaterThan((elCampo.izq + elCampo.der) / 2);
+  expect(elBoton.arriba - elCampo.arriba, "«Copiar» no va arriba").toBeLessThanOrEqual(8);
+  const relleno = await resultado.evaluate((e) => parseFloat(getComputedStyle(e).paddingRight));
+  expect(relleno, "el texto del resultado pasa por debajo del botón").toBeGreaterThanOrEqual(elCampo.der - elBoton.izq);
+
+  // Lo que sale es un campo: su fondo, no la caja gris.
+  expect(await resultado.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(await variable(page, "--campo"));
+
+  // **Un solo botón de oro a la vista**: el de la acción.
+  await expect(panel.locator("button.principal:visible")).toHaveCount(1);
+
+  // Y copia de verdad, **y lo dice él, en el sitio**: la marca de «hecho» y su nombre.
+  // Sin otra barra verde: al cifrar ya hay una que dice que se copió solo, y una
+  // segunda que aparece y se va empuja lo de abajo dos veces.
+  const barras = panel.locator(".bloque-resultado > p:visible");
+  const antes = await barras.count();
+  expect(antes, "con el portapapeles funcionando, cifrar dice que ha copiado").toBeGreaterThanOrEqual(1);
+  await copiar.click();
+  await expect(panel.getByRole("button", { name: "Copiado", exact: true }), "el botón no dice que ha copiado").toBeVisible();
+  expect(await copiar.evaluate((e) => getComputedStyle(e).color), "la marca de «hecho» no va en verde").toBe(
+    await variable(page, "--exito"),
+  );
+  expect(await barras.count(), "copiar añade otra barra a las que ya había").toBe(antes);
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(((await resultado.textContent()) ?? "").trim());
+  // Y vuelve a ser «Copiar» al rato.
+  await expect(panel.getByRole("button", { name: "Copiar", exact: true })).toBeVisible({ timeout: 6000 });
+
+  // En los otros cuatro, el botón de siempre y sólo él.
+  for (const [nombre, url] of LOS_CINCO) {
+    await page.goto(url);
+    await conUnResultado(page);
+    const aqui = page.locator(".contenido .panel.herramienta:visible");
+    const elSuyo = aqui.getByRole("button", { name: "Copiar", exact: true });
+    await expect(elSuyo, `en ${nombre} no hay exactamente un «Copiar»`).toHaveCount(1);
+    // **Y donde el botón no contesta él, sigue contestando la frase**: esconderla es
+    // cosa de quien enseña el de dentro, no de todos.
+    if (url !== WINDOWS) {
+      await elSuyo.click();
+      await expect(
+        aqui.locator(".bloque-resultado p.de-copiar"),
+        `en ${nombre}, copiar no dice que ha copiado`,
+      ).toBeVisible();
+    }
+  }
 });

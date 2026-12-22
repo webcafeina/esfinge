@@ -1,0 +1,44 @@
+/* **Lo que se elige dentro del formulario no es una pestaña.**
+ *
+ * Hoy «Texto | Ficheros» y «Qué caracteres» se pintan igual que «Cifrar | Descifrar»:
+ * dos barras de pestañas, una debajo de otra, y no se sabe cuál manda. En WinUI son
+ * dos controles: la `SelectorBar` cambia de vista **la página** y el `Segmented` del
+ * Community Toolkit elige **una opción dentro del contenido** —es el que usan los
+ * Ajustes de PowerToys y Dev Home—.
+ *
+ * Leído de su fuente (`Segmented.xaml` y `SegmentedItem.xaml`): un carril con
+ * `ControlAltFillColorSecondary` y su borde de 1, radio 4, un píxel entre segmentos, y
+ * la elegida **en el color de un control, con su borde** y la misma marca de acento
+ * debajo —4 de ancho por 3 de alto, estirada a 16—. Letra de peso normal. */
+:root[data-sistema="windows"] .panel.herramienta .grupo .segmentado {
+  width: max-content;
+  max-width: 100%;
+  padding: 0;
+  gap: 1px;
+  background: var(--suave);
+  border: 1px solid var(--filete);
+  border-radius: var(--radio);
+}
+
+:root[data-sistema="windows"] .panel.herramienta .grupo .segmentado button {
+  flex: 0 0 auto;
+  height: 32px;
+  /* `ButtonItemPadding` 11. Y dos píxeles menos por arriba que por abajo: la marca
+   * vive en el relleno de abajo y el rótulo no puede tocarla. */
+  padding: 0 11px 2px;
+  border: 1px solid transparent;
+  border-radius: var(--radio);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+:root[data-sistema="windows"] .panel.herramienta .grupo .segmentado button[aria-selected="true"] {
+  background: var(--boton);
+  border-color: var(--filete);
+  font-weight: 400;
+}
+
+/* La marca va al ras del canto de abajo, como en la plantilla (`VerticalAlignment="Bottom"`). */
+:root[data-sistema="windows"] .panel.herramienta .grupo .segmentado button[aria-selected="true"]::after {
+  bottom: 0;
+}

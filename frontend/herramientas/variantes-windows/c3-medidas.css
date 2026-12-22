@@ -1,0 +1,24 @@
+/* Lo que el medidor da por fuera en estas pantallas: sólo números, cada uno con el
+ * recurso de WinUI del que sale. Nada de esto cambia dónde va una cosa. */
+
+/* `SliderHorizontalHeight` 32, con el carril de 4 en medio: los 14 de arriba y de
+ * abajo son `SliderPreContentMargin` y `SliderPostContentMargin`, y son el aire que
+ * hoy se le da con un margen puesto a mano. */
+:where(:root[data-sistema="windows"]) body input[type="range"] {
+  height: 32px;
+  margin-bottom: 0;
+}
+
+/* `SliderHorizontalThumbWidth` 18, con el núcleo de 12 (`SliderInnerThumbWidth`). */
+:root[data-sistema="windows"] input[type="range"]::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  margin-top: -7px;
+}
+
+/* **El rótulo de un campo va en peso normal.** En la plantilla del `TextBox` el
+ * `HeaderContentPresenter` lleva `FontWeight="Normal"`, y el del deslizador
+ * (`SliderHeaderThemeFontWeight`) también: en WinUI la negrita es de los títulos. */
+:root[data-sistema="windows"] .panel.herramienta label:not(.fila-ajuste):not(.interruptor) {
+  font-weight: 400;
+}

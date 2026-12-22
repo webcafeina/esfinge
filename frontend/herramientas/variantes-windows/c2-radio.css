@@ -1,0 +1,56 @@
+/* **La otra respuesta a lo mismo: botones de opción.**
+ *
+ * Es el control que WinUI da para «elige una de estas» dentro de un formulario
+ * (`RadioButtons`). Leído de `RadioButton_themeresources.xaml`: el círculo mide 20 en
+ * una fila de 32, el punto 12 —14 al pasar, 10 al pulsar— y el rótulo va a 8 del
+ * círculo, en peso normal.
+ *
+ * **El punto es de oro sobre el círculo claro, como el pulgar del deslizador**, y no
+ * un disco de acento con el punto blanco: un aro de oro sobre blanco da 1,68:1 y no se
+ * ve (ADR 0021). */
+:root[data-sistema="windows"] .panel.herramienta .grupo .segmentado {
+  width: max-content;
+  max-width: 100%;
+  padding: 0;
+  gap: 4px 20px;
+  background: none;
+  flex-wrap: wrap;
+}
+
+:root[data-sistema="windows"] .panel.herramienta .grupo .segmentado button,
+:root[data-sistema="windows"] .panel.herramienta .grupo .segmentado button[aria-selected="true"] {
+  flex: 0 0 auto;
+  position: relative;
+  height: 32px;
+  padding: 0 0 0 28px;
+  background: none;
+  border: 0;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+:root[data-sistema="windows"] .panel.herramienta .grupo .segmentado button::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  border: 1px solid var(--filete-fuerte);
+  border-radius: 50%;
+  background: var(--campo);
+}
+
+:root[data-sistema="windows"] .panel.herramienta .grupo .segmentado button[aria-selected="true"]::before {
+  background: radial-gradient(circle at center, var(--relleno) 0 6px, var(--campo) 6px);
+}
+
+:root[data-sistema="windows"] .panel.herramienta .grupo .segmentado button:hover::before {
+  border-color: var(--apagado);
+}
+
+/* La marca de la pestaña elegida no es de aquí. */
+:root[data-sistema="windows"] .panel.herramienta .grupo .segmentado button[aria-selected="true"]::after {
+  content: none;
+}

@@ -1472,6 +1472,10 @@ async function conLaBovedaAbierta(page: Page) {
  *
  * Es un carácter, así que se mide **lo que se pinta** y no su caja: la caja estaba a la
  * izquierda y el carácter se salía de ella.
+ *
+ * **Y se mide la pieza que se ve**: desde la ADR 0089 la zona lleva dos en el marcado —el
+ * carácter y un dibujo— y cada hoja enseña una. En Windows es el dibujo, y preguntarle al
+ * carácter escondido daba un desvío de 637 de una caja que mide cero.
  */
 test("en la zona de soltar, la flecha va centrada", async ({ page }) => {
   for (const sistema of ["base", "darwin", "windows", "linux", "linux&escritorio=kde"]) {
@@ -1481,12 +1485,16 @@ test("en la zona de soltar, la flecha va centrada", async ({ page }) => {
     const zona = page.locator(".soltar:visible");
     await expect(zona).toBeVisible();
     const desvio = await zona.evaluate((z) => {
+      const piezas = [...z.querySelectorAll(":scope > .icono, :scope > .dibujo")].filter((e) => e.getClientRects().length > 0);
+      // Ni dos ni ninguna: con cualquiera de las dos cosas no hay nada que medir.
+      if (piezas.length !== 1) return Number.NaN;
       const r = document.createRange();
-      r.selectNodeContents(z.querySelector(".icono")!);
+      r.selectNodeContents(piezas[0]);
       const glifo = r.getBoundingClientRect();
       const caja = z.getBoundingClientRect();
       return Math.abs((glifo.left + glifo.right) / 2 - (caja.left + caja.right) / 2);
     });
+    expect(Number.isNaN(desvio), `en ${sistema} la zona no enseña exactamente una flecha`).toBe(false);
     expect(desvio, `en ${sistema} la flecha se va del centro`).toBeLessThan(1);
   }
 });

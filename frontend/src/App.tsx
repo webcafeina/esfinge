@@ -2201,7 +2201,9 @@ function Ajustes({
   }
 
   return (
-    <div className="panel">
+    // `ajustes` nombra la pantalla para las hojas: lo que aquí va suelto entre tarjetas
+    // —un aviso, un error— no se viste igual en todas las pantallas (ADR 0089).
+    <div className="panel ajustes">
       {/* **Lo que espera respuesta no vive en ninguna pestaña — ni en esta pantalla.**
 
           Esto decía que un navegador pidiendo permiso, un agente pidiendo una

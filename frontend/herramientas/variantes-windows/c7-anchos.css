@@ -1,0 +1,11 @@
+/* **Cada control mide lo que pide su contenido.**
+ *
+ * Hoy la clave y su medidor miden los 630 de la tarjeta: un campo de setenta
+ * caracteres para veinte. Es lo que macOS corrigió en su Tanda C, y aquí con la medida
+ * de Windows: 320, que es el ancho de un campo en los Ajustes de Windows 11. El campo
+ * grande se queda entero a propósito —ahí sí entra una línea `ESF1` de doscientos
+ * caracteres—, y el deslizador también, que cuanto más largo más fino se apunta. */
+:root[data-sistema="windows"] .panel.herramienta .campo-con-ojo,
+:root[data-sistema="windows"] .panel.herramienta .mitad .medidor {
+  max-width: 320px;
+}

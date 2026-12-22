@@ -133,6 +133,16 @@ func Oscurecer(c RGB, factor float64) RGB {
 	return RGB{escalar(c.R, factor), escalar(c.G, factor), escalar(c.B, factor)}
 }
 
+// Mezclar da el color que queda al poner `encima` sobre `base` con esa opacidad:
+// cero es la base y uno es lo de encima. Es la cuenta de un color translúcido,
+// hecha aquí para que el resultado sea un color entero y se pueda medir.
+func Mezclar(base, encima RGB, cuanto float64) RGB {
+	canal := func(b, e uint8) uint8 {
+		return uint8(math.Round(float64(b)*(1-cuanto) + float64(e)*cuanto))
+	}
+	return RGB{canal(base.R, encima.R), canal(base.G, encima.G), canal(base.B, encima.B)}
+}
+
 func escalar(v uint8, f float64) uint8 {
 	return uint8(math.Round(float64(v) * f))
 }

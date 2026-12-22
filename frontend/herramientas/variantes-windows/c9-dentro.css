@@ -1,0 +1,51 @@
+/* **La tarjeta se queda tarjeta, y el aviso de dentro es una barra.**
+ *
+ * La tarjeta pierde el filete ámbar y pasa a ser una tarjeta como las demás; lo que
+ * avisa es el mensaje, vestido igual que el resto de los avisos de Windows (ADR 0089).
+ * Es una caja dentro de otra, que es por lo que la descripción de una tarjeta de
+ * ajuste se dejó como texto: aquí se enseña para verlo.
+ *
+ * La banda de arriba, sin fondo y en la columna de la página, como en la otra: una
+ * tarjeta blanca ya se separa sola del fondo. */
+:root[data-sistema="windows"] .espera {
+  background: none;
+  border-bottom: 0;
+  padding: 0 36px var(--espacio-4);
+  gap: var(--espacio-2);
+}
+
+:root[data-sistema="windows"] :is(.espera, .panel) .grupo.peligro {
+  background: var(--tarjeta);
+  border: 1px solid var(--filete);
+  border-radius: var(--radio);
+  padding: var(--espacio-4);
+  gap: var(--espacio-3);
+}
+
+:root[data-sistema="windows"] .grupo.peligro > label {
+  margin: 0;
+}
+
+:root[data-sistema="windows"] .grupo.peligro > p.aviso {
+  position: relative;
+  box-sizing: border-box;
+  min-height: 48px;
+  padding: 13px 16px 13px 46px;
+  text-indent: 0;
+  line-height: 20px;
+  background: var(--fondo-aviso);
+  border: 1px solid var(--filete);
+  border-radius: var(--radio);
+  color: var(--tinta);
+}
+
+:root[data-sistema="windows"] .grupo.peligro > p.aviso::before {
+  position: absolute;
+  left: 16px;
+  top: 13px;
+  width: 16px;
+  font-size: 16px;
+  line-height: 20px;
+  text-align: center;
+  color: var(--aviso);
+}

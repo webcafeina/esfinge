@@ -1,0 +1,27 @@
+/* **Como hoy, con el mensaje en el color del texto.**
+ *
+ * El cambio más pequeño: la tarjeta conserva su filete ámbar a la izquierda y la
+ * banda gris de arriba, y el mensaje deja de ir escrito en ámbar —se queda en ámbar
+ * sólo su icono—, que es la regla de las barras nuevas: el color del estado es del
+ * icono, no de la frase.
+ *
+ * **Y lo que hoy está sin armar, armado**: en la banda la tarjeta no tiene relleno
+ * vertical —el título toca el borde de arriba y los botones el de abajo— y la banda
+ * no cae en la columna de la página. Eso no es una opción, es un arreglo, y va en
+ * las tres. */
+:root[data-sistema="windows"] .espera {
+  padding: var(--espacio-4) 36px;
+}
+
+:root[data-sistema="windows"] .espera .grupo.peligro {
+  padding: var(--espacio-4);
+  background: var(--tarjeta);
+}
+
+:root[data-sistema="windows"] .grupo.peligro > p.aviso {
+  color: var(--tinta);
+}
+
+:root[data-sistema="windows"] .grupo.peligro > p.aviso::before {
+  color: var(--aviso);
+}

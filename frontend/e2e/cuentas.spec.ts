@@ -714,6 +714,11 @@ test("el servidor de un proyecto: la huella, el acceso y que además escriba", a
     timeout: 20_000,
   });
   await expect(elPrimero).not.toBeChecked();
+  // **Sin el acceso dado no se habla de aceptar nada**: no hay nada en el buzón.
+  await expect(
+    bloque.getByText("esfinge boveda servidor recibir", { exact: false }),
+    "habla de aceptar la bóveda en el servidor antes de haberla marcado",
+  ).toHaveCount(0);
   await expect(
     bloque.getByText("su huella sin comparar", { exact: false }),
     "sigue diciendo que falta comparar la huella después de comparada",
@@ -731,6 +736,18 @@ test("el servidor de un proyecto: la huella, el acceso y que además escriba", a
   await elPrimero.click();
   await expect(elPrimero).toBeChecked({ timeout: 30_000 });
   await expect(bloque.getByText("quien entre en él abre esto", { exact: false })).toBeVisible();
+  // **Y dice el paso que falta, que no ocurre aquí** (2026-12-21): el acceso se queda en
+  // el buzón del servidor hasta que allí se lanza `recibir`. Sin esa frase, quien marca
+  // el interruptor y mira el servidor cree que no ha funcionado — le pasó al cliente.
+  // Se busca **la orden entera**, que es lo que se va a pegar en una terminal.
+  const elPaso = bloque.getByText("esfinge boveda servidor recibir", { exact: true });
+  await expect(elPaso, "con el acceso dado no dice que el servidor tiene que aceptarlo").toBeVisible();
+  // Y se puede seleccionar: toda la ventana lleva `user-select: none`, y una orden que
+  // no se puede copiar hay que teclearla mirando.
+  expect(
+    await elPaso.evaluate((e) => getComputedStyle(e).userSelect),
+    "la orden no se puede seleccionar para copiarla",
+  ).toEqual("text");
 
   // Los titulares tal y como quedan al dar el acceso. **El identificador de éste es lo
   // que después dice si el permiso se cambió en el sitio o quitando y volviendo a dar.**

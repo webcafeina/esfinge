@@ -56,8 +56,14 @@ const RONDA = Number(process.env.GALERIA_RONDA ?? 1);
 // retrataba **también en las rondas que no las tocan**, y una ronda de otra tanda no
 // tenía forma de pedir las suyas. Es la regla de la casa, la que aquí ya ha costado
 // ocho veces: un sitio del que los demás preguntan.
+//
+// **Y `GALERIA_ESCENAS` las pide a mano**, separadas por comas, sin tocar el catálogo:
+// es para mirar qué le ha hecho un cambio a las pantallas de *otra* tanda —un peso de
+// letra que vale para todos los formularios se escribe en una y se ve en cuatro—. La
+// galería no monta con eso; es para mirar las capturas del «hoy».
 const ESCENAS = new Set(
-  (RONDAS[RONDA]?.pantallas ?? RESERVA.pantallas).map(([id]: [string, string, string]) => id),
+  process.env.GALERIA_ESCENAS?.split(",") ??
+    (RONDAS[RONDA]?.pantallas ?? RESERVA.pantallas).map(([id]: [string, string, string]) => id),
 );
 
 // **Una candidata puede ser la suma de otras** (`juntas` en el catálogo): es la lección
@@ -354,6 +360,58 @@ test.describe("Variantes", () => {
       await page.goto(raiz());
       await pasarLaBienvenida(page);
 
+      // **Las tarjetas que piden algo** (`.grupo.peligro`): la de un agente, la de un
+      // navegador, el permiso que no caduca y la de los iconos. A la ventana se le
+      // contesta lo justo para que salgan; la bóveda de debajo es la de verdad.
+      const dePeligro = ["pe-agente", "pe-varias", "pe-iconos"].filter((id) => ESCENAS.has(id));
+      if (dePeligro.length) {
+        await abrirLaBoveda(page);
+        await dentro.getByText(/en total/).first().waitFor({ timeout: 20_000 });
+        const cambia = (metodo: string, mas: Record<string, unknown>) =>
+          page.route(`**/api/${metodo}`, async (r) => {
+            const de = await r.fetch();
+            await r.fulfill({ json: { ...((await de.json()) as object), ...mas } });
+          });
+        const agente = {
+          encendido: true,
+          escuchando: true,
+          siempre: false,
+          valvula: { abierta: false, quedan: 0, usadas: 0, tope: 20 },
+        };
+        const pide = (que: string, titulo: string) => ({
+          quien: "Claude Code", que, id: "1", titulo, cuando: new Date().toISOString(), boveda: "Personal", ref: "r1", porValvula: que !== "codigo",
+        });
+        for (const id of dePeligro) {
+          await page.unrouteAll({ behavior: "ignoreErrors" });
+          if (id === "pe-agente") {
+            await cambia("EstadoDelAgente", { ...agente, quiere: pide("copiar-secreto", "GitHub") });
+            await page.goto(raiz());
+            await page.locator(".espera .grupo.peligro").first().waitFor({ timeout: 20_000 });
+            await dentro.getByText(/en total/).first().waitFor({ timeout: 20_000 });
+          } else if (id === "pe-varias") {
+            await cambia("EstadoDelNavegador", { encendido: true, escuchando: true, pide: "Google Chrome" });
+            await cambia("EstadoDelAgente", {
+              ...agente,
+              siempre: true,
+              siempreQuien: "Claude Desktop",
+              quiere: pide("codigo", "Cloudflare"),
+            });
+            await page.goto(raiz());
+            await page.locator(".lateral").getByRole("button", { name: "Cifrar o descifrar", exact: true }).click();
+            await page.locator(".espera .grupo.peligro").nth(2).waitFor({ timeout: 20_000 });
+          } else {
+            await cambia("VerPreferencias", { descargarIconos: true, iconosAvisados: false });
+            await page.goto(raiz());
+            await page.locator(".lateral").getByRole("button", { name: "Ajustes", exact: true }).click();
+            await dentro.locator(".panel:visible .grupo.peligro").first().waitFor({ timeout: 20_000 });
+          }
+          await page.mouse.move(1, 1);
+          await aplicar();
+          await foto(id);
+        }
+        return queHayaHechoAlgo();
+      }
+
       // La Tanda F: las puertas, el historial y la banda, con Go contestado de mentira. Van
       // a la ventana de verdad, que es lo que se discute: qué cabe y dónde cae.
       const dePuertas = ESCENAS_DE_PUERTAS.filter((id) => ESCENAS.has(id));
@@ -568,6 +626,13 @@ test.describe("Variantes", () => {
       // pone en su lugar pulsa este mismo botón, así que el camino es el suyo.
       if (await volver.count()) await volver.first().evaluate((e) => (e as HTMLElement).click());
       await boton("Nueva").click();
+      // **Una entrada nueva, antes de elegir su clase**: es la única pantalla del
+      // editor que lleva «Qué es», el selector de la clase, que sólo sale al crear.
+      if (ESCENAS.has("nueva")) {
+        await page.locator("#boveda-titulo").waitFor({ timeout: 20_000 });
+        await aplicar();
+        await foto("nueva");
+      }
       const personal = dentro.getByRole("tab", { name: "Dato personal", exact: true });
       if (await personal.count()) {
         await personal.first().click();
@@ -636,7 +701,8 @@ test.describe("Variantes", () => {
       // Cifrar, descifrar y generar. **Sólo si la ronda las pide**: montarlas en una
       // ronda de la bóveda serían tres navegaciones y un cifrado de verdad por cada
       // candidata y cada tema, para columnas que nadie va a mirar.
-      if (ESCENAS.has("cifrar") || ESCENAS.has("descifrar-error") || ESCENAS.has("generar")) {
+      const DE_CIFRAR = ["cifrar", "resultado", "soltar", "ficheros", "descifrar-error", "generar"];
+      if (DE_CIFRAR.some((id) => ESCENAS.has(id))) {
         const lateral = page.locator(".lateral");
         const clave = () => page.locator("input[type=password]:visible");
 
@@ -663,6 +729,25 @@ test.describe("Variantes", () => {
           const salida = (await page.locator(".resultado").first().innerText()) ?? "";
           linea = /ESF1\.[A-Za-z0-9+/=._-]+/.exec(salida)?.[0] ?? "";
           expect(linea, "no se ha podido recoger la línea ESF1 del resultado").not.toBe("");
+        }
+
+        // **Los ficheros, vacíos y con una tanda.** La zona de soltar es media
+        // pantalla y hasta la Tanda C de Windows no la retrataba ninguna ronda: ahí
+        // vio el cliente, en macOS, la flecha descentrada. El clic en la zona abre el
+        // diálogo del sistema, que en desarrollo contesta con ficheros de ejemplo.
+        if (ESCENAS.has("soltar") || ESCENAS.has("ficheros")) {
+          const panel = page.locator(".contenido .panel:visible");
+          await panel.getByRole("tab", { name: "Ficheros", exact: true }).click();
+          await page.locator(".soltar:visible").waitFor();
+          await aplicar();
+          if (ESCENAS.has("soltar")) await foto("soltar");
+          if (ESCENAS.has("ficheros")) {
+            await page.locator(".soltar:visible").click();
+            await page.waitForTimeout(700);
+            await aplicar();
+            await foto("ficheros");
+          }
+          await panel.getByRole("tab", { name: "Texto", exact: true }).click();
         }
 
         // **Tolerante, y eso no es relajar nada**: la candidata que junta cifrar y
@@ -692,6 +777,7 @@ test.describe("Variantes", () => {
 
         if (ESCENAS.has("generar")) {
           await lateral.getByRole("button", { name: "Generar", exact: true }).click();
+          await page.waitForSelector(".contenido .panel:visible .resultado", { timeout: 20_000 });
           await page.waitForTimeout(300);
           await aplicar();
           await foto("generar");

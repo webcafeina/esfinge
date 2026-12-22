@@ -49,6 +49,23 @@ func parejasDe(t Tema) []pareja {
 		{t.Aviso, t.Tarjeta, AANormal, "aviso dentro de un panel"},
 		{t.Error, t.Tarjeta, AANormal, "error dentro de un panel"},
 
+		// Y cuando el estado es una barra con su fondo (ADR 0089). **El mensaje va en
+		// la tinta del tema**, que es lo que tiene que leerse, y el color del estado se
+		// queda en el icono. Se le pide el suelo del texto igualmente: el icono es un
+		// carácter, y así el día que alguien escriba una palabra en ese color sobre su
+		// barra la pareja ya está medida.
+		{t.Tinta, t.FondoExito, AANormal, "el mensaje de una barra de éxito"},
+		{t.Tinta, t.FondoAviso, AANormal, "el mensaje de una barra de aviso"},
+		{t.Cuerpo, t.FondoAviso, AANormal, "lo secundario dentro de la tarjeta que pide algo"},
+		{t.Tinta, t.FondoError, AANormal, "el mensaje de una barra de error"},
+		{t.Exito, t.FondoExito, AANormal, "el icono de una barra de éxito"},
+		{t.Aviso, t.FondoAviso, AANormal, "el icono de una barra de aviso"},
+		{t.Error, t.FondoError, AANormal, "el icono de una barra de error"},
+
+		// La marca de «hecho» que enseña un botón de dibujo dentro de un campo, un
+		// momento después de copiar (ADR 0089). Es un indicador y no texto.
+		{t.Exito, t.Campo, AAGrande, "la marca de «copiado», dentro de un campo"},
+
 		// Y en la banda de lo que pide un agente, que vive sobre la superficie suave
 		// y no sobre una tarjeta (2026-10-13). Son dos parejas que antes no existían:
 		// esos textos estaban dentro de Ajustes, sobre `Tarjeta`, y al sacarlos de ahí

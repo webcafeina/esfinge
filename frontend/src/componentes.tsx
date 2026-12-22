@@ -605,6 +605,21 @@ export function Icono({ nombre }: { nombre: string }) {
         <circle cx="5" cy="5.2" r="0.6" />
       </>
     ),
+    // Un aspa: quitar una cosa de una lista. Corta a propósito —no llega a los
+    // cantos de la caja— para que al lado de un nombre se lea como un botón pequeño
+    // y no como una tachadura.
+    quitar: (
+      <>
+        <path d="M5 5l8 8M13 5l-8 8" />
+      </>
+    ),
+    // Una marca de «hecho»: lo que un botón de dibujo enseña un momento después de
+    // hacer lo suyo, en el sitio donde se pulsó.
+    hecho: (
+      <>
+        <path d="M4 9.6l3.3 3.3L14 5.6" />
+      </>
+    ),
     // Un servidor: dos bandejas apiladas, cada una con su piloto. Es la forma con la
     // que se dibuja una máquina sin pantalla desde siempre.
     //
@@ -1023,6 +1038,14 @@ export function ZonaFicheros({
         <p className="icono" aria-hidden="true">
           ⇱
         </p>
+        {/* **El mismo sitio, con un dibujo** (ADR 0089). El carácter de arriba lo
+            dibuja cada letra a su manera; esto es el icono de «lo que llega de
+            fuera» del juego de cada sistema. Va en el marcado de los cuatro y
+            **lo enseña sólo quien lo haya elegido** —hoy Windows—: la base lo
+            esconde, y la hoja que lo enseñe esconde el carácter. */}
+        <p className="dibujo" aria-hidden="true">
+          <Icono nombre="descargar" />
+        </p>
         <p>{texto}</p>
         {/* Sin «justifyContent»: las notas dejaron de ser contenedores flexibles
             y aquí lo que centra es el «text-align» de la zona de soltar. */}
@@ -1038,8 +1061,20 @@ export function ZonaFicheros({
               <span className="nombre" title={f}>
                 {nombreDe(f)}
               </span>
-              <button className="discreto" onClick={() => alQuitar(f)}>
+              <button className="discreto quitar-verbo" onClick={() => alQuitar(f)}>
                 Quitar
+              </button>
+              {/* Lo mismo, con un aspa (ADR 0089): son dos botones del mismo marcado
+                  y el CSS enseña uno, como los dos de plegar la barra lateral. El
+                  nombre sigue siendo el verbo —un dibujo solo no dice qué hace— y
+                  dice **de qué fichero**, que en una lista hay varios. */}
+              <button
+                className="accion-dato quitar-aspa"
+                aria-label={`Quitar ${nombreDe(f)}`}
+                title="Quitar"
+                onClick={() => alQuitar(f)}
+              >
+                <Icono nombre="quitar" />
               </button>
             </li>
           ))}
@@ -1098,12 +1133,31 @@ export function PanelResultado({
   return (
     <div className="bloque-resultado" ref={caja}>
       <div className="resultado seleccionable">{texto}</div>
+      {/* **Copiar, dentro de lo que se copia** (ADR 0089): el mismo botón de dibujo
+          que lleva cada dato de la ficha de la bóveda. Va **justo detrás del
+          resultado y sin envoltorio** —lo coloca el CSS sobre su esquina—, para no
+          mover el marcado que los otros tres sistemas ya tienen vestido. La base lo
+          esconde; quien lo enseñe esconde el «Copiar» de abajo, que hace lo mismo. */}
+      {/* **Y contesta en el sitio**: un momento con la marca de «hecho» y el nombre
+          cambiado, que es lo que hace un botón de copiar en Windows. Por eso quien
+          enseñe este botón puede esconder la frase de abajo (`de-copiar`), que dice lo
+          mismo: al cifrar ya hay otra que lo dice —se copia solo—, y como barras eran
+          dos verdes seguidas, una de ellas apareciendo y yéndose con un salto. */}
+      <button
+        className="accion-dato copiar-dentro"
+        aria-label={copiado ? "Copiado" : "Copiar"}
+        title="Copiar"
+        data-hecho={copiado ? "si" : undefined}
+        onClick={copiar}
+      >
+        {copiado ? <Icono nombre="hecho" /> : <GlifoDeCopiar />}
+      </button>
       {exito && <p className="exito">{exito}</p>}
-      {copiado && <p className="exito">Copiado al portapapeles</p>}
+      {copiado && <p className="exito de-copiar">Copiado al portapapeles</p>}
       {aviso && <p className="aviso">{aviso}</p>}
       {error && <p className="error">{error}</p>}
       <div className="botones">
-        <button className="principal" onClick={copiar}>
+        <button className="principal copiar-fuera" onClick={copiar}>
           Copiar
         </button>
         <button onClick={guardar}>Guardar como…</button>

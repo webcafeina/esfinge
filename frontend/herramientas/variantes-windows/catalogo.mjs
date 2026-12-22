@@ -312,6 +312,218 @@ export const VARIANTES = [
       estrecha: "Con la ventana estrecha, lo mismo.",
     },
   },
+  // ------------------------------------------------------------------ Tanda C
+  //
+  // «Cifrar o descifrar» y «Generar». El marcado ya es el de la Tanda C de macOS
+  // (ADR 0081) —una sección, el conmutador, el error pegado al campo—, y aquí sale
+  // **sin vestir**: lo que se decide es cómo lo pinta Windows.
+  {
+    id: "c1-tarjeta",
+    ronda: 3,
+    titulo: "La tarjeta contiene la pantalla",
+    pregunta: "¿El aviso y el botón de la acción, dentro de la tarjeta?",
+    porque:
+      "Hoy la tarjeta lleva los campos, y el aviso, el botón y lo que sale quedan sueltos debajo. " +
+      "Aquí la tarjeta es la pantalla entera, con el botón en su pie y a la derecha, que es donde " +
+      "WinUI pone lo que se pulsa de una tarjeta. Es lo que elegiste en macOS. **El conmutador " +
+      "«Cifrar | Descifrar» se queda fuera y arriba**: en Windows una `SelectorBar` es de la página.",
+    pega: "El botón de la acción cambia de lado: hoy está abajo a la izquierda.",
+    mirar: {
+      cifrar: "La frase, los campos, el aviso y el botón, en una sola tarjeta.",
+      resultado: "Lo que sale queda dentro, debajo del botón.",
+      "descifrar-error": "El botón, a la derecha y sobre su filete.",
+      generar: "La misma tarjeta, con el resultado dentro.",
+    },
+  },
+  {
+    id: "c2-segmentado",
+    ronda: 3,
+    titulo: "Las opciones, en un carril",
+    pregunta: "¿Cómo se distingue lo que cambia de pantalla de lo que se elige dentro?",
+    porque:
+      "Hoy «Texto | Ficheros» y «Qué caracteres» se pintan igual que «Cifrar | Descifrar»: dos barras " +
+      "de pestañas, una debajo de otra. En Windows son dos controles: las pestañas cambian la página, " +
+      "y dentro del contenido se elige con un `Segmented` —un carril gris con la elegida en blanco, " +
+      "el de los Ajustes de PowerToys—. Medidas leídas de su fuente.",
+    pega: "Es un tercer aspecto del mismo control en Windows: pestañas, clases de la bóveda y éste.",
+    mirar: {
+      cifrar: "«Texto | Ficheros», debajo de «Cifrar | Descifrar»: ya no son lo mismo.",
+      soltar: "Con «Ficheros» elegida.",
+      generar: "«Qué caracteres», con los tres en su carril.",
+    },
+  },
+  {
+    id: "c2-radio",
+    ronda: 3,
+    titulo: "Las opciones, con botones de opción",
+    pregunta: "¿O con el control de formulario de toda la vida?",
+    porque:
+      "La otra respuesta a lo mismo: `RadioButtons`, que es lo que WinUI da para «elige una de " +
+      "éstas». El círculo de 20 con su punto de 12, en oro sobre claro como el pulgar del deslizador.",
+    pega:
+      "«Texto | Ficheros» no elige un valor: cambia lo que hay debajo, y un botón de opción no suele " +
+      "hacer eso. En «Qué caracteres» encaja mejor.",
+    mirar: {
+      cifrar: "«Texto» y «Ficheros», cada uno con su círculo.",
+      generar: "«Qué caracteres»: es donde más se parece a un formulario de Windows.",
+    },
+  },
+  {
+    id: "c3-medidas",
+    ronda: 3,
+    titulo: "Las medidas de WinUI",
+    pregunta: "¿Las medidas de WinUI que faltan en estas pantallas?",
+    porque:
+      "Lo que el medidor da por fuera: el deslizador a 32 de alto con el pulgar de 18 —hoy 20 y 20—, " +
+      "y **los rótulos de los campos en peso normal**, que es como los lleva un `TextBox`: en WinUI " +
+      "la negrita es de los títulos.",
+    pega: "Los rótulos sin negrita valen para todos los formularios de Windows, también la bóveda.",
+    mirar: {
+      cifrar: "«Qué quieres cifrar» y «Clave», sin negrita.",
+      generar: "El deslizador, con más aire, y «Qué caracteres» y «Longitud» sin negrita.",
+    },
+  },
+  {
+    id: "c4-avisos",
+    ronda: 3,
+    titulo: "Los avisos, en su barra",
+    pregunta: "¿Un aviso es una línea de color o una barra?",
+    porque:
+      "Hoy el aviso es texto ámbar suelto. En WinUI es un `InfoBar`: fondo teñido, borde, 48 de alto, " +
+      "el icono a la izquierda y **el mensaje en el color del texto**, que se lee mejor que el ámbar. " +
+      "El error pegado al campo se queda como está: eso es validación, no un aviso.",
+    pega: "Pesa más en la pantalla. Y Ajustes tiene los mismos avisos: allí se decide en su tanda.",
+    mirar: {
+      cifrar: "«Si pierdes la clave…», debajo de la tarjeta.",
+      resultado: "El aviso y «Copiado al portapapeles», cada uno en su barra.",
+      "descifrar-error": "El error de la clave sigue siendo texto rojo bajo su campo.",
+    },
+  },
+  {
+    id: "c5-ficheros",
+    ronda: 3,
+    titulo: "Los ficheros",
+    pregunta: "¿La zona con un dibujo, y un aspa para quitar cada fichero?",
+    porque:
+      "La zona de soltar lleva hoy un carácter de flecha que cada letra dibuja a su manera; aquí es un " +
+      "dibujo. Y cada fichero es una fila de lista de WinUI, de 40, con **un aspa** en vez de la " +
+      "palabra «Quitar» subrayada.",
+    pega: "Son dos dibujos nuevos en el marcado, en los cuatro sistemas.",
+    mirar: {
+      soltar: "El dibujo de la zona, centrado.",
+      ficheros: "Las filas y el aspa de cada una.",
+    },
+  },
+  {
+    id: "c6-resultado",
+    ronda: 3,
+    titulo: "Copiar, dentro del resultado",
+    pregunta: "¿«Copiar» como dibujo dentro del campo, igual que el ojo de la clave?",
+    porque:
+      "Hoy el resultado es una caja gris con «Copiar» en oro debajo, así que al cifrar hay dos botones " +
+      "de oro a la vista. Aquí lo que sale es un campo de sólo lectura y copiar va dentro, a la " +
+      "derecha, con su dibujo —lo que pediste para la ficha de la bóveda—.",
+    pega:
+      "«Copiar» deja de ser el botón que más se ve, y es lo que casi siempre se hace con el " +
+      "resultado. Al cifrar ya se copia solo; al generar, no.",
+    mirar: {
+      resultado: "El dibujo de copiar, arriba a la derecha del campo. Un solo botón de oro.",
+      generar: "La contraseña en su campo, y los otros tres botones debajo.",
+    },
+  },
+  {
+    id: "c7-anchos",
+    ronda: 3,
+    titulo: "Cada campo, lo que pide",
+    pregunta: "¿La clave a 320, en vez de a todo lo ancho?",
+    porque:
+      "Hoy la clave y su medidor miden los 630 de la tarjeta. Una clave son veinte caracteres: a 320 " +
+      "—el ancho de un campo en los Ajustes de Windows 11— se lee como lo que es. Lo elegiste en macOS. " +
+      "El campo grande y el deslizador se quedan enteros.",
+    pega: "Ninguna que yo vea.",
+    mirar: {
+      cifrar: "La clave y su medidor, más cortos que el campo de arriba.",
+      "descifrar-error": "El error sigue a todo lo ancho, debajo de la clave.",
+    },
+  },
+  {
+    id: "c8-entera",
+    ronda: 3,
+    juntas: ["c1-tarjeta", "c2-segmentado", "c3-medidas", "c4-avisos", "c5-ficheros", "c6-resultado", "c7-anchos"],
+    titulo: "Entera · todo junto",
+    pregunta: "¿Cómo quedan las siete a la vez?",
+    porque:
+      "La tarjeta con todo dentro, las opciones en su carril, las medidas de WinUI, los avisos en su " +
+      "barra, los ficheros con sus dibujos, copiar dentro del campo y la clave a 320. Sueltas no se ve " +
+      "cómo queda la pantalla.",
+    pega: "Las de cada pieza.",
+    mirar: {
+      cifrar: "La pantalla entera.",
+      resultado: "Después de cifrar.",
+      soltar: "Los ficheros, sin ninguno.",
+      ficheros: "Con una tanda.",
+      "descifrar-error": "El error.",
+      generar: "Generar.",
+    },
+  },
+  // ------------------------------------------------ Tanda C · la tarjeta que pide algo
+  //
+  // **Estas tres sí se excluyen**: contestan a la misma pregunta. Salió al medir, con
+  // los avisos ya en su barra (ADR 0089): la tarjeta `.peligro` —aprobar a un agente,
+  // un navegador que pide permiso, los iconos— era el único aviso que seguía con el
+  // aspecto de antes.
+  {
+    id: "c9-barra",
+    ronda: 4,
+    titulo: "La tarjeta entera, como una barra",
+    pregunta: "¿La tarjeta que pide algo se viste como los demás avisos?",
+    porque:
+      "Es lo que en WinUI es una `InfoBar` con título, mensaje y su botón debajo: **fondo teñido de " +
+      "aviso, un solo icono arriba a la izquierda y el mensaje en el color del texto**. Deja un solo " +
+      "aspecto de aviso en Windows, y se ve de lejos que esa tarjeta no es un ajuste más.",
+    pega:
+      "Es la tarjeta más mirada del producto y cambia de cara. Sobre el fondo crema **el botón de oro " +
+      "se distingue menos** (1,53 contra 1,68 sobre blanco; lo que lo separa es su borde), y hay dos " +
+      "parejas de texto nuevas que medir en Go: salen a 9,87 y 9,37, de sobra.",
+    mirar: {
+      "pe-agente": "La pregunta de un agente, sobre la bóveda: un icono, el título en seminegra y el mensaje en negro.",
+      "pe-varias": "Tres a la vez: se separan por su caja, no por un filete.",
+      "pe-iconos": "En Ajustes, encima de las pestañas.",
+    },
+  },
+  {
+    id: "c9-dentro",
+    ronda: 4,
+    titulo: "Tarjeta normal, con la barra dentro",
+    pregunta: "¿O la tarjeta se queda blanca y lo que avisa es el mensaje?",
+    porque:
+      "La tarjeta pierde el filete y pasa a ser una tarjeta como las demás; el mensaje de dentro va en " +
+      "su barra, **idéntica a las de Ajustes y Cifrar**. El botón de oro sigue sobre blanco.",
+    pega:
+      "Es una caja dentro de otra, que es por lo que la frase de Touch ID se quedó como texto. Y sin " +
+      "el filete, la tarjeta que pide permiso se parece más a una tarjeta cualquiera.",
+    mirar: {
+      "pe-agente": "La barra crema dentro de la tarjeta blanca.",
+      "pe-varias": "La de la válvula no lleva aviso, así que se queda en una tarjeta lisa.",
+      "pe-iconos": "La barra entre el título y la nota.",
+    },
+  },
+  {
+    id: "c9-tinta",
+    ronda: 4,
+    titulo: "Como hoy, con el mensaje en negro",
+    pregunta: "¿O sólo se cambia el color de la frase?",
+    porque:
+      "El cambio más pequeño: la tarjeta conserva su filete ámbar, y el mensaje deja de ir escrito en " +
+      "ámbar —se queda en ámbar su icono—. Es la regla de las barras nuevas, **el color del estado es " +
+      "del icono y no de la frase**, sin tocar la forma.",
+    pega: "Siguen siendo dos formas de avisar en Windows: la barra con fondo y la tarjeta con filete.",
+    mirar: {
+      "pe-agente": "La frase se lee mejor en negro; el filete y el icono siguen diciendo «aviso».",
+      "pe-varias": "Igual que hoy, salvo la frase.",
+      "pe-iconos": "Igual que hoy, salvo la frase.",
+    },
+  },
 ];
 
 /** Cada ronda declara su título, su entradilla y las pantallas que enseña. */
@@ -380,6 +592,67 @@ export const RONDAS = {
       ["lista", "La bóveda", "La lista, como se ve al entrar."],
       ["ficha", "Una ficha", "Dentro de una credencial: es donde más cambia."],
       ["estrecha", "Con la ventana estrecha", "A 760 de ancho, con el panel plegado."],
+    ],
+  },
+  3: {
+    titulo: "Windows · Tanda C · cifrar o descifrar, y generar",
+    entradilla:
+      "Por donde abre la aplicación para quien no usa la bóveda. El marcado ya es el que elegiste en " +
+      "macOS —una sección, el conmutador, el error junto a la clave— y en Windows sale <strong>sin " +
+      "vestir</strong>. Las ocho primeras son <strong>piezas sueltas</strong>, y dos de ellas —el " +
+      "carril y los botones de opción— contestan a lo mismo. Al final va <strong>la pantalla " +
+      "entera</strong> con las que recomiendo. Dibujado con una letra de las medidas de Segoe.",
+    enteras: true,
+    decidir: [
+      [
+        "¿La tarjeta contiene la pantalla?",
+        "Recomiendo que **sí**: hoy el aviso y el botón quedan sueltos entre la tarjeta y el resultado.",
+      ],
+      [
+        "¿Las opciones de dentro: carril, botones de opción, o como están?",
+        "Recomiendo **el carril**: es lo que distingue «Texto | Ficheros» de «Cifrar | Descifrar», y " +
+          "sirve igual para «Qué caracteres».",
+      ],
+      ["¿Las medidas de WinUI?", "Recomiendo que **sí**, con los rótulos sin negrita en todos los formularios."],
+      ["¿Los avisos en su barra?", "Recomiendo que **sí**: el mensaje en el color del texto se lee mejor."],
+      ["¿Los ficheros con su dibujo y su aspa?", "Recomiendo que **sí**."],
+      [
+        "¿«Copiar» dentro del resultado?",
+        "Recomiendo que **sí**, es lo que pediste en la bóveda; lo que cuesta es que deja de ser el botón de oro.",
+      ],
+      ["¿La clave a 320?", "Recomiendo que **sí**, como en macOS."],
+    ],
+    pantallas: [
+      ["cifrar", "Cifrar un texto", "Con el texto y la clave puestos."],
+      ["resultado", "El resultado", "Después de cifrar."],
+      ["soltar", "Ficheros, sin ninguno", "La zona de soltar."],
+      ["ficheros", "Ficheros, con una tanda", "Con dos ficheros elegidos."],
+      ["descifrar-error", "Descifrar, con la clave mal", "El error, junto a la clave."],
+      ["generar", "Generar", "El alfabeto, el deslizador y lo que sale."],
+    ],
+  },
+  4: {
+    titulo: "Windows · Tanda C · la tarjeta que pide algo",
+    entradilla:
+      "Con los avisos ya en su barra, queda uno con el aspecto de antes: <strong>la tarjeta que pide " +
+      "algo</strong> —aprobar a un agente, un navegador que pide permiso, los iconos—, con su filete " +
+      "ámbar a la izquierda y la frase escrita en ámbar. <strong>Estas tres sí se excluyen</strong>: " +
+      "es una sola pregunta. <strong>Y «hoy» tiene un defecto que arreglan las tres</strong>: en la " +
+      "banda de arriba la tarjeta no tiene relleno —el título toca el borde de arriba y los botones " +
+      "el de abajo— y no cae en la columna de la página. Dibujado con una letra de las medidas de Segoe.",
+    enteras: true,
+    decidir: [
+      [
+        "¿Cómo avisa la tarjeta que pide algo: como una barra entera, con la barra dentro, sólo la frase en negro, o como está?",
+        "Recomiendo **la barra entera**: deja un solo aspecto de aviso y es lo que más se ve cuando un " +
+          "agente pregunta. Si prefieres no cambiarle la cara, **la frase en negro** conserva su forma. " +
+          "«Como está» también vale, pero el relleno de la banda habría que arreglarlo igual.",
+      ],
+    ],
+    pantallas: [
+      ["pe-agente", "Un agente pide una contraseña", "Sale arriba, en la pantalla donde estés. Aquí, sobre la bóveda."],
+      ["pe-varias", "Tres a la vez", "Un navegador pide permiso, un agente pide un código y hay un permiso que no caduca."],
+      ["pe-iconos", "El aviso de los iconos", "En Ajustes, la primera vez."],
     ],
   },
 };

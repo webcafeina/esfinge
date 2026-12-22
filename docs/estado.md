@@ -147,7 +147,41 @@ contra el sistema de diseño de hoy. El orden ha cambiado: **Windows → GNOME �
     publicación, **el VPS en la 2.95.0** leyendo los siete secretos de Tempero, Chocolatey subido y el PR
     de winget abierto (513124) sin `Needs-CLA`. `windows-b` está junta en `main`.
   - **Falta**: que la vea en su Windows —también la flecha de atrás, que en GitHub no se retrató— y el
-    selector de clases en su Mac. Después, la Tanda C.
+    selector de clases en su Mac.
+  - **La Tanda C está escrita, a falta de publicarla** (2026-12-21, rama `windows-c`,
+    [ADR 0089](adr/0089-windows-cifrar-y-generar.md)). Eligió las siete de la galería, con el carril en
+    la segunda: la tarjeta contiene la pantalla, las opciones de dentro en un carril, el deslizador a 32
+    y los rótulos en peso normal **en todos los formularios**, los avisos en su barra —tres colores
+    nuevos en Go—, los ficheros con dibujo y aspa, «Copiar» dentro del resultado y la clave a 320.
+    - **Marcado nuevo en los cuatro sistemas**, escondido por la base y enseñado sólo en Windows: el
+      dibujo de la zona de soltar, el aspa y el botón de copiar de dentro.
+    - **Una cosa que él no eligió y hay que enseñarle**: el botón de copiar contesta con una marca de
+      «hecho» y en Windows no sale la segunda barra «Copiado al portapapeles».
+    - ~~**Sin decidir**: los otros dos segmentados que viven en un grupo y los avisos de Ajustes.~~
+      **Hechos el mismo día**, a su «Haz lo que está sin tocar»: «Qué es» (la clase de una entrada
+      nueva) y «Juntarlas | Solo la de la cuenta» van en carril, y en Ajustes un aviso es una barra
+      —menos el de dentro de una tarjeta de ajuste, el de Touch ID, que sigue siendo texto—.
+    - **Otra cosa que él no eligió y hay que enseñarle**: la regla del carril trajo un quinto
+      selector, el programa de «Conectar un programa» (Ajustes → Agentes), que antes iba de pestaña.
+    - **Comprobado el 2026-12-22**: la pasada entera de `windows.spec.ts` y `ajustes.spec.ts` en los
+      dos temas (86 pasan, 2 se saltan); **siete mutaciones** sobre las dos pruebas nuevas, rojas las
+      siete; y `make medir-windows`, de 14 medidas fuera a 10. **Y las tres
+      puertas**: `make comprobar` y la de la extensión en verde, y `make e2e` con 525 en verde y
+      ninguna caída —a la segunda: la primera trajo dos pruebas que medían mal, arregladas y
+      mutadas; está en la ficha—.
+    - **La tarjeta que pide algo, decidida y escrita** (2026-12-22): pidió verla en una galería
+      (ronda 4 del arnés, artefacto privado `fcb206fd-35ef-40ae-a3e0-0fb9813725aa`) y aceptó lo
+      recomendado: **la tarjeta entera como una barra** —fondo de aviso, un solo icono, el mensaje en
+      la tinta— y la banda de arriba sin fondo y en la columna de la página. Retratar «hoy» enseñó
+      que en la banda la tarjeta de Windows **no tenía relleno vertical**; arreglado con lo mismo.
+      Una prueba nueva, ocho mutaciones, y el medidor en 8 medidas fuera de 53. **Y las
+      tres puertas otra vez, con la tarjeta dentro, en verde**: `make comprobar`, la de la
+      extensión y `make e2e` con 527 pruebas y ninguna caída.
+    - **Después**: comprometer cuando lo pida; la aplicación de verdad en el Windows de GitHub
+      (`gh workflow run compilar.yml --ref windows-c`), publicar con su sí y su Windows.
+  - **Y de paso, saldada la deuda del paso del servidor**: con una bóveda marcada «para el servidor», la
+    ventana dice debajo de los dos interruptores «En el servidor hay que aceptarla, una vez:
+    `esfinge boveda servidor recibir`». Va en la misma rama y sale con esta versión.
 - Impeccable, sin pasar.
 
 ## Lo anterior: la Tanda G, publicada en la 2.93.0 (2026-12-18)

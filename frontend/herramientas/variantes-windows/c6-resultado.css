@@ -1,0 +1,42 @@
+/* **El resultado es un campo, con «Copiar» dentro.**
+ *
+ * Hoy es una caja gris con una fila de botones debajo, y «Copiar» es un segundo botón
+ * de oro en la misma pantalla que «Cifrar». Aquí lo que sale se lee como lo que es —un
+ * campo de sólo lectura, con el fondo y el borde de un campo— y **copiar va dentro, a
+ * la derecha, con su dibujo**: donde ya están el ojo y la llave del campo de la clave,
+ * y donde lo pediste para la ficha de la bóveda. Los demás se quedan como botones. */
+:root[data-sistema="windows"] .panel.herramienta .bloque-resultado {
+  position: relative;
+}
+
+:root[data-sistema="windows"] .panel.herramienta .resultado {
+  background: var(--campo);
+  border: 1px solid var(--filete);
+  /* El hueco del botón de dentro: 32 más su aire. */
+  padding: 10px 44px 10px 12px;
+  min-height: 40px;
+  box-sizing: border-box;
+}
+
+:root[data-sistema="windows"] .panel.herramienta .bloque-resultado > .copiar-dentro {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--cuerpo);
+}
+
+:root[data-sistema="windows"] .panel.herramienta .bloque-resultado > .copiar-dentro:hover {
+  background: var(--boton-encima);
+  color: var(--tinta);
+}
+
+:root[data-sistema="windows"] .panel.herramienta .bloque-resultado > .botones > .copiar-fuera {
+  display: none;
+}

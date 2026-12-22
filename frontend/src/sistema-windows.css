@@ -680,6 +680,61 @@
   background: var(--acento);
 }
 
+/* ------------------------------------------------- las opciones, en su carril
+ *
+ * **Lo que se elige dentro de un formulario no es una pestaña** (ADR 0089). «Texto |
+ * Ficheros» y «Qué caracteres» se pintaban igual que «Cifrar | Descifrar»: dos
+ * barras de pestañas, una debajo de otra, y no se sabía cuál mandaba. En WinUI son
+ * dos controles: la `SelectorBar` de arriba cambia de vista **la página**, y el
+ * `Segmented` del Community Toolkit elige **una opción dentro del contenido** —es el
+ * de los Ajustes de PowerToys y Dev Home—.
+ *
+ * Leído de su fuente (`Segmented.xaml` y `SegmentedItem.xaml`): un carril con
+ * `ControlAltFillColorSecondary` y su borde de 1, radio 4, un píxel entre segmentos,
+ * y la elegida **en el color de un control, con su borde** y la misma marca de
+ * acento debajo. Letra de peso normal.
+ *
+ * **La regla es dónde está**: un segmentado que es hijo directo de su panel
+ * —«Cifrar | Descifrar», las pestañas de Ajustes, las clases de la bóveda— cambia lo
+ * que hay debajo y sigue siendo una `SelectorBar`; **el que vive en un `.grupo` elige
+ * un valor**, y es éste. Son cinco: «Texto | Ficheros», «Qué caracteres», «Qué es»
+ * al crear una entrada, «Juntarlas | Solo la de la cuenta» al entrar en una cuenta y
+ * el programa de «Conectar un programa», en Ajustes. Los tres últimos entraron el
+ * mismo día, cuando el cliente vio los dos primeros de ellos señalados como
+ * pendientes; el quinto no estaba en la lista y lo trajo la regla, que es para lo
+ * que sirve que sea una. */
+:root[data-sistema="windows"] .grupo .segmentado {
+  width: max-content;
+  max-width: 100%;
+  gap: 1px;
+  background: var(--suave);
+  border: 1px solid var(--filete);
+  border-radius: var(--radio);
+}
+
+:root[data-sistema="windows"] .grupo .segmentado button {
+  flex: 0 0 auto;
+  /* `ButtonItemPadding` 11. Y dos píxeles más por abajo que por arriba: la marca
+   * vive en ese relleno y el rótulo no puede tocarla. */
+  padding: 0 11px 2px;
+  border: 1px solid transparent;
+  /* Peso normal, **también la elegida**: en un `Segmented` quien dice cuál es son el
+   * fondo y la marca, y la negrita se queda para las pestañas de la página. */
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+:root[data-sistema="windows"] .grupo .segmentado button[aria-selected="true"] {
+  background: var(--boton);
+  border-color: var(--filete);
+  font-weight: 400;
+}
+
+/* La marca, al ras del canto de abajo, como en la plantilla (`VerticalAlignment="Bottom"`). */
+:root[data-sistema="windows"] .grupo .segmentado button[aria-selected="true"]::after {
+  bottom: 0;
+}
+
 /* ------------------------------------------- el panel de navegación de WinUI
  *
  * **La barra de título y el panel son una sola pieza**, que es lo que el
@@ -844,15 +899,24 @@
 
 /* **El deslizador y el medidor son dos rayas horizontales seguidas**, y pegadas
  * se leen como una sola cosa de tres pisos —con el filete de la tarjeta, tres—.
- * El deslizador se queda con su aire propio por debajo. Lo vio el cliente. */
+ * Lo vio el cliente, y se arregló con un margen puesto a mano.
+ *
+ * **Desde la Tanda C ese aire es el del propio control** (ADR 0089): 32 de alto
+ * (`SliderHorizontalHeight`) con el carril de 4 en medio, o sea 14 por arriba y 14
+ * por abajo, que son `SliderPreContentMargin` y `SliderPostContentMargin`. El margen
+ * se fue: las dos cosas a la vez serían el aire dos veces. **Y se pone a cero, no se
+ * quita**: sin decir nada, el navegador le deja al control sus 2 px de fábrica. */
 :where(:root[data-sistema="windows"]) body input[type="range"] {
-  margin-bottom: var(--espacio-3);
+  height: 32px;
+  margin-bottom: 0;
 }
 
 :root[data-sistema="windows"] input[type="range"]::-webkit-slider-thumb {
-  width: 20px;
-  height: 20px;
-  margin-top: -8px;
+  /* `SliderHorizontalThumbWidth` 18, con el núcleo de 12 (`SliderInnerThumbWidth`):
+   * 14 con el puntero encima y 10 al agarrarlo. */
+  width: 18px;
+  height: 18px;
+  margin-top: -7px;
   border-radius: 50%;
   /* **El núcleo va dentro, no como anillo.** Con `inset` sale un aro pegado al
    * borde, que es lo contrario: en Fluent el pulgar es un disco claro con un
@@ -915,6 +979,21 @@
 :root[data-sistema="windows"] .grupo > label,
 :root[data-sistema="windows"] .panel label:not(.fila-ajuste):not(.interruptor) {
   margin-bottom: var(--espacio-2);
+}
+
+/* **Y en peso normal** (ADR 0089). En la plantilla del `TextBox` el
+ * `HeaderContentPresenter` lleva `FontWeight="Normal"`, y el del deslizador
+ * (`SliderHeaderThemeFontWeight`) también: en WinUI la negrita es de los títulos.
+ *
+ * **Vale para todos los formularios**, y por eso nombra también al grupo: los
+ * asistentes de la cuenta no viven en un `.panel`, y su rótulo se quedaba en negrita
+ * al lado de un carril en peso normal.
+ *
+ * **Menos el rótulo de una tarjeta de aviso** (`.peligro`), que no es el de un campo:
+ * es su título, y el título de un `InfoBar` sí va en seminegra. */
+:root[data-sistema="windows"] .grupo label:not(.fila-ajuste):not(.interruptor):not(.peligro > label),
+:root[data-sistema="windows"] .panel label:not(.fila-ajuste):not(.interruptor):not(.peligro > label) {
+  font-weight: 400;
 }
 
 /* ------------------------------------------ lo que faltaba de Windows 11
@@ -990,14 +1069,94 @@
   background: var(--suave);
 }
 
-/* Y lo mismo para las tarjetas que piden permiso —un agente, un navegador—, que
- * son InfoBar de severidad: el filete de color va **a la izquierda y entero**,
- * no como un borde suelto, y el resto es una tarjeta normal. */
+/* **La tarjeta que pide algo es una `InfoBar` entera** (ADR 0089, 2026-12-22): la de
+ * aprobar a un agente, la de un navegador que pide permiso, la del permiso que no
+ * caduca y la de los iconos.
+ *
+ * Era una tarjeta con un filete ámbar de 4 a la izquierda y el mensaje escrito en
+ * ámbar, y al pasar los demás avisos a su barra se quedó sola con ese aspecto. Lo
+ * eligió el cliente en una galería, frente a dejar la tarjeta blanca con la barra
+ * dentro —una caja dentro de otra— y frente a cambiar sólo el color de la frase.
+ *
+ * Lo que lleva: el fondo de aviso, que viene de Go con sus parejas medidas; **un solo
+ * icono**, arriba a la izquierda y a 16 del canto —el del mensaje se va, que diría lo
+ * mismo dos veces—; el título en seminegra y **el mensaje en el color del texto**; y
+ * el botón de acción debajo, que es como va en una `InfoBar` cuando no cabe al lado.
+ *
+ * **El relleno va escrito entero, y es lo que faltaba**: la base viste la tarjeta de
+ * la banda con `.espera .grupo.peligro`, que le pone `padding: 0` salvo a la
+ * izquierda, y esta hoja sólo redeclaraba ese lado. Así que en Windows la tarjeta de
+ * la banda tenía borde y **ningún relleno vertical** —el título tocando el borde de
+ * arriba y los botones el de abajo—. No era cosa de pesos: esta regla ya gana a la de
+ * la base, y se comprobó mutándola. Lo que una hoja no declara, lo decide otra. */
 :root[data-sistema="windows"] .grupo.peligro {
+  position: relative;
+  background: var(--fondo-aviso);
   border: 1px solid var(--filete);
-  border-left: 4px solid var(--aviso);
   border-radius: var(--radio);
-  padding-left: var(--espacio-4);
+  /* 14 arriba (`InfoBarTitle…Margin`), 16 abajo bajo el botón, y 46 = 16 + el icono
+   * de 16 + 14, como en las barras de una línea. */
+  padding: 14px 16px 16px 46px;
+  /* Del título al mensaje, 4 (`InfoBarMessageVerticalOrientationMargin`). */
+  gap: 4px;
+}
+
+:root[data-sistema="windows"] .grupo.peligro::before {
+  content: "⚠";
+  position: absolute;
+  left: 16px;
+  top: 14px;
+  width: 16px;
+  font-size: 16px;
+  line-height: 20px;
+  text-align: center;
+  color: var(--aviso);
+}
+
+/* Con los dos `:not()` de la regla de los rótulos, para pesar más que ella: dentro
+ * de un `.panel` esa regla le devolvía a este título sus 8 de margen, y la tarjeta de
+ * los iconos —que vive en Ajustes— salía más suelta que las de la banda. */
+:root[data-sistema="windows"] .grupo.peligro > label:not(.fila-ajuste):not(.interruptor) {
+  margin: 0;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+:root[data-sistema="windows"] .grupo.peligro > p.aviso {
+  padding-left: 0;
+  text-indent: 0;
+  line-height: 20px;
+  color: var(--tinta);
+}
+
+:root[data-sistema="windows"] .grupo.peligro > p.aviso::before {
+  display: none;
+}
+
+/* Lo secundario, en el color del cuerpo y no en el apagado: es la pareja que está
+ * medida sobre este fondo. */
+:root[data-sistema="windows"] .grupo.peligro > .nota {
+  line-height: 20px;
+  color: var(--cuerpo);
+}
+
+/* El botón de acción, a 12 del mensaje (`InfoBarActionVerticalOrientationMargin`):
+ * los 4 del hueco y estos 8. */
+:root[data-sistema="windows"] .grupo.peligro > .botones {
+  margin-top: 8px;
+}
+
+/* **Y la banda donde salen deja de ser una banda.** En la base es una franja gris con
+ * su raya, a todo lo ancho; en WinUI una `InfoBar` va sobre el fondo de la página, y
+ * una barra teñida dentro de una franja gris serían dos contenedores para una cosa.
+ * Va **en la columna de la página** —los 36 de su título y de su contenido—, que es
+ * lo otro que no cuadraba: la tarjeta empezaba 12 más a la izquierda que lo de debajo. */
+:root[data-sistema="windows"] .espera {
+  background: none;
+  border-bottom: 0;
+  padding: 0 36px var(--espacio-4);
+  gap: var(--espacio-2);
 }
 
 /* ------------------------------------------------- la cabecera de la página
@@ -1303,4 +1462,254 @@
 /* Y cada envío del buzón es una tarjeta de las de aquí, con su trazo. */
 :root[data-sistema="windows"] .buzon li {
   border: 1px solid var(--filete);
+}
+
+/* ----------------------------------- cifrar o descifrar, y generar (ADR 0089)
+ *
+ * La Tanda C. El marcado es el que se eligió en macOS (ADR 0081) —una sección, el
+ * conmutador, el error junto a la clave— y aquí se viste con la gramática de WinUI. */
+
+/* **La tarjeta contiene la pantalla**, no sólo los campos: la frase, los campos, el
+ * aviso, el botón y lo que sale. Se hace **sin mover un nodo**, pasando el aspecto de
+ * tarjeta del grupo a quien lo contiene.
+ *
+ * Con una diferencia que es de Windows: **«Cifrar | Descifrar» se queda fuera y
+ * arriba**. Una `SelectorBar` es de la página —cambia lo que hay debajo— y no un
+ * control del formulario, así que la tarjeta es cada mitad y no el panel entero. En
+ * Generar no hay conmutador y la tarjeta es el panel. */
+:root[data-sistema="windows"] .contenido .panel.herramienta > .mitad,
+:root[data-sistema="windows"] .contenido .panel.herramienta:not(:has(> .mitad)) {
+  background: var(--tarjeta);
+  border: 1px solid var(--filete);
+  /* `ControlCornerRadius`: la tarjeta de un formulario es un control (ADR 0087). */
+  border-radius: var(--radio);
+  /* `SettingsCardPadding` 16. */
+  padding: 16px;
+  gap: 16px;
+}
+
+:root[data-sistema="windows"] .contenido .panel.herramienta > .grupo,
+:root[data-sistema="windows"] .contenido .panel.herramienta > .mitad > .grupo {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+
+/* El hueco entre las pestañas y su tarjeta: el de una `SelectorBar` con su contenido. */
+:root[data-sistema="windows"] .contenido .panel.herramienta:has(> .mitad) {
+  gap: 12px;
+}
+
+/* **El botón de la acción es el pie de la tarjeta**, a la derecha y sobre su filete:
+ * en WinUI lo que se pulsa de una tarjeta va a la derecha, igual que el control de
+ * una tarjeta de ajuste. El margen negativo es el relleno de la tarjeta, para que el
+ * filete llegue de canto a canto. */
+:root[data-sistema="windows"] .contenido .panel.herramienta > .mitad > .botones {
+  justify-content: flex-end;
+  border-top: 1px solid var(--filete);
+  margin-inline: -16px;
+  padding: 16px 16px 0;
+}
+
+/* **Cada campo mide lo que pide.** La clave y su medidor medían los 630 de la
+ * tarjeta: un campo de setenta caracteres para veinte. 320 es el ancho de un campo
+ * en los Ajustes de Windows 11, y es lo que se eligió en macOS. El campo grande se
+ * queda entero —ahí sí entra una línea `ESF1` de doscientos caracteres—, y el
+ * deslizador también, que cuanto más largo más fino se apunta. */
+:root[data-sistema="windows"] .panel.herramienta .campo-con-ojo,
+:root[data-sistema="windows"] .panel.herramienta .mitad .medidor {
+  max-width: 320px;
+}
+
+/* **Un aviso es un `InfoBar`.** Era una línea de texto ámbar; en WinUI lo que avisa
+ * es una barra: fondo teñido de su severidad, borde de 1 (`InfoBarBorderBrush`),
+ * radio 4, 48 de alto mínimo (`InfoBarMinHeight`), el icono de 16 a 16 del canto
+ * (`InfoBarIconMargin`) y **el mensaje en el color del texto**, no en el del icono.
+ *
+ * Los tres fondos son los de WinUI y **vienen de Go** (`FondoAviso` y compañía), con
+ * sus parejas medidas: la tinta y el icono sobre cada uno, en los dos temas.
+ *
+ * **Dónde, que es la regla**: en las dos herramientas y en Ajustes, todos.
+ *
+ * **Y dónde no.** El error pegado a un campo, que es la validación de ese campo. El
+ * aviso que va **dentro de una tarjeta de ajuste** —el de Touch ID—, que es la
+ * descripción de esa tarjeta dicha en ámbar: una barra ahí sería una caja dentro de
+ * otra, y en WinUI la descripción de un `SettingsCard` es texto. Y lo que va dentro de
+ * una tarjeta `.peligro`, que ya es ella el `InfoBar` de severidad, con su filete. Las
+ * demás pantallas —proyectos, compartir, la cuenta— se deciden en su tanda: **no es
+ * una regla global** porque la ficha de la bóveda contesta «Copiado» bajo cada dato
+ * con un `p.exito` de dos segundos, y ahí una barra sería un salto. */
+:root[data-sistema="windows"] .panel.herramienta p.aviso,
+:root[data-sistema="windows"] .panel.herramienta p.exito,
+:root[data-sistema="windows"] .panel.herramienta p.error:not(.pegado),
+:root[data-sistema="windows"] .panel.ajustes :is(p.aviso, p.exito, p.error:not(.pegado)):not(.ajuste > *, .peligro > *) {
+  position: relative;
+  box-sizing: border-box;
+  min-height: 48px;
+  /* 13 + 20 de renglón + 13, más el borde: los 48. Y 46 = 16 + el icono de 16 + 14. */
+  padding: 13px 16px 13px 46px;
+  text-indent: 0;
+  line-height: 20px;
+  border: 1px solid var(--filete);
+  border-radius: var(--radio);
+  color: var(--tinta);
+}
+
+/* **Y con aire, donde nadie se lo da.** Los bloques de Ajustes reparten el hueco
+ * ellos; pero un aviso que cuelga de un `div` a secas —el de debajo del campo del
+ * servidor, y el de su huella, que va un `div` más adentro— era una línea de texto
+ * pegada a la de encima, y como caja se monta sobre ella y sobre el botón de debajo.
+ * Son las mismas medidas que el aviso suelto de un bloque. */
+:root[data-sistema="windows"] .panel.ajustes .bloque > div:not(.grupo, .ajuste) :is(p.aviso, p.exito, p.error:not(.pegado)):not(.ajuste > *, .peligro > *) {
+  margin-block: var(--espacio-3) var(--espacio-2);
+}
+
+:root[data-sistema="windows"] .panel.herramienta p.aviso,
+:root[data-sistema="windows"] .panel.ajustes p.aviso:not(.ajuste > *, .peligro > *) {
+  background: var(--fondo-aviso);
+}
+
+:root[data-sistema="windows"] .panel.herramienta p.exito,
+:root[data-sistema="windows"] .panel.ajustes p.exito:not(.ajuste > *, .peligro > *) {
+  background: var(--fondo-exito);
+}
+
+:root[data-sistema="windows"] .panel.herramienta p.error:not(.pegado),
+:root[data-sistema="windows"] .panel.ajustes p.error:not(.pegado):not(.ajuste > *, .peligro > *) {
+  background: var(--fondo-error);
+}
+
+:root[data-sistema="windows"] .panel.herramienta p.aviso::before,
+:root[data-sistema="windows"] .panel.herramienta p.exito::before,
+:root[data-sistema="windows"] .panel.herramienta p.error:not(.pegado)::before,
+:root[data-sistema="windows"] .panel.ajustes :is(p.aviso, p.exito, p.error:not(.pegado)):not(.ajuste > *, .peligro > *)::before {
+  position: absolute;
+  left: 16px;
+  top: 13px;
+  width: 16px;
+  font-size: 16px;
+  line-height: 20px;
+  text-align: center;
+}
+
+:root[data-sistema="windows"] .panel.herramienta p.aviso::before,
+:root[data-sistema="windows"] .panel.ajustes p.aviso:not(.ajuste > *, .peligro > *)::before {
+  color: var(--aviso);
+}
+
+:root[data-sistema="windows"] .panel.herramienta p.exito::before,
+:root[data-sistema="windows"] .panel.ajustes p.exito:not(.ajuste > *, .peligro > *)::before {
+  color: var(--exito);
+}
+
+:root[data-sistema="windows"] .panel.herramienta p.error:not(.pegado)::before,
+:root[data-sistema="windows"] .panel.ajustes p.error:not(.pegado):not(.ajuste > *, .peligro > *)::before {
+  color: var(--error);
+}
+
+/* **Los ficheros.** La zona lleva su dibujo —el icono de «lo que llega» de Fluent—
+ * en vez del carácter de flecha, que cada letra dibuja a su manera; y cada fichero
+ * es una fila de lista de WinUI, de 40 (`ListViewItemMinHeight`), con **un aspa**
+ * para quitarlo en vez de la palabra subrayada.
+ *
+ * Las dos piezas están en el marcado de los cuatro y la base las esconde: aquí se
+ * enseñan, **y se esconde a su pareja**. */
+:root[data-sistema="windows"] .soltar {
+  border-width: 1px;
+  border-radius: var(--radio);
+  padding: var(--espacio-5) var(--espacio-4);
+}
+
+:root[data-sistema="windows"] .soltar > .icono {
+  display: none;
+}
+
+:root[data-sistema="windows"] .soltar > .dibujo {
+  display: block;
+  margin: 0 0 var(--espacio-2);
+  /* Sin renglón: lo que ocupa es el dibujo y nada más. */
+  line-height: 0;
+  opacity: 0.7;
+}
+
+/* Pesa más que `.soltar .icono` de la base, que es para el carácter y le pondría
+ * un ancho automático: un `<svg>` sin medidas se estira hasta llenar la fila. */
+:root[data-sistema="windows"] .soltar > .dibujo > .icono {
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  opacity: 1;
+}
+
+:root[data-sistema="windows"] .lista-ficheros {
+  background: var(--campo);
+  border: 1px solid var(--filete);
+}
+
+:root[data-sistema="windows"] .lista-ficheros li {
+  min-height: 40px;
+  padding: 0 4px 0 12px;
+  border-bottom-width: 1px;
+}
+
+:root[data-sistema="windows"] .lista-ficheros .quitar-verbo {
+  display: none;
+}
+
+:root[data-sistema="windows"] .lista-ficheros .quitar-aspa {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  border-radius: var(--radio);
+}
+
+/* **El resultado es un campo, con «Copiar» dentro.** Era una caja gris con una
+ * fila de botones debajo, y «Copiar» un segundo botón de oro en la misma pantalla
+ * que «Cifrar». Aquí lo que sale se lee como lo que es —un campo de sólo lectura— y
+ * copiar va dentro, arriba a la derecha, con su dibujo: donde ya están el ojo y la
+ * llave del campo de la clave, y como en la ficha de la bóveda.
+ *
+ * El botón va **detrás del resultado y sin envoltorio**, así que lo coloca esto: el
+ * bloque es su referencia y el resultado es lo primero que hay dentro. */
+:root[data-sistema="windows"] .bloque-resultado {
+  position: relative;
+}
+
+:root[data-sistema="windows"] .bloque-resultado > .resultado {
+  box-sizing: border-box;
+  min-height: 40px;
+  /* A la derecha, el hueco del botón: sus 32 más el aire de los dos lados. */
+  padding: 10px 44px 10px 12px;
+  background: var(--campo);
+  border: 1px solid var(--filete);
+}
+
+:root[data-sistema="windows"] .bloque-resultado > .copiar-dentro {
+  display: grid;
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  border-radius: var(--radio);
+  /* Lo que tacha un dibujo se recorta del fondo en el que está: aquí, un campo. */
+  --corte: var(--campo);
+}
+
+:root[data-sistema="windows"] .bloque-resultado > .botones > .copiar-fuera {
+  display: none;
+}
+
+/* **El botón contesta él**: un momento con la marca de «hecho», en verde. Así que la
+ * frase «Copiado al portapapeles» sobra aquí —como barra, además, aparecía y se iba
+ * empujando lo de abajo, y al cifrar repetía a la que ya dice que se copió solo—. */
+:root[data-sistema="windows"] .bloque-resultado > .copiar-dentro[data-hecho="si"] {
+  color: var(--exito);
+}
+
+:root[data-sistema="windows"] .bloque-resultado > p.de-copiar {
+  display: none;
 }

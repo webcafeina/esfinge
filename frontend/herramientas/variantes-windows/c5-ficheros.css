@@ -1,0 +1,47 @@
+/* **Los ficheros: la zona de soltar y la lista.**
+ *
+ * La zona lleva hoy un carácter de flecha (⇱) que cada letra dibuja a su manera, y la
+ * lista dice «Quitar» con un botón de texto subrayado en cada fila. Aquí la zona lleva
+ * un dibujo, con el radio de un control, y cada fila es la de una lista de WinUI —40
+ * de alto (`ListViewItemMinHeight`)— con **un aspa** para quitarla, que es donde lo
+ * pone el Explorador y cualquier lista de adjuntos. */
+:root[data-sistema="windows"] .panel.herramienta .soltar {
+  border-width: 1px;
+  border-radius: var(--radio);
+  padding: var(--espacio-5) var(--espacio-4);
+}
+
+:root[data-sistema="windows"] .panel.herramienta .soltar .icono svg {
+  width: 28px;
+  height: 28px;
+  display: block;
+  margin: 0 auto;
+}
+
+:root[data-sistema="windows"] .panel.herramienta .lista-ficheros {
+  background: var(--campo);
+  border: 1px solid var(--filete);
+}
+
+:root[data-sistema="windows"] .panel.herramienta .lista-ficheros li {
+  min-height: 40px;
+  padding: 0 4px 0 12px;
+  border-bottom-width: 1px;
+}
+
+:root[data-sistema="windows"] .panel.herramienta .lista-ficheros button.quitar-con-aspa {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--apagado);
+  text-decoration: none;
+}
+
+:root[data-sistema="windows"] .panel.herramienta .lista-ficheros button.quitar-con-aspa:hover {
+  background: var(--boton-encima);
+  color: var(--tinta);
+}

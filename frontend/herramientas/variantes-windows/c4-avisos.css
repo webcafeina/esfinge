@@ -1,0 +1,54 @@
+/* **Un aviso es un `InfoBar`.**
+ *
+ * Hoy es una línea de texto ámbar suelta entre la tarjeta y el botón. En WinUI lo que
+ * avisa es una barra: fondo teñido de su severidad, borde de 1 (`InfoBarBorderBrush`),
+ * radio 4, 48 de alto mínimo (`InfoBarMinHeight`), el icono de 16 a 16 del canto
+ * (`InfoBarIconMargin`) y **el mensaje en el color del texto**, no en el del icono.
+ *
+ * **El error pegado al campo se queda como está**: eso es la validación de un campo,
+ * no un mensaje de la página. */
+:root[data-sistema="windows"] .panel.herramienta p.aviso,
+:root[data-sistema="windows"] .panel.herramienta p.exito,
+:root[data-sistema="windows"] .panel.herramienta p.error:not(.pegado) {
+  position: relative;
+  box-sizing: border-box;
+  min-height: 48px;
+  padding: 13px 16px 13px 46px;
+  text-indent: 0;
+  line-height: 20px;
+  border: 1px solid var(--filete);
+  border-radius: var(--radio);
+  color: var(--tinta);
+}
+
+/* **Los tres fondos son los de WinUI**, leídos de sus tablas: `SystemFillColorCautionBackground`,
+ * `SuccessBackground` y `CriticalBackground`, cada uno con su pareja oscura. Aquí van a
+ * mano porque esto es una maqueta: al escribirlo de verdad son tres colores más en
+ * `internal/tema`, con sus parejas medidas, y no una línea de esta hoja. */
+:root[data-sistema="windows"] .panel.herramienta p.aviso { background: #fff4ce; }
+:root[data-sistema="windows"] .panel.herramienta p.exito { background: #dff6dd; }
+:root[data-sistema="windows"] .panel.herramienta p.error:not(.pegado) { background: #fde7e9; }
+
+@media (prefers-color-scheme: dark) {
+  :root[data-sistema="windows"]:not([data-tema="claro"]) .panel.herramienta p.aviso { background: #433519; }
+  :root[data-sistema="windows"]:not([data-tema="claro"]) .panel.herramienta p.exito { background: #393d1b; }
+  :root[data-sistema="windows"]:not([data-tema="claro"]) .panel.herramienta p.error:not(.pegado) { background: #442726; }
+}
+:root[data-sistema="windows"][data-tema="oscuro"] .panel.herramienta p.aviso { background: #433519; }
+:root[data-sistema="windows"][data-tema="oscuro"] .panel.herramienta p.exito { background: #393d1b; }
+:root[data-sistema="windows"][data-tema="oscuro"] .panel.herramienta p.error:not(.pegado) { background: #442726; }
+
+:root[data-sistema="windows"] .panel.herramienta p.aviso::before,
+:root[data-sistema="windows"] .panel.herramienta p.exito::before,
+:root[data-sistema="windows"] .panel.herramienta p.error:not(.pegado)::before {
+  position: absolute;
+  left: 16px;
+  top: 13px;
+  width: 16px;
+  font-size: 16px;
+  line-height: 20px;
+  text-align: center;
+}
+:root[data-sistema="windows"] .panel.herramienta p.aviso::before { color: var(--aviso); }
+:root[data-sistema="windows"] .panel.herramienta p.exito::before { color: var(--exito); }
+:root[data-sistema="windows"] .panel.herramienta p.error:not(.pegado)::before { color: var(--error); }

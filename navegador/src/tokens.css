@@ -19,6 +19,9 @@
   --exito: #1d6f31;
   --aviso: #8f5300;
   --error: #b72a22;
+  --fondo-exito: #d8e2df;
+  --fondo-aviso: #e6dfd9;
+  --fondo-error: #ebdadd;
   --barra: #f6f6f8;
   --barra-encima: #e7e7e9;
   --campo: #ffffff;
@@ -76,6 +79,9 @@
     --exito: #34c759;
     --aviso: #ff9500;
     --error: #ff7d77;
+    --fondo-exito: #2d3f33;
+    --fondo-aviso: #453928;
+    --fondo-error: #453637;
     --barra: #242426;
     --barra-encima: #19191b;
     --campo: #1a1a1c;
@@ -113,6 +119,9 @@
   --exito: #34c759;
   --aviso: #ff9500;
   --error: #ff7d77;
+  --fondo-exito: #2d3f33;
+  --fondo-aviso: #453928;
+  --fondo-error: #453637;
   --barra: #242426;
   --barra-encima: #19191b;
   --campo: #1a1a1c;

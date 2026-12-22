@@ -1321,6 +1321,24 @@ function ElAcceso({
                   }
                 />
               )}
+              {/* **Y el paso que falta, que no ocurre aquí** (2026-12-21). Marcar el
+                  interruptor deja el acceso **en el buzón** de la cuenta del servidor, y el
+                  servidor no lo recoge solo: hay que lanzar allí `recibir`, una vez. Eso sólo
+                  lo decía la ayuda de esa orden; el cliente creó una bóveda, la marcó, miró
+                  `servidor estado` y creyó que no había funcionado.
+
+                  **«Una vez» y no «falta»**: la ventana no sabe si el servidor ya la aceptó
+                  —`enElServidor` dice que el servidor de cuentas le deja entrar, no que su
+                  equipo haya pasado a recogerla—, y un «falta un paso» seguiría ahí después
+                  de darlo. Va **debajo de los dos interruptores** y no entre ellos: el segundo
+                  cuelga del primero. Y se deja seleccionar, que es una orden para pegar en
+                  una terminal. */}
+              {elDelServidor !== undefined && (
+                <p className="nota seleccionable">
+                  En el servidor hay que aceptarla, una vez:{" "}
+                  <code>esfinge boveda servidor recibir</code>
+                </p>
+              )}
             </>
           )}
         </section>

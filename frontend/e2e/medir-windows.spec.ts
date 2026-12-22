@@ -72,6 +72,27 @@ type Regla = {
 const BOTON =
   ".contenido button:not(.discreto):not(.ojo):not([role='tab']):not([role='switch'])" +
   ":not(.lista-boveda button):not(.clases button):not(.segmentado button):not(.mas-acciones)";
+// Las pestañas de la página: los segmentados que **no** están dentro de un grupo.
+/**
+ * **Un aviso es el que va suelto**, y no la descripción de una tarjeta de ajuste dicha
+ * en ámbar —la de Touch ID—: ésa es texto a propósito (ADR 0089), porque una barra
+ * dentro de una tarjeta sería una caja dentro de otra, y en WinUI la descripción de
+ * un `SettingsCard` es texto. Sin distinguirlas, el medidor daba por fuera lo que
+ * está decidido así.
+ *
+ * **Y en la tarjeta que pide algo, la barra es la tarjeta** (`.grupo.peligro`), no la
+ * frase de dentro: se mide la caja que lleva el fondo.
+ */
+const AVISO = ".contenido .aviso:not(.ajuste > .aviso, .peligro > .aviso), .contenido .grupo.peligro, .novedad";
+const PESTANA = ".contenido .segmentado:not(.grupo .segmentado) button";
+// **La tarjeta de una herramienta es la pantalla entera** (ADR 0089): cada mitad de
+// «Cifrar o descifrar», o el panel de «Generar», que no tiene mitades. El grupo de
+// campos de dentro se quedó sin aspecto, y medirlo a él diría «radio 0» de algo que
+// ya no es la tarjeta. En las demás pantallas la tarjeta sigue siendo el grupo.
+const TARJETA =
+  ".contenido .grupo:not(.panel.herramienta .grupo), " +
+  ".contenido .panel.herramienta > .mitad, " +
+  ".contenido .panel.herramienta:not(:has(> .mitad))";
 const CAMPO =
   ".contenido input:not([type='checkbox']):not([type='range']):not([type='radio']):not([type='file'])";
 
@@ -152,8 +173,17 @@ const REGLAS: Regla[] = [
     literal: { valor: "12", fuente: "SwitchKnobOff, ToggleSwitch_themeresources.xaml" },
   },
   { pieza: "deslizador", selector: ".contenido input[type='range']", propiedad: "alto", recurso: "SliderHorizontalHeight" },
-  { pieza: "pestaña", selector: ".contenido .segmentado button", propiedad: "relleno izquierdo", recurso: "SelectorBarItemPadding" },
-  { pieza: "pestaña", selector: ".contenido .segmentado button", propiedad: "letra", recurso: "BodyTextBlockFontSize" },
+  // **Dos controles con el mismo marcado** (ADR 0089): el segmentado que cambia la
+  // página es una `SelectorBar`, y el que elige una opción dentro de un formulario
+  // —el que vive en un `.grupo`— es el `Segmented` del Community Toolkit, que tiene
+  // sus propios recursos. Medidos juntos, el carril salía «fuera» por un píxel de
+  // relleno que es exactamente el suyo.
+  { pieza: "pestaña", selector: PESTANA, propiedad: "relleno izquierdo", recurso: "SelectorBarItemPadding" },
+  { pieza: "pestaña", selector: PESTANA, propiedad: "letra", recurso: "BodyTextBlockFontSize" },
+  { pieza: "carril de opciones", selector: ".contenido .grupo .segmentado", propiedad: "borde", recurso: "SegmentedBorderThickness" },
+  { pieza: "carril de opciones", selector: ".contenido .grupo .segmentado", propiedad: "radio", recurso: "ControlCornerRadius" },
+  { pieza: "opción del carril", selector: ".contenido .grupo .segmentado button", propiedad: "relleno izquierdo", recurso: "ButtonItemPadding" },
+  { pieza: "opción del carril", selector: ".contenido .grupo .segmentado button", propiedad: "letra", recurso: "BodyTextBlockFontSize" },
   {
     pieza: "marca de la pestaña elegida",
     selector: ".contenido .segmentado button[aria-selected='true']",
@@ -163,14 +193,14 @@ const REGLAS: Regla[] = [
   },
 
   // ── Las superficies ──
-  { pieza: "tarjeta", selector: ".contenido .grupo", propiedad: "radio", recurso: "ControlCornerRadius" },
-  { pieza: "tarjeta", selector: ".contenido .grupo", propiedad: "borde", recurso: "SettingsCardBorderThickness" },
+  { pieza: "tarjeta", selector: TARJETA, propiedad: "radio", recurso: "ControlCornerRadius" },
+  { pieza: "tarjeta", selector: TARJETA, propiedad: "borde", recurso: "SettingsCardBorderThickness" },
   { pieza: "tarjeta de ajuste", selector: ".contenido .ajuste", propiedad: "alto mínimo", recurso: "SettingsCardMinHeight" },
   { pieza: "tarjeta de ajuste", selector: ".contenido .ajuste", propiedad: "relleno", recurso: "SettingsCardPadding" },
   { pieza: "tarjeta de ajuste", selector: ".contenido .ajuste", propiedad: "radio", recurso: "ControlCornerRadius" },
   { pieza: "descripción del ajuste", selector: ".contenido .ajuste .nota", propiedad: "letra", recurso: "SettingsCardDescriptionFontSize" },
-  { pieza: "aviso", selector: ".contenido .aviso, .novedad", propiedad: "alto mínimo", recurso: "InfoBarMinHeight" },
-  { pieza: "aviso", selector: ".contenido .aviso, .novedad", propiedad: "radio", recurso: "ControlCornerRadius" },
+  { pieza: "aviso", selector: AVISO, propiedad: "alto mínimo", recurso: "InfoBarMinHeight" },
+  { pieza: "aviso", selector: AVISO, propiedad: "radio", recurso: "ControlCornerRadius" },
   { pieza: "fila de la lista", selector: ".contenido .lista-boveda li", propiedad: "alto", recurso: "ListViewItemMinHeight" },
   { pieza: "fila de la lista", selector: ".contenido .lista-boveda li > button", propiedad: "radio", recurso: "ListViewItemCornerRadius" },
 ];

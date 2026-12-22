@@ -1113,6 +1113,20 @@ input[type="range"]::-webkit-slider-thumb {
   opacity: 0.55;
 }
 
+/* **Tres piezas que están en el marcado de los cuatro y que la base no enseña**
+   (ADR 0089): el dibujo de la zona de soltar, el aspa de cada fichero y «Copiar»
+   dentro del resultado. Cada una dobla a otra que hace lo mismo —el carácter, el
+   verbo «Quitar», el botón de abajo—, así que **la hoja que enseñe una esconde a su
+   pareja**: nunca las dos ni ninguna. Hoy las enseña Windows.
+
+   Pesan (0,2,0) a propósito: dos de ellas son `.accion-dato`, que pone su propio
+   `display`. */
+.soltar .dibujo,
+.lista-ficheros .quitar-aspa,
+.bloque-resultado > .copiar-dentro {
+  display: none;
+}
+
 .lista-ficheros {
   list-style: none;
   margin: 0;

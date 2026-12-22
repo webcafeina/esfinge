@@ -1,0 +1,74 @@
+/* **La tarjeta que pide algo, como una `InfoBar` entera.**
+ *
+ * Hoy es una tarjeta con un filete ámbar de 4 a la izquierda y el mensaje escrito en
+ * ámbar. Desde la ADR 0089 los demás avisos de Windows son barras: fondo teñido de
+ * su severidad, el icono a 16 del canto y **el mensaje en el color del texto**. Esta
+ * candidata hace lo mismo con la tarjeta entera, que es lo que en WinUI es una
+ * `InfoBar` con título, mensaje y su botón de acción debajo.
+ *
+ * Un solo icono, el de la barra: el del mensaje se va, que diría lo mismo dos veces.
+ *
+ * **Y la banda de arriba deja de ser una banda**: sin fondo ni raya, y en la columna
+ * de la página (36 a los lados, como el título). Una barra teñida dentro de una banda
+ * gris serían dos contenedores para una cosa; en WinUI la `InfoBar` va sobre el fondo
+ * de la página. Hoy, además, la tarjeta de la banda no tiene relleno vertical: el
+ * título toca el borde de arriba y los botones el de abajo. */
+:root[data-sistema="windows"] .espera {
+  background: none;
+  border-bottom: 0;
+  padding: 0 36px var(--espacio-4);
+  gap: var(--espacio-2);
+}
+
+:root[data-sistema="windows"] :is(.espera, .panel) .grupo.peligro {
+  position: relative;
+  background: var(--fondo-aviso);
+  border: 1px solid var(--filete);
+  border-radius: var(--radio);
+  /* `InfoBarTitle…Margin` 0,14,0,0 arriba y el botón a 16 del canto de abajo. */
+  padding: 14px 16px 16px 46px;
+  /* Del título al mensaje, 4 (`InfoBarMessageVerticalOrientationMargin`). */
+  gap: 4px;
+}
+
+:root[data-sistema="windows"] .grupo.peligro::before {
+  content: "⚠";
+  position: absolute;
+  left: 16px;
+  top: 14px;
+  width: 16px;
+  font-size: 16px;
+  line-height: 20px;
+  text-align: center;
+  color: var(--aviso);
+}
+
+:root[data-sistema="windows"] .grupo.peligro > label {
+  margin: 0;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+:root[data-sistema="windows"] .grupo.peligro > p.aviso {
+  padding-left: 0;
+  text-indent: 0;
+  line-height: 20px;
+  color: var(--tinta);
+}
+
+:root[data-sistema="windows"] .grupo.peligro > p.aviso::before {
+  display: none;
+}
+
+/* Lo secundario, en el color del cuerpo: el apagado sobre un fondo teñido no está
+ * medido. */
+:root[data-sistema="windows"] .grupo.peligro > .nota {
+  line-height: 20px;
+  color: var(--cuerpo);
+}
+
+/* El botón de acción, a 12 del mensaje (`InfoBarActionVerticalOrientationMargin`). */
+:root[data-sistema="windows"] .grupo.peligro > .botones {
+  margin-top: 8px;
+}
