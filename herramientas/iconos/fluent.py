@@ -79,6 +79,30 @@ CUALES = {
     "texto": "text_description",
     "ficheros": "document_multiple",
     "tema": "dark_theme",
+    # Los de las tarjetas de Ajustes (ADR 0090): en Configuración de Windows cada
+    # ajuste lleva su icono delante, y es lo que deja recorrer la página con la
+    # vista. Se pintan con el dibujo de 20, que es el tamaño de la tarjeta.
+    #
+    # **Se eligen por lo que el ajuste hace, no por lo que nombra**: «Descargar el
+    # icono de cada sitio» es una imagen y no una flecha de descarga, que ya es
+    # «exportar los datos de la cuenta».
+    "campana": "alert",
+    "actualizar": "arrow_sync",
+    "temporizador": "timer",
+    "maestra": "password",
+    "dactilar": "fingerprint",
+    "imagen": "image",
+    "portapapeles": "clipboard",
+    "carpeta-abierta": "folder_open",
+    "traer": "arrow_import",
+    "exportar": "arrow_upload",
+    "borrar": "delete",
+    "correo": "mail",
+    "salir": "sign_out",
+    "borrar-cuenta": "person_delete",
+    "conexion": "plug_connected",
+    "programa": "apps_add_in",
+    "permiso": "shield_checkmark",
 }
 
 # Los dos tamaños de Fluent que se usan: 16 en las filas y 20 en las tarjetas.

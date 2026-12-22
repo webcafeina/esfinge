@@ -1,0 +1,13 @@
+/* Lo que va suelto entre tarjetas —la explicación de debajo de un interruptor, la
+ * nota de debajo de una lista— es el texto secundario de una página de
+ * Configuración: Caption, 12/16, pegado a lo que explica. Hoy va a 14 y con 12 de
+ * aire por encima, y se lee como un párrafo del mismo peso que las tarjetas. */
+:root[data-sistema="windows"] .panel.ajustes .bloque > p.nota {
+  margin: 4px 2px 8px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--apagado);
+}
+:root[data-sistema="windows"] .panel.ajustes .bloque > p.nota strong {
+  color: var(--cuerpo);
+}

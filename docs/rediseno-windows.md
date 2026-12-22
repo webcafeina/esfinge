@@ -115,7 +115,7 @@ Cada una: auditar → galería → elige → escribir → puertas → publicar �
   - **Dos botones de oro a la vista después de cifrar** —«Cifrar» y «Copiar»—. `c6-resultado` mete copiar dentro del campo, como pidió para la ficha de la bóveda; también es marcado.
   - **La clave mide los 630 de la tarjeta** (`c7-anchos`, a 320 como en macOS).
   - De paso: `variantes.spec.ts` ganó las escenas `soltar` y `ficheros`, que no retrataba ninguna ronda, y la de generar **espera al resultado** en vez de a un plazo.
-- **D · Ajustes.** Contra el patrón de Configuración: tarjetas, expansores, cabeceras, «Acerca de».
+- ~~**D · Ajustes.** Contra el patrón de Configuración: tarjetas, expansores, cabeceras, «Acerca de».~~ **Elegida el 2026-12-22** ([ADR 0090](adr/0090-windows-ajustes.md)): las siete piezas de la galería de la ronda 5 —medidas de `SettingsCard`, la tarjeta del interruptor como las demás, lo suelto en Caption, las listas como una tarjeta con filas, «Tu servidor» en su tarjeta, «Acerca de» como ficha de la aplicación y un dibujo de Fluent en cada ajuste—. Escrita en la rama `windows-d`. **Falta**: verla en un Windows 11 de GitHub, publicarla con su sí y que la vea en su Windows; y que mire los diecisiete dibujos, que en la galería iban prestados.
 - **E · Proyectos y compartir.** **Visto el 2026-12-21, al mirar la ficha dentro de un proyecto**: a 980 la cabecera de un proyecto no cabe —el nombre se corta en «Cliente de la so…» y «Quién tiene acceso…» se parte en dos líneas—. No lo trajo la Tanda B: ya estaba, y se arregla aquí, en la E.
 - **F · Cuenta, puertas e historial.**
 - **G · Los materiales.** Mica de verdad bajo la ventana y lo que WebView2 deje. **Por pieza no se puede**: comprobado en la documentación de WebView2.

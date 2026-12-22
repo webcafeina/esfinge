@@ -1407,12 +1407,15 @@ test("Ajustes abre en General, y dice qué es esto, de qué versión y de quién
   }
   await expect(panel.locator("#aspecto")).toBeVisible();
   await expect(panel.locator("#buscar-actualizaciones")).toBeVisible();
-  await expect(panel.locator(".ajuste", { hasText: "Buscar ahora" })).toContainText(
-    /Esfinge \d+\.\d+\.\d+/,
-  );
 
+  // **Qué es, de quién y de qué versión, en una ficha** (ADR 0090): la versión vivía en
+  // una tarjeta de arriba que se llamaba «Esfinge 2.0.3», y buscar actualizaciones con ella.
   const acerca = panel.locator("#acerca-de");
-  await expect(acerca).toContainText("Esfinge, de Webcafeína");
+  const ficha = acerca.locator(".ajuste").first();
+  await expect(ficha.locator("label")).toHaveText("Esfinge");
+  await expect(ficha).toContainText("De Webcafeína");
+  await expect(ficha).toContainText(/Versión \d+\.\d+\.\d+/);
+  await expect(acerca.getByRole("button", { name: "Buscar ahora" })).toBeVisible();
   for (const juego of ["Microsoft (MIT)", "Canonical (CC BY-SA 4.0)", "KDE (LGPL-3.0)"]) {
     await expect(acerca, `no se atribuyen los iconos de ${juego}`).toContainText(juego);
   }

@@ -1382,6 +1382,7 @@ function DesbloqueoDelSistema() {
       <TarjetaAjuste
         id="desbloqueo-del-sistema"
         titulo={`Abrir la bóveda con ${estado.nombre}`}
+        icono="dactilar"
         puesto={estado.puesto}
         trabajando={trabajando || (!estado.puesto && cerrada)}
         alCambiar={cambiar}
@@ -2303,6 +2304,7 @@ function Ajustes({
             <TarjetaAjuste
               id="aspecto"
               titulo="Aspecto"
+              icono="tema"
               control={
                 <select
                   id="aspecto"
@@ -2328,25 +2330,12 @@ function Ajustes({
             <TarjetaAjuste
               id="buscar-actualizaciones"
               titulo="Avisarme cuando haya una versión nueva"
+              icono="campana"
               nota="Mira una vez al día. No sale nada de tu bóveda."
               puesto={prefs?.buscarActualizaciones ?? true}
               trabajando={cargando}
               alCambiar={(v) => cambiar({ buscarActualizaciones: v })}
             />
-            <TarjetaAjuste
-              titulo={`Esfinge ${version}`}
-              nota={
-                prefs?.ultimaComprobacion
-                  ? `Se miró por última vez ${haceCuanto(prefs.ultimaComprobacion)}.`
-                  : undefined
-              }
-              control={
-                <button onClick={buscarAhora} disabled={buscando}>
-                  {buscando ? "Buscando…" : "Buscar ahora"}
-                </button>
-              }
-            />
-            {dicho && <p className="exito">{dicho}</p>}
           </section>
 
           {/* **La atribución de los iconos, dentro del programa** (ADR 0070).
@@ -2359,15 +2348,49 @@ function Ajustes({
                 <h3>Acerca de</h3>
               </div>
             </header>
+            {/* **La ficha de la aplicación, como la lleva cualquier programa de Windows**
+                (ADR 0090, que matiza la 0082): qué es y de quién, su versión, y debajo
+                —en la misma lista— buscar actualizaciones y las licencias. La versión
+                vivía en una tarjeta de arriba que se llamaba «Esfinge 2.0.3».
+                **El icono va en el marcado de los cuatro y sólo lo enseña Windows**: la
+                0082 quitó la marca de Ajustes y en los otros tres sigue fuera. */}
             <TarjetaAjuste
               elemento
-              titulo="Esfinge, de Webcafeína"
+              icono={<img src="/favicon.png" alt="" draggable={false} />}
+              titulo="Esfinge"
+              nota="De Webcafeína"
+              // Dentro de `.mandos`, que es lo que las cuatro hojas ya saben colocar a la
+              // derecha y centrado: suelto, cada una lo dejaba donde cayera.
+              control={
+                <div className="mandos">
+                  <span className="version-de-acerca">Versión {version}</span>
+                </div>
+              }
+            />
+            <TarjetaAjuste
+              elemento
+              titulo="Actualizaciones"
               nota={
-                "Iconos sin modificar: Fluent System Icons, de Microsoft (MIT); Yaru, de " +
+                prefs?.ultimaComprobacion
+                  ? `Se miró por última vez ${haceCuanto(prefs.ultimaComprobacion)}.`
+                  : undefined
+              }
+              control={
+                <button onClick={buscarAhora} disabled={buscando}>
+                  {buscando ? "Buscando…" : "Buscar ahora"}
+                </button>
+              }
+            />
+            <TarjetaAjuste
+              elemento
+              titulo="Iconos"
+              nota={
+                "Sin modificar: Fluent System Icons, de Microsoft (MIT); Yaru, de " +
                 "Canonical (CC BY-SA 4.0); Breeze, de KDE (LGPL-3.0)."
               }
               control={null}
             />
+            {dicho && <p className="exito">{dicho}</p>}
           </section>
         </>
       )}
@@ -2381,7 +2404,7 @@ function Ajustes({
             esto puesto, dentro de una bóveda de proyecto sale un interruptor que le da
             acceso de solo ver; vacío, **no se menciona en ninguna parte**, que es la
             regla de la biometría —no se ofrece lo que no hay—. */}
-        <section className="bloque">
+        <section className="bloque de-una-pieza">
           <header className="bloque-cabecera">
             <Icono nombre="servidor" />
             <div>
@@ -2556,6 +2579,7 @@ function Ajustes({
           <TarjetaAjuste
             id="bloqueo"
             titulo="Cerrar la bóveda sola"
+            icono="temporizador"
             control={
               <select
               id="bloqueo"
@@ -2582,6 +2606,7 @@ function Ajustes({
           <TarjetaAjuste
             id="descargar-iconos"
             titulo="Descargar el icono de cada sitio de la bóveda"
+            icono="imagen"
             nota="Se lo pide a cada sitio, así que quien mire tu red verá a cuáles."
             puesto={prefs?.descargarIconos ?? true}
             trabajando={cargando}
@@ -2591,6 +2616,7 @@ function Ajustes({
           <TarjetaAjuste
             id="portapapeles"
             titulo="Borrar del portapapeles lo que se copie"
+            icono="portapapeles"
             control={
               <select
               id="portapapeles"
@@ -2611,6 +2637,7 @@ function Ajustes({
           {rutaDeLaBoveda && (
             <TarjetaAjuste
               titulo="Dónde se guarda"
+              icono="carpeta-abierta"
               nota={<span className="seleccionable">{rutaDeLaBoveda}</span>}
             />
           )}
@@ -2675,6 +2702,7 @@ function Ajustes({
               <TarjetaAjuste
                 id="conexion-del-navegador"
                 titulo="Conexión con Esfinge"
+                icono="conexion"
                 avisa={navegador.avisados.length === 0}
                 nota={
                   navegador.avisados.length > 0
@@ -2710,6 +2738,7 @@ function Ajustes({
           <TarjetaAjuste
             id="llaves-en-el-navegador"
             titulo="Usar tus llaves de acceso en el navegador"
+            icono="llave"
             nota="Esfinge las ofrece cuando un sitio las pide. Apágalo si alguno falla."
             puesto={prefs?.llavesDeAccesoEnElNavegador ?? true}
             trabajando={cargando}
@@ -2813,6 +2842,7 @@ function Ajustes({
               <TarjetaAjuste
                 id="conectar-un-programa"
                 titulo="Conectar un programa"
+                icono="programa"
                 nota="Claude Desktop, Claude Code, Cursor, VS Code y otros."
                 control={
                   <button
@@ -2854,6 +2884,7 @@ function Ajustes({
             <TarjetaAjuste
               key={g.desde}
               titulo="Permiso de este equipo"
+              icono="permiso"
               nota={
                 `Desde el ${elDia(g.desde)}. ` +
                 (g.clientes && g.clientes.length > 0

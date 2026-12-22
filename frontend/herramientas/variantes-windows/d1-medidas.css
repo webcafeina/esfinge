@@ -1,0 +1,26 @@
+/* La SettingsCard, con sus medidas: relleno 16 (SettingsCardPadding), el nombre y la
+ * descripción pegados —van en una pila sin hueco— y la descripción a 12/16, que es
+ * Caption. Con eso una tarjeta de dos líneas mide los 68 de SettingsCardMinHeight
+ * en vez de 76. */
+:root[data-sistema="windows"] .ajuste,
+:root[data-sistema="windows"] .ajuste.con-control,
+:root[data-sistema="windows"] .bloque-cabecera:has(> .interruptor) {
+  padding: 16px;
+  row-gap: 0;
+}
+:root[data-sistema="windows"] .panel .ajuste > label:not(.fila-ajuste):not(.interruptor) {
+  margin-bottom: 0;
+}
+:root[data-sistema="windows"] .ajuste > .nota,
+:root[data-sistema="windows"] .ajuste > .aviso,
+:root[data-sistema="windows"] .ajuste > .notas > p,
+:root[data-sistema="windows"] .ajuste > .quien-y-cuando,
+:root[data-sistema="windows"] .ajuste > .quien-y-cuando > * {
+  line-height: 16px;
+}
+/* La cabecera de una sección: 30 por encima y 6 por debajo
+ * (SettingsSectionHeaderTextBlockStyle). El panel ya separa las secciones 24 y la
+ * pila pone 4. */
+:root[data-sistema="windows"] .bloque.titulada > .bloque-cabecera {
+  margin: 6px 0 2px;
+}

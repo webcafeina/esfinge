@@ -50,6 +50,14 @@ function leerTablas(): Map<string, string> {
 // botón con relleno arriba y abajo; aquí se da con un alto fijo y el texto centrado,
 // que mide lo mismo. Comparar los cuatro lados decía que todos los botones estaban
 // mal por tener cero arriba, y eso tapaba lo que sí difiere: los lados y el alto.
+/**
+ * Una tarjeta de ajuste, **sin los renglones de una lista** (ADR 0090): los equipos, el
+ * registro y la ficha de «Acerca de» son filas de un `SettingsExpander` —52 de alto y sin
+ * radio propio, porque el borde lo comparten—, y medirlas contra `SettingsCardMinHeight`
+ * decía que estaban mal por ser lo que tienen que ser.
+ */
+const AJUSTE = ".contenido .ajuste:not(.elemento)";
+
 type Propiedad =
   | "alto" | "ancho" | "alto mínimo" | "radio" | "relleno" | "relleno izquierdo" | "relleno derecho" | "letra" | "borde";
 
@@ -195,9 +203,12 @@ const REGLAS: Regla[] = [
   // ── Las superficies ──
   { pieza: "tarjeta", selector: TARJETA, propiedad: "radio", recurso: "ControlCornerRadius" },
   { pieza: "tarjeta", selector: TARJETA, propiedad: "borde", recurso: "SettingsCardBorderThickness" },
-  { pieza: "tarjeta de ajuste", selector: ".contenido .ajuste", propiedad: "alto mínimo", recurso: "SettingsCardMinHeight" },
-  { pieza: "tarjeta de ajuste", selector: ".contenido .ajuste", propiedad: "relleno", recurso: "SettingsCardPadding" },
-  { pieza: "tarjeta de ajuste", selector: ".contenido .ajuste", propiedad: "radio", recurso: "ControlCornerRadius" },
+  { pieza: "tarjeta de ajuste", selector: AJUSTE, propiedad: "alto mínimo", recurso: "SettingsCardMinHeight" },
+  // **Sólo el derecho** (ADR 0090): arriba y abajo van 15 porque el borde cuenta en el
+  // alto —con 16 la tarjeta de dos líneas mide 70 y deja de ser igual que la de una—, y
+  // el izquierdo es 58 en las que llevan su dibujo delante, que son casi todas.
+  { pieza: "tarjeta de ajuste", selector: AJUSTE, propiedad: "relleno derecho", recurso: "SettingsCardPadding" },
+  { pieza: "tarjeta de ajuste", selector: AJUSTE, propiedad: "radio", recurso: "ControlCornerRadius" },
   { pieza: "descripción del ajuste", selector: ".contenido .ajuste .nota", propiedad: "letra", recurso: "SettingsCardDescriptionFontSize" },
   { pieza: "aviso", selector: AVISO, propiedad: "alto mínimo", recurso: "InfoBarMinHeight" },
   { pieza: "aviso", selector: AVISO, propiedad: "radio", recurso: "ControlCornerRadius" },

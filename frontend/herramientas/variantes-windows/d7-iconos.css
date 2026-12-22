@@ -1,0 +1,15 @@
+/* Cada tarjeta con su icono delante, como en Configuración: 20 de caja, a 2 del
+ * relleno y a 20 del texto (SettingsCardHeaderIconMaxSize y su margen). */
+:root[data-sistema="windows"] .ajuste.con-icono-delante {
+  position: relative;
+  padding-left: 58px;
+}
+:root[data-sistema="windows"] .ajuste.con-icono-delante > svg.icono-delante {
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  margin-top: -10px;
+  color: var(--cuerpo);
+}

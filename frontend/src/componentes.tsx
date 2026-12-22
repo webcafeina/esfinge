@@ -326,7 +326,7 @@ export function GlifoDeLateral({ abierta }: { abierta: boolean }) {
   return <Icono nombre={esKde() && abierta ? "lateral-ocultar" : "lateral"} />;
 }
 
-export function Icono({ nombre }: { nombre: string }) {
+export function Icono({ nombre, grande }: { nombre: string; grande?: boolean }) {
   // **El de MCP es el oficial, y es el único que no se dibuja aquí.** Lo pidió el
   // cliente tras ver el nuestro: un glifo inventado para un protocolo no lo reconoce
   // nadie, y el parecido razonable no basta — o es el símbolo o es ruido. Se le dijo
@@ -357,7 +357,10 @@ export function Icono({ nombre }: { nombre: string }) {
     // El tamaño pintado lo decide el CSS (`--icono`); aquí se elige **el dibujo
     // más cercano**, que no es el mismo reescalado: Fluent dibuja el de 16 y el de
     // 20 por separado, y eso es la mitad de por qué sus iconos se ven nítidos.
-    const caja = fluent["16"] ? "16" : "20";
+    //
+    // **`grande` pide el de 20**, que es el de una tarjeta de ajuste: pintado a 20
+    // desde el dibujo de 16 saldría con el trazo engordado.
+    const caja = grande && fluent["20"] ? "20" : fluent["16"] ? "16" : "20";
     return (
       <svg
         className="icono"
@@ -1441,6 +1444,7 @@ export function TarjetaAjuste({
   sangrada,
   avisa,
   elemento,
+  icono,
 }: {
   /**
    * El del control, para que pulsar el rótulo lo accione. **Sin él, el rótulo no acciona
@@ -1466,6 +1470,14 @@ export function TarjetaAjuste({
   avisa?: boolean;
   /** Una cosa de una lista y no un ajuste: en KDE no lleva la forma de un formulario. */
   elemento?: boolean;
+  /**
+   * El dibujo de delante, por su nombre de `Icono` o ya hecho.
+   *
+   * **Va en el marcado de los cuatro sistemas y sólo lo enseña Windows** (ADR 0090): allí
+   * es el `HeaderIcon` de una `SettingsCard`, y en los otros tres un ajuste no lleva
+   * dibujo. Decidir aquí si se monta sería decidir el aspecto en el marcado.
+   */
+  icono?: string | ReactNode;
 }) {
   // **Sin nada que cambiar no hay interruptor**: «Dónde se guarda» salía con uno apagado
   // que no hacía nada, y lo vio el cliente (2.92.1).
@@ -1480,12 +1492,18 @@ export function TarjetaAjuste({
         propio && !control && !elemento ? "solo-informa" : "",
         sangrada ? "sangrada" : "",
         elemento ? "elemento" : "",
+        icono ? "con-icono" : "",
         // Sin nota, el rótulo se centra con su control en vez de quedarse en su renglón.
         laNota || elAviso ? "" : "sola",
       ]
         .filter(Boolean)
         .join(" ")}
     >
+      {icono ? (
+        <span className="icono-de-ajuste" aria-hidden="true">
+          {typeof icono === "string" ? <Icono nombre={icono} grande /> : icono}
+        </span>
+      ) : null}
       <label htmlFor={id}>{titulo}</label>
       {propio ? (
         control

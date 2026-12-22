@@ -42,7 +42,9 @@ const lasFilas = (page: Page) =>
         const { left, right, top, bottom } = x.getBoundingClientRect();
         return { left, right, top, bottom, centro: (top + bottom) / 2 };
       };
-      const control = [...e.children].find((h) => !h.matches("label, .nota, .aviso, .notas"));
+      // El dibujo de delante no es el control: va en el marcado de los cuatro y sólo lo
+      // enseña Windows (ADR 0090), así que en los otros tres mide cero.
+      const control = [...e.children].find((h) => !h.matches("label, .nota, .aviso, .notas, .icono-de-ajuste"));
       const anterior = e.previousElementSibling;
       return {
         que: e.querySelector("label")!.textContent,

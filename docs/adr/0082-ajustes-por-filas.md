@@ -21,6 +21,9 @@ el cliente contestó el 2026-12-16: **«me quedaría con todas»**.
 5. **«General» sustituye a Apariencia y Actualizaciones**, es la primera y es donde abre. Lleva también
    «Acerca de», con la atribución de los iconos (ADR 0070). **Se van de Ajustes la marca y la firma**,
    que estaban en Cuenta: matiza la ADR 0021, que las ponía aquí.
+   **Matizado el 2026-12-22** ([ADR 0090](0090-windows-ajustes.md)): en Windows «Acerca de» lleva **el
+   icono de la aplicación**, que es el de la ventana de cualquier programa de allí; en macOS, GNOME y KDE
+   sigue fuera. Y la versión y «Buscar ahora» pasan a esa ficha en los cuatro.
 6. **En Navegador y Agentes, lo que se lee una vez va detrás de un botón**: cómo se conecta un programa
    y por dónde escucha el canal. **Lo que está yendo mal, no**: que ningún navegador lo sepa o que la
    ruta no sea fija sigue a la vista. El registro va en su tarjeta, en dos renglones por apunte.

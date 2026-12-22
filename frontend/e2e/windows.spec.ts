@@ -1590,3 +1590,304 @@ test("copiar va dentro del resultado, es el único «Copiar» y deja un solo bot
     }
   }
 });
+
+// ════════════════════════════════════════════════════════════════════════════
+// Tanda D · Ajustes (2026-12-22, ADR 0090)
+//
+// Ajustes contra la página de Configuración de Windows 11. Lo que eligió el cliente
+// sobre la galería de la ronda 5: las siete. Como en las tandas anteriores, cada prueba
+// **nombra la relación que vigila** —una tarjeta contra otra, un texto contra el de al
+// lado— y los números que cita son los de `SettingsCard`, cosechados en
+// `internal/tema/testdata/winui/ajustes.tsv`.
+// ════════════════════════════════════════════════════════════════════════════
+
+/**
+ * Una pestaña de Ajustes de Windows, con datos de ejemplo y la bóveda abierta.
+ *
+ * **Con datos**, porque media tanda son listas: sin equipos, sin navegadores permitidos
+ * y sin apuntes en el registro, lo que se mediría es una pestaña vacía —y una prueba que
+ * recorre «todas las filas» de una lista que no hay pasa sin mirar nada—.
+ */
+async function enAjustes(page: Page, pestana: string) {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await conLaLetraDeWindows(page);
+  await conDatosDeEjemplo(page);
+  await page.route("**/api/EstadoBoveda", async (ruta) => {
+    const de = await ruta.fetch();
+    await ruta.fulfill({ json: { ...(await de.json()), existe: true, abierta: true, llaves: 2 } });
+  });
+  await page.setViewportSize({ width: 980, height: 900 });
+  await irAAjustes(page, pestana, "sistema=windows");
+  expect(await laLetraDeWindowsEstaPuesta(page), "la letra de Windows no está cargada").toBe(true);
+  return page.locator(".contenido .panel.ajustes:visible");
+}
+
+test("una tarjeta de ajuste mide lo mismo con descripción que sin ella: relleno de 16 y las dos líneas pegadas", async ({
+  page,
+}) => {
+  const panel = await enAjustes(page, "General");
+  const sola = panel.locator(".ajuste", { has: page.locator("#aspecto") });
+  const conNota = panel.locator(".ajuste", { has: page.locator("#buscar-actualizaciones") });
+  await expect(sola).toHaveClass(/sola/);
+  await expect(conNota.locator(".nota")).toBeVisible();
+
+  // **La relación y no el número**: lo que se veía era la pestaña bailando, con la
+  // tarjeta de una línea a 68 y la de dos a 76.
+  expect((await caja(conNota)).alto, "la tarjeta con descripción es más alta que la que no la lleva").toBe(
+    (await caja(sola)).alto,
+  );
+  expect((await caja(sola)).alto, "la tarjeta no mide el mínimo de una SettingsCard").toBe(68);
+
+  // **Del canto al texto, 16 por los tres lados que no llevan dibujo**
+  // (`SettingsCardPadding`). Se mide la distancia y no la propiedad: arriba y abajo el
+  // relleno es 15 porque el borde cuenta, y lo que se ve son 16.
+  const fuera = await caja(conNota);
+  const rotulo = await caja(conNota.locator("label"));
+  const nota = conNota.locator(".nota");
+  expect(rotulo.arriba - fuera.arriba, "el nombre no está a 16 del canto de arriba").toBe(16);
+  expect(fuera.abajo - (await caja(nota)).abajo, "la descripción no está a 16 del canto de abajo").toBe(16);
+  const control = await caja(conNota.locator(".interruptor"));
+  expect(fuera.der - control.der, "el control no está a 16 del canto").toBeLessThanOrEqual(17);
+  expect(fuera.der - control.der).toBeGreaterThanOrEqual(16);
+
+  expect((await caja(nota)).arriba - rotulo.abajo, "entre el nombre y su descripción hay hueco").toBeLessThanOrEqual(1);
+  const letra = await nota.evaluate((e) => {
+    const s = getComputedStyle(e);
+    return `${s.fontSize}/${s.lineHeight}`;
+  });
+  expect(letra, "la descripción no va en Caption").toBe("12px/16px");
+
+  // **La cabecera de una sección: 30 por encima y 6 por debajo.** Se mide contra la
+  // tarjeta de arriba y la de abajo, que es lo que se ve.
+  const cabecera = panel.locator("#acerca-de h3");
+  const titulo = await caja(cabecera);
+  expect(titulo.arriba - (await caja(conNota)).abajo, "la cabecera de sección va pegada a lo de encima").toBe(30);
+  const primera = await caja(panel.locator("#acerca-de .ajuste").first());
+  expect(primera.arriba - titulo.abajo, "la cabecera de sección va lejos de su lista").toBe(6);
+});
+
+test("la tarjeta del interruptor de una sección es una tarjeta más, y lo que la explica va debajo en letra pequeña", async ({
+  page,
+}) => {
+  const panel = await enAjustes(page, "Navegador");
+  const cabecera = panel.locator(".bloque-cabecera", { has: page.locator(".interruptor") });
+  const otra = panel.locator(".ajuste", { has: page.locator("#llaves-en-el-navegador") });
+
+  // Misma anatomía que la tarjeta de un ajuste: se compara con una de debajo.
+  const letraDe = (l: Locator) =>
+    l.evaluate((e) => {
+      const s = getComputedStyle(e);
+      return `${s.fontSize}/${s.lineHeight}/${s.fontWeight}`;
+    });
+  expect(await letraDe(cabecera.locator("h3")), "el nombre de la sección no va como el de un ajuste").toBe(
+    await letraDe(otra.locator("label")),
+  );
+  expect(await letraDe(cabecera.locator(".nota")), "su descripción no va como la de un ajuste").toBe(
+    await letraDe(otra.locator(".nota")),
+  );
+  expect((await caja(cabecera)).alto, "no mide lo que una tarjeta").toBe((await caja(otra)).alto);
+
+  // El dibujo y el texto caen en la misma vertical que los de las demás tarjetas.
+  const suIcono = await caja(cabecera.locator("svg.icono"));
+  const elOtro = await caja(otra.locator(".icono-de-ajuste"));
+  expect(suIcono.izq, "el dibujo de la sección no cae en el carril de los demás").toBe(elOtro.izq);
+  expect((await caja(cabecera.locator("h3"))).izq, "el nombre de la sección no empieza donde los demás").toBe(
+    (await caja(otra.locator("label"))).izq,
+  );
+
+  // **Lo que va suelto es texto secundario**: Caption, apagado, pegado a la tarjeta que
+  // explica — y entero, que es una frase que la ADR 0027 obliga a decir aquí.
+  const frase = panel.locator(".bloque > p.nota").first();
+  await expect(frase).toContainText("Nunca la maestra");
+  const f = await frase.evaluate((e) => {
+    const s = getComputedStyle(e);
+    const fuerte = e.querySelector("strong");
+    return { letra: `${s.fontSize}/${s.lineHeight}`, color: s.color, fuerte: fuerte ? getComputedStyle(fuerte).color : "" };
+  });
+  expect(f.letra, "la explicación suelta sigue al tamaño del cuerpo").toBe("12px/16px");
+  expect(f.color, "la explicación suelta no va apagada").toBe(await variable(page, "--apagado"));
+  expect(f.fuerte, "lo que la frase destaca no sube de tinta").toBe(await variable(page, "--cuerpo"));
+  expect((await caja(frase)).arriba - (await caja(cabecera)).abajo, "la explicación va lejos de su tarjeta").toBeLessThanOrEqual(8);
+});
+
+test("una lista es una tarjeta con filas: los equipos, el registro y las dos de Navegador", async ({ page }) => {
+  // --- Los equipos de la cuenta: tres tarjetas de ajuste que se leen como una.
+  let panel = await enAjustes(page, "Cuenta");
+  const equipos = panel.locator(".ajuste.elemento");
+  await expect(equipos, "sin equipos no hay lista que medir").toHaveCount(3);
+  const filas = [await caja(equipos.nth(0)), await caja(equipos.nth(1)), await caja(equipos.nth(2))];
+  for (const i of [1, 2]) {
+    // Comparten el borde: la de abajo empieza un píxel antes de que acabe la de arriba.
+    expect(filas[i].arriba - filas[i - 1].abajo, `entre la fila ${i} y la ${i + 1} hay hueco: son tarjetas sueltas`).toBe(-1);
+  }
+  for (const [i, f] of filas.entries()) {
+    expect(f.alto, `la fila ${i + 1} no mide lo que un renglón de expansor`).toBe(52);
+  }
+  const radios = (l: Locator) =>
+    l.evaluate((e) => {
+      const s = getComputedStyle(e);
+      return `${s.borderTopLeftRadius} ${s.borderBottomLeftRadius}`;
+    });
+  expect(await radios(equipos.nth(0)), "la primera no redondea sólo por arriba").toBe("4px 0px");
+  expect(await radios(equipos.nth(1)), "la de en medio redondea").toBe("0px 0px");
+  expect(await radios(equipos.nth(2)), "la última no redondea sólo por abajo").toBe("0px 4px");
+  // Y la nota de debajo, pegada: es de la lista.
+  const nota = panel.locator(".bloque > p.nota", { hasText: "Al olvidar uno" });
+  expect((await caja(nota)).arriba - filas[2].abajo, "la nota de la lista va lejos de ella").toBeLessThanOrEqual(8);
+
+  // --- Las de Navegador, que eran otra cosa: fondo de página y la acción como texto.
+  panel = await enAjustes(page, "Navegador");
+  const listas = panel.locator("ul.lista-papelera");
+  await expect(listas).toHaveCount(2);
+  const tarjeta = await variable(page, "--tarjeta");
+  const filete = await variable(page, "--filete");
+  for (const i of [0, 1]) {
+    const lista = listas.nth(i);
+    expect(await lista.evaluate((e) => getComputedStyle(e).backgroundColor), "la lista no va sobre tarjeta").toBe(tarjeta);
+    const fila = lista.locator("li").first();
+    expect((await caja(fila)).alto, "la fila no mide lo que un renglón de expansor").toBeGreaterThanOrEqual(52);
+    expect(await fila.locator(".nombre").evaluate((e) => getComputedStyle(e).fontWeight), "el nombre sigue en negrita").toBe("400");
+    // **Un botón de verdad**, como «Olvidar» en la de equipos: con su borde.
+    const boton = fila.locator(".acciones button");
+    expect(await boton.evaluate((e) => getComputedStyle(e).borderTopColor), "la acción de la fila es texto pelado").toBe(filete);
+    // Y su rótulo hace de cabecera de sección.
+    const rotulo = lista.locator("xpath=preceding-sibling::label");
+    expect(await rotulo.evaluate((e) => getComputedStyle(e).fontWeight), "el rótulo de la lista no es una cabecera").toBe("600");
+    expect((await caja(lista)).arriba - (await caja(rotulo)).abajo, "la cabecera va lejos de su lista").toBe(6);
+  }
+
+  // --- Y el registro.
+  panel = await enAjustes(page, "Agentes");
+  const apuntes = panel.locator(".registro .ajuste.elemento");
+  await expect(apuntes).toHaveCount(5);
+  const a = [await caja(apuntes.nth(0)), await caja(apuntes.nth(1))];
+  expect(a[1].arriba - a[0].abajo, "los apuntes del registro son tarjetas sueltas").toBe(-1);
+  expect(a[0].alto, "un apunte con quién y cuándo no cabe en su fila").toBe(52);
+});
+
+test("«Tu servidor» va en su tarjeta: la cabecera, una línea y lo que se rellena, alineado con su texto", async ({
+  page,
+}) => {
+  const panel = await enAjustes(page, "Cuenta");
+  const bloque = panel.locator(".bloque.de-una-pieza");
+  await expect(bloque.locator("h3")).toHaveText("Tu servidor");
+
+  const s = await bloque.evaluate((e) => {
+    const c = getComputedStyle(e);
+    const cab = getComputedStyle(e.querySelector(".bloque-cabecera")!);
+    return { fondo: c.backgroundColor, borde: c.borderTopWidth, radio: c.borderRadius, raya: cab.borderBottomWidth };
+  });
+  expect(s.fondo, "el bloque sigue suelto sobre el fondo").toBe(await variable(page, "--tarjeta"));
+  expect(s.borde).toBe("1px");
+  expect(s.radio).toBe("4px");
+  expect(s.raya, "entre la cabecera y lo de dentro no hay línea").toBe("1px");
+
+  // Lo de dentro empieza donde el texto de la cabecera, y no toca el canto de la tarjeta.
+  const titulo = await caja(bloque.locator("h3"));
+  const campo = await caja(bloque.locator("#correo-del-servidor"));
+  const fuera = await caja(bloque);
+  expect(campo.izq, "el campo no se alinea con el texto de la cabecera").toBe(titulo.izq);
+  expect(fuera.der - campo.der, "el campo toca el canto de la tarjeta").toBeGreaterThanOrEqual(16);
+  const aviso = await caja(bloque.locator("p.aviso"));
+  expect(fuera.abajo - aviso.abajo, "el aviso toca el canto de abajo").toBeGreaterThanOrEqual(16);
+});
+
+test("cada ajuste lleva su dibujo de Fluent de 20, uno distinto por pestaña, y el texto de todos empieza en la misma vertical", async ({
+  page,
+}) => {
+  const deVeinte = new Set(Object.values(ICONOS_FLUENT).map((i) => (i["20"] ?? []).join("|")).filter(Boolean));
+  let vistas = 0;
+  for (const pestana of ["General", "Cuenta", "Bóveda", "Navegador", "Agentes"]) {
+    const panel = await enAjustes(page, pestana);
+    // Las de una lista no llevan: son renglones, no ajustes.
+    const tarjetas = panel.locator(".ajuste:not(.elemento)");
+    const cuantas = await tarjetas.count();
+    expect(cuantas, `${pestana}: no hay ninguna tarjeta que mirar`).toBeGreaterThan(0);
+    const dibujos: string[] = [];
+    const textos: number[] = [];
+    for (let i = 0; i < cuantas; i++) {
+      const t = tarjetas.nth(i);
+      const nombre = (await t.locator("label").first().innerText()).trim();
+      const icono = t.locator(".icono-de-ajuste svg");
+      await expect(icono, `${pestana} · «${nombre}» no lleva dibujo`).toBeVisible();
+      const d = await icono.evaluate((e) => ({
+        caja: e.getAttribute("viewBox"),
+        trazos: [...e.querySelectorAll("path")].map((p) => p.getAttribute("d")).join("|"),
+        ancho: e.getBoundingClientRect().width,
+        alto: e.getBoundingClientRect().height,
+      }));
+      expect(d.caja, `${pestana} · «${nombre}»: no es el dibujo de 20`).toBe("0 0 20 20");
+      expect(deVeinte.has(d.trazos), `${pestana} · «${nombre}»: el dibujo no es de Fluent`).toBe(true);
+      expect([d.ancho, d.alto], `${pestana} · «${nombre}»: el dibujo no mide 20`).toEqual([20, 20]);
+      // A 20 del texto, que es `SettingsCardHeaderIconMargin`.
+      const hasta = (await caja(t.locator("label").first())).izq - (await caja(icono)).der;
+      expect(hasta, `${pestana} · «${nombre}»: el dibujo no está a 20 del texto`).toBe(20);
+      dibujos.push(d.trazos);
+      textos.push((await caja(t.locator("label").first())).izq);
+      vistas++;
+    }
+    expect(new Set(dibujos).size, `${pestana}: dos ajustes llevan el mismo dibujo`).toBe(dibujos.length);
+    expect(new Set(textos).size, `${pestana}: el texto de las tarjetas no empieza en la misma vertical`).toBe(1);
+  }
+  // Para que el día que el selector deje de casar esto no pase sin haber mirado nada.
+  expect(vistas, "se han mirado menos tarjetas de las que hay en Ajustes").toBeGreaterThanOrEqual(18);
+});
+
+test("«Acerca de» es la ficha de la aplicación: su icono, de quién es, la versión, y debajo actualizaciones y licencias", async ({
+  page,
+}) => {
+  const panel = await enAjustes(page, "General");
+  const acerca = panel.locator("#acerca-de");
+  const filas = acerca.locator(".ajuste.elemento");
+  await expect(filas).toHaveCount(3);
+  await expect(filas.nth(0)).toContainText("Esfinge");
+  await expect(filas.nth(0)).toContainText("De Webcafeína");
+  await expect(filas.nth(0).locator(".version-de-acerca")).toHaveText(/^Versión \d+\.\d+\.\d+$/);
+  await expect(filas.nth(1).getByRole("button", { name: "Buscar ahora" })).toBeVisible();
+  await expect(filas.nth(2)).toContainText("Canonical (CC BY-SA 4.0)");
+
+  // El icono de la aplicación: cargado de verdad, a 28 y en el carril de los dibujos.
+  const icono = filas.nth(0).locator(".icono-de-ajuste img");
+  await expect(icono).toBeVisible();
+  const i = await icono.evaluate((e: HTMLImageElement) => ({
+    cargado: e.complete && e.naturalWidth > 0,
+    ancho: e.getBoundingClientRect().width,
+    centro: e.getBoundingClientRect().left + e.getBoundingClientRect().width / 2,
+  }));
+  expect(i.cargado, "el icono de la aplicación no ha cargado").toBe(true);
+  expect(i.ancho).toBe(28);
+  const dibujo = await caja(panel.locator(".ajuste", { has: page.locator("#aspecto") }).locator(".icono-de-ajuste"));
+  expect(i.centro, "el icono de la aplicación no cae en el carril de los dibujos").toBe(dibujo.izq + dibujo.ancho / 2);
+
+  // Es una sola ficha: las tres comparten borde y su texto empieza en la misma vertical.
+  const c = [await caja(filas.nth(0)), await caja(filas.nth(1)), await caja(filas.nth(2))];
+  expect(c[1].arriba - c[0].abajo, "la versión y las actualizaciones son tarjetas sueltas").toBe(-1);
+  expect(c[2].arriba - c[1].abajo, "las licencias van en tarjeta aparte").toBe(-1);
+  const x = [];
+  for (const n of [0, 1, 2]) x.push((await caja(filas.nth(n).locator("label"))).izq);
+  expect(new Set(x).size, `el texto de la ficha no empieza en la misma vertical: ${x.join(", ")}`).toBe(1);
+  // La versión, a la derecha y centrada en su fila.
+  const version = await caja(filas.nth(0).locator(".version-de-acerca"));
+  expect(Math.abs(version.arriba + version.alto / 2 - (c[0].arriba + c[0].alto / 2)), "la versión no va centrada en su fila").toBeLessThanOrEqual(1);
+  expect(c[0].der - version.der, "la versión no va a la derecha").toBeLessThanOrEqual(18);
+});
+
+test("el dibujo de un ajuste está en el marcado de todos y sólo lo enseña Windows", async ({ page }) => {
+  // Es marcado nuevo en `TarjetaAjuste` (ADR 0090) y la regla de la casa es que sea el
+  // mismo en los cuatro. **Se afirma que está y que no se ve**, que un `toBeHidden` a
+  // secas pasa también cuando el elemento no existe. Y con él el icono de la aplicación,
+  // que la ADR 0082 sacó de Ajustes y sólo vuelve en Windows.
+  for (const aspecto of ["sistema=darwin", "sistema=linux&escritorio=gnome", "sistema=linux&escritorio=kde", "sistema=base"]) {
+    await page.goto("/?" + aspecto);
+    await seccion(page, "Ajustes").click();
+    const panel = page.locator(".contenido .panel.ajustes:visible");
+    await expect(panel.locator("#aspecto")).toBeVisible();
+    const dibujos = panel.locator(".icono-de-ajuste");
+    expect(await dibujos.count(), `${aspecto}: los dibujos no están en el marcado`).toBeGreaterThanOrEqual(3);
+    for (let i = 0; i < (await dibujos.count()); i++) {
+      await expect(dibujos.nth(i), `${aspecto}: se ve el dibujo de un ajuste`).toBeHidden();
+    }
+    await expect(panel.locator("#acerca-de .icono-de-ajuste img"), `${aspecto}: el icono no está`).toHaveCount(1);
+    await expect(panel.locator("#acerca-de")).toContainText("De Webcafeína");
+  }
+});

@@ -333,17 +333,26 @@
  * El marcado es el mismo que en la base. Lo único que cambia es dónde cae cada
  * pieza, y por eso las tres van con su `grid-area` escrita.
  *
- * Medidas de la SettingsCard: alto mínimo 68, relleno 16 a los lados, radio 4 y
- * el borde de `CardStrokeColorDefault`. La descripción va al tamaño Caption. */
+ * Medidas de la SettingsCard: alto mínimo 68, **relleno 16 por los cuatro lados**
+ * (`SettingsCardPadding`), radio 4 y el borde de `CardStrokeColorDefault`. El nombre
+ * y su descripción van **pegados** —en WinUI son una pila sin hueco— y la
+ * descripción a 12/16, que es Caption: con eso una tarjeta de dos líneas mide los
+ * 68 del mínimo, igual que la de una. Hasta la ADR 0090 el relleno era 12 y entre
+ * las dos líneas había 10, así que la de dos medía 76 y la pestaña bailaba.
+ *
+ * **Arriba y abajo son 15 y no 16, y es por el borde**: 20 + 16 de texto, 32 de
+ * relleno y los 2 del borde son 70, dos más que el mínimo, y entonces la tarjeta con
+ * descripción vuelve a ser más alta que la que no la lleva. Con 15, del canto al
+ * texto hay los mismos 16 y las dos miden 68. Lo cazó la prueba, no el ojo. */
 :root[data-sistema="windows"] .ajuste,
 :root[data-sistema="windows"] .ajuste.con-control {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
   column-gap: var(--espacio-4);
-  row-gap: 2px;
+  row-gap: 0;
   min-height: 68px;
-  padding: 12px 16px;
+  padding: 15px 16px;
   border: 1px solid var(--filete);
   border-radius: var(--radio);
   background: var(--tarjeta);
@@ -360,9 +369,10 @@
   grid-area: 1 / 1 / 3 / 2;
 }
 
-/* Y sin el hueco que deja para lo que venga debajo, que no viene nada. Los `:not` son los
- * de la regla que lo pone, para pesar más que ella. */
-:root[data-sistema="windows"] .panel .ajuste.sola > label:not(.fila-ajuste):not(.interruptor) {
+/* Y sin el hueco que la base deja debajo del rótulo: la descripción va pegada, y si no
+ * la hay no viene nada. Los `:not` son los de la regla que lo pone, para pesar más que
+ * ella. */
+:root[data-sistema="windows"] .panel .ajuste > label:not(.fila-ajuste):not(.interruptor) {
   margin-bottom: 0;
 }
 
@@ -372,10 +382,19 @@
   grid-area: 2 / 1;
   margin: 0;
   font-size: var(--texto-chico);
+  line-height: 16px;
 }
 
 :root[data-sistema="windows"] .ajuste > .notas > p {
   font-size: inherit;
+  line-height: inherit;
+}
+
+/* Lo que va a la derecha de un apunte —quién y cuándo— son dos renglones de Caption:
+ * a 20 de interlineado no caben en una fila de 52. */
+:root[data-sistema="windows"] .ajuste > .quien-y-cuando,
+:root[data-sistema="windows"] .ajuste > .quien-y-cuando > * {
+  line-height: 16px;
 }
 
 /* El control manda a la derecha y **centrado sobre las dos filas**: con el
@@ -478,11 +497,208 @@
 :root[data-sistema="windows"] .bloque-cabecera:has(> .interruptor) {
   align-items: center;
   min-height: 68px;
-  padding: 12px 16px;
+  padding: 15px 16px;
   margin-bottom: 0;
   border: 1px solid var(--filete);
   border-radius: var(--radio);
   background: var(--tarjeta);
+}
+
+/* ------------------------------------------- Ajustes, como Configuración (ADR 0090)
+ *
+ * Lo que sigue es la Tanda D: la página de Ajustes contra la de Configuración de
+ * Windows 11 y las medidas de `SettingsCard` y `SettingsExpander`, que están
+ * cosechadas en `internal/tema/testdata/winui/ajustes.tsv`. La estructura ya era la
+ * buena; lo que había eran **tres anatomías de tarjeta, dos de lista y un bloque sin
+ * tarjeta**. */
+
+/* **La tarjeta del interruptor de una sección es una SettingsCard más.** Iba con el
+ * nombre en seminegra y la descripción a 14, que es otra anatomía sin motivo: en
+ * Configuración, «Bluetooth» con su interruptor lleva el nombre en peso normal y la
+ * descripción en Caption. La sigue distinguiendo que va la primera. */
+:root[data-sistema="windows"] .bloque-cabecera:has(> .interruptor) h3,
+:root[data-sistema="windows"] .bloque.de-una-pieza > .bloque-cabecera h3 {
+  font-weight: 400;
+}
+
+:root[data-sistema="windows"] .bloque-cabecera:has(> .interruptor) .nota,
+:root[data-sistema="windows"] .bloque.de-una-pieza > .bloque-cabecera .nota {
+  margin-top: 0;
+  font-size: var(--texto-chico);
+  line-height: 16px;
+}
+
+/* Su dibujo, y el de cada tarjeta: 20 de caja, a 2 del relleno y a 20 del texto
+ * (`SettingsCardHeaderIconMaxSize` y `SettingsCardHeaderIconMargin`), en el color
+ * del texto. Así el texto de todas las tarjetas empieza en 58, que es también la
+ * sangría de los renglones de un `SettingsExpander`. */
+:root[data-sistema="windows"] .bloque-cabecera:has(> .interruptor) > .icono,
+:root[data-sistema="windows"] .bloque.de-una-pieza > .bloque-cabecera > .icono {
+  margin: 0 8px 0 2px;
+  color: var(--cuerpo);
+}
+
+:root[data-sistema="windows"] .ajuste.con-icono {
+  position: relative;
+  padding-left: 58px;
+}
+
+/* Fuera de la rejilla, para no mover de sitio ninguna de las tres piezas que ya tienen
+ * su `grid-area` escrita; y centrado en el alto de la tarjeta, mida lo que mida. */
+:root[data-sistema="windows"] .ajuste > .icono-de-ajuste {
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  display: flex;
+  width: 20px;
+  height: 20px;
+  margin-top: -10px;
+  color: var(--cuerpo);
+}
+
+:root[data-sistema="windows"] .ajuste > .icono-de-ajuste > .icono {
+  width: 20px;
+  height: 20px;
+}
+
+/* **El de la aplicación, en «Acerca de»**: 28 y no 20, que un icono a color a 20 es una
+ * mancha, y centrado en el mismo carril para que el texto siga empezando en 58. Es el
+ * icono de la ventana de cualquier programa de Windows y no la marca volviendo a
+ * Ajustes: en los otros tres sistemas sigue fuera (ADR 0082). */
+:root[data-sistema="windows"] .ajuste > .icono-de-ajuste:has(> img) {
+  left: 14px;
+  width: 28px;
+  height: 28px;
+  margin-top: -14px;
+}
+
+:root[data-sistema="windows"] .ajuste > .icono-de-ajuste > img {
+  width: 28px;
+  height: 28px;
+}
+
+/* **La cabecera de una sección**: 30 por encima y 6 por debajo, que es el
+ * `SettingsSectionHeaderTextBlockStyle` del propio ejemplo de Microsoft. El panel ya
+ * separa las secciones 24 y la pila pone 4, así que aquí va la diferencia. */
+:root[data-sistema="windows"] .bloque.titulada > .bloque-cabecera {
+  margin: 6px 0 2px;
+}
+
+/* **Lo que va suelto entre tarjetas es texto secundario**: la frase de debajo de un
+ * interruptor, la nota de debajo de una lista. Iba a 14 y con aire, al peso de una
+ * tarjeta; en Configuración es Caption, apagado y pegado a lo que explica, y así se
+ * lee primero lo que se puede tocar. **Se quedan enteras**: varias son frases que una
+ * ficha obliga a decir en esta pantalla (ADR 0027, 0054). Sobre el lienzo el apagado
+ * está medido; lo que una frase destaca sube a la tinta del cuerpo. */
+:root[data-sistema="windows"] .panel.ajustes .bloque > p.nota {
+  margin: 4px 2px 8px;
+  font-size: var(--texto-chico);
+  line-height: 16px;
+  color: var(--apagado);
+}
+
+:root[data-sistema="windows"] .panel.ajustes .bloque > p.nota strong {
+  color: var(--cuerpo);
+}
+
+/* **Una lista es una tarjeta con filas, no una pila de tarjetas**: los equipos de la
+ * cuenta, el registro y la ficha de «Acerca de» son los renglones de un
+ * `SettingsExpander` —52 de alto mínimo, separados por una línea—. El -5 son los 4 de
+ * la pila y el borde que comparten; y el relleno es 7 por lo mismo que arriba es 15. */
+:root[data-sistema="windows"] .bloque > .ajuste.elemento {
+  min-height: 52px;
+  padding-block: 7px;
+}
+
+:root[data-sistema="windows"] .bloque > .ajuste.elemento + .ajuste.elemento {
+  margin-top: -5px;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+:root[data-sistema="windows"] .bloque > .ajuste.elemento:has(+ .ajuste.elemento) {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+/* La que abre la lista con su icono es la cabecera del expansor, y conserva sus 68; las
+ * de debajo se alinean con su texto (`SettingsExpanderItemPadding`). */
+:root[data-sistema="windows"] .bloque > .ajuste.elemento.con-icono {
+  min-height: 68px;
+  padding-block: 15px;
+}
+
+:root[data-sistema="windows"] .bloque > .ajuste.elemento.con-icono ~ .ajuste.elemento {
+  padding-left: 58px;
+}
+
+/* **Y las dos listas de Navegador, que eran otra cosa** —fondo de página, el nombre en
+ * negrita y la acción como texto pelado—: la misma tarjeta con filas, con su cabecera
+ * de sección y un botón de verdad, que es lo que lleva «Olvidar» en la de equipos. El
+ * rótulo de encima es un `label` sin control: aquí hace de cabecera. */
+:root[data-sistema="windows"] .panel.ajustes .bloque > div:has(> ul.lista-papelera) {
+  margin-top: 26px;
+}
+
+:root[data-sistema="windows"] .panel.ajustes .bloque > div > label:has(+ ul.lista-papelera) {
+  display: block;
+  margin: 0 2px 6px;
+  font-weight: 600;
+}
+
+:root[data-sistema="windows"] .panel.ajustes ul.lista-papelera {
+  border-width: 1px;
+  background: var(--tarjeta);
+}
+
+:root[data-sistema="windows"] .panel.ajustes ul.lista-papelera li {
+  min-height: 52px;
+  padding: 8px 16px;
+}
+
+:root[data-sistema="windows"] .panel.ajustes ul.lista-papelera li + li {
+  border-top-width: 1px;
+}
+
+:root[data-sistema="windows"] .panel.ajustes ul.lista-papelera .nombre {
+  font-weight: 400;
+}
+
+:root[data-sistema="windows"] .panel.ajustes ul.lista-papelera .nota {
+  font-size: var(--texto-chico);
+  color: var(--apagado);
+}
+
+:root[data-sistema="windows"] .panel.ajustes ul.lista-papelera .acciones button.discreto {
+  border-color: var(--filete);
+  border-bottom-color: var(--borde-bajo);
+  background: var(--boton);
+}
+
+:root[data-sistema="windows"] .panel.ajustes ul.lista-papelera .acciones button.discreto:hover:not(:disabled) {
+  background: var(--boton-encima);
+}
+
+/* **«Tu servidor» es un expansor abierto**: la cabecera con su icono dentro de la
+ * tarjeta, una línea, y debajo lo que se rellena, sangrado hasta el texto. Era el único
+ * bloque de Ajustes sin tarjeta —la cabecera y el campo, sueltos sobre el fondo—. */
+:root[data-sistema="windows"] .bloque.de-una-pieza {
+  gap: 0;
+  border: 1px solid var(--filete);
+  border-radius: var(--radio);
+  background: var(--tarjeta);
+}
+
+:root[data-sistema="windows"] .bloque.de-una-pieza > .bloque-cabecera {
+  align-items: center;
+  min-height: 68px;
+  margin: 0;
+  padding: 15px 16px;
+  border-bottom: 1px solid var(--filete);
+}
+
+:root[data-sistema="windows"] .bloque.de-una-pieza > .bloque-cabecera ~ * {
+  padding: 16px 16px 16px 58px;
 }
 
 /* El desplegable de una tarjeta lleva tope para no estrujar la descripción, pero

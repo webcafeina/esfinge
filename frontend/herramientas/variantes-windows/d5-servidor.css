@@ -1,0 +1,30 @@
+/* «Tu servidor» es un SettingsExpander abierto: la cabecera con su icono dentro de
+ * la tarjeta, una línea, y debajo lo que se rellena. Hoy la cabecera y el campo van
+ * sueltos sobre el fondo de la página, y es el único bloque de Ajustes sin tarjeta. */
+:root[data-sistema="windows"] .panel.ajustes .bloque:has(> .bloque-cabecera > svg):not(:has(> .bloque-cabecera > .interruptor)) {
+  gap: 0;
+  border: 1px solid var(--filete);
+  border-radius: var(--radio);
+  background: var(--tarjeta);
+}
+:root[data-sistema="windows"] .panel.ajustes .bloque:has(> .bloque-cabecera > svg):not(:has(> .bloque-cabecera > .interruptor)) > .bloque-cabecera {
+  align-items: center;
+  min-height: 68px;
+  margin: 0;
+  padding: 16px;
+  border-bottom: 1px solid var(--filete);
+}
+:root[data-sistema="windows"] .panel.ajustes .bloque:has(> .bloque-cabecera > svg):not(:has(> .bloque-cabecera > .interruptor)) > .bloque-cabecera h3 {
+  font-weight: 400;
+}
+:root[data-sistema="windows"] .panel.ajustes .bloque:has(> .bloque-cabecera > svg):not(:has(> .bloque-cabecera > .interruptor)) > .bloque-cabecera .nota {
+  margin-top: 0;
+  font-size: 12px;
+  line-height: 16px;
+}
+:root[data-sistema="windows"] .panel.ajustes .bloque:has(> .bloque-cabecera > svg):not(:has(> .bloque-cabecera > .interruptor)) > .bloque-cabecera > svg {
+  margin: 0 8px 0 2px;
+}
+:root[data-sistema="windows"] .panel.ajustes .bloque:has(> .bloque-cabecera > svg):not(:has(> .bloque-cabecera > .interruptor)) > div {
+  padding: 16px;
+}

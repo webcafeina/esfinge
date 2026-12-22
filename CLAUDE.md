@@ -134,7 +134,12 @@ No se cambian sin preguntar.
   cuatro tratamientos en capturas; la diferencia con el de Apolo, que quita los dos, es **que la versión
   se queda**: es lo primero que se pregunta cuando algo va raro y en Ajustes hay que ir a buscarla. La
   marca sigue en el icono, en las portadas y en el historial vacío. **De Ajustes se fue el 2026-12-16**
-  (ADR 0082): allí queda «Esfinge, de Webcafeína» escrito, en «Acerca de».
+  (ADR 0082): allí queda «Esfinge · De Webcafeína» escrito, en «Acerca de».
+  **Salvo en Windows desde el 2026-12-22** (ADR 0090), donde «Acerca de» lleva **el icono de la
+  aplicación** —el de la ventana de cualquier programa de allí, no la marca volviendo—; el icono va en
+  el marcado de los cuatro y la hoja base lo esconde, igual que **el dibujo de delante de cada ajuste**
+  (`TarjetaAjuste` con `icono`), que sólo enseña Windows. Y la versión y «Buscar ahora» viven en esa
+  ficha en los cuatro sistemas.
 - **Y estructura del sistema**: barra lateral a la izquierda, título en la barra de herramientas y
   formularios en tarjetas, sin barra de título propia (ADR 0019).
   **Salvo en Windows desde el 2026-11-19** (ADR 0066), donde la barra de título **la dibuja Esfinge**:

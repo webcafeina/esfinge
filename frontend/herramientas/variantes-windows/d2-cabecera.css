@@ -1,0 +1,14 @@
+/* El interruptor de la sección es una SettingsCard más: el nombre en peso normal, la
+ * descripción a 12/16 y el icono a 20 del texto (SettingsCardHeaderIconMargin). Hoy
+ * va en seminegra y con la descripción a 14, que es otra anatomía. */
+:root[data-sistema="windows"] .bloque-cabecera:has(> .interruptor) h3 {
+  font-weight: 400;
+}
+:root[data-sistema="windows"] .bloque-cabecera:has(> .interruptor) .nota {
+  margin-top: 0;
+  font-size: 12px;
+  line-height: 16px;
+}
+:root[data-sistema="windows"] .bloque-cabecera:has(> .interruptor) > svg {
+  margin: 0 8px 0 2px;
+}

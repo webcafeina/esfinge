@@ -2,14 +2,48 @@
 
 Última actualización: **2026-12-22**
 
+**La Tanda D de Windows (Ajustes) está escrita y sin comprometer, en la rama `windows-d`**
+(2026-12-22, [ADR 0090](adr/0090-windows-ajustes.md)). Eligió **las siete** piezas de la galería de la
+ronda 5 (artefacto privado «Esfinge · Windows · Tanda D · Ajustes»). **Por dónde va, exactamente:**
+
+1. **Escrito**: la hoja de Windows, el marcado (`TarjetaAjuste` con `icono`, `Icono` con `grande`,
+   `.bloque.de-una-pieza`, la ficha de «Acerca de»), diecisiete iconos de Fluent cosechados, siete
+   pruebas nuevas en `windows.spec.ts` y tres puestas al día (`esfinge.spec.ts`, `ajustes.spec.ts`,
+   `medir-windows.spec.ts`), la ADR y sus líneas.
+2. **Comprobado**: las siete pruebas en los dos temas; **dieciséis mutaciones, rojas las dieciséis**;
+   `windows.spec.ts` y `ajustes.spec.ts` enteras tras el último arreglo de código **sólo en las tres
+   pruebas tocadas** —la pasada entera es anterior—; `make medir-windows`, 7 fuera de 52.
+3. **Las tres puertas, pasadas enteras el 2026-12-22 por la tarde** (17:08–17:46 UTC, carga 1,1 al
+   empezar): `make comprobar` rc=0, `cd navegador && pnpm run comprobar` rc=0 (218) y `make e2e` rc=0
+   —**572 pruebas: 541 pasan, 31 se saltan, ninguna cae**—. Son 14 más que antes de la tanda: las siete
+   nuevas en los dos temas.
+4. **Mirado después de las puertas**, con capturas nuevas (el relleno a 15 es posterior a las de la
+   mañana): Bóveda, Cuenta, Navegador y Agentes **en oscuro**, y de una bóveda de proyecto el acceso
+   (claro y oscuro), dar acceso y la fila desplegada de la lista. Nada que corregir. Las tarjetas de
+   proyecto toman las medidas nuevas —la lista de quién tiene acceso sale como una tarjeta con filas— y
+   siguen sin dibujo, que es de la Tanda E.
+5. **Lo siguiente**: comprometer **con su sí**; empujar la rama y «Compilar» en ella para las capturas
+   del Windows 11 de GitHub; publicar **con su sí**; el VPS; su Windows.
+
+**Aceptadas por él el 2026-12-22 (tarde)** las tres cosas que estaban dichas y sin contestar: que
+**«Acerca de» cambia también en macOS, GNOME y KDE** —la versión y «Buscar ahora» bajan a esa ficha en
+los cuatro; allí sin icono—; **los diecisiete dibujos** que elegí yo (la tabla está en la ADR 0090); y
+**winget al publicar**: la publicación de la Tanda D abrirá sola otro PR junto al #513291, y se deja
+abrir. **Lo que eso no decide**: qué se hace con el #513291 cuando haya dos —cerrarlo es tocar un PR a
+su nombre y se le pregunta entonces— ni la deuda de fondo, que el flujo abra uno por versión
+(`deuda.md`).
+
 **La 2.96.0 está publicada** (2026-12-22): la Tanda C de Windows (ADR 0089). Publicación con sus 37
 adjuntos, **el VPS al día y leyendo la bóveda de Tempero**, Chrome y Firefox subidas y en revisión,
-Chocolatey subida a su moderación, el AUR y la web servidos. **Dos canales no salieron con ella**:
+Chocolatey subida a su moderación, el AUR y la web servidos. **Dos canales no salieron con ella**, y uno ya está:
 
 - **Homebrew**: el trabajo «Las recetas cargan en un Mac» se canceló a los quince minutos **sin
   máquina** (`runner` vacío), por segunda vez en el día. Relanzado suelto
-  (`gh workflow run canales.yml -f version=2.96.0 -f canal=homebrew`); **si esta línea no dice que
-  salió, mirarlo y relanzarlo**. No hay nada que arreglar de nuestro lado.
+  (`gh workflow run canales.yml -f version=2.96.0 -f canal=homebrew`) **cinco veces: cuatro
+  canceladas igual y la quinta salió** (12:57 UTC). **El tap sirve la 2.96.0**, fórmula y cask,
+  preguntado al tap y no al verde. Sin incidencia declarada por GitHub ni otra ejecución de la cuenta
+  ocupando máquinas: escasez de `macos-15` a ratos. Si se repite, la salida es otra imagen para esa
+  puerta (`macos-26`), que es un cambio del flujo y se pregunta.
 - **winget, y esto sí era nuestro**: «Schema header not found». Al pasar las plantillas del esquema
   1.6.0 al 1.28.0 (2026-12-21) no se les puso la cabecera `# yaml-language-server: $schema=…`, que su
   validador exige desde el 1.10. Aquello se comprobó contra los esquemas JSON —el camino de al lado— y
@@ -19,6 +53,13 @@ Chocolatey subida a su moderación, el AUR y la web servidos. **Dos canales no s
   el validador de verdad**: lo dirá el primer envío. **Y la 2.96.0 no se manda a winget, decidido por
   el cliente**: el #513291 (2.95.1) está validado y esperando a un moderador, y otro envío abriría un
   segundo PR. Ojo: **la próxima publicación lo abrirá sola** (en `deuda.md`).
+
+**La actualización sola de Windows sigue sin verse arreglada, y no es un fallo nuevo** (2026-12-22):
+su Windows pasó **de la 2.94.0 a la 2.96.0** y volvió a quedarse una terminal abierta; al cerrarla
+salió el permiso de Windows y se instaló. La actualización la ejecuta **la versión instalada**, y la
+2.94.0 lleva el guion viejo —el arreglo es de la 2.95.1—: cerrar la terminal mata el `find` colgado y
+el guion sigue. **La prueba buena es la próxima versión**, que ya la instalará el guion de la 2.96.0;
+si entonces sale una terminal, es un fallo de verdad.
 
 **Falta que la vea en su Windows**: la zona de soltar con ficheros, la marca de «hecho» del botón de
 copiar, el carril de «Conectar un programa» y la tarjeta de aprobar a un agente. En el macOS de GitHub

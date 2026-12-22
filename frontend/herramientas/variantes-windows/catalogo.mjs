@@ -524,6 +524,139 @@ export const VARIANTES = [
       "pe-iconos": "Igual que hoy, salvo la frase.",
     },
   },
+
+  // --- Tanda D · Ajustes (ronda 5) ------------------------------------------------
+  //
+  // Contra el patrón de Configuración de Windows 11 y las medidas de `SettingsCard` y
+  // `SettingsExpander` del Windows Community Toolkit, que están cosechadas en
+  // `internal/tema/testdata/winui/ajustes.tsv`. Las siete se pueden elegir sueltas.
+  {
+    id: "d1-medidas",
+    ronda: 5,
+    titulo: "Las medidas de la tarjeta",
+    pregunta: "¿La tarjeta de ajuste toma las medidas de WinUI?",
+    porque:
+      "Relleno de **16** en vez de 12, y el nombre y su descripción **pegados**, con la descripción a " +
+      "12/16. Una tarjeta de dos líneas pasa de 76 a los **68** de `SettingsCardMinHeight`, y todas " +
+      "miden lo mismo tengan o no descripción. Es lo único de Ajustes que el medidor da hoy por fuera.",
+    pega: "Las pestañas quedan algo más compactas: cada tarjeta con descripción pierde 8 de alto.",
+    mirar: {
+      "aj-general": "Las tres primeras tarjetas miden lo mismo; hoy la de «Aspecto» es más baja que las otras.",
+      "aj-boveda": "Donde más tarjetas hay: la descripción va pegada a su nombre.",
+    },
+  },
+  {
+    id: "d2-cabecera",
+    ronda: 5,
+    titulo: "El interruptor de la sección, como las demás",
+    pregunta: "¿La tarjeta de «El navegador» y «Agentes de IA» se iguala al resto?",
+    porque:
+      "Hoy es otra anatomía: el nombre en **seminegra** y la descripción a 14. En Configuración la " +
+      "tarjeta de arriba —«Bluetooth», con su interruptor— es una `SettingsCard` más: nombre en peso " +
+      "normal, descripción a 12 y el icono a 20 del texto.",
+    pega: "Pierde algo de peso la tarjeta que enciende la sección entera; la sigue distinguiendo su icono.",
+    mirar: {
+      "aj-navegador": "La primera tarjeta, al lado de las de debajo.",
+      "aj-agentes": "La primera tarjeta.",
+    },
+  },
+  {
+    id: "d3-textos",
+    ronda: 5,
+    titulo: "Lo que va suelto, en letra pequeña",
+    pregunta: "¿Las explicaciones de entre las tarjetas bajan a texto secundario?",
+    porque:
+      "La frase de debajo de un interruptor y la nota de debajo de una lista van hoy a 14 y con aire, " +
+      "al peso de una tarjeta. En Configuración eso es **texto secundario**: 12/16, apagado y pegado a " +
+      "lo que explica. Se lee primero lo que se puede tocar.",
+    pega:
+      "Son frases que una ficha obliga a decir (lo que protege, lo que sale por el canal): se leen " +
+      "enteras, pero **más pequeñas**. Y es una pareja de color por medir: el apagado sobre el fondo de la página.",
+    mirar: {
+      "aj-navegador": "Las dos frases de debajo de la primera tarjeta.",
+      "aj-agentes": "La frase de debajo del interruptor y la última, bajo el registro.",
+      "aj-cuenta": "«Al olvidar uno…», bajo la lista de equipos.",
+    },
+  },
+  {
+    id: "d4-listas",
+    ronda: 5,
+    titulo: "Las listas, una tarjeta con filas",
+    pregunta: "¿Una lista es una sola tarjeta con sus filas?",
+    porque:
+      "Los equipos de la cuenta y el registro son hoy **una tarjeta por fila**, de 76 cada una. En WinUI " +
+      "son los renglones de un `SettingsExpander`: una tarjeta, filas de 52 y una línea entre ellas. Y " +
+      "las dos listas de Navegador, que hoy son **otra cosa** —fondo de página, el nombre en negrita y " +
+      "«Retirar» como texto pelado—, pasan a ser lo mismo, con su cabecera de sección y un botón de verdad.",
+    pega: "Las filas quedan más prietas: 52 en vez de 76. Con cinco apuntes en el registro, se gana media pantalla.",
+    mirar: {
+      "aj-cuenta": "«Equipos con tu cuenta»: tres filas en una tarjeta.",
+      "aj-agentes": "«Lo que ha salido de la bóveda».",
+      "aj-navegador": "«Navegadores permitidos» y «Sitios en los que no se ofrece guardar».",
+    },
+  },
+  {
+    id: "d5-servidor",
+    ronda: 5,
+    titulo: "«Tu servidor», en su tarjeta",
+    pregunta: "¿«Tu servidor» va dentro de una tarjeta?",
+    porque:
+      "Es el único bloque de Ajustes **sin tarjeta**: la cabecera y el campo van sueltos sobre el fondo. " +
+      "Como un `SettingsExpander` abierto: la cabecera con su icono, una línea, y debajo lo que se rellena.",
+    pega: "El aviso de dentro es una barra dentro de una tarjeta, como pasa en Cifrar.",
+    mirar: {
+      "aj-cuenta": "Al final de la pestaña.",
+    },
+  },
+  {
+    id: "d6-acerca",
+    ronda: 5,
+    titulo: "«Acerca de», como en Windows",
+    pregunta: "¿«Acerca de» lleva el icono, la versión y las actualizaciones en una ficha?",
+    porque:
+      "Es como lo lleva una aplicación de Windows: **el icono, el nombre y de quién es** a un lado y " +
+      "**la versión** al otro; debajo, en la misma tarjeta, buscar actualizaciones y las licencias. Hoy " +
+      "la versión vive en una tarjeta de arriba que se llama «Esfinge 2.0.3».",
+    pega:
+      "**Toca la ADR 0082**, que quitó la marca de Ajustes: aquí vuelve el icono de la aplicación, en " +
+      "su ficha. Es marcado nuevo en los cuatro sistemas, y tres rótulos que cambian («Actualizaciones», «Iconos», «Versión»).",
+    mirar: {
+      "aj-general": "Abajo: una ficha con tres renglones. Arriba quedan dos tarjetas.",
+    },
+  },
+  {
+    id: "d7-iconos",
+    ronda: 5,
+    titulo: "Cada ajuste, con su icono",
+    pregunta: "¿Cada tarjeta lleva un icono delante?",
+    porque:
+      "En Configuración casi todas las tarjetas llevan uno, y es lo que hace que una página de ajustes " +
+      "se recorra con la vista. **Los dibujos de la maqueta son prestados** de los que ya hay en la " +
+      "ventana, sólo para ver el efecto.",
+    pega:
+      "Es lo más caro de la ronda: **unos veinticinco dibujos** que cosechar de Fluent y elegir uno a " +
+      "uno, y marcado en los cuatro sistemas. Y un icono que no dice nada es ruido: en las filas de las listas no irían.",
+    mirar: {
+      "aj-general": "Tres tarjetas con icono.",
+      "aj-boveda": "La pestaña más larga.",
+    },
+  },
+  {
+    id: "d8-entera",
+    ronda: 5,
+    titulo: "Entera · todo menos los iconos",
+    juntas: ["d1-medidas", "d2-cabecera", "d3-textos", "d4-listas", "d5-servidor", "d6-acerca"],
+    pregunta: "¿Y todo junto?",
+    porque: "Las seis primeras a la vez, para ver las cinco pestañas como quedarían. Los iconos van aparte porque son otra decisión.",
+    pega: "La suma de las anteriores.",
+    mirar: {
+      "aj-general": "Las medidas y «Acerca de».",
+      "aj-cuenta": "La lista de equipos, la nota pequeña y «Tu servidor» en su tarjeta.",
+      "aj-boveda": "Las medidas.",
+      "aj-navegador": "La cabecera, las frases y las dos listas.",
+      "aj-agentes": "La cabecera, la frase y el registro.",
+    },
+  },
 ];
 
 /** Cada ronda declara su título, su entradilla y las pantallas que enseña. */
@@ -653,6 +786,51 @@ export const RONDAS = {
       ["pe-agente", "Un agente pide una contraseña", "Sale arriba, en la pantalla donde estés. Aquí, sobre la bóveda."],
       ["pe-varias", "Tres a la vez", "Un navegador pide permiso, un agente pide un código y hay un permiso que no caduca."],
       ["pe-iconos", "El aviso de los iconos", "En Ajustes, la primera vez."],
+    ],
+  },
+  5: {
+    titulo: "Windows · Tanda D · Ajustes",
+    entradilla:
+      "Ajustes, contra el patrón de <strong>Configuración de Windows 11</strong> y las medidas de sus " +
+      "tarjetas, leídas del fuente. La estructura ya era la buena —pestañas arriba, tarjetas con el " +
+      "control a la derecha—; lo que se aparta es <strong>de detalle y de coherencia</strong>: hay tres " +
+      "anatomías de tarjeta, dos de lista y un bloque sin tarjeta. <strong>Las siete se pueden elegir " +
+      "sueltas</strong>; la última las junta. Dibujado con una letra de las medidas de Segoe y con " +
+      "datos de ejemplo.",
+    enteras: true,
+    decidir: [
+      [
+        "¿Entran las medidas de WinUI en la tarjeta de ajuste?",
+        "Recomiendo que **sí**: es lo que el medidor da por fuera y hace que todas las tarjetas midan lo mismo.",
+      ],
+      [
+        "¿La tarjeta con el interruptor de la sección se iguala a las demás?",
+        "Recomiendo que **sí**: hoy es una anatomía aparte sin motivo.",
+      ],
+      [
+        "¿Las explicaciones sueltas bajan a letra pequeña?",
+        "Recomiendo que **sí**, sabiendo que son frases que hay que decir: se quedan enteras, más pequeñas.",
+      ],
+      [
+        "¿Las listas pasan a ser una tarjeta con filas?",
+        "Recomiendo que **sí**: es lo que más cambia la pestaña de Navegador, que es la peor resuelta hoy.",
+      ],
+      ["¿«Tu servidor» va en su tarjeta?", "Recomiendo que **sí**."],
+      [
+        "¿«Acerca de» lleva el icono y la versión?",
+        "**Es tuya**: lo natural en Windows es que sí, pero devuelve el icono a Ajustes, de donde lo quitaste.",
+      ],
+      [
+        "¿Cada ajuste lleva su icono?",
+        "Recomiendo **dejarlo para más adelante**: es lo que más cuesta y lo que menos arregla. Si te gusta, lo hago en su propia versión.",
+      ],
+    ],
+    pantallas: [
+      ["aj-general", "General", "El aspecto, las actualizaciones y «Acerca de»."],
+      ["aj-cuenta", "Cuenta", "Con cuenta, tres equipos y el bloque del servidor."],
+      ["aj-boveda", "Bóveda", "La pestaña con más tarjetas."],
+      ["aj-navegador", "Navegador", "Con dos navegadores permitidos y dos sitios excluidos."],
+      ["aj-agentes", "Agentes", "Con el canal abierto y cinco apuntes en el registro."],
     ],
   },
 };

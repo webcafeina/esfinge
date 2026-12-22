@@ -1179,6 +1179,7 @@ export function GrupoCuenta({
       <section className="bloque">
         <TarjetaAjuste
           titulo={<span className="seleccionable">{cuenta.correo}</span>}
+          icono="correo"
           nota={
             <>
               <span role="status">{frase(cuenta.sincro)}</span>.{" "}
@@ -1207,6 +1208,7 @@ export function GrupoCuenta({
         <TarjetaAjuste
           id="dejar-la-cuenta"
           titulo="Dejar la cuenta en este equipo"
+          icono="salir"
           nota="Tu bóveda se queda aquí y deja de sincronizarse."
           control={
             <button
@@ -1336,6 +1338,7 @@ function BorrarLaCuenta({ alBorrar, conSesion }: { alBorrar: () => void; conSesi
       <TarjetaAjuste
         id="exportar-la-cuenta"
         titulo="Exportar los datos de la cuenta"
+        icono="descargar"
         nota={conSesion ? "Lo que tenemos de ti en el servidor." : "Abre antes la bóveda."}
         control={
           <button
@@ -1358,6 +1361,7 @@ function BorrarLaCuenta({ alBorrar, conSesion }: { alBorrar: () => void; conSesi
       {/* El rótulo no acciona el botón: el primer paso ya manda un correo. */}
       <TarjetaAjuste
         titulo="Borrar la cuenta"
+        icono="borrar-cuenta"
         nota={
           conSesion
             ? "Se borra del servidor. La bóveda de tus equipos se queda."

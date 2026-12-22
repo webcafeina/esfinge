@@ -1555,6 +1555,21 @@ p {
   grid-area: 1 / 1;
 }
 
+/* El dibujo de delante de un ajuste **va en el marcado de los cuatro sistemas y lo
+ * enseña quien lo use** (ADR 0090): hoy, sólo Windows, donde es el icono de cabecera
+ * de una SettingsCard. Apagado aquí y encendido en la hoja de cada sistema, como el
+ * pomo del interruptor. */
+.ajuste > .icono-de-ajuste {
+  display: none;
+}
+
+/* La versión, a la derecha de «Acerca de»: dato y no control. */
+.version-de-acerca {
+  color: var(--apagado);
+  font-size: var(--texto-chico);
+  white-space: nowrap;
+}
+
 .ajuste > label {
   grid-area: 1 / 2;
   cursor: pointer;

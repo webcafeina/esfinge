@@ -2781,6 +2781,7 @@ function ElTraer({ llaves }: { llaves: number }) {
       <TarjetaAjuste
         id="de-que-gestor"
         titulo="Traer de otro gestor"
+        icono="traer"
         nota="Si exporta varios ficheros, tráelos uno a uno."
         control={
           <div className="mandos">
@@ -2872,6 +2873,7 @@ function ElTraer({ llaves }: { llaves: number }) {
 
       <TarjetaAjuste
         titulo="Exportar la bóveda"
+        icono="exportar"
         avisa={seguro}
         nota={
           seguro ? (
@@ -2906,6 +2908,7 @@ function ElTraer({ llaves }: { llaves: number }) {
       <TarjetaAjuste
         id="exportar-llaves"
         titulo="Exportar las llaves de acceso"
+        icono="llave"
         nota={
           llaves === 0 ? "Todavía no tienes ninguna." : "Salen cifradas, con una clave que pones tú."
         }
@@ -3020,6 +3023,7 @@ export function Seguridad({ alRotar }: { alRotar: (clave: string) => void }) {
     <TarjetaAjuste
       id="maestra"
       titulo="Contraseña maestra"
+      icono="maestra"
       control={
         <button
           id="maestra"
@@ -3174,6 +3178,7 @@ export function BorrarLaBoveda() {
       <TarjetaAjuste
         id="borrar-la-boveda"
         titulo="Borrar la bóveda"
+        icono="borrar"
         nota={
           enUnProyecto
             ? "Es la tuya: sal del proyecto para borrarla."

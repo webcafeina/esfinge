@@ -5,6 +5,29 @@ dejó aunque se pierda la conversación.
 
 Plantilla al final.
 
+## 2026-12-22 (mediodía) — La Tanda D: Ajustes, auditada, elegida y escrita; sin puertas
+
+- **Auditoría** de las cinco pestañas contra la página de Configuración y las medidas de
+  `SettingsCard`: la estructura ya era la buena; lo que había eran **tres anatomías de tarjeta, dos de
+  lista y un bloque sin tarjeta**. Medido con un volcado de cajas y letras, no a ojo.
+- **Galería de la ronda 5**, siete piezas sueltas y una entera. **Eligió las siete**, también las dos que
+  se le recomendó pensar: el icono de la aplicación en «Acerca de» (matiza la 0082) y un dibujo en cada
+  ajuste.
+- **Escrita entera** (ADR 0090): diecisiete iconos de Fluent cosechados —comprobando antes que existían
+  en el commit fijado—, `TarjetaAjuste` con `icono`, y la hoja de Windows.
+- **La prueba cazó lo que la galería no**: con relleno de 16 y el borde, la tarjeta de dos líneas medía
+  70 y no 68. La maqueta también, y nadie lo vio. Arriba y abajo son 15.
+- **Una prueba vieja tomó el dibujo nuevo por «el control» de la fila** y cayó en los cuatro sistemas:
+  buscaba el primer hijo que no fuera texto.
+- **Dieciséis mutaciones, rojas las dieciséis.** Medidor: de 8 fuera a 7.
+- **«Acerca de» cambia de contenido en los cuatro sistemas**, porque el marcado es uno. Retratado en
+  macOS, GNOME y KDE; la versión iba descolocada en dos de ellos hasta meterla en `.mandos`, que es lo
+  que las cuatro hojas ya saben colocar.
+- **Las tres puertas se lanzaron y las paró él** a media `make comprobar`, para seguir por la tarde. Sin
+  comprometer nada.
+
+**Para retomar**: `docs/estado.md`, primer bloque. Lo siguiente son las tres puertas, enteras.
+
 ## 2026-12-22 (mañana) — La Tanda C, con sus puertas; y la tarjeta que pide algo
 
 - **Lo que quedó sin comprobar la víspera, comprobado**: siete mutaciones sobre las dos pruebas

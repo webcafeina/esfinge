@@ -1,0 +1,55 @@
+/* Una lista es una tarjeta con filas, no una pila de tarjetas: los equipos de la
+ * cuenta y el registro son lo que en WinUI son los renglones de un SettingsExpander
+ * —52 de alto mínimo, separados por una línea—. */
+:root[data-sistema="windows"] .bloque > .ajuste.elemento {
+  min-height: 52px;
+  padding-block: 8px;
+}
+:root[data-sistema="windows"] .bloque > .ajuste.elemento + .ajuste.elemento {
+  margin-top: -5px;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+:root[data-sistema="windows"] .bloque > .ajuste.elemento:has(+ .ajuste.elemento) {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+/* Y las dos listas de Navegador, que hoy son otra cosa —fondo de página, el nombre
+ * en negrita y la acción como texto pelado—: la misma tarjeta con filas, con su
+ * cabecera de sección y un botón de verdad. */
+:root[data-sistema="windows"] .panel.ajustes .bloque > div:has(> ul.lista-papelera) {
+  margin-top: 26px;
+}
+:root[data-sistema="windows"] .panel.ajustes .bloque > div > label:has(+ ul.lista-papelera) {
+  margin: 0 2px 6px;
+  font-weight: 600;
+}
+:root[data-sistema="windows"] .panel.ajustes ul.lista-papelera {
+  border-width: 1px;
+  background: var(--tarjeta);
+}
+:root[data-sistema="windows"] .panel.ajustes ul.lista-papelera li {
+  min-height: 52px;
+  padding: 8px 16px;
+}
+:root[data-sistema="windows"] .panel.ajustes ul.lista-papelera li + li {
+  border-top-width: 1px;
+}
+:root[data-sistema="windows"] .panel.ajustes ul.lista-papelera .nombre {
+  font-weight: 400;
+}
+:root[data-sistema="windows"] .panel.ajustes ul.lista-papelera .nota {
+  font-size: 12px;
+  color: var(--apagado);
+}
+:root[data-sistema="windows"] .panel.ajustes ul.lista-papelera .acciones button {
+  height: 32px;
+  padding: 0 11px;
+  border: 1px solid var(--filete);
+  border-bottom-color: var(--borde-bajo, var(--filete));
+  border-radius: var(--radio);
+  background: var(--boton);
+  color: var(--tinta);
+  text-decoration: none;
+}
