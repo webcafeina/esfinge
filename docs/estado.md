@@ -34,9 +34,12 @@ dibujos** de Fluent, y que **la publicación abriera su PR en winget** junto al 
 - **Su Windows**, y ahí sobre todo **las listas** —equipos, navegadores permitidos, sitios y el registro
   de lo que ha salido—, que el Windows de GitHub no enseña porque no tiene cuenta ni nada conectado. Y
   **la actualización sola al pasar de la 2.96.0 a la 2.97.0**: si sale una terminal, es fallo de verdad.
-- **winget tiene ahora dos PRs de Esfinge**: #513291 (2.95.1, validado y esperando moderador) y #514651
-  (2.97.0, recién abierto). Qué hacer con el viejo **se le pregunta**: cerrarlo es tocar un PR a su
-  nombre. Y mirar que el nuevo valide y que el CLA se firme si el bot lo pide.
+- **winget tiene un solo PR de Esfinge, el #514651 (2.97.0)**. El #513291 (2.95.1) **se cerró con su
+  sí** el 2026-12-22, con una línea diciendo que lo sustituye el nuevo, que lleva lo mismo que pidió el
+  revisor (esquema 1.28.0, `PrivacyUrl`, el título). Al cerrarlo, el nuevo tenía el CLA firmado por el
+  flujo y **las validaciones 01 a 07 en verde —también la del manifiesto, que es el validador de
+  Microsoft diciendo que la cabecera del esquema está bien—**; la 08, de instalación, estaba corriendo.
+  **Mirar al volver** que acabe en `Validation-Completed`. El de Apolo (#502491) no se toca desde aquí.
 - **Visto y no de esta tanda**: la tarjeta «Cuenta y sincronización» de quien no tiene cuenta sigue con
   su aspecto de antes (Tanda F). Y el contorno grueso de la pestaña elegida en las capturas reales, que
   parece el foco del teclado —el guion pulsa por accesibilidad—: sin comprobar con ratón.

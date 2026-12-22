@@ -29,9 +29,11 @@ Plantilla al final.
 - **Homebrew se quedó atrás** por lo mismo que la imagen de disco; relanzado suelto, salió a la primera.
   El tap sirve la 2.97.0 — y `raw.githubusercontent.com` decía todavía 2.96.0, por su caché: se le
   pregunta a la API.
+- **winget, un solo PR**: cerrado el #513291 con su sí; queda el #514651, con el CLA firmado por el flujo
+  y el manifiesto validado por Microsoft.
 - **Deuda nueva**: una publicación entera espera a que GitHub dé un Mac.
 
-**Para retomar**: `docs/estado.md`, primer bloque. Mirar los dos PRs de winget;
+**Para retomar**: `docs/estado.md`, primer bloque. Mirar que el #514651 de winget acabe de validar;
 preguntarle por su Windows; y después, la Tanda E.
 
 ## 2026-12-22 (mediodía) — La Tanda D: Ajustes, auditada, elegida y escrita; sin puertas
