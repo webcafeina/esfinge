@@ -5,6 +5,33 @@ dejó aunque se pierda la conversación.
 
 Plantilla al final.
 
+## 2026-12-22 (tarde) — La Tanda D, publicada: la 2.97.0, al quinto intento
+
+- **Tiendas al abrir**: Chocolatey servía ya la 2.96.0; winget, sólo el #513291 esperando moderador.
+- **Las tres puertas, enteras y verdes**: `make comprobar`, la extensión (218) y `make e2e` —572
+  pruebas, 541 pasan, 31 se saltan—. Después, capturas nuevas (el relleno a 15 era posterior a las de
+  la mañana): las otras cuatro pestañas en oscuro y una bóveda de proyecto. Nada que corregir.
+- **Aceptó las tres cosas pendientes**: «Acerca de» en los cuatro sistemas, los diecisiete dibujos y
+  que la publicación abriera su PR en winget. Lo último lo entendí así y se lo dije con esas palabras.
+- **Comprometida y empujada con su sí** (`12ad8e3`), y **vista en un Windows 11 de GitHub**: «Compilar»
+  compiló todo y **se quedó sin Mac**, así que «Arranca» se saltó; con `sonda_de` salió en dos minutos.
+  Las diez capturas, miradas y montadas en un artefacto privado. Lo que ese recorrido no enseña son las
+  listas, porque esa máquina no tiene cuenta.
+- **Publicada con su sí**: fundida en `main` por avance rápido, etiqueta `v2.97.0`. **La imagen de disco
+  de macOS se quedó cuatro veces sin máquina** y sin ella no se publica nada: una hora y cuarto de
+  relanzar lo caído hasta que el quinto intento cogió un Mac. Descartado antes de insistir: el código,
+  los minutos (repositorio público), otra pasada ocupando máquinas y una incidencia declarada.
+- **Comprobado canal a canal, preguntando al sitio y no al verde**: 37 adjuntos, el VPS leyendo
+  Tempero, la web y APT, Chrome y Firefox, Chocolatey a su moderación, y winget con el #514651 abierto
+  —o sea que la cabecera del esquema, arreglada por la mañana sin poder probarla, deja pasar a
+  `wingetcreate`—. **El AUR dice «✓» y no sirve nada**: es lo de siempre, no admite cuentas nuevas, y
+  Arch se sirve del PKGBUILD de la web, que sí dice 2.97.0.
+- **Homebrew se quedó atrás** por lo mismo que la imagen de disco; relanzado suelto.
+- **Deuda nueva**: una publicación entera espera a que GitHub dé un Mac.
+
+**Para retomar**: `docs/estado.md`, primer bloque. Mirar el tap de Homebrew y los dos PRs de winget;
+preguntarle por su Windows; y después, la Tanda E.
+
 ## 2026-12-22 (mediodía) — La Tanda D: Ajustes, auditada, elegida y escrita; sin puertas
 
 - **Auditoría** de las cinco pestañas contra la página de Configuración y las medidas de

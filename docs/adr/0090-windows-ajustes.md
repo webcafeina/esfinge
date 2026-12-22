@@ -1,6 +1,6 @@
 # ADR 0090 · Windows, Tanda D: Ajustes, como la página de Configuración
 
-**Fecha:** 2026-12-22 · **Estado:** aceptada; escrita en la rama `windows-d`, sin publicar
+**Fecha:** 2026-12-22 · **Estado:** aceptada; publicada en la 2.97.0 (2026-12-22)
 
 ## Contexto
 

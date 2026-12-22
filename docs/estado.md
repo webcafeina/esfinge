@@ -2,48 +2,47 @@
 
 Última actualización: **2026-12-22**
 
-**La Tanda D de Windows (Ajustes) está escrita y sin comprometer, en la rama `windows-d`**
-(2026-12-22, [ADR 0090](adr/0090-windows-ajustes.md)). Eligió **las siete** piezas de la galería de la
-ronda 5 (artefacto privado «Esfinge · Windows · Tanda D · Ajustes»). **Por dónde va, exactamente:**
+**La 2.97.0 está publicada** (2026-12-22, 20:20 UTC): la **Tanda D de Windows, Ajustes**
+([ADR 0090](adr/0090-windows-ajustes.md)). Eligió las siete piezas de la galería de la ronda 5 y aceptó
+después las tres cosas que estaban dichas y sin contestar: que **«Acerca de» cambia en los cuatro
+sistemas** (la versión y «Buscar ahora» bajan a esa ficha; el icono, sólo en Windows), **los diecisiete
+dibujos** de Fluent, y que **la publicación abriera su PR en winget** junto al #513291.
 
-1. **Escrito**: la hoja de Windows, el marcado (`TarjetaAjuste` con `icono`, `Icono` con `grande`,
-   `.bloque.de-una-pieza`, la ficha de «Acerca de»), diecisiete iconos de Fluent cosechados, siete
-   pruebas nuevas en `windows.spec.ts` y tres puestas al día (`esfinge.spec.ts`, `ajustes.spec.ts`,
-   `medir-windows.spec.ts`), la ADR y sus líneas.
-2. **Comprobado**: las siete pruebas en los dos temas; **dieciséis mutaciones, rojas las dieciséis**;
-   `windows.spec.ts` y `ajustes.spec.ts` enteras tras el último arreglo de código **sólo en las tres
-   pruebas tocadas** —la pasada entera es anterior—; `make medir-windows`, 7 fuera de 52.
-3. **Las tres puertas, pasadas enteras el 2026-12-22 por la tarde** (17:08–17:46 UTC, carga 1,1 al
-   empezar): `make comprobar` rc=0, `cd navegador && pnpm run comprobar` rc=0 (218) y `make e2e` rc=0
-   —**572 pruebas: 541 pasan, 31 se saltan, ninguna cae**—. Son 14 más que antes de la tanda: las siete
-   nuevas en los dos temas.
-4. **Mirado después de las puertas**, con capturas nuevas (el relleno a 15 es posterior a las de la
-   mañana): Bóveda, Cuenta, Navegador y Agentes **en oscuro**, y de una bóveda de proyecto el acceso
-   (claro y oscuro), dar acceso y la fila desplegada de la lista. Nada que corregir. Las tarjetas de
-   proyecto toman las medidas nuevas —la lista de quién tiene acceso sale como una tarjeta con filas— y
-   siguen sin dibujo, que es de la Tanda E.
-5. **Comprometida y empujada** con su sí: `12ad8e3` en `windows-d`. No está en `main`.
-6. **Vista en un Windows 11 de GitHub** (2026-12-22, tarde). «Compilar» en la rama (pasada 51127749895):
-   comprobaciones, las dos aplicaciones de Windows, las dos de Linux, la línea de comandos y el guion de
-   actualizar, en verde; **macOS, cancelado a los quince minutos sin máquina**, y con él se saltó
-   «Arranca». Relanzado con `-f sonda_de=51127749895` (pasada 51135330240): los dos «Arranca · Windows»
-   en verde. Las cinco pestañas de Ajustes, en claro y en oscuro, miradas una a una y montadas en el
-   artefacto privado «Esfinge · Windows · Tanda D, la aplicación de verdad». **Lo que ese recorrido no
-   enseña**: las listas —equipos, navegadores, registro—, porque esa máquina no tiene cuenta, ni
-   navegador ni agentes conectados. **Y una cosa que se vio y no es de esta tanda**: la tarjeta «Cuenta y
-   sincronización» de quien no tiene cuenta sigue con su aspecto de antes (Tanda F).
-7. **Lo siguiente**: publicar **con su sí** (fundir en `main`, etiqueta, VPS); su Windows; la ADR 0090 a
-   «publicada».
+- **Antes de publicar**: las tres puertas enteras (`make e2e`: 572 pruebas, 541 pasan, 31 se saltan);
+  las cinco pestañas miradas en oscuro y una bóveda de proyecto con las medidas nuevas; y **la
+  aplicación de verdad en un Windows 11 ARM de GitHub** («Compilar» en la rama, pasada 51127749895, y
+  el recorrido con `sonda_de`, 51135330240), montada en el artefacto privado «Esfinge · Windows ·
+  Tanda D, la aplicación de verdad».
+- **La publicación necesitó cinco intentos** (pasada 51136545517), y no por el código: «macOS · imagen
+  de disco» se quedó **cuatro veces** quince minutos en cola sin máquina (`runner` vacío, cero pasos) y
+  sin ella no se publica nada. Todo lo demás salió verde a la primera. Relanzado con
+  `gh run rerun --failed`; el quinto cogió un Mac. Repositorio público, sin incidencia declarada y sin
+  otra pasada de la cuenta ocupando máquinas: es `macos-15`, que lleva escaso todo el día.
+- **Lo que salió, preguntado a cada sitio**: la publicación con sus **37 adjuntos**; **el VPS en la
+  2.97.0 y leyendo la bóveda de Tempero**; la web (el PKGBUILD dice 2.97.0) y APT; Chrome enviada a
+  revisión y Firefox subida (versión 6908530); Chocolatey subida a su moderación (sirve la 2.96.0,
+  aprobada hoy); **winget abrió el #514651** —el arreglo de la cabecera del esquema dejó pasar a
+  `wingetcreate`, que es la primera vez que se comprueba—. `navegador/` no cambiaba en esta versión.
+- **Homebrew no salió con ella**: «Las recetas cargan en un Mac» se canceló sin máquina, y con ella el
+  tap y la comprobación final. **El tap sigue en la 2.96.0.** Relanzado suelto
+  (`gh workflow run canales.yml --ref main -f version=2.97.0 -f canal=homebrew`), hasta cuatro
+  intentos; **mirar cómo quedó** preguntándole al tap.
 
-**Aceptadas por él el 2026-12-22 (tarde)** las tres cosas que estaban dichas y sin contestar: que
-**«Acerca de» cambia también en macOS, GNOME y KDE** —la versión y «Buscar ahora» bajan a esa ficha en
-los cuatro; allí sin icono—; **los diecisiete dibujos** que elegí yo (la tabla está en la ADR 0090); y
-**winget al publicar**: la publicación de la Tanda D abrirá sola otro PR junto al #513291, y se deja
-abrir. **Lo que eso no decide**: qué se hace con el #513291 cuando haya dos —cerrarlo es tocar un PR a
-su nombre y se le pregunta entonces— ni la deuda de fondo, que el flujo abra uno por versión
-(`deuda.md`).
+**Lo que queda de la Tanda D:**
 
-**La 2.96.0 está publicada** (2026-12-22): la Tanda C de Windows (ADR 0089). Publicación con sus 37
+- **Su Windows**, y ahí sobre todo **las listas** —equipos, navegadores permitidos, sitios y el registro
+  de lo que ha salido—, que el Windows de GitHub no enseña porque no tiene cuenta ni nada conectado. Y
+  **la actualización sola al pasar de la 2.96.0 a la 2.97.0**: si sale una terminal, es fallo de verdad.
+- **winget tiene ahora dos PRs de Esfinge**: #513291 (2.95.1, validado y esperando moderador) y #514651
+  (2.97.0, recién abierto). Qué hacer con el viejo **se le pregunta**: cerrarlo es tocar un PR a su
+  nombre. Y mirar que el nuevo valide y que el CLA se firme si el bot lo pide.
+- **Visto y no de esta tanda**: la tarjeta «Cuenta y sincronización» de quien no tiene cuenta sigue con
+  su aspecto de antes (Tanda F). Y el contorno grueso de la pestaña elegida en las capturas reales, que
+  parece el foco del teclado —el guion pulsa por accesibilidad—: sin comprobar con ratón.
+
+**Lo siguiente es la Tanda E** (proyectos y compartir), con el mismo método.
+
+**Antes, la 2.96.0** (2026-12-22, mañana): la Tanda C de Windows (ADR 0089). Publicación con sus 37
 adjuntos, **el VPS al día y leyendo la bóveda de Tempero**, Chrome y Firefox subidas y en revisión,
 Chocolatey subida a su moderación, el AUR y la web servidos. **Dos canales no salieron con ella**, y uno ya está:
 
