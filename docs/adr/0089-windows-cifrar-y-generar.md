@@ -221,6 +221,16 @@ no mover el marcado que macOS, GNOME y KDE ya tienen vestido.
   `make e2e` con **525 pruebas en verde, 31 saltadas y ninguna caída**.
 - **Y otra vez las tres, después de escribir la tarjeta que pide algo**: en verde, con `make e2e` en
   **527 pruebas y ninguna caída**.
+- **Y aun así «Compilar» cayó en la puerta de GitHub, en dos de las pruebas nuevas** (2026-12-22): las
+  dos cambian el ancho de la ventana a 760 y medían en la misma vuelta, antes de que React oyera la
+  media query y plegara el panel. Lo delató un número: la tarjeta estaba a **192** de su columna, que
+  son los 240 del panel abierto menos los 48 del plegado. En esta máquina no pasó en tres pasadas de la
+  puerta. `conLaVentanaA` espera a `data-ventana` —que es como ya lo hacía una prueba de la Tanda B,
+  doscientas líneas más arriba en el mismo fichero—. **Comprobado forzando la carrera**: con el oyente
+  de la media query retrasado 400 ms, sin la espera el carril de «Qué es» cae con el mismo mensaje que
+  en GitHub y con ella pasan las dos. **Lo que no se reprodujo** es el fallo exacto de la tarjeta: con
+  ese retraso mide todo en el estado viejo y pasa, que es peor —verde midiendo una ventana que no
+  existe—; su causa se da por la misma por el 192, no por haberla visto caer aquí.
 - **La primera pasada de `make e2e` trajo dos pruebas en rojo, y ninguna era la ventana.** «La flecha
   va centrada» —de la Tanda B— medía el carácter de la zona de soltar, que en Windows ya no se ve:
   mide ahora **la pieza que se ve** y exige que sea una. Y la prueba de los ficheros daba por hecho

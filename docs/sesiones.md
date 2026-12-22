@@ -20,7 +20,13 @@ Plantilla al final.
 - **Una mutación corrigió a quien escribió el arreglo**: un prefijo en el selector que se creía
   necesario no hacía nada. Quitado; mutada la línea que de verdad da el relleno.
 - **Las tres puertas, otra vez, en verde** con todo dentro: `make e2e`, 527 pruebas.
-- **Todo sigue sin comprometer** en `windows-c`, a falta de su sí.
+- **Comprometida y empujada con su sí**, y lanzado «Compilar» sobre la rama. **Cayó en la puerta por
+  dos pruebas nuevas** que medían a 760 antes de que React plegara el panel; aquí no había fallado
+  nunca. Se arregló esperando a `data-ventana` y se comprobó **provocando la carrera** con React
+  retrasado. La regla ya estaba aplicada en una prueba de la Tanda B del mismo fichero, y no se copió.
+- **Un inciso suyo**: una bóveda de proyecto compartida que no le salía a la otra persona. Un acceso
+  llega al buzón —«Te han mandado (1)», en la barra de Personal— y hay que aceptarlo. Resuelto por
+  su lado antes de averiguar más.
 - **Queda**: comprometer, verla en el Windows de GitHub, publicar con su sí, el VPS y su Windows; que
   vea además la marca de «hecho» del botón de copiar y el carril de «Conectar un programa»; winget
   (#513291) esperando a un moderador.

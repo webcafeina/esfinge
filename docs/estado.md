@@ -1,6 +1,6 @@
 # Estado
 
-Última actualización: **2026-12-21**
+Última actualización: **2026-12-22**
 
 **La 2.85.2 está publicada** (2026-12-04), con el VPS actualizado y comprobado leyendo la
 bóveda de Tempero, y **Firefox y Chrome subieron**. No había fallado por nuestra culpa: el
@@ -177,8 +177,16 @@ contra el sistema de diseño de hoy. El orden ha cambiado: **Windows → GNOME �
       Una prueba nueva, ocho mutaciones, y el medidor en 8 medidas fuera de 53. **Y las
       tres puertas otra vez, con la tarjeta dentro, en verde**: `make comprobar`, la de la
       extensión y `make e2e` con 527 pruebas y ninguna caída.
-    - **Después**: comprometer cuando lo pida; la aplicación de verdad en el Windows de GitHub
-      (`gh workflow run compilar.yml --ref windows-c`), publicar con su sí y su Windows.
+    - **Comprometida y empujada el 2026-12-22**, con su sí, en `windows-c`. **La primera pasada
+      de «Compilar» cayó en la puerta, por dos pruebas de esta tanda y no por la ventana**: las
+      dos cambian el ancho a 760 y medían sin esperar a que React plegara el panel —240 donde
+      van 48—. Aquí llega a tiempo siempre; allí no. Arreglado con `conLaVentanaA`, que espera
+      a `data-ventana`, y **provocando la carrera aquí** con React retrasado 400 ms: sin la
+      espera cae con el mismo error que en GitHub. **Relanzada
+      después; si aquí no dice cómo salió, mirarlo** (`gh run list --workflow compilar.yml
+      --branch windows-c`).
+    - **Después**: verla en el Windows de GitHub (los artefactos `arranque-windows-*` de esa
+      pasada), publicar con su sí, el VPS y su Windows.
   - **Y de paso, saldada la deuda del paso del servidor**: con una bóveda marcada «para el servidor», la
     ventana dice debajo de los dos interruptores «En el servidor hay que aceptarla, una vez:
     `esfinge boveda servidor recibir`». Va en la misma rama y sale con esta versión.

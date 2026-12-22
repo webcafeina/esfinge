@@ -1122,6 +1122,26 @@ async function esUnCarril(page: Page, carril: Locator, donde: string) {
   return s;
 }
 
+/**
+ * Cambia el ancho de la ventana **y espera a que la ventana se entere**.
+ *
+ * Que el panel vaya abierto o plegado lo decide React, que oye la media query y
+ * vuelve a pintar: eso no pasa en la misma vuelta que `setViewportSize`. Midiendo
+ * justo después se mide **la ventana a 760 con el panel de 980** —240 de panel
+ * donde van 48—, que es un estado que no existe: aquí llega a tiempo siempre y en
+ * la máquina de «Compilar» no llegó (2026-12-22, dos pruebas, las dos a 760 y con
+ * 192 de diferencia, que son esos 240 menos 48).
+ *
+ * La señal es `data-ventana`, que es lo que React escribe al enterarse.
+ */
+async function conLaVentanaA(page: Page, ancho: number, alto: number) {
+  await page.setViewportSize({ width: ancho, height: alto });
+  await expect(page.locator(".ventana"), `a ${ancho}: la ventana no se ha enterado del ancho`).toHaveAttribute(
+    "data-ventana",
+    ancho >= 860 ? "ancha" : "estrecha",
+  );
+}
+
 test("los otros dos segmentados que eligen un valor van también en carril: la clase de una entrada y qué hacer con dos bóvedas", async ({
   page,
 }) => {
@@ -1134,7 +1154,7 @@ test("los otros dos segmentados que eligen un valor van también en carril: la c
   await page.locator("#boveda-titulo").waitFor();
   const queEs = dentro.locator(".panel:visible .grupo .segmentado");
   for (const anchoDeVentana of [980, 760]) {
-    await page.setViewportSize({ width: anchoDeVentana, height: 720 });
+    await conLaVentanaA(page, anchoDeVentana, 720);
     const s = await esUnCarril(page, queEs, `«Qué es» a ${anchoDeVentana}`);
     expect(s.botones, "«Qué es» no enseña las seis clases").toHaveLength(6);
     // Mide lo que sus opciones, no el formulario entero.
@@ -1244,7 +1264,7 @@ test("la tarjeta que pide algo es una barra entera: un solo icono, el mensaje en
   await expect(tarjetas).toHaveCount(3);
   const columna = page.locator(".contenido .panel.herramienta:visible");
   for (const anchoDeVentana of [980, 760]) {
-    await page.setViewportSize({ width: anchoDeVentana, height: 1000 });
+    await conLaVentanaA(page, anchoDeVentana, 1000);
     const medidas = [];
     for (const [i, cual] of ["la del navegador", "la del agente", "la de la válvula"].entries()) {
       medidas.push(await esLaBarra(tarjetas.nth(i), `${cual}, a ${anchoDeVentana}`));
@@ -1273,7 +1293,7 @@ test("la tarjeta que pide algo es una barra entera: un solo icono, el mensaje en
   expect(laBanda.raya, "la banda conserva su raya").toBe("0px");
 
   // Y la de los iconos, en Ajustes, es la misma barra.
-  await page.setViewportSize({ width: 980, height: 1000 });
+  await conLaVentanaA(page, 980, 1000);
   await seccion(page, "Ajustes").click();
   const deLosIconos = page.locator(".contenido .panel.ajustes:visible > .grupo.peligro");
   await expect(deLosIconos).toBeVisible();
